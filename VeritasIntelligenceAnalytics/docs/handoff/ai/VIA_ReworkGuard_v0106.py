@@ -75,17 +75,23 @@ def _git(repo, *a, binary=False):
     return cp.stdout if cp.returncode == 0 else (b"" if binary else "")
 
 
+def show_index(repo, p):
+    """index 裡的位元。回 (讀到沒有, 位元):讀不到(不在 index)= (False, b"");空檔 = (True, b"")——兩者要分開(#785 Codex P2)。"""
+    cp = subprocess.run(["git", "-C", str(repo), "show", f":{p}"], capture_output=True)
+    return (cp.returncode == 0, cp.stdout if cp.returncode == 0 else b"")
+
+
 def index_changed(repo, base, head) -> dict:
-    """已提交(base...head)+ 已暫存(index 對 HEAD)。未暫存的工作樹與未追蹤檔不列:它們不會進這次提交。"""
+    """要提交的最終樣子 對 merge-base(base, head):一次 `git diff --cached <merge-base>`,
+    已提交又暫存的改動照「index 的最終狀態」歸類(先刪後又暫存加回 = A/M,不會被歷史刪除蓋掉;#785 Codex P2)。
+    未暫存的工作樹與未追蹤檔不列:它們不會進這次提交。"""
     out = {"A": set(), "M": set(), "D": set(), "U": set()}
-    for rng in ((f"{base}...{head}",), ("--cached",)):
-        for ln in _git(repo, "diff", "--name-status", "--no-renames", *rng).splitlines():
+    mb = _git(repo, "merge-base", base, head).strip()
+    if mb:
+        for ln in _git(repo, "diff", "--cached", "--name-status", "--no-renames", mb).splitlines():
             k, _, p = ln.partition("\t")
             if k[:1] in out and p:
                 out[k[:1]].add(p)
-    out["M"] -= out["A"]
-    out["A"] -= out["D"]
-    out["M"] -= out["D"]
     res = {k: sorted(v) for k, v in out.items()}
     staged = [ln.partition("\t")[2] for ln in _git(repo, "diff", "--cached", "--name-status", "--no-renames").splitlines()
               if ln[:1] in "AM" and "\t" in ln]
@@ -94,8 +100,8 @@ def index_changed(repo, base, head) -> dict:
 
 
 def index_read(repo, p) -> str:
-    data = _git(repo, "show", f":{p}", binary=True)
-    return data.decode("utf-8-sig", errors="replace") if data else ""
+    ok, data = show_index(repo, p)
+    return data.decode("utf-8-sig", errors="replace") if ok else ""
 
 
 def _swap(on: bool):
@@ -114,8 +120,8 @@ def d_locked_index(repo, base, ch) -> list:
         row = locks.get(p[len(VIA):]) if p.startswith(VIA) else None
         if not (row and row.get("sha256_lf")):
             continue
-        data = _git(repo, "show", f":{p}", binary=True)
-        if data and pg.lf_sha(data) != row["sha256_lf"]:
+        found, data = show_index(repo, p)
+        if found and pg.lf_sha(data) != row["sha256_lf"]:      # 空檔(b"")也要比:截成 0 位元組 ≠ 鎖
             out.append(("RED", "R1", f"② `{p}` 已鎖成功,這次要提交的位元(index)跟鎖不同 → 出新版號"))
     return out
 
@@ -241,6 +247,26 @@ def selftest() -> int:
         r_hook3 = run(True)
         chk("⑥ 已鎖檔:只有未暫存的工作樹改動 → 鉤模式不擋(不會被提交)",
             not any(f["cause"] == "R1" and "Locked_v0100.py" in f["what"] for f in r_hook3["findings"]), r_hook3["findings"])
+        lf.write_text("", encoding="utf-8")                # 截成 0 位元組並暫存
+        g("add", str(lf.relative_to(td)))
+        r_hook4 = run(True)
+        chk("⑥b 已鎖檔截成 0 位元組並暫存 → 鉤模式照 index 報紅 R1(空檔也比)",
+            any(f["cause"] == "R1" and "Locked_v0100.py" in f["what"] for f in r_hook4["findings"]), r_hook4["findings"])
+        lf.write_text("x = 1\n", encoding="utf-8")
+        g("add", str(lf.relative_to(td)))
+        (td / "re.txt").write_text("plain\n", encoding="utf-8")
+        g("add", "re.txt")
+        g("commit", "-q", "-m", "add re")
+        g("update-ref", "refs/remotes/origin/main", "HEAD")
+        g("rm", "-q", "re.txt")
+        g("commit", "-q", "-m", "delete re")
+        (td / "re.txt").write_text(f"token: {key}\n", encoding="utf-8")
+        g("add", "re.txt")                                # 已提交刪除,又暫存加回(含金鑰)
+        ch2 = index_changed(td, "origin/main", "HEAD")
+        r_hook5 = run(True)
+        chk("⑥c 已提交刪除後又暫存加回 → 照 index 最終狀態歸類(不被歷史刪除蓋掉),含金鑰報紅 R11",
+            "re.txt" in ch2["M"] + ch2["A"] and "re.txt" not in ch2["D"]
+            and any(f["cause"] == "R11" and "re.txt" in f["what"] for f in r_hook5["findings"]), (ch2, r_hook5["findings"]))
     finally:
         shutil.rmtree(td, ignore_errors=True)
     chk("⑦ 跑完換回磁碟版 changed / read(一般 check 與 CI 不受影響)",
