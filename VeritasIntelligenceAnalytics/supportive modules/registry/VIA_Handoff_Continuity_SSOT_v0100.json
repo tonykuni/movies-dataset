@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-11-28T17:31:31Z",
+ "updated_at": "2026-11-28T18:12:58Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -9824,6 +9824,42 @@
    "timeout_seconds": 900,
    "updated_at": "2026-11-28T17:31:31Z",
    "registered_at": "2026-11-28T17:31:31Z"
+  },
+  "C-changesync-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_ChangeSync_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_ChangeSync v0100 自測 12/12 · PASS",
+   "scope": "改動連動守門 ChangeSync(連動冊 · 缺項點名 · 啟動指令 · 改動紀錄 · 連動卡)(VCGC-REQ291)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_ChangeSync_v0100.py",
+    "supportive modules/registry/VIA_ChangeLinkage_SSOT_v0100.json"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 600,
+   "updated_at": "2026-11-28T18:12:58Z",
+   "registered_at": "2026-11-28T18:12:58Z"
+  },
+  "C-rework-guard-v0107": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_ReworkGuard_v0107.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_ReworkGuard v0107 本版 9/9 · PASS",
+   "scope": "重工守門 R13 接上 ChangeSync(pre-commit · CI 自動跑)(VCGC-REQ291)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_ReworkGuard_v*.py",
+    "docs/handoff/ai/VIA_ChangeSync_v0100.py"
+   ],
+   "version": "v0107",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-28T18:12:58Z",
+   "registered_at": "2026-11-28T18:12:58Z"
   }
  },
  "work_items": [
@@ -19194,6 +19230,28 @@
    "verified_at": "2026-11-28T17:56:18+00:00",
    "verified_why": "handoff test C-vcgc-startup-engine-v0201 rc 0 · 標記見到(容器)",
    "receipt": "docs/handoff/evidence/C-vcgc-startup-engine-v0201.json"
+  },
+  {
+   "id": "VCGC-REQ291:C-changesync-v0100",
+   "requirement": "VCGC-REQ291",
+   "case": "C-changesync-v0100",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "改動連動守門 ChangeSync(連動冊 · 缺項點名 · 啟動指令 · 改動紀錄 · 連動卡)",
+   "next": "handoff test C-changesync-v0100",
+   "updated_at": "2026-11-28T18:12:58Z",
+   "registered_at": "2026-11-28T18:12:58Z"
+  },
+  {
+   "id": "VCGC-REQ291:C-rework-guard-v0107",
+   "requirement": "VCGC-REQ291",
+   "case": "C-rework-guard-v0107",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "重工守門 R13 接上 ChangeSync(pre-commit · CI 自動跑)",
+   "next": "handoff test C-rework-guard-v0107",
+   "updated_at": "2026-11-28T18:12:58Z",
+   "registered_at": "2026-11-28T18:12:58Z"
   }
  ],
  "retired_files": {

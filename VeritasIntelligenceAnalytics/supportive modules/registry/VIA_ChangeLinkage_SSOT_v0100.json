@@ -1,0 +1,301 @@
+{
+ "schema": "VIA.ChangeLinkage.SSOT.v1",
+ "version": "v0100",
+ "ts": "2026-11-28T18:30:00Z",
+ "req": "VCGC-REQ291",
+ "source": "操作員 2026-11-28:「常常會發生增加一些新功能或是做了一些改變很多東西都沒有及時隨之自動更新造成一些進度丟失或是邏輯丟失記憶丟失;每次更新一定要 graphify 你最少額度的方式記錄下變動,像啟動指令 清點清單 註冊清單哪些還是要自動的隨之更新;功能子系統都要有一個主要是跟誰連動」",
+ "why": "一份冊回答兩件事:① 一種變動出現時,哪幾本冊 / 清單必須跟著改(needs);② 每個系統的主要連動對象(管理器 · 自己的冊 · 圖)。VIA_ChangeSync 照這本冊查,ReworkGuard v0107 起在 pre-commit 與 CI 自動跑。名單在冊不在碼:加一種變動或一本冊,改這本冊出新版號,不改工具。",
+ "exempt_globs": [
+  "supportive modules/intake/*",
+  "*/intake/*",
+  "functional modules/VIA_RetiredEngines/*",
+  "VIA_Reports/*",
+  "graphify-out/*",
+  "*/__pycache__/*",
+  "*/references/*",
+  "docs/handoff/evidence/*",
+  "*/test_*.py",
+  "*/tests/*"
+ ],
+ "systems": {
+  "VCGC": {
+   "roots": [
+    "supportive modules/registry/CGC_*",
+    "supportive modules/registry/VCGC_*",
+    "VCGC_*",
+    "docs/handoff/ai/*"
+   ],
+   "manager": "supportive modules/registry/CGC_SystemManager_v*.py",
+   "workflow_book": "supportive modules/registry/VIA_Workflow_VCGC_SSOT_v*.json",
+   "requirement_prefix": "VCGC-REQ",
+   "inventory_workflow": true,
+   "graph": "VCGC",
+   "owner": "VCGC"
+  },
+  "VDF": {
+   "roots": [
+    "functional modules/VDF/*"
+   ],
+   "manager": "functional modules/VDF/VDF_SystemManager_v*.py",
+   "workflow_book": "supportive modules/registry/VIA_Workflow_VDF_SSOT_v*.json",
+   "requirement_prefix": "VDF-REQ",
+   "inventory_workflow": false,
+   "graph": "VDF",
+   "owner": "VDF"
+  },
+  "VRN": {
+   "roots": [
+    "functional modules/VRN/*",
+    "functional modules/VRN2/*"
+   ],
+   "manager": "functional modules/VRN/VRN_SystemManager_v*.py",
+   "workflow_book": "supportive modules/registry/VIA_Workflow_VRN_SSOT_v*.json",
+   "requirement_prefix": "VRN-REQ",
+   "inventory_workflow": false,
+   "graph": "VRN",
+   "owner": "VRN",
+   "note": "VRN 自己發號、自己定案(VRN-REQ023);VCGC 只讀,缺的照列交 VRN,不代補"
+  },
+  "VAP": {
+   "roots": [
+    "functional modules/VAP/*"
+   ],
+   "manager": "functional modules/VAP/VAP_SystemManager_v*.py",
+   "workflow_book": "supportive modules/registry/VIA_Workflow_VAP_SSOT_v*.json",
+   "requirement_prefix": "VAP-REQ",
+   "inventory_workflow": false,
+   "graph": null,
+   "owner": "VAP"
+  },
+  "VQG": {
+   "roots": [
+    "functional modules/VQG/*"
+   ],
+   "manager": null,
+   "workflow_book": null,
+   "requirement_prefix": "VQG-REQ",
+   "inventory_workflow": false,
+   "graph": "VQG",
+   "owner": "VQG",
+   "note": "沒有管理器(AllInOne 不是 SystemManager);連動欄亮灰,不代補"
+  },
+  "SUP": {
+   "roots": [
+    "supportive modules/*"
+   ],
+   "manager": null,
+   "workflow_book": "supportive modules/registry/VIA_Workflow_Hub_SSOT_v*.json",
+   "requirement_prefix": "SUP-REQ",
+   "inventory_workflow": false,
+   "graph": null,
+   "owner": "VCGC",
+   "note": "共用支援件,由 VCGC 收尾"
+  }
+ },
+ "books": {
+  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
+  "inventory": "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v*.json",
+  "continuity": "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json",
+  "components": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
+  "numbers": "supportive modules/registry/VIA_NumberBooks/*.jsonl",
+  "locks": "docs/handoff/daily/VIA_SuccessLock_Ledger_v0100.jsonl",
+  "ack_debt": "supportive modules/registry/VIA_CeleritasPolicy_AckDebt_v*.json",
+  "graph_snapshot": "VIA_Reports/vcgc/agentos/graphify/SNAPSHOT_{sys}_latest.json",
+  "change_record": "docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl"
+ },
+ "kinds": [
+  {
+   "id": "K-PY-TAIL",
+   "what": "新增帶版號的 .py(家族 _vNNNN)",
+   "needs": [
+    "bridge",
+    "component",
+    "number",
+    "handoff_case",
+    "requirement",
+    "lock"
+   ]
+  },
+  {
+   "id": "K-PY-NEW",
+   "what": "新增不帶版號的 .py",
+   "needs": [
+    "bridge",
+    "component"
+   ]
+  },
+  {
+   "id": "K-VERB",
+   "what": "指令家族(主控台 · Hub · 啟動引擎 · 各系統管理器)新尾版多了動詞",
+   "needs": [
+    "verb_listed"
+   ]
+  },
+  {
+   "id": "K-PS1",
+   "what": "新增 .ps1",
+   "needs": [
+    "ps_stamp"
+   ]
+  },
+  {
+   "id": "K-BOOK",
+   "what": "新增 SSOT 冊新版(*_SSOT_vNNNN.json)",
+   "needs": [
+    "book_prior"
+   ]
+  },
+  {
+   "id": "K-REQ",
+   "what": "需求冊尾版多了需求",
+   "needs": [
+    "number_req"
+   ]
+  },
+  {
+   "id": "K-STEP",
+   "what": "工作流冊尾版多了步",
+   "needs": [
+    "number_stp",
+    "inventory_workflow"
+   ]
+  },
+  {
+   "id": "K-CASE",
+   "what": "交接冊多了交接案",
+   "needs": [
+    "inventory_case",
+    "work_item"
+   ]
+  },
+  {
+   "id": "K-ANY",
+   "what": "任何改動",
+   "needs": [
+    "graph",
+    "record"
+   ]
+  }
+ ],
+ "needs": {
+  "bridge": {
+   "lamp": "YELLOW",
+   "what": "第 3 行加速器橋章 [VIA:ACCEL-BRIDGE](REQ266)",
+   "fix": "照 CLAUDE.md「指令一律 Python」在第 3 行補橋區塊(凍結原件除外)"
+  },
+  "component": {
+   "lamp": "YELLOW",
+   "what": "元件註冊冊有這支(source = 這個路徑)",
+   "fix": "via-vcgc registry-sync(乾跑撞號 0 才 --apply);或 python VIA_ChangeSync_v<尾版>.py apply"
+  },
+  "number": {
+   "lamp": "YELLOW",
+   "what": "編號冊有這支(先提交再編號)",
+   "fix": "via-vcgc run CGC_MDL237_NumberingSystem --apply --scope <檔>"
+  },
+  "handoff_case": {
+   "lamp": "YELLOW",
+   "what": "交接冊有一個案的 argv / 相依點到這支(新版要新收據)",
+   "fix": "交接冊 test_cases 加案 + work_items 加項 → via-vcgc handoff test <案>"
+  },
+  "requirement": {
+   "lamp": "YELLOW",
+   "what": "需求冊尾版有需求的 modules / homes 寫到這支",
+   "fix": "需求冊出新版號,登需求(modules 寫檔名)"
+  },
+  "lock": {
+   "lamp": "INFO",
+   "what": "鎖定帳有這支(驗過才鎖)",
+   "fix": "驗收後在 VIA_SuccessLock_Ledger 帳尾加一列(檔 · 版本 · UTC · sha256_lf)"
+  },
+  "ps_stamp": {
+   "lamp": "YELLOW",
+   "what": "PS 模板章,或列在既有債帳 files / files_added",
+   "fix": "新 .ps1 照 Invoke-VIACeleritasScoped 模板寫;別人的既有 .ps1 照裁定甲登帳(L70 不改既有 .ps1)"
+  },
+  "book_prior": {
+   "lamp": "YELLOW",
+   "what": "新冊版的 prior 指到上一版而且上一版在",
+   "fix": "冊頭補 \"prior\": \"<上一版檔名>\""
+  },
+  "number_req": {
+   "lamp": "YELLOW",
+   "what": "新需求在需求編號冊",
+   "fix": "via-vcgc run CGC_MDL237_NumberingSystem --apply --scope <需求冊新版>"
+  },
+  "number_stp": {
+   "lamp": "YELLOW",
+   "what": "新工作流步在步編號冊",
+   "fix": "via-vcgc run CGC_MDL237_NumberingSystem --apply --scope <工作流冊新版>"
+  },
+  "inventory_workflow": {
+   "lamp": "YELLOW",
+   "what": "VCGC 新工作流步在盤點冊 coverage.workflow(串測 chain ⑧)",
+   "fix": "盤點冊新版 coverage.workflow 加 {步: {station: <案>}}"
+  },
+  "inventory_case": {
+   "lamp": "YELLOW",
+   "what": "新交接案在盤點冊 coverage.case(串測 chain ⑧)",
+   "fix": "盤點冊新版 stations 加站 + coverage.case 加 {案: {state: COVERED, by: 案}}"
+  },
+  "work_item": {
+   "lamp": "YELLOW",
+   "what": "新交接案有 work_item(case 欄 = 案名)",
+   "fix": "交接冊 work_items 加 {id: <需求>:<案>, case: <案>, state: PENDING}"
+  },
+  "graph": {
+   "lamp": "INFO",
+   "what": "動到的系統圖快照比這次改動舊",
+   "fix": "via-graph build --sys <系統>(只跑本機 AST;沒有隔離境 = 灰)"
+  },
+  "record": {
+   "lamp": "INFO",
+   "what": "改動紀錄帳有這一輪(AST 定義增減 · 缺項)",
+   "fix": "python VIA_ChangeSync_v<尾版>.py record"
+  },
+  "verb_listed": {
+   "lamp": "YELLOW",
+   "what": "新動詞有登在它的清單:主控台 → 盤點冊 coverage.verb;其餘 → 該檔說明(help / verbs 自報)",
+   "fix": "主控台:盤點冊新版 coverage.verb 加 {動詞: {station: <站>}};其餘:在新尾版的說明 docstring 補這個動詞一行"
+  }
+ },
+ "graph_note": "圖系統名照 Hub GRAPH_SYSTEMS(VRN · VRN_Shared · VDF · VCGC · VQG · AOS);沒有圖的系統 graph = null(灰)",
+ "command_families": {
+  "CGC_MDL149_VeritasCentralGovernanceConsole": {
+   "listing": "inventory.coverage.verb",
+   "what": "via-vcgc 動詞"
+  },
+  "VCGC_CommandHub": {
+   "listing": "docstring",
+   "what": "via-* 短令(Hub)"
+  },
+  "VCGC_StartupEngine": {
+   "listing": "docstring",
+   "what": "啟動引擎動詞(boot · audit · backup …)"
+  },
+  "CGC_SystemManager": {
+   "listing": "docstring",
+   "what": "VCGC 管理器動詞(verbs --json 自報)"
+  },
+  "VDF_SystemManager": {
+   "listing": "docstring",
+   "what": "VDF 管理器動詞(verbs --json 自報)"
+  },
+  "VRN_SystemManager": {
+   "listing": "docstring",
+   "what": "VRN 管理器動詞(VRN 自己的;VCGC 只讀)"
+  },
+  "VAP_SystemManager": {
+   "listing": "docstring",
+   "what": "VAP 管理器動詞"
+  },
+  "VIA_ChangeSync": {
+   "listing": "docstring",
+   "what": "連動守門動詞"
+  },
+  "VIA_ReworkGuard": {
+   "listing": "docstring",
+   "what": "重工守門動詞"
+  }
+ }
+}
