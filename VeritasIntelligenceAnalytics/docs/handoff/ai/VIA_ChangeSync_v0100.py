@@ -159,9 +159,10 @@ def read_base(ctx: dict, rel: str) -> str:
     return git(ctx["repo"], "show", "%s:%s%s" % (ctx["mb"], ctx["prefix"], rel))
 
 
-def book(via: Path) -> dict:
-    p = tail(via, BOOK_GLOB)
-    d = load_json(p) if p else None
+def book(via: Path, hook: bool = False, ctx: dict | None = None) -> dict:
+    """連動冊尾版;鉤模式版本與內容都從 index 讀(未暫存的規則改動不能壓掉要提交那一份的檢查)。"""
+    p = tail_for(via, BOOK_GLOB, hook, ctx)
+    d = load_json(None, read_now(via, p.relative_to(via).as_posix(), hook, ctx)) if p else None
     return d if isinstance(d, dict) else {}
 
 
@@ -427,11 +428,11 @@ def graph_findings(via: Path, ctx: dict, bk: dict, touched: set) -> list:
 
 
 def run_check(via: Path = VIA, base: str = "origin/main", hook: bool = False) -> dict:
-    bk = book(via)
-    if not bk:
-        return {"tool": TAG, "lamp": "RED", "findings": [{"lamp": "RED", "need": "book", "target": BOOK_GLOB, "why": "連動冊不在", "fix": "git pull"}],
-                "counts": {"should": 0, "done": 0, "skipped": []}}
     ctx = changes(via, base, hook)
+    bk = book(via, hook, ctx)
+    if not bk:
+        return {"tool": TAG, "lamp": "RED", "findings": [{"lamp": "RED", "need": "book", "target": BOOK_GLOB, "why": "連動冊不在" + ("(index)" if hook else ""), "fix": "git pull"}],
+                "counts": {"should": 0, "done": 0, "skipped": []}, "ctx": ctx, "items": [], "touched": []}
     B = Books(via, bk, ctx, hook)
     kinds = {k["id"]: k for k in bk.get("kinds") or []}
     items = classify(via, ctx, bk, B)
@@ -843,6 +844,16 @@ def selftest() -> int:
         wj(reg / "VIA_ChangeLinkage_SSOT_v0101.json", nk)
         fut = [f for f in run_check(via, "base")["findings"] if f["need"] == "kind"]
         (reg / "VIA_ChangeLinkage_SSOT_v0101.json").unlink()
+        g("add", "-A")
+        (via / "supportive modules" / "registry" / "CGC_MDL997_Y_v0100.py").write_text("x = 1\n", encoding="utf-8")
+        g("add", "VeritasIntelligenceAnalytics/supportive modules/registry/CGC_MDL997_Y_v0100.py")
+        lax = json.loads(real.read_text(encoding="utf-8"))
+        lax["kinds"] = [k for k in lax["kinds"] if k["id"] not in ("K-PY-TAIL", "K-ANY")]
+        wj(reg / "VIA_ChangeLinkage_SSOT_v0100.json", lax)        # 只改工作樹的規則(未暫存)
+        hy = {f["need"] for f in run_check(via, "base", hook=True)["findings"] if f["target"].endswith("CGC_MDL997_Y_v0100.py")}
+        wy = {f["need"] for f in run_check(via, "base")["findings"] if f["target"].endswith("CGC_MDL997_Y_v0100.py")}
+        g("checkout", "--", "VeritasIntelligenceAnalytics/supportive modules/registry/VIA_ChangeLinkage_SSOT_v0100.json")
+        chk("㉑ 鉤模式連動冊也從 index 讀:未暫存的規則改動壓不掉已暫存新檔的檢查", "bridge" in hy and "number" in hy and not wy, f"鉤 {sorted(hy)} · 工作樹 {sorted(wy)}")
         chk("⑳ 冊上本版認不得的改動種類 → 灰一條(不默默略過)", len(fut) == 1 and fut[0]["target"] == "K-FUTURE" and fut[0]["lamp"] == "GRAY", f"{fut}")
         record(via, "base")
         (reg / "CGC_MDL999_Demo_v0101.py").write_text((reg / "CGC_MDL999_Demo_v0101.py").read_text(encoding="utf-8") + "def c():\n    pass\n", encoding="utf-8")
