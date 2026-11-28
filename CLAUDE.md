@@ -161,6 +161,12 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
   紅 = 不推(已鎖被改 · 版號插到尾版底下 · 開著的 PR 同號同檔名 · 新冊版少了 base 的列 · 明文金鑰);黃照它印的「解法 / 指令」修,不修就在收據寫理由。
   13 類根因與解法:`… causes`;一週數字:`… report`。PR 守門 workflow 的 rework-guard job 跑 base 上的尾版(PR 改不掉)。
 - **發號接在開著的 PR 之上**:編號引擎從本機冊尾 +1;開著的 PR 已用的號(MDL · SSOT · ENV · 分類碼)要先避開,發完再跑一次 check(2026-11-24 實錄:#722 / #730)。
+- **改動連動守門(操作員 2026-11-28 · VCGC-REQ291;待登需求,不是律)**:每一輪改動都要讓該跟著改的冊 / 清單一起跟上。
+  - 規則在 `VIA_ChangeLinkage_SSOT` 尾版:哪一種改動要哪幾項跟著改(kinds → needs),每個系統的主要連動對象(管理器 · 工作流冊 · 圖 · 啟動指令家族)。加規則就出冊新版號,不改工具。
+  - 一行查:`python3 "$(ls VeritasIntelligenceAnalytics/docs/handoff/ai/VIA_ChangeSync_v*.py | sort | tail -1)" check`。重工守門 v0107 起在 check / pre-commit / CI 自動跑它,缺項列成 R13 黃。
+  - 能自動的交 `… apply`:registry-sync(乾跑撞號 0、元件冊沒有重複 key 才套用)→ 已提交檔與新冊版的編號 → 寫改動紀錄。要寫內容的(需求 · 交接案 · 盤點站 · 新動詞的說明)只點名,AI 照點名補。
+  - 「最少額度的圖」= `… record`:每輪一列 AST 定義 / 匯入增減,寫進 `docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl`;整張圖只在動到的系統過期時,照它印的 `via-graph build --sys <系統>` 重建(`apply --graph` 自動建)。
+  - 某個功能跟誰連動:`… link <家族名>`(系統 · 管理器尾版 · 工作流步 · 交接案 · 需求 · 盤點站 · 編號 · 鎖 · 圖)。
 
 **2026-11-24 操作員令「環境安裝規範」(待登需求 VCGC-REQ258;不是律。全文 `VeritasIntelligenceAnalytics/docs/VIA_Environment_EightHub_Policy_v0101.md`)**
 
