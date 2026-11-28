@@ -10,6 +10,8 @@
 本版三件:
   ⓪ to_long 的 melt 值欄改用暫名 _val(factset_earnings 本身有一欄叫 value,v0100 的 melt(value_name="value") 會丟 ValueError;
      本版自測用主機那張表的形狀先重現)
+  ⓪b 預設三個來源明定穩定序列鍵(SERIES_KEYS):factset = metric+period · sentiment = index · proxy = symbol;
+     文章網址(source)· 出處標記(flag)· 評級文字(rating)不進序列鍵(#786 Codex P2:每篇文章各成一條序列)
   ① 日期候選加 published(排在最後:前面任何一欄命中就照舊用前面的)
   ② run 逐來源接住「找不到日期欄」這類資料形狀錯:該來源記 NO_DATE(點名、帶欄名),其他來源照轉照寫;有 NO_DATE 時 rc 2(黃),不假綠
 其餘全照 v0100(as-of 向後取值 · 不內插 · 不前視 · STALE 上限 · 原子替換)。
@@ -61,6 +63,16 @@ def __getattr__(name):
     return getattr(PRIOR, name)
 
 
+# 每個預設來源的穩定序列鍵(表頭冊 gl_sentiment_daily · gl_index_valuation_proxy · gl_factset_earnings 的身分欄)。
+# 不在這張表的來源照 v0100:非數值欄全當鍵。#786 Codex P2:factset 的 source 是文章網址、flag 是出處標記,
+# sentiment 的 rating 是分數的文字標籤 —— 當成鍵會讓同一條序列每篇文章 / 每次評級變動就斷成新序列(各自只剩一筆 → IRR → STALE)。
+SERIES_KEYS = {
+    "gl__sentiment_daily": ("index",),
+    "gl__index_valuation_proxy": ("symbol",),
+    "gl__factset_earnings": ("metric", "period"),
+}
+
+
 def to_long(df, dataset: str):
     """同 v0100 的寬→長,只改一處:melt 的值欄用暫名 _val 再改回 value。
     主機實錄:gl__factset_earnings 本身就有一欄叫 value → v0100 的 melt(value_name="value") 丟 ValueError。"""
@@ -72,7 +84,11 @@ def to_long(df, dataset: str):
     d["_date"] = pd.to_datetime(d[dcol], errors="coerce").dt.normalize()
     d = d[d["_date"].notna()]
     num = [c for c in d.columns if c not in (dcol, "_date") and pd.api.types.is_numeric_dtype(d[c])]
-    keys = [c for c in d.columns if c not in (dcol, "_date") and c not in num]
+    spec = SERIES_KEYS.get(dataset)
+    if spec is not None:                                 # 冊上來源:只用穩定的身分欄當序列鍵;出處欄(文章網址 · 標記 · 評級文字)不進鍵
+        keys = [c for c in spec if c in d.columns]
+    else:
+        keys = [c for c in d.columns if c not in (dcol, "_date") and c not in num]
     if not num:
         return pd.DataFrame(columns=["date", "series_id", "dataset", "value"])
     long = d.melt(id_vars=["_date"] + keys, value_vars=num, var_name="_col", value_name="_val")
@@ -180,11 +196,23 @@ def selftest() -> int:
         td = Path(tempfile.mkdtemp(prefix="vdf_eng241_v0101_"))
         try:
             fs = pd.DataFrame({"published": ["2026-11-14", "2026-11-21"], "metric": ["fwd_pe"] * 2, "period": ["SP500"] * 2,
-                               "value": [22.1, 22.4], "source": ["FactSet"] * 2, "flag": [""] * 2})
+                               "value": [22.1, 22.4], "source": ["https://ex.test/a1", "https://ex.test/a2"], "flag": ["PRESS_RELEASE"] * 2})
             lg = PRIOR.to_long(fs, "gl__factset_earnings")
             chk("② factset_earnings 用 published 當日期欄(主機實錄的那張表形狀)", len(lg) == 2
                 and lg["series_id"].str.startswith("gl__factset_earnings|metric=fwd_pe|period=SP500").all(), lg)
             both = pd.DataFrame({"date": ["2026-01-02"], "published": ["2026-01-09"], "x": [1.0]})
+            chk("②a 兩篇不同網址的文章 → 同一條序列(metric+period),不是兩條;series_id 不含網址",
+                lg["series_id"].nunique() == 1 and not lg["series_id"].str.contains("ex.test").any()
+                and lg["series_id"].iloc[0] == "gl__factset_earnings|metric=fwd_pe|period=SP500|value", lg["series_id"].tolist())
+            sen = pd.DataFrame({"date": ["2026-01-05", "2026-01-06"], "index": ["CNN_FEAR_GREED"] * 2,
+                                "score": [24.0, 61.0], "rating": ["extreme fear", "greed"]})
+            chk("②c 情緒評級文字變了仍是同一條序列(rating 不進鍵)",
+                PRIOR.to_long(sen, "gl__sentiment_daily")["series_id"].nunique() == 1)
+            d_fs = PRIOR.expand_daily(pd.concat([PRIOR.to_long(fs.assign(published=["2026-01-09", "2026-01-16"]), "gl__factset_earnings")]),
+                                      "2026-01-09", "2026-01-23")
+            chk("②d 週發布 → 推頻 W、兩篇之間沿用(ASOF_FFILL),不是每篇各一筆就 STALE",
+                set(d_fs["source_freq"]) == {"W"} and "ASOF_FFILL" in set(d_fs["status"]) and d_fs["series_id"].nunique() == 1,
+                d_fs[["date", "status", "source_freq"]].head(8).to_string())
             chk("②b 前版 to_long 對同一張表丟 ValueError(重現主機下一個會撞的錯);本版不會",
                 _raises(_ORIG["to_long"], fs) and not _raises(PRIOR.to_long, fs))
             chk("③ date 與 published 都在 → 照舊用 date(候選順序不變)", str(PRIOR.to_long(both, "t")["date"].iloc[0].date()) == "2026-01-02")
