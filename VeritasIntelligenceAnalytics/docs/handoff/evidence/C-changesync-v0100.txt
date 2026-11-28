@@ -38,7 +38,7 @@
   [OK] ③ 一輪改動的缺項全點到(橋 · 元件 · 編號 · 需求 · PS 章 · 冊 prior · 需求號 · 步號 · 盤點步 · 盤點案 · work_item) (漏 [])
   [OK] ④ 交接案用「家族 + 版號」的標記也算點到這一版(不誤報)
   [OK] ⑤ 豁免路徑(收容夾)不查;三數對得上(應掃 = 已掃 + 略過)
-[VIA_ChangeSync v0100] YELLOW · 對 205128ac942f · 應掃 6 · 已掃 5 · 略過 1 · 連動項 7 種 / 查 16 項 · 缺 11
+[VIA_ChangeSync v0100] YELLOW · 對 568456c8f0ce · 應掃 6 · 已掃 5 · 略過 1 · 連動項 7 種 / 查 16 項 · 缺 11
   YELLOW ps_stamp           Invoke-Demo-v0100.ps1  (沒有模板章,也不在既有債帳) → 新 .ps1 照 Invoke-VIACeleritasScoped 模板寫;別人的既有 .ps1 照裁定甲登帳(L70 不改既有 .ps1)
   YELLOW bridge             supportive modules/registry/CGC_MDL999_Demo_v0101.py  (前 8 行沒有橋章) → 照 CLAUDE.md「指令一律 Python」在第 3 行補橋區塊(凍結原件除外)
   YELLOW component          supportive modules/registry/CGC_MDL999_Demo_v0101.py  (元件冊沒有 source = 這個路徑) → via-vcgc registry-sync(乾跑撞號 0 才 --apply);或 python VIA_ChangeSync_v<尾版>.py apply
@@ -52,7 +52,7 @@
   YELLOW work_item          C-demo-v0101  (交接冊 work_items 沒有 case = 這個案) → 交接冊 work_items 加 {id: <需求>:<案>, case: <案>, state: PENDING}
   INFO   lock               supportive modules/registry/CGC_MDL999_Demo_v0101.py  (鎖定帳還沒有(驗過才鎖)) → 驗收後在 VIA_SuccessLock_Ledger 帳尾加一列(檔 · 版本 · UTC · sha256_lf)
   GRAY   graph              VCGC  (沒有圖快照) → via-graph build --sys VCGC
-  INFO   record             docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl  (這一輪(指紋 256a1199b609fbef)還沒寫進改動紀錄帳) → python VIA_ChangeSync_v<尾版>.py record
+  INFO   record             docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl  (這一輪(指紋 4f67f6490a067ee9)還沒寫進改動紀錄帳) → python VIA_ChangeSync_v<尾版>.py record
   [OK] ⑥ 有缺 → 黃(rc 2),不是綠
   [OK] ⑦ 補齊後缺 0(圖 / 鎖只是資訊) ([])
   [OK] ⑧ record 寫一列 · 同一輪不重寫 · AST 增減對前版(+b · 匯入 +json) ({'vs': 'CGC_MDL999_Demo_v0100.py', '+': ['b'], '-': [], 'n+': 1, 'n-': 0, 'imp+': ['json'], 'imp-': []})
@@ -63,13 +63,14 @@
   [OK] ⑭ 鉤模式冊尾版從 index 挑:未暫存的 v0103 不會蓋掉已暫存 v0102 的新需求 ({'VCGC-REQ003'})
   [OK] ⑯ 鉤模式編號冊讀 index:未暫存的編號列不能讓已暫存的新需求算已編號 (鉤 {'VCGC-REQ003'} · 工作樹 set())
   [OK] ⑰ apply:編號子行程失敗 → 結束碼非 0(不假綠) (rc 1 · [('registry-sync',), ('registry-sync', '--apply')])
-  [OK] ⑱ 整輪連動 K-ANY → record:這一輪沒記 → 點名;記了 → 清(指紋與 record 同一把) ([{'lamp': 'INFO', 'need': 'record', 'kind': 'K-ANY', 'target': 'docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl', 'system': 'VCGC', 'why': '這一輪(指紋 67799a55ffd9e580)還沒寫進改動紀錄帳', 'fix': 'python VIA_ChangeSync_v<尾版>.py record'}] → [])
+  [OK] ⑱ 整輪連動 K-ANY → record:這一輪沒記 → 點名;記了 → 清(指紋與 record 同一把) ([{'lamp': 'INFO', 'need': 'record', 'kind': 'K-ANY', 'target': 'docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl', 'system': 'VCGC', 'why': '這一輪(指紋 330b565cb4c2bb84)還沒寫進改動紀錄帳', 'fix': 'python VIA_ChangeSync_v<尾版>.py record'}] → [])
   [OK] ⑲ apply --graph:建圖失敗 → 結束碼 1(不假綠) (rc 1)
   [OK] ㉑ 鉤模式連動冊也從 index 讀:未暫存的規則改動壓不掉已暫存新檔的檢查 (鉤 ['bridge', 'component', 'handoff_case', 'lock', 'number', 'requirement'] · 工作樹 [])
   [OK] ㉒ 圖快照 = HEAD 但有未提交的新模組 → 照算圖過期(apply --graph 才會重建) (乾淨 [] · 未提交 [{'lamp': 'INFO', 'need': 'graph', 'target': 'VCGC', 'why': '圖快照是 HEAD,但 VCGC 有未提交的改動', 'fix': 'via-graph build --sys VCGC'}])
+  [OK] ㉓ 只刪了一支模組 → 那個系統照算動到、圖過期(apply --graph 會重建) (touched ['OTHER', 'SUP', 'VCGC'] · [{'lamp': 'INFO', 'need': 'graph', 'target': 'VCGC', 'why': '圖快照是 HEAD,但 VCGC 有未提交的改動', 'fix': 'via-graph build --sys VCGC'}])
   [OK] ⑳ 冊上本版認不得的改動種類 → 灰一條(不默默略過) ([{'lamp': 'GRAY', 'need': 'kind', 'kind': 'K-FUTURE', 'target': 'K-FUTURE', 'system': 'VCGC', 'why': '連動冊有這種改動,本版沒有分類判法(未查)', 'fix': 'ChangeSync 出新版號補判法'}])
-  [OK] ⑮ 同路徑同狀態但內容變了 → 照記新的一列(指紋含內容雜湊 · HEAD · base) ({'written': True, 'fingerprint': 'af3fd4181c0df9a0', 'ledger': 'docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl', 'py': 4})
+  [OK] ⑮ 同路徑同狀態但內容變了 → 照記新的一列(指紋含內容雜湊 · HEAD · base) ({'written': True, 'fingerprint': '077fd34b41385ed4', 'ledger': 'docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl', 'py': 4})
   [OK] ⑪ 規則在冊不在碼:冊尾版拿掉 K-PS1 → 新 PS 不再查(換冊不改碼)
-  [計] VIA_ChangeSync v0100 自測 22/22 · PASS
+  [計] VIA_ChangeSync v0100 自測 23/23 · PASS
   [同步] 樹有變 · 註冊冊待同步 {'new': 10, 'changed': 38, 'stale': 0, 'expected': 23804, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 2994 · 觸碰 run --family · 交接閘 RED · 落後 1296 提交 · 快照 1366.3h · 未推 1 · 未登 2440 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[監控] 已在背景起全景監控 pid 3141 · 閒置 1800 秒自停 · 交接閘 RED · 落後 1297 提交 · 快照 1366.4h · 未推 1 · 未登 2440 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
