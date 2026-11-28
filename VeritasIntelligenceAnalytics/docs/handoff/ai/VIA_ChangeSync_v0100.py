@@ -69,14 +69,30 @@ def tail(via: Path, pattern: str) -> Path | None:
     return max(hits, key=_vnum) if hits else None
 
 
-def tail_for(via: Path, pattern: str, hook: bool = False, ctx: dict | None = None) -> Path | None:
-    """冊的尾版:一般看磁碟;鉤模式只從 index 裡的路徑挑(未暫存的新版不能改變要提交那一份的判定)。"""
+def glob_rel(via: Path, pattern: str, hook: bool = False, ctx: dict | None = None) -> list:
+    """符合樣式的 VIA 相對路徑:一般看磁碟;鉤模式只看 index(未暫存的檔不能改變要提交那一份的判定)。"""
     if not (hook and ctx):
-        return tail(via, pattern)
+        return sorted(p.relative_to(via).as_posix() for p in via.glob(pattern) if p.is_file())
     d = ctx["prefix"] + Path(pattern).parent.as_posix()
     names = [p[len(ctx["prefix"]):] for p in git(ctx["repo"], "ls-files", "--cached", "-z", "--", d).split("\0") if p]
-    hits = [p for p in names if fnmatch.fnmatch(p, pattern) and _vnum(p) >= 0]
+    return sorted(p for p in names if fnmatch.fnmatch(p, pattern))
+
+
+def tail_for(via: Path, pattern: str, hook: bool = False, ctx: dict | None = None) -> Path | None:
+    """冊的尾版:一般看磁碟;鉤模式只從 index 裡的路徑挑。"""
+    if not (hook and ctx):
+        return tail(via, pattern)
+    hits = [p for p in glob_rel(via, pattern, hook, ctx) if _vnum(p) >= 0]
     return via / max(hits, key=_vnum) if hits else None
+
+
+def older_versions(via: Path, rel: str, ext: str, hook: bool = False, ctx: dict | None = None) -> list:
+    """同家族比 rel 舊的版本(VIA 相對路徑,舊 → 新);鉤模式只看 index。"""
+    m = TAIL_RE.match(Path(rel).stem)
+    if not m:
+        return []
+    pat = (Path(rel).parent / (m.group("fam") + "_v*" + ext)).as_posix()
+    return sorted((p for p in glob_rel(via, pat, hook, ctx) if 0 <= _vnum(p) < _vnum(rel)), key=_vnum)
 
 
 def load_json(p: Path | None, text: str | None = None):
@@ -188,20 +204,13 @@ class Books:
         fz = cont.get("frozen_sources") or {}
         self.frozen = set(fz) if isinstance(fz, (dict, list)) else set()
         self.numbers = ""
-        for p in sorted(via.glob(b.get("numbers") or "-")):
-            try:
-                self.numbers += p.read_text(encoding="utf-8", errors="ignore")
-            except OSError:
-                pass
-        lp = via / (b.get("locks") or "-")
+        for rel in glob_rel(via, b.get("numbers") or "-", hook, ctx):          # 鉤模式讀 index 裡的編號冊
+            self.numbers += read_now(via, rel, hook, ctx)
         self.locks = set()
-        try:
-            for ln in lp.read_text(encoding="utf-8").splitlines():
-                r = load_json(None, ln)
-                if isinstance(r, dict):
-                    self.locks.add(r.get("path"))
-        except OSError:
-            pass
+        for ln in read_now(via, b.get("locks") or "-", hook, ctx).splitlines():  # 鎖定帳同上
+            r = load_json(None, ln)
+            if isinstance(r, dict):
+                self.locks.add(r.get("path"))
 
 
 def defs_of(src: str) -> tuple:
@@ -266,17 +275,12 @@ def verbs_of(src: str) -> set:
     return {v for v in out if VERB_RE.match(v) and v not in COMMON_VERBS}
 
 
-def new_verbs(via: Path, rel: str, src: str) -> set:
-    m = TAIL_RE.match(Path(rel).stem)
-    if not m:
+def new_verbs(via: Path, rel: str, src: str, hook: bool = False, ctx: dict | None = None) -> set:
+    if not TAIL_RE.match(Path(rel).stem):
         return set()
     old = set()
-    for p in (via / rel).parent.glob(m.group("fam") + "_v*.py"):
-        if 0 <= _vnum(p) < _vnum(rel):
-            try:
-                old |= verbs_of(p.read_text(encoding="utf-8", errors="ignore"))
-            except OSError:
-                pass
+    for p in older_versions(via, rel, ".py", hook, ctx):
+        old |= verbs_of(read_now(via, p, hook, ctx))
     return verbs_of(src) - old
 
 
@@ -292,7 +296,7 @@ def classify(via: Path, ctx: dict, bk: dict, B: Books) -> list:
             m = TAIL_RE.match(Path(rel).stem)
             items.append(("K-PY-TAIL" if m else "K-PY-NEW", rel, sysn))
             if m and m.group("fam") in (bk.get("command_families") or {}):
-                for v in sorted(new_verbs(via, rel, read_now(via, rel, B.hook, ctx))):
+                for v in sorted(new_verbs(via, rel, read_now(via, rel, B.hook, ctx), B.hook, ctx)):
                     items.append(("K-VERB", "%s:%s" % (rel, v), sysn))
         elif st == "A" and name.lower().endswith(".ps1"):
             items.append(("K-PS1", rel, sysn))
@@ -377,9 +381,8 @@ def need_ok(need: str, kind: str, target: str, sysn: str, via: Path, ctx: dict, 
         d = load_json(None, read_now(via, target, B.hook, ctx)) or {}
         if _vnum(target) == 100:
             return "GREEN", "第一版"
-        stem = re.sub(r"_v\d{4}$", "", Path(target).stem)
-        prev = sorted((p for p in (via / target).parent.glob(stem + "_v*.json") if 0 <= _vnum(p) < _vnum(target)), key=_vnum)
-        want = prev[-1].name if prev else None
+        prev = older_versions(via, target, ".json", B.hook, ctx)
+        want = Path(prev[-1]).name if prev else None
         return ("GREEN", "") if want and d.get("prior") == want else (miss, "prior = %s,應為 %s" % (d.get("prior"), want))
     if need in ("number_req", "number_stp"):
         return ("GREEN", "") if ('"name":"%s ' % target) in B.numbers or ('"name": "%s ' % target) in B.numbers else (miss, "編號冊沒有這個代碼")
@@ -456,10 +459,9 @@ def ast_delta(via: Path, ctx: dict, rel: str, st: str, hook: bool) -> dict | Non
     if now_defs is None:
         return {"ast": "SYNTAX"}
     if st == "A":
-        m = TAIL_RE.match(Path(rel).stem)
-        prev = sorted((p for p in (via / rel).parent.glob(m.group("fam") + "_v*.py") if 0 <= _vnum(p) < _vnum(rel)), key=_vnum) if m else []
-        old_src = prev[-1].read_text(encoding="utf-8", errors="ignore") if prev else ""
-        against = prev[-1].name if prev else None
+        prev = older_versions(via, rel, ".py", hook, ctx)
+        old_src = read_now(via, prev[-1], hook, ctx) if prev else ""
+        against = Path(prev[-1]).name if prev else None
     else:
         old_src, against = read_base(ctx, rel), "base"
     old_defs, old_imp = defs_of(old_src) if old_src else (set(), set())
@@ -555,6 +557,12 @@ def dup_keys(via: Path, bk: dict) -> int:
     return dup
 
 
+def _worse(a: int, b: int) -> int:
+    """結束碼取較嚴重的一個:1(紅)> 2(黃)> 0(綠)。"""
+    rank = {0: 0, 2: 1, 1: 2}
+    return a if rank.get(a, 2) >= rank.get(b, 2) else b
+
+
 def apply(via: Path = VIA, base: str = "origin/main", graph: bool = False) -> int:
     r = run_check(via, base)
     bk = book(via)
@@ -570,7 +578,7 @@ def apply(via: Path = VIA, base: str = "origin/main", graph: bool = False) -> in
             return 1
         rc, out = _run_console(via, "registry-sync", "--apply")
         print(f"[{TAG}] registry-sync --apply rc {rc} · " + next((ln.strip() for ln in out.splitlines() if "元件自動編號冊" in ln), "")[:160])
-        worst = max(worst, 0 if rc in (0, 2) else 1)
+        worst = _worse(worst, 0 if rc in (0, 2) else 1)
     if need & {"number", "number_req", "number_stp"}:
         ctx = r["ctx"]
         files = [f["target"] for f in r["findings"] if f["need"] == "number"]
@@ -589,6 +597,9 @@ def apply(via: Path = VIA, base: str = "origin/main", graph: bool = False) -> in
         if committed:
             rc, out = _run_console(via, "run", "CGC_MDL237_NumberingSystem", "--apply", "--scope", *committed)
             print(f"[{TAG}] 編號 {len(committed)} 支 rc {rc} · " + next((ln.strip() for ln in out.splitlines() if "編號只增稽核" in ln), "")[:160])
+            if rc not in (0, 2):                                            # 2 = 稽核黃(冊內不一致)照舊算完成;其餘 = 編號沒做完
+                print(f"[{TAG}] [RED] 編號子行程 rc {rc}:編號沒完成")
+                worst = 1
         if len(committed) < len(files):
             print(f"[{TAG}] [YELLOW] {len(files) - len(committed)} 支還沒提交 → 先提交再編號(CGC_MDL237 規則)")
     for f in r["findings"]:
@@ -599,9 +610,14 @@ def apply(via: Path = VIA, base: str = "origin/main", graph: bool = False) -> in
                 print(f"[{TAG}] 建圖 {f['target']} rc {rc}")
             else:
                 print(f"[{TAG}] [圖] {f['target']}:{f['fix']}(apply --graph 才自動建)")
-    left = [f for f in run_check(via, base)["findings"] if f["lamp"] in ("YELLOW", "RED") and f["need"] not in ("component", "number")]
+    left = [f for f in run_check(via, base)["findings"] if f["lamp"] in ("YELLOW", "RED")]
+    auto = {"component", "number", "number_req", "number_stp"}
     for f in left:
-        print(f"[{TAG}] 要寫內容(不代寫):{f['need']} · {f['target']} → {f['fix']}")
+        if f["need"] in auto:
+            print(f"[{TAG}] [YELLOW] 自動項沒補上:{f['need']} · {f['target']} → {f['fix']}")
+            worst = _worse(worst, 2)
+        else:
+            print(f"[{TAG}] 要寫內容(不代寫):{f['need']} · {f['target']} → {f['fix']}")
     print(f"[{TAG}] record " + json.dumps(record(via, base), ensure_ascii=False))
     return worst
 
@@ -735,6 +751,31 @@ def selftest() -> int:
         hk = {f["target"] for f in run_check(via, "base", hook=True)["findings"] if f["need"] == "number_req"}
         chk("⑭ 鉤模式冊尾版從 index 挑:未暫存的 v0103 不會蓋掉已暫存 v0102 的新需求", "VCGC-REQ003" in hk and "VCGC-REQ004" not in hk, f"{hk}")
         (reg / "VIA_Requirements_SSOT_v0103.json").unlink()
+        nbk = reg / "VIA_NumberBooks" / "VIA_NumberBook_MDL_v0100.jsonl"
+        keep_nb = nbk.read_text(encoding="utf-8")
+        nbk.write_text(keep_nb + json.dumps({"code": "VIA-VCGC-REQ003", "name": "VCGC-REQ003 z"}, separators=(",", ":")) + "\n", encoding="utf-8")
+        hk2 = {f["target"] for f in run_check(via, "base", hook=True)["findings"] if f["need"] == "number_req"}
+        nk2 = {f["target"] for f in run_check(via, "base")["findings"] if f["need"] == "number_req"}
+        chk("⑯ 鉤模式編號冊讀 index:未暫存的編號列不能讓已暫存的新需求算已編號", "VCGC-REQ003" in hk2 and "VCGC-REQ003" not in nk2, f"鉤 {hk2} · 工作樹 {nk2}")
+        nbk.write_text(keep_nb, encoding="utf-8")
+        z = "supportive modules/registry/CGC_MDL998_Z_v0100.py"
+        (via / z).write_text("#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n# [VIA:ACCEL-BRIDGE:v0111]\nx = 1\n", encoding="utf-8")
+        comp = json.loads((reg / "VIA_Component_Inventory_SSOT_v0100.json").read_text(encoding="utf-8"))
+        comp["records"].append({"key": "module|CGC_MDL998_Z", "source": z, "code": "VIA-MDL-0002"})
+        wj(reg / "VIA_Component_Inventory_SSOT_v0100.json", comp)
+        g("add", "-A")
+        g("commit", "-q", "-m", "z")
+        calls = []
+        keep_rc = globals()["_run_console"]
+        globals()["_run_console"] = lambda v, *a, **k: (calls.append(a) or ((0, "[發號] 撞號 0 筆") if a[:1] == ("registry-sync",) else (1, "boom")))
+        try:
+            with open(os.devnull, "w", encoding="utf-8") as dn:
+                import contextlib
+                with contextlib.redirect_stdout(dn):
+                    arc = apply(via, "base")
+        finally:
+            globals()["_run_console"] = keep_rc
+        chk("⑰ apply:編號子行程失敗 → 結束碼非 0(不假綠)", arc == 1 and any("CGC_MDL237_NumberingSystem" in a for a in calls), f"rc {arc} · {calls[:2]}")
         record(via, "base")
         (reg / "CGC_MDL999_Demo_v0101.py").write_text((reg / "CGC_MDL999_Demo_v0101.py").read_text(encoding="utf-8") + "def c():\n    pass\n", encoding="utf-8")
         rec3 = record(via, "base")
