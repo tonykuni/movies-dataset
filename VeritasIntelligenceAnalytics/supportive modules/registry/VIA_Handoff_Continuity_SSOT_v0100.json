@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-11-28T14:10:00Z",
+ "updated_at": "2026-11-28T17:31:31Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -9790,6 +9790,40 @@
    "timeout_seconds": 900,
    "updated_at": "2026-11-28T13:20:00Z",
    "registered_at": "2026-11-28T13:20:00Z"
+  },
+  "C-celeritas-gate-v0108": {
+   "argv": [
+    "CGC_MDL183_CeleritasPolicyGate",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL183_CeleritasPolicyGate v0108 本版 7/7 · 前版 PASS · 合計 PASS",
+   "scope": "CGC_MDL183 v0108(VCGC-REQ290):帳 VIA_CeleritasPolicy_AckDebt_v0101 只增新鍵 files_added(14 支既有 PS)· history_py(1 支凍結前版,下一版帶橋);檢數照帳;帳外照紅",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0108.py",
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0107.py",
+    "supportive modules/registry/VIA_CeleritasPolicy_AckDebt_v0101.json"
+   ],
+   "version": "v0108",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-11-28T17:31:31Z",
+   "registered_at": "2026-11-28T17:31:31Z"
+  },
+  "C-vcgc-startup-engine-v0201": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/VCGC_StartupEngine_v0201.py",
+    "selftest"
+   ],
+   "success_marker": "[計] VCGC_StartupEngine v0201 本版 8/8 · 前版 VCGC_StartupEngine_v0200 81/81",
+   "scope": "VCGC_StartupEngine v0200 / v0201(VCGC-REQ288 · GOVERNANCE-ADDENDUM §4 / §6):boot 先降壓 → 三道獨立子行程 · 健康收據 · 遠端只檢查;v0201 Windows 遠端檢查指令整串交出(PR #784 Codex P2)",
+   "dependencies": [
+    "supportive modules/registry/VCGC_StartupEngine_v*.py"
+   ],
+   "version": "v0201",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-28T17:31:31Z",
+   "registered_at": "2026-11-28T17:31:31Z"
   }
  },
  "work_items": [
@@ -19132,6 +19166,28 @@
    "updated_at": "2026-11-28T13:30:00Z",
    "registered_at": "2026-11-28T13:20:00Z",
    "receipt": "docs/handoff/evidence/C-console-v0204.json"
+  },
+  {
+   "id": "VCGC-REQ290:C-celeritas-gate-v0108",
+   "requirement": "VCGC-REQ290",
+   "case": "C-celeritas-gate-v0108",
+   "state": "OPEN",
+   "owner": "AI",
+   "reason": "加速器政策閘 v0108:#777 / #782 帶進的 14 支既有 PS 與 1 支凍結測試前版照裁定甲列帳(只增新鍵),檢數照帳",
+   "next": "handoff test C-celeritas-gate-v0108",
+   "updated_at": "2026-11-28T17:31:31Z",
+   "registered_at": "2026-11-28T17:31:31Z"
+  },
+  {
+   "id": "VCGC-REQ288:C-vcgc-startup-engine-v0201",
+   "requirement": "VCGC-REQ288",
+   "case": "C-vcgc-startup-engine-v0201",
+   "state": "OPEN",
+   "owner": "AI",
+   "reason": "StartupEngine v0200 / v0201 已合併(#784 / #785)但沒登交接案;補案,三道與遠端檢查的容器自測",
+   "next": "handoff test C-vcgc-startup-engine-v0201;主機 boot 端對端(WKF057 STP005,未在主機實跑)",
+   "updated_at": "2026-11-28T17:31:31Z",
+   "registered_at": "2026-11-28T17:31:31Z"
   }
  ],
  "retired_files": {
