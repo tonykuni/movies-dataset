@@ -148,7 +148,51 @@ def _backup(src: Path, bdir: Path, stamp: str) -> Path:
     return dst
 
 
+def _lit(p: Path) -> str:
+    return "'" + str(p).replace("'", "''") + "'"
+
+
+def sync_unit(home: Path, apply: bool, bdir: Path, stamp: str) -> dict:
+    """單元檔 tw__etf_book.parquet 自己規劃、自己對帳(不靠庫這一輪有沒有改):每次跑都重讀它、算可轉 / 撞鍵 / 認不出;
+    --apply 才備份 + 暫存檔 + os.replace。庫先轉好、單元檔那次失敗 → 下一次 fix --apply 照樣補(#786 Codex P2)。"""
+    import duckdb
+    unit = home / UNIT
+    if not unit.is_file():
+        return {"file": None}
+    con = duckdb.connect()
+    try:
+        rows = con.execute(f"SELECT fund_code, CAST(as_of AS VARCHAR) FROM read_parquet({_lit(unit)})").fetchall()
+    finally:
+        con.close()
+    p = plan_rows(rows)
+    info = {"file": str(unit), "total": p["total"], "convertible": len(p["convert"]), "collide": len(p["collide"]),
+            "unknown": len(p["unknown"]), "state": "DRY"}
+    print(f"  [單元檔] {unit.name} · 總 {p['total']} · 可轉 {len(p['convert'])} · 撞鍵 {len(p['collide'])} · 認不出 {len(p['unknown'])}")
+    if not apply or not p["convert"]:
+        info["state"] = "DRY" if not apply else "NOTHING"
+        return info
+    ubk = _backup(unit, bdir, stamp)
+    tmp = unit.with_name(unit.name + ".sdd_tmp")
+    con = duckdb.connect()
+    try:
+        con.execute(f"CREATE TABLE u AS SELECT * FROM read_parquet({_lit(unit)})")
+        con.executemany("UPDATE u SET as_of = ? WHERE fund_code = ? AND CAST(as_of AS VARCHAR) = ?",
+                        [(n, f, a) for f, a, n in p["convert"]])
+        con.execute(f"COPY u TO {_lit(tmp)} (FORMAT PARQUET, COMPRESSION ZSTD)")
+        n1 = con.execute(f"SELECT COUNT(*) FROM read_parquet({_lit(tmp)})").fetchone()[0]
+    finally:
+        con.close()
+    if n1 != p["total"]:
+        tmp.unlink(missing_ok=True)
+        raise OSError(f"單元檔列數不符 {n1} vs {p['total']}(原檔沒動)")
+    os.replace(tmp, unit)
+    info.update(state="APPLIED", backup=str(ubk), updated=len(p["convert"]))
+    print(f"  [單元檔] 已轉 {len(p['convert'])} 筆(備份 {ubk.name})")
+    return info
+
+
 def run(verb: str, home_arg=None, apply: bool = False, backup_dir=None) -> int:
+    """庫與單元檔各自規劃、各自轉;任一邊還有沒轉成 ISO 的列(撞鍵或認不出)= rc 2,不假綠(#786 Codex P2)。"""
     import duckdb
     home, why = resolve_home(home_arg)
     if home is None:
@@ -158,90 +202,68 @@ def run(verb: str, home_arg=None, apply: bool = False, backup_dir=None) -> int:
     if not db.is_file():
         print(f"[{TAG}] 拒跑 · {db} 不在")
         return 2
-    con = duckdb.connect(str(db), read_only=not apply)
+    apply = bool(apply and verb == "fix")
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    bdir = Path(backup_dir) if backup_dir else home / "_backup" / "asof_repair"
+    con = duckdb.connect(str(db), read_only=True)
     try:
         if TABLE not in {r[0] for r in con.execute("SELECT table_name FROM information_schema.tables").fetchall()}:
             print(f"[{TAG}] 拒跑 · {DB_NAME} 沒有 {TABLE} 表")
             return 2
         rows = con.execute(f'SELECT fund_code, CAST(as_of AS VARCHAR) FROM "{TABLE}"').fetchall()
-        p = plan_rows(rows)
-        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-        res = {"tool": TAG, "verb": verb, "apply": bool(apply), "home": str(home), "db": str(db), "at": stamp,
-               "total": p["total"], "iso_already": p["iso"], "convertible": len(p["convert"]), "collide": [list(x) for x in p["collide"]],
-               "unknown": [list(x) for x in p["unknown"][:200]], "unknown_n": len(p["unknown"])}
-        print(f"[{TAG}] {verb} · {db.name}.{TABLE} · 總 {p['total']} · 已是 ISO {p['iso']} · 可轉 {len(p['convert'])} · "
-              f"撞鍵 {len(p['collide'])}(不動) · 認不出 {len(p['unknown'])}(不動)")
-        for f, a, n in p["collide"][:10]:
-            print(f"  [撞鍵] {f} · {a} → {n} 已有同鍵 ISO 列,留原樣")
-        for f, a in p["unknown"][:10]:
-            print(f"  [認不出] {f} · {a!r}")
-        if verb == "scan" or not apply:
-            if verb == "fix":
-                print(f"  [乾跑] 沒寫任何東西。要寫:fix --apply(會先把整個 {DB_NAME} 備份)")
-            res["state"] = "DRY"
-            print(f"[收據] {_report(res)}")
-            return 0 if not p["convert"] and not p["unknown"] else 2
-        if not p["convert"]:
-            res["state"] = "NOTHING"
-            print(f"[收據] {_report(res)}")
-            return 0 if not p["unknown"] else 2
+    finally:
         con.close()
-        bdir = Path(backup_dir) if backup_dir else home / "_backup" / "asof_repair"
+    p = plan_rows(rows)
+    res = {"tool": TAG, "verb": verb, "apply": apply, "home": str(home), "db": str(db), "at": stamp,
+           "total": p["total"], "iso_already": p["iso"], "convertible": len(p["convert"]), "collide": [list(x) for x in p["collide"]],
+           "unknown": [list(x) for x in p["unknown"][:200]], "unknown_n": len(p["unknown"])}
+    print(f"[{TAG}] {verb} · {db.name}.{TABLE} · 總 {p['total']} · 已是 ISO {p['iso']} · 可轉 {len(p['convert'])} · "
+          f"撞鍵 {len(p['collide'])}(不動) · 認不出 {len(p['unknown'])}(不動)")
+    for f, a, n in p["collide"][:10]:
+        print(f"  [撞鍵] {f} · {a} → {n} 已有同鍵 ISO 列,留原樣")
+    for f, a in p["unknown"][:10]:
+        print(f"  [認不出] {f} · {a!r}")
+    if not apply:
+        res["state"] = "DRY"
+        if verb == "fix":
+            print(f"  [乾跑] 沒寫任何東西。要寫:fix --apply(會先把整個 {DB_NAME} 備份)")
+    elif not p["convert"]:
+        res["state"] = "NOTHING"
+    else:
         bk = _backup(db, bdir, stamp)
         res["db_backup"] = str(bk)
         print(f"  [備份] {bk}")
         con = duckdb.connect(str(db))
-        con.execute("BEGIN TRANSACTION")
         try:
-            con.executemany(f'UPDATE "{TABLE}" SET as_of = ? WHERE fund_code = ? AND CAST(as_of AS VARCHAR) = ?',
-                            [(n, f, a) for f, a, n in p["convert"]])
-            after = con.execute(f'SELECT fund_code, CAST(as_of AS VARCHAR) FROM "{TABLE}"').fetchall()
-            p2 = plan_rows(after)
-            ok = len(after) == p["total"] and not p2["convert"] and len(p2["collide"]) == len(p["collide"])
-            if not ok:
-                con.execute("ROLLBACK")
-                res["state"] = "ROLLED_BACK"
-                print(f"[{TAG}] RED · 交易後核對不符(列 {len(after)} vs {p['total']} · 剩可轉 {len(p2['convert'])})→ 已 ROLLBACK,庫沒動")
-                print(f"[收據] {_report(res)}")
-                return 1
-            con.execute("COMMIT")
-        except Exception:
-            con.execute("ROLLBACK")
-            raise
-        res["updated"] = len(p["convert"])
-        unit = home / UNIT
-        if unit.is_file():
-            ubk = _backup(unit, bdir, stamp)
-            tmp = unit.with_name(unit.name + ".sdd_tmp")
-            lit_in = "'" + str(unit).replace("'", "''") + "'"
-            lit_tmp = "'" + str(tmp).replace("'", "''") + "'"
-            mapping = {(f, a): n for f, a, n in p["convert"]}
-            ucon = duckdb.connect()
+            con.execute("BEGIN TRANSACTION")
             try:
-                ucon.execute(f"CREATE TABLE u AS SELECT * FROM read_parquet({lit_in})")
-                n0 = ucon.execute("SELECT COUNT(*) FROM u").fetchone()[0]
-                ucon.executemany("UPDATE u SET as_of = ? WHERE fund_code = ? AND CAST(as_of AS VARCHAR) = ?",
-                                 [(n, f, a) for (f, a), n in mapping.items()])
-                ucon.execute(f"COPY u TO {lit_tmp} (FORMAT PARQUET, COMPRESSION ZSTD)")
-                n1 = ucon.execute(f"SELECT COUNT(*) FROM read_parquet({lit_tmp})").fetchone()[0]
-            finally:
-                ucon.close()
-            if n1 != n0:
-                tmp.unlink(missing_ok=True)
-                raise OSError(f"單元檔列數不符 {n1} vs {n0}")
-            os.replace(tmp, unit)
-            res["unit"] = {"file": str(unit), "backup": str(ubk), "rows": n0}
-            print(f"  [單元檔] {unit.name} 已同步(備份 {ubk.name})")
-        res["state"] = "APPLIED"
-        print(f"[{TAG}] GREEN · 已轉 {len(p['convert'])} 筆 · 撞鍵留原樣 {len(p['collide'])} · 認不出 {len(p['unknown'])}"
-              f" · 還原:把 {bk.name} 複製回 {db.name}")
-        print(f"[收據] {_report(res)}")
-        return 0 if not p["collide"] and not p["unknown"] else 2
-    finally:
-        try:
+                con.executemany(f'UPDATE "{TABLE}" SET as_of = ? WHERE fund_code = ? AND CAST(as_of AS VARCHAR) = ?',
+                                [(n, f, a) for f, a, n in p["convert"]])
+                after = con.execute(f'SELECT fund_code, CAST(as_of AS VARCHAR) FROM "{TABLE}"').fetchall()
+                p2 = plan_rows(after)
+                if len(after) != p["total"] or p2["convert"] or len(p2["collide"]) != len(p["collide"]):
+                    con.execute("ROLLBACK")
+                    res["state"] = "ROLLED_BACK"
+                    print(f"[{TAG}] RED · 交易後核對不符(列 {len(after)} vs {p['total']} · 剩可轉 {len(p2['convert'])})→ 已 ROLLBACK,庫沒動")
+                    print(f"[收據] {_report(res)}")
+                    return 1
+                con.execute("COMMIT")
+            except Exception:
+                con.execute("ROLLBACK")
+                raise
+        finally:
             con.close()
-        except Exception:  # noqa: BLE001
-            pass
+        res.update(state="APPLIED", updated=len(p["convert"]))
+        print(f"  [庫] 已轉 {len(p['convert'])} 筆 · 還原:把 {bk.name} 複製回 {db.name}")
+    unit = sync_unit(home, apply, bdir, stamp)
+    res["unit"] = unit
+    left = bool(p["collide"] or p["unknown"] or (not apply and p["convert"])
+                or (unit.get("file") and (unit["collide"] or unit["unknown"] or (not apply and unit["convertible"]))))
+    lamp = "YELLOW" if left else "GREEN"
+    print(f"[{TAG}] {lamp} · 庫 {res['state']} · 單元檔 {unit.get('state', '無')}"
+          + (" · 還有沒轉成 ISO 的列(撞鍵 / 認不出 / 未 --apply)" if left else ""))
+    print(f"[收據] {_report(res)}")
+    return 2 if left else 0
 
 
 def selftest() -> int:
@@ -299,6 +321,25 @@ def selftest() -> int:
             and sorted(duckdb.connect().execute(f"SELECT as_of FROM read_parquet('{home / UNIT}') WHERE fund_code='00981A'").fetchall()) == [("2026-09-01",)])
         rc_again = run("fix", str(home), apply=True, backup_dir=str(td / "bk"))
         chk("⑧ 冪等:再跑一次沒有可轉的 → 不再備份、不寫", rc_again == 2 and len(list((td / "bk").glob("vdf_tw_market.pre_asof_*.duckdb"))) == 1)
+        h2 = td / "home2"
+        h2.mkdir()
+        c3 = duckdb.connect(str(h2 / DB_NAME))
+        c3.execute("CREATE TABLE etf_book(fund_code VARCHAR, as_of VARCHAR)")
+        c3.executemany("INSERT INTO etf_book VALUES (?,?)", [("0050", "1150913"), ("0050", "2026-09-13")])
+        c3.close()
+        chk("⑧b 只剩撞鍵(沒有認不出)→ scan 與 fix --apply 都回 rc 2,不假綠(#786 Codex P2)",
+            run("scan", str(h2)) == 2 and run("fix", str(h2), apply=True, backup_dir=str(td / "bk2")) == 2)
+        h3 = td / "home3"
+        h3.mkdir()
+        c4 = duckdb.connect(str(h3 / DB_NAME))
+        c4.execute("CREATE TABLE etf_book(fund_code VARCHAR, as_of VARCHAR)")
+        c4.executemany("INSERT INTO etf_book VALUES (?,?)", [("0050", "2026-09-13")])     # 庫已轉好
+        c4.execute(f"COPY (SELECT '0050' AS fund_code, '1150913' AS as_of) TO {_lit(h3 / UNIT)} (FORMAT PARQUET)")  # 單元檔上次沒同步到
+        c4.close()
+        rc_u = run("fix", str(h3), apply=True, backup_dir=str(td / "bk3"))
+        u_after = duckdb.connect().execute(f"SELECT as_of FROM read_parquet({_lit(h3 / UNIT)})").fetchall()
+        chk("⑧c 庫已轉好、單元檔上次失敗沒同步 → 再跑 fix --apply 照樣補好單元檔(#786 Codex P2)",
+            rc_u == 0 and u_after == [("2026-09-13",)], (rc_u, u_after))
         chk("⑨ 找不到資料家 → 拒跑 rc 2(不猜路徑)", run("scan", str(td / "nope")) == 2)
     finally:
         if old_out is None:
