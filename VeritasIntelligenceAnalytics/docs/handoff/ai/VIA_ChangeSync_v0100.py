@@ -539,7 +539,7 @@ def recorded(via: Path, bk: dict, fp: str, hook: bool = False, ctx: dict | None 
 def record(via: Path = VIA, base: str = "origin/main", hook: bool = False, r: dict | None = None) -> dict:
     r = r or run_check(via, base, hook)
     ctx = r.pop("ctx")
-    bk = book(via)
+    bk = book(via, hook, ctx)                                       # 跟 check 同一本規則(鉤模式從 index 讀)
     led_rel = ledger_rel(bk)
     led = via / led_rel
     files = round_files(ctx, r["counts"]["skipped"], bk)
@@ -895,6 +895,17 @@ def selftest() -> int:
         delg = [f for f in rd["findings"] if f["need"] == "graph"]
         g("checkout", "--", "VeritasIntelligenceAnalytics/supportive modules/registry/CGC_MDL998_Z_v0100.py")
         chk("㉓ 只刪了一支模組 → 那個系統照算動到、圖過期(apply --graph 會重建)", "VCGC" in rd["touched"] and len(delg) == 1 and delg[0]["target"] == "VCGC", f"touched {rd['touched']} · {delg}")
+        g("add", "-A")
+        (via / "docs" / "note_y.md").write_text("# y\n", encoding="utf-8")
+        g("add", "VeritasIntelligenceAnalytics/docs/note_y.md")
+        alt = json.loads(real.read_text(encoding="utf-8"))
+        alt["books"]["change_record"] = "docs/handoff/daily/unstaged_ledger.jsonl"
+        wj(reg / "VIA_ChangeLinkage_SSOT_v0100.json", alt)           # 只改工作樹的規則:換紀錄帳
+        rh = record(via, "base", hook=True)
+        g("checkout", "--", "VeritasIntelligenceAnalytics/supportive modules/registry/VIA_ChangeLinkage_SSOT_v0100.json")
+        wrong = (via / "docs" / "handoff" / "daily" / "unstaged_ledger.jsonl").exists()
+        chk("㉔ record --hook 用 index 的規則:紀錄寫進已暫存規則指定的帳,不被未暫存的改動帶走",
+            rh.get("written") and rh.get("ledger") == "docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl" and not wrong, f"{rh} · 誤寫 {wrong}")
         chk("⑳ 冊上本版認不得的改動種類 → 灰一條(不默默略過)", len(fut) == 1 and fut[0]["target"] == "K-FUTURE" and fut[0]["lamp"] == "GRAY", f"{fut}")
         record(via, "base")
         (reg / "CGC_MDL999_Demo_v0101.py").write_text((reg / "CGC_MDL999_Demo_v0101.py").read_text(encoding="utf-8") + "def c():\n    pass\n", encoding="utf-8")
