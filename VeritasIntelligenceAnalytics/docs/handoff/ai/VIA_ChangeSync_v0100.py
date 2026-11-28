@@ -69,6 +69,16 @@ def tail(via: Path, pattern: str) -> Path | None:
     return max(hits, key=_vnum) if hits else None
 
 
+def tail_for(via: Path, pattern: str, hook: bool = False, ctx: dict | None = None) -> Path | None:
+    """冊的尾版:一般看磁碟;鉤模式只從 index 裡的路徑挑(未暫存的新版不能改變要提交那一份的判定)。"""
+    if not (hook and ctx):
+        return tail(via, pattern)
+    d = ctx["prefix"] + Path(pattern).parent.as_posix()
+    names = [p[len(ctx["prefix"]):] for p in git(ctx["repo"], "ls-files", "--cached", "-z", "--", d).split("\0") if p]
+    hits = [p for p in names if fnmatch.fnmatch(p, pattern) and _vnum(p) >= 0]
+    return via / max(hits, key=_vnum) if hits else None
+
+
 def load_json(p: Path | None, text: str | None = None):
     try:
         return json.loads(text if text is not None else p.read_text(encoding="utf-8"))
@@ -102,14 +112,15 @@ def changes(via: Path, base: str = "origin/main", hook: bool = False) -> dict:
     pre = prefix_of(repo, via)
     mb = git(repo, "merge-base", base, "HEAD").strip() or base
     out = {}
-    cmd = ["diff", "--name-status", "--no-renames"] + (["--cached"] if hook else []) + [mb]
-    for ln in git(repo, *cmd).splitlines():
-        parts = ln.split("\t")
-        if len(parts) >= 2:
-            out[parts[-1]] = parts[0][:1]
+    cmd = ["diff", "--name-status", "--no-renames", "-z"] + (["--cached"] if hook else []) + [mb]
+    tok = git(repo, *cmd).split("\0")                    # -z:路徑不加 C 式引號(中文檔名照原樣)· 狀態\0路徑\0
+    for st, p in zip(tok[0::2], tok[1::2]):
+        if st and p:
+            out[p] = st[:1]
     if not hook:
-        for ln in git(repo, "ls-files", "--others", "--exclude-standard").splitlines():
-            out.setdefault(ln, "A")
+        for p in git(repo, "ls-files", "--others", "--exclude-standard", "-z").split("\0"):
+            if p:
+                out.setdefault(p, "A")
     res = {}
     for p, st in out.items():
         if pre and not p.startswith(pre):
@@ -159,7 +170,7 @@ class Books:
             pat = b.get(key)
             if not pat:
                 return None, None
-            p = tail(via, pat) if glob_tail and "*" in pat else via / pat
+            p = tail_for(via, pat, hook, ctx) if glob_tail and "*" in pat else via / pat
             if p is None:
                 return None, None
             rel = p.relative_to(via).as_posix()
@@ -289,7 +300,7 @@ def classify(via: Path, ctx: dict, bk: dict, B: Books) -> list:
             items.append(("K-BOOK", rel, sysn))
     # 冊內新代碼:尾版現在 vs base 的尾版
     def codes_new(pattern, pick):
-        now_p = tail(via, pattern)
+        now_p = tail_for(via, pattern, B.hook, ctx)
         if now_p is None:
             return set()
         now = load_json(None, read_now(via, now_p.relative_to(via).as_posix(), B.hook, ctx)) or {}
@@ -465,7 +476,10 @@ def record(via: Path = VIA, base: str = "origin/main", hook: bool = False, r: di
     led_rel = (bk.get("books") or {}).get("change_record") or "docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl"
     led = via / led_rel
     files = {k: v for k, v in ctx["files"].items() if k not in set(r["counts"]["skipped"]) and k != led_rel}   # 帳自己不算改動
-    fp = hashlib.sha256(json.dumps(sorted(files.items()), ensure_ascii=False).encode()).hexdigest()[:16]
+    ident = [(k, v, hashlib.sha256(read_now(via, k, hook, ctx).replace("\r\n", "\n").encode("utf-8", "replace")).hexdigest()[:16] if v != "D" else "")
+             for k, v in sorted(files.items())]                         # 內容雜湊(先統一 LF)+ HEAD + base:只有真的同一輪才去重
+    head_sha = git(ctx["repo"], "rev-parse", "HEAD").strip()
+    fp = hashlib.sha256(json.dumps([head_sha, ctx["mb"], ident], ensure_ascii=False).encode()).hexdigest()[:16]
     try:
         seen = {(load_json(None, ln) or {}).get("fingerprint") for ln in led.read_text(encoding="utf-8").splitlines()}
     except OSError:
@@ -709,6 +723,22 @@ def selftest() -> int:
         v2 = {f["target"] for f in run_check(via, "base")["findings"] if f["need"] == "verb_listed"}
         chk("⑫ 啟動指令:Hub 新尾版多了 via-boot、說明沒寫 → 點名;舊動詞 old 不算新;說明補上就清",
             v1 == {hub + ":via-boot"} and not v2, f"{v1} → {v2}")
+        cn = "supportive modules/registry/中文_v0100.py"
+        (via / cn).write_text("x = 1\n", encoding="utf-8")
+        chk("⑬ 中文檔名照原樣進改動清單(-z,不吃 C 式引號)", cn in changes(via, "base")["files"])
+        (via / cn).unlink()
+        r2b = reg / "VIA_Requirements_SSOT_v0102.json"
+        wj(r2b, {"prior": "VIA_Requirements_SSOT_v0101.json", "requirements": [{"code": "VCGC-REQ001", "modules": []}, {"code": "VCGC-REQ002", "modules": []},
+                                                                                 {"code": "VCGC-REQ003", "modules": []}]})
+        g("add", "VeritasIntelligenceAnalytics/supportive modules/registry/VIA_Requirements_SSOT_v0102.json")
+        wj(reg / "VIA_Requirements_SSOT_v0103.json", {"prior": "VIA_Requirements_SSOT_v0102.json", "requirements": [{"code": "VCGC-REQ004", "modules": []}]})
+        hk = {f["target"] for f in run_check(via, "base", hook=True)["findings"] if f["need"] == "number_req"}
+        chk("⑭ 鉤模式冊尾版從 index 挑:未暫存的 v0103 不會蓋掉已暫存 v0102 的新需求", "VCGC-REQ003" in hk and "VCGC-REQ004" not in hk, f"{hk}")
+        (reg / "VIA_Requirements_SSOT_v0103.json").unlink()
+        record(via, "base")
+        (reg / "CGC_MDL999_Demo_v0101.py").write_text((reg / "CGC_MDL999_Demo_v0101.py").read_text(encoding="utf-8") + "def c():\n    pass\n", encoding="utf-8")
+        rec3 = record(via, "base")
+        chk("⑮ 同路徑同狀態但內容變了 → 照記新的一列(指紋含內容雜湊 · HEAD · base)", rec3["written"], f"{rec3}")
         bad = json.loads(real.read_text(encoding="utf-8"))
         bad["kinds"] = [k for k in bad["kinds"] if k["id"] != "K-PS1"]
         wj(reg / "VIA_ChangeLinkage_SSOT_v0101.json", bad)
