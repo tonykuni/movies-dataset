@@ -57,6 +57,7 @@ PY_MARK = "[VIA:ACCEL-BRIDGE"
 PS_MARK = "CELERITAS-TEMPLATE-" + "JOIN"          # 拆寫:本支不是模板
 TAIL_RE = re.compile(r"^(?P<fam>.+)_v(?P<ver>\d{4})$")
 BOOK_RE = re.compile(r"_SSOT_v\d{4}\.json$")
+KNOWN_KINDS = {"K-PY-TAIL", "K-PY-NEW", "K-VERB", "K-PS1", "K-BOOK", "K-REQ", "K-STEP", "K-CASE", "K-ANY"}   # 本版會分類的改動種類
 
 
 def _vnum(p) -> int:
@@ -447,7 +448,25 @@ def run_check(via: Path = VIA, base: str = "origin/main", hook: bool = False) ->
     for rel, st in ctx["files"].items():
         if st != "D" and not exempt(rel, bk, B.frozen):
             touched.add(system_of(rel, bk))
-    findings += graph_findings(via, ctx, bk, touched)
+    any_needs = (kinds.get("K-ANY") or {}).get("needs") or []        # 整輪一次的連動項:冊上寫了就一定查,不靠 classify
+    rfiles = round_files(ctx, skipped, bk)
+    if rfiles:
+        for need in any_needs:
+            done += 1
+            spec = (bk.get("needs") or {}).get(need) or {}
+            if need == "graph":
+                findings += graph_findings(via, ctx, bk, touched)
+            elif need == "record":
+                fp = round_fingerprint(via, ctx, rfiles, hook)
+                if not recorded(via, bk, fp, hook, ctx):
+                    findings.append({"lamp": spec.get("lamp", "INFO"), "need": "record", "kind": "K-ANY", "target": ledger_rel(bk), "system": "VCGC",
+                                     "why": "這一輪(指紋 %s)還沒寫進改動紀錄帳" % fp, "fix": spec.get("fix", "")})
+            else:
+                findings.append({"lamp": "GRAY", "need": need, "kind": "K-ANY", "target": "-", "system": "VCGC",
+                                 "why": "冊上有這項,本版沒有判法", "fix": spec.get("fix", "")})
+    for kid in sorted(set(kinds) - KNOWN_KINDS):                   # 冊上有、本版認不得的改動種類:照列灰,不默默略過
+        findings.append({"lamp": "GRAY", "need": "kind", "kind": kid, "target": kid, "system": "VCGC",
+                         "why": "連動冊有這種改動,本版沒有分類判法(未查)", "fix": "ChangeSync 出新版號補判法"})
     lamp = max((f["lamp"] for f in findings), key=lambda x: ORDER[x], default="GREEN")
     return {"tool": TAG, "lamp": lamp, "base": ctx["mb"][:12], "hook": hook, "items": items, "findings": findings,
             "touched": sorted(touched), "counts": {"should": len(ctx["files"]), "done": len(ctx["files"]) - len(skipped), "skipped": skipped},
@@ -471,22 +490,40 @@ def ast_delta(via: Path, ctx: dict, rel: str, st: str, hook: bool) -> dict | Non
             "imp+": sorted(now_imp - old_imp)[:8], "imp-": sorted(old_imp - now_imp)[:8]}
 
 
+def ledger_rel(bk: dict) -> str:
+    return (bk.get("books") or {}).get("change_record") or "docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl"
+
+
+def round_files(ctx: dict, skipped, bk: dict) -> dict:
+    """這一輪算進紀錄的改動:扣掉豁免與改動紀錄帳自己。"""
+    led = ledger_rel(bk)
+    return {k: v for k, v in ctx["files"].items() if k not in set(skipped) and k != led}
+
+
+def round_fingerprint(via: Path, ctx: dict, files: dict, hook: bool = False) -> str:
+    """內容雜湊(先統一 LF)+ HEAD + base:只有真的同一輪才去重。check 與 record 共用同一把。"""
+    ident = [(k, v, hashlib.sha256(read_now(via, k, hook, ctx).replace("\r\n", "\n").encode("utf-8", "replace")).hexdigest()[:16] if v != "D" else "")
+             for k, v in sorted(files.items())]
+    head_sha = git(ctx["repo"], "rev-parse", "HEAD").strip()
+    return hashlib.sha256(json.dumps([head_sha, ctx["mb"], ident], ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def recorded(via: Path, bk: dict, fp: str, hook: bool = False, ctx: dict | None = None) -> bool:
+    for ln in read_now(via, ledger_rel(bk), hook, ctx).splitlines():
+        if (load_json(None, ln) or {}).get("fingerprint") == fp:
+            return True
+    return False
+
+
 def record(via: Path = VIA, base: str = "origin/main", hook: bool = False, r: dict | None = None) -> dict:
     r = r or run_check(via, base, hook)
     ctx = r.pop("ctx")
     bk = book(via)
-    led_rel = (bk.get("books") or {}).get("change_record") or "docs/handoff/daily/VIA_ChangeRecord_Ledger_v0100.jsonl"
+    led_rel = ledger_rel(bk)
     led = via / led_rel
-    files = {k: v for k, v in ctx["files"].items() if k not in set(r["counts"]["skipped"]) and k != led_rel}   # 帳自己不算改動
-    ident = [(k, v, hashlib.sha256(read_now(via, k, hook, ctx).replace("\r\n", "\n").encode("utf-8", "replace")).hexdigest()[:16] if v != "D" else "")
-             for k, v in sorted(files.items())]                         # 內容雜湊(先統一 LF)+ HEAD + base:只有真的同一輪才去重
-    head_sha = git(ctx["repo"], "rev-parse", "HEAD").strip()
-    fp = hashlib.sha256(json.dumps([head_sha, ctx["mb"], ident], ensure_ascii=False).encode()).hexdigest()[:16]
-    try:
-        seen = {(load_json(None, ln) or {}).get("fingerprint") for ln in led.read_text(encoding="utf-8").splitlines()}
-    except OSError:
-        seen = set()
-    if fp in seen:
+    files = round_files(ctx, r["counts"]["skipped"], bk)
+    fp = round_fingerprint(via, ctx, files, hook)
+    if recorded(via, bk, fp):
         return {"written": False, "fingerprint": fp, "why": "同一輪已記過"}
     py = {k: ast_delta(via, ctx, k, v, hook) for k, v in sorted(files.items()) if k.endswith(".py") and v != "D"}
     row = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "head": git(ctx["repo"], "rev-parse", "--short=9", "HEAD").strip(),
@@ -557,6 +594,13 @@ def dup_keys(via: Path, bk: dict) -> int:
     return dup
 
 
+def _build_graph(via: Path, sysname: str) -> int:
+    hub = tail(via, "VCGC_CommandHub_v*.py")
+    if hub is None:
+        return 3
+    return subprocess.run([sys.executable, str(hub), "graph", "build", "--sys", sysname], cwd=str(via)).returncode
+
+
 def _worse(a: int, b: int) -> int:
     """結束碼取較嚴重的一個:1(紅)> 2(黃)> 0(綠)。"""
     rank = {0: 0, 2: 1, 1: 2}
@@ -606,8 +650,11 @@ def apply(via: Path = VIA, base: str = "origin/main", graph: bool = False) -> in
         if f["need"] == "graph":
             if graph:
                 hub = tail(via, "VCGC_CommandHub_v*.py")
-                rc = subprocess.run([sys.executable, str(hub), "graph", "build", "--sys", f["target"]], cwd=str(via)).returncode if hub else 3
+                rc = _build_graph(via, f["target"])
                 print(f"[{TAG}] 建圖 {f['target']} rc {rc}")
+                if rc != 0:
+                    print(f"[{TAG}] [RED] 建圖 {f['target']} 沒完成(rc {rc}{' · 找不到 Hub' if rc == 3 else ''})")
+                    worst = _worse(worst, 1)
             else:
                 print(f"[{TAG}] [圖] {f['target']}:{f['fix']}(apply --graph 才自動建)")
     left = [f for f in run_check(via, base)["findings"] if f["lamp"] in ("YELLOW", "RED")]
@@ -776,6 +823,27 @@ def selftest() -> int:
         finally:
             globals()["_run_console"] = keep_rc
         chk("⑰ apply:編號子行程失敗 → 結束碼非 0(不假綠)", arc == 1 and any("CGC_MDL237_NumberingSystem" in a for a in calls), f"rc {arc} · {calls[:2]}")
+        (via / "docs" / "note_x.md").write_text("# x\n", encoding="utf-8")
+        miss_rec = [f for f in run_check(via, "base")["findings"] if f["need"] == "record"]
+        record(via, "base")
+        after_rec = [f for f in run_check(via, "base")["findings"] if f["need"] == "record"]
+        chk("⑱ 整輪連動 K-ANY → record:這一輪沒記 → 點名;記了 → 清(指紋與 record 同一把)", len(miss_rec) == 1 and not after_rec, f"{miss_rec} → {after_rec}")
+        keep_bg = globals()["_build_graph"]
+        globals()["_run_console"] = lambda v, *a, **k: ((0, "[發號] 撞號 0 筆") if a[:1] == ("registry-sync",) else (0, ""))
+        globals()["_build_graph"] = lambda v, s: 1
+        try:
+            with open(os.devnull, "w", encoding="utf-8") as dn:
+                with contextlib.redirect_stdout(dn):
+                    grc = apply(via, "base", graph=True)
+        finally:
+            globals()["_run_console"], globals()["_build_graph"] = keep_rc, keep_bg
+        chk("⑲ apply --graph:建圖失敗 → 結束碼 1(不假綠)", grc == 1, f"rc {grc}")
+        nk = json.loads(real.read_text(encoding="utf-8"))
+        nk["kinds"].append({"id": "K-FUTURE", "what": "x", "needs": ["bridge"]})
+        wj(reg / "VIA_ChangeLinkage_SSOT_v0101.json", nk)
+        fut = [f for f in run_check(via, "base")["findings"] if f["need"] == "kind"]
+        (reg / "VIA_ChangeLinkage_SSOT_v0101.json").unlink()
+        chk("⑳ 冊上本版認不得的改動種類 → 灰一條(不默默略過)", len(fut) == 1 and fut[0]["target"] == "K-FUTURE" and fut[0]["lamp"] == "GRAY", f"{fut}")
         record(via, "base")
         (reg / "CGC_MDL999_Demo_v0101.py").write_text((reg / "CGC_MDL999_Demo_v0101.py").read_text(encoding="utf-8") + "def c():\n    pass\n", encoding="utf-8")
         rec3 = record(via, "base")
