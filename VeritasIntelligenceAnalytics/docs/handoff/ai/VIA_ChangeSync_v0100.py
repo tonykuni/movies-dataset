@@ -410,7 +410,24 @@ def need_ok(need: str, kind: str, target: str, sysn: str, via: Path, ctx: dict, 
     return "GRAY", "冊上有這項,本版沒有判法"
 
 
-def graph_findings(via: Path, ctx: dict, bk: dict, touched: set) -> list:
+def uncommitted_systems(via: Path, ctx: dict, bk: dict, hook: bool = False, frozen: set = frozenset()) -> set:
+    """有沒提交進 HEAD 的改動的系統(一般 = 工作樹 + 未追蹤;鉤模式 = 已暫存)。圖快照只記到 HEAD,這些改動一定沒進圖。"""
+    pre = ctx["prefix"]
+    cmd = ["diff", "--name-only", "-z"] + (["--cached"] if hook else []) + ["HEAD"]
+    paths = [p for p in git(ctx["repo"], *cmd).split("\0") if p]
+    if not hook:
+        paths += [p for p in git(ctx["repo"], "ls-files", "--others", "--exclude-standard", "-z").split("\0") if p]
+    out = set()
+    for p in paths:
+        if pre and not p.startswith(pre):
+            continue
+        rel = p[len(pre):]
+        if not exempt(rel, bk, frozen):
+            out.add(system_of(rel, bk))
+    return out
+
+
+def graph_findings(via: Path, ctx: dict, bk: dict, touched: set, dirty: set = frozenset()) -> list:
     out = []
     pat = (bk.get("books") or {}).get("graph_snapshot") or ""
     head = git(ctx["repo"], "rev-parse", "HEAD").strip()
@@ -423,6 +440,9 @@ def graph_findings(via: Path, ctx: dict, bk: dict, touched: set) -> list:
             out.append({"lamp": "GRAY", "need": "graph", "target": g, "why": "沒有圖快照", "fix": "via-graph build --sys %s" % g})
         elif (snap.get("source_commit") or "") != head:
             out.append({"lamp": "INFO", "need": "graph", "target": g, "why": "圖快照是 %s,改動在其後" % (snap.get("source_commit") or "—")[:12],
+                        "fix": "via-graph build --sys %s" % g})
+        elif sysn in dirty:                                       # 快照 = HEAD,但這個系統有沒提交的改動 → 圖照樣過期
+            out.append({"lamp": "INFO", "need": "graph", "target": g, "why": "圖快照是 HEAD,但 %s 有未提交的改動" % sysn,
                         "fix": "via-graph build --sys %s" % g})
     return out
 
@@ -456,7 +476,7 @@ def run_check(via: Path = VIA, base: str = "origin/main", hook: bool = False) ->
             done += 1
             spec = (bk.get("needs") or {}).get(need) or {}
             if need == "graph":
-                findings += graph_findings(via, ctx, bk, touched)
+                findings += graph_findings(via, ctx, bk, touched, uncommitted_systems(via, ctx, bk, hook, B.frozen))
             elif need == "record":
                 fp = round_fingerprint(via, ctx, rfiles, hook)
                 if not recorded(via, bk, fp, hook, ctx):
@@ -854,6 +874,18 @@ def selftest() -> int:
         wy = {f["need"] for f in run_check(via, "base")["findings"] if f["target"].endswith("CGC_MDL997_Y_v0100.py")}
         g("checkout", "--", "VeritasIntelligenceAnalytics/supportive modules/registry/VIA_ChangeLinkage_SSOT_v0100.json")
         chk("㉑ 鉤模式連動冊也從 index 讀:未暫存的規則改動壓不掉已暫存新檔的檢查", "bridge" in hy and "number" in hy and not wy, f"鉤 {sorted(hy)} · 工作樹 {sorted(wy)}")
+        g("add", "-A")
+        g("commit", "-q", "-m", "snap")
+        snapd = via / "VIA_Reports" / "vcgc" / "agentos" / "graphify"
+        snapd.mkdir(parents=True, exist_ok=True)
+        head_now = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        (snapd / "SNAPSHOT_VCGC_latest.json").write_text(json.dumps({"source_commit": head_now}), encoding="utf-8")
+        clean = [f for f in run_check(via, "base")["findings"] if f["need"] == "graph"]
+        (via / "supportive modules" / "registry" / "CGC_MDL996_W_v0100.py").write_text("x = 1\n", encoding="utf-8")
+        stale = [f for f in run_check(via, "base")["findings"] if f["need"] == "graph"]
+        (via / "supportive modules" / "registry" / "CGC_MDL996_W_v0100.py").unlink()
+        chk("㉒ 圖快照 = HEAD 但有未提交的新模組 → 照算圖過期(apply --graph 才會重建)",
+            not clean and len(stale) == 1 and stale[0]["target"] == "VCGC", f"乾淨 {clean} · 未提交 {stale}")
         chk("⑳ 冊上本版認不得的改動種類 → 灰一條(不默默略過)", len(fut) == 1 and fut[0]["target"] == "K-FUTURE" and fut[0]["lamp"] == "GRAY", f"{fut}")
         record(via, "base")
         (reg / "CGC_MDL999_Demo_v0101.py").write_text((reg / "CGC_MDL999_Demo_v0101.py").read_text(encoding="utf-8") + "def c():\n    pass\n", encoding="utf-8")
