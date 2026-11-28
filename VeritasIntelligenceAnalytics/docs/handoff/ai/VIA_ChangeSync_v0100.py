@@ -467,7 +467,7 @@ def run_check(via: Path = VIA, base: str = "origin/main", hook: bool = False) ->
                 findings.append({"lamp": lamp, "need": need, "kind": kind, "target": target, "system": sysn, "why": why,
                                  "fix": ((bk.get("needs") or {}).get(need) or {}).get("fix", "")})
     for rel, st in ctx["files"].items():
-        if st != "D" and not exempt(rel, bk, B.frozen):
+        if not exempt(rel, bk, B.frozen):                         # 刪檔也算動到那個系統(圖要重建);要讀內容的檢查照舊不看刪檔
             touched.add(system_of(rel, bk))
     any_needs = (kinds.get("K-ANY") or {}).get("needs") or []        # 整輪一次的連動項:冊上寫了就一定查,不靠 classify
     rfiles = round_files(ctx, skipped, bk)
@@ -886,6 +886,15 @@ def selftest() -> int:
         (via / "supportive modules" / "registry" / "CGC_MDL996_W_v0100.py").unlink()
         chk("㉒ 圖快照 = HEAD 但有未提交的新模組 → 照算圖過期(apply --graph 才會重建)",
             not clean and len(stale) == 1 and stale[0]["target"] == "VCGC", f"乾淨 {clean} · 未提交 {stale}")
+        g("add", "-A")
+        g("commit", "-q", "-m", "pre-del")
+        head_now = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        (snapd / "SNAPSHOT_VCGC_latest.json").write_text(json.dumps({"source_commit": head_now}), encoding="utf-8")
+        (via / "supportive modules" / "registry" / "CGC_MDL998_Z_v0100.py").unlink()
+        rd = run_check(via, "base")
+        delg = [f for f in rd["findings"] if f["need"] == "graph"]
+        g("checkout", "--", "VeritasIntelligenceAnalytics/supportive modules/registry/CGC_MDL998_Z_v0100.py")
+        chk("㉓ 只刪了一支模組 → 那個系統照算動到、圖過期(apply --graph 會重建)", "VCGC" in rd["touched"] and len(delg) == 1 and delg[0]["target"] == "VCGC", f"touched {rd['touched']} · {delg}")
         chk("⑳ 冊上本版認不得的改動種類 → 灰一條(不默默略過)", len(fut) == 1 and fut[0]["target"] == "K-FUTURE" and fut[0]["lamp"] == "GRAY", f"{fut}")
         record(via, "base")
         (reg / "CGC_MDL999_Demo_v0101.py").write_text((reg / "CGC_MDL999_Demo_v0101.py").read_text(encoding="utf-8") + "def c():\n    pass\n", encoding="utf-8")
