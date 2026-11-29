@@ -88,6 +88,9 @@ def __getattr__(name):  # 尾版律 TAILAPI:前版公開名稱經本檔轉接
     return getattr(PRIOR, name)
 
 
+GATED_INSTALL = "via-health → via-install --plan-check → via-install --from-plan --yes(操作員在主機下;不直接 pip / npm)"
+
+
 def graph_out() -> Path:
     """via-graph build 的輸出夾(= CGC_MDL280 預設輸出夾);VCGC_GRAPH_OUT 可改。"""
     return Path(os.environ.get("VCGC_GRAPH_OUT") or VIA / "VIA_Reports" / "vcgc" / "agentos" / "graphify")
@@ -148,7 +151,8 @@ def graph_status(repo: Path, out: Path | None = None, tool: dict | None = None) 
     except ValueError:
         shown = str(out)
     fix = "" if status == "FRESH" else (
-        "先建隔離 venv(docs/handoff/ai/via_graphify_v0101 的那一行),再 via-graph build --sys VCGC" if tool.get("state") != "READY"
+        "graphify 工具不在:隔離 venv(專屬境 via_graphify)要列進安裝計畫,照安裝閘 " + GATED_INSTALL
+        + ";安裝閘還裝不了隔離 venv 就記為待補,不走手動 bootstrap → 裝好再 via-graph build --sys <系統>" if tool.get("state") != "READY"
         else "via-graph build --sys <系統>(只跑本機 AST;一次一張)")
     return {"status": status, "tool": tool.get("state"), "systems": systems, "path": shown,
             "legacy_root_graph": (repo / "graphify-out" / "graph.json").is_file(), "fix": fix}
@@ -172,9 +176,6 @@ def agent_mem_probe(home: Path | None = None) -> dict:
             found.append("data:" + d)
     return {"status": "PRESENT" if found else "ABSENT", "found": found, "adopted": False,
             "why": "採用要操作員重裁 VCGC-REQ185;裁定前不裝、不接,只探測"}
-
-
-GATED_INSTALL = "via-health → via-install --plan-check → via-install --from-plan --yes(操作員在主機下;不直接 pip / npm)"
 
 
 def omniroute_fix(installed: bool, status: str | None) -> str:
@@ -319,10 +320,11 @@ def selftest() -> list:
         full = inventory(repo, g1, {"status": "ONLINE"}, {"status": "PRESENT", "found": ["py:x"]}, write=False)
         chk("T7 agent-mem 沒採用就不算在用 → 不會假綠", full["lamp"] == "YELLOW" and full["rows"][2]["in_use"] == "NOT_ADOPTED", full["summary"])
         fixes = [omniroute_fix(False, "OFFLINE"), omniroute_fix(True, "OFFLINE"), omniroute_fix(True, "ONLINE")]
-        every = fixes + [r["fix"] for r in inv["rows"] + full["rows"]]
-        chk("T7b 修法只走安裝閘:沒裝 → via-install 計畫;裝了沒在跑 → 只提示啟動;在跑 → 不用修;任何修法都不出現直接 npm / pip 安裝",
+        every = fixes + [r["fix"] for r in inv["rows"] + full["rows"]] + [g2["fix"], g3["fix"]]
+        chk("T7b 修法只走安裝閘:沒裝 → via-install 計畫;裝了沒在跑 → 只提示啟動;在跑 → 不用修;任何修法都不出現直接 npm / pip 安裝或手動 bootstrap",
             "via-install --plan-check" in fixes[0] and "啟動" in fixes[1] and "via-install" not in fixes[1] and fixes[2] == ""
-            and not any(re.search(r"\b(npm\s+(i|install)|pip\s+install)\b", f or "") for f in every), fixes)
+            and "via-install --plan-check" in g3["fix"]
+            and not any(re.search(r"\b(npm\s+(i|install)|pip\s+install)\b|via_graphify_v0\d{3}", f or "") for f in every), fixes)
     finally:
         if old is None:
             os.environ.pop("VCGC_STARTUP_WORK", None)
