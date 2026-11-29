@@ -4,7 +4,7 @@
  "req": "VCGC-REQ297",
  "source": "主機四夾(新增資料夾 ×3 · VIA Super HTML Parser)經 VIA_HostDedup 比對:倉內沒有 / 內容不同的程式檔;intake 分支 intake/host-dedup-20261129_193257",
  "rule": "凍結來源:原樣不改、不註冊成現役引擎、不掛橋;升格走該系統自己的流程(需求冊 → 工作流 → 薄尾新版 → 自測 → 編號)",
- "files": 12,
+ "files": 5,
  "rows": [
   {
    "file": "GenericLayoutEngine_AllEngines_v2.1.0_1_/GenericLayoutEngine/Install-GenericLayoutEngine-All.ps1",
@@ -12,27 +12,6 @@
    "sha256_lf": "17ea6168dfca28469b3836ff0bb30b1bc9e184e25a7184cb2102807abe1de707",
    "system": "VCGC",
    "disposition": "倉內有 Install-GenericLayoutEngine-All.ps1(內容不同);只留參考"
-  },
-  {
-   "file": "Invoke-VIA-Unified-Accel20-v0100/Invoke-VIA-Unified-Accel20-v0100.ps1",
-   "bytes": 44157,
-   "sha256_lf": "a8622ff100687d718161acb4c0e9704b65db6db6ac8438ae565b49e9d1b5f216",
-   "system": "VCGC",
-   "disposition": "比倉內 v0103 舊;只留參考"
-  },
-  {
-   "file": "Invoke-VIA-Unified-Accel20-v0101/Invoke-VIA-Unified-Accel20-v0101.ps1",
-   "bytes": 50063,
-   "sha256_lf": "34fabd9306dca952eeef278cb6e01eb6a1f593e1d5e1e9c6d1bda77d6c80785c",
-   "system": "VCGC",
-   "disposition": "比倉內 v0103 舊;只留參考"
-  },
-  {
-   "file": "Secure-VIA-Repo_v0102/Secure-VIA-Repo_v0102.ps1",
-   "bytes": 19517,
-   "sha256_lf": "843c7609841233b8f3ef5a6d0c505c75903c7eeaa86c6cec60fbb68830661030",
-   "system": "VCGC",
-   "disposition": "倉內無同族;PS 只留參考"
   },
   {
    "file": "VIA_AuthorityAudit/VIA_AuthorityAudit.py",
@@ -49,39 +28,11 @@
    "disposition": "倉內無同族;PS 只留參考(L70 · L117)"
   },
   {
-   "file": "VIA_Recover_v0110/VIA_Recover_v0110.ps1",
-   "bytes": 17634,
-   "sha256_lf": "df4ce893ade32e2e6df90f5007e5891ff45dd18a4b79161f7c26db902744c7b3",
-   "system": "VCGC",
-   "disposition": "倉內無同族;PS 只留參考"
-  },
-  {
-   "file": "VIA_SameNameConsolidator_v0100/VIA_SameNameConsolidator_v0100.ps1",
-   "bytes": 19160,
-   "sha256_lf": "b48d645715cc53b0de8337c85e3973013c472eff25973121986a7648056f6d40",
-   "system": "VCGC",
-   "disposition": "倉內無同族;PS 只留參考"
-  },
-  {
-   "file": "VIA_SameNameConsolidator_v0110/VIA_SameNameConsolidator_v0110.ps1",
-   "bytes": 22111,
-   "sha256_lf": "1849dd412b3d328aab0ea2a0e9185253f34599cc6146cb2ef621686b52d4f195",
-   "system": "VCGC",
-   "disposition": "倉內無同族;PS 只留參考"
-  },
-  {
    "file": "VIA_TestAccelerator/VIA_TestAccelerator.py",
    "bytes": 25614,
    "sha256_lf": "867d76a2b969f77124368cc8cd6337f1bd65ee20573a04bc48f3ec9f561565ae",
    "system": "VCGC",
    "disposition": "倉內有 VIA_TestAccelerator (1).py(內容不同);只留參考"
-  },
-  {
-   "file": "VIA_ToolchainInstaller_v0100/VIA_ToolchainInstaller_v0100.ps1",
-   "bytes": 18795,
-   "sha256_lf": "8de06338c11b7dee66e79dd369455925ba689578210153df08a0f3057f92f76e",
-   "system": "VCGC",
-   "disposition": "比倉內 v0110 舊;只留參考"
   },
   {
    "file": "VIA_VersionGuard_v0110/VIA_VersionGuard_v0110.ps1",
@@ -91,7 +42,7 @@
    "disposition": "比倉內 v0100 (2) 新;PS 只留參考"
   }
  ],
- "ts": "2026-11-29T11:49:29Z",
+ "ts": "2026-11-29T11:50:51Z",
  "excluded": [
   {
    "file": "VIA_CapitalFlow_Group_Integration_ALL_v0100_20260911/VIA_TW_Group_MarketNoiseFilter_v0100.py",
@@ -183,6 +134,55 @@
    "sha256_lf": "4f786d27bfe5a7fb4120ddd5844343289575eba5f3d138838f4d654c3df30985",
    "system": "VDF",
    "disposition": "不收(操作員 2026-11-29:「分析引擎不加入 · VDF 只單純擷取」「範疇只收工 VDF · VCGC」);原件留在主機,雜湊照記"
+  },
+  {
+   "file": "Invoke-VIA-Unified-Accel20-v0100/Invoke-VIA-Unified-Accel20-v0100.ps1",
+   "bytes": 44157,
+   "sha256_lf": "a8622ff100687d718161acb4c0e9704b65db6db6ac8438ae565b49e9d1b5f216",
+   "system": "VCGC",
+   "disposition": "不收:檔內寫死本機路徑(新檔不得含本機路徑;凍結來源不改,故不收);原件留在主機,雜湊照記"
+  },
+  {
+   "file": "Invoke-VIA-Unified-Accel20-v0101/Invoke-VIA-Unified-Accel20-v0101.ps1",
+   "bytes": 50063,
+   "sha256_lf": "34fabd9306dca952eeef278cb6e01eb6a1f593e1d5e1e9c6d1bda77d6c80785c",
+   "system": "VCGC",
+   "disposition": "不收:檔內寫死本機路徑(新檔不得含本機路徑;凍結來源不改,故不收);原件留在主機,雜湊照記"
+  },
+  {
+   "file": "Secure-VIA-Repo_v0102/Secure-VIA-Repo_v0102.ps1",
+   "bytes": 19517,
+   "sha256_lf": "843c7609841233b8f3ef5a6d0c505c75903c7eeaa86c6cec60fbb68830661030",
+   "system": "VCGC",
+   "disposition": "不收:檔內寫死本機路徑(新檔不得含本機路徑;凍結來源不改,故不收);原件留在主機,雜湊照記"
+  },
+  {
+   "file": "VIA_Recover_v0110/VIA_Recover_v0110.ps1",
+   "bytes": 17634,
+   "sha256_lf": "df4ce893ade32e2e6df90f5007e5891ff45dd18a4b79161f7c26db902744c7b3",
+   "system": "VCGC",
+   "disposition": "不收:檔內寫死本機路徑(新檔不得含本機路徑;凍結來源不改,故不收);原件留在主機,雜湊照記"
+  },
+  {
+   "file": "VIA_SameNameConsolidator_v0100/VIA_SameNameConsolidator_v0100.ps1",
+   "bytes": 19160,
+   "sha256_lf": "b48d645715cc53b0de8337c85e3973013c472eff25973121986a7648056f6d40",
+   "system": "VCGC",
+   "disposition": "不收:檔內寫死本機路徑(新檔不得含本機路徑;凍結來源不改,故不收);原件留在主機,雜湊照記"
+  },
+  {
+   "file": "VIA_SameNameConsolidator_v0110/VIA_SameNameConsolidator_v0110.ps1",
+   "bytes": 22111,
+   "sha256_lf": "1849dd412b3d328aab0ea2a0e9185253f34599cc6146cb2ef621686b52d4f195",
+   "system": "VCGC",
+   "disposition": "不收:檔內寫死本機路徑(新檔不得含本機路徑;凍結來源不改,故不收);原件留在主機,雜湊照記"
+  },
+  {
+   "file": "VIA_ToolchainInstaller_v0100/VIA_ToolchainInstaller_v0100.ps1",
+   "bytes": 18795,
+   "sha256_lf": "8de06338c11b7dee66e79dd369455925ba689578210153df08a0f3057f92f76e",
+   "system": "VCGC",
+   "disposition": "不收:檔內寫死本機路徑(新檔不得含本機路徑;凍結來源不改,故不收);原件留在主機,雜湊照記"
   }
  ],
  "scope_ruling": "操作員 2026-11-29:分析引擎不加入,VDF 只單純擷取;範疇只收工 VDF 與 VCGC"

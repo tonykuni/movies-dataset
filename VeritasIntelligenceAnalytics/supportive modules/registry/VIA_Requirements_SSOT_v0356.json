@@ -9724,17 +9724,17 @@
    "code": "VCGC-REQ297",
    "subsystem": "VCGC",
    "topic": "主機四夾整合 · 去重 · 刪舊檔 + 收件 HOST_b20261129(只收 VCGC 維運工具;分析引擎不加入)",
-   "requirement": "操作員 2026-11-29:「整合去重刪除過去舊檔」。主機四夾(新增資料夾 ×3 · VIA Super HTML Parser)逐檔跟倉比內容:內容已在倉的散檔與 zip、同包多份 → 刪;倉內沒有 / 內容不同的程式檔(.py .ps1 .psm1)→ 主機以暫存 index 從 origin/main 建提交推 intake 分支,本倉原樣收進 supportive modules/references/intake/HOST_b20261129(凍結來源,不改、不註冊、不掛橋),附 MANIFEST(來源 · sha · 歸屬系統 · 處置)。文件與資料檔不收;含疑似明文金鑰的檔不收。 範圍裁定(操作員同日):「分析引擎不加入 · VDF 只單純擷取」「訂下範疇只收工 VDF · VCGC · 啟動他們兩個」→ 收件只留 12 支 VCGC 維運工具當凍結參考;VDF 分析 11 支(族群資金流 6 引擎 + 3 測試 · TW10Y 回測 · 市場狀態摘要)與 2 支片段不收,雜湊記在 MANIFEST.excluded。",
+   "requirement": "操作員 2026-11-29:「整合去重刪除過去舊檔」。主機四夾(新增資料夾 ×3 · VIA Super HTML Parser)逐檔跟倉比內容:內容已在倉的散檔與 zip、同包多份 → 刪;倉內沒有 / 內容不同的程式檔(.py .ps1 .psm1)→ 主機以暫存 index 從 origin/main 建提交推 intake 分支,本倉原樣收進 supportive modules/references/intake/HOST_b20261129(凍結來源,不改、不註冊、不掛橋),附 MANIFEST(來源 · sha · 歸屬系統 · 處置)。文件與資料檔不收;含疑似明文金鑰的檔不收。 範圍裁定(操作員同日):「分析引擎不加入 · VDF 只單純擷取」「訂下範疇只收工 VDF · VCGC · 啟動他們兩個」→ 收件只留 VCGC 維運工具當凍結參考(5 支;另 7 支 PS 寫死本機路徑,凍結來源不改故不收);VDF 分析 11 支(族群資金流 6 引擎 + 3 測試 · TW10Y 回測 · 市場狀態摘要)與 2 支片段不收,雜湊記在 MANIFEST.excluded。",
    "status": "PARTIAL",
    "homes": [
     "supportive modules/references/intake/HOST_b20261129/MANIFEST_intake_HOST_b20261129.json"
    ],
    "modules": [],
-   "evidence": "主機實跑:VIA_HostDedup --apply · 來源 91 · 刪 51(21.9 MB)· intake 17 包 / 25 支 · 留 40;intake/host-dedup-20261129_193257 只含 25 支(12452 行);容器:A 組 6 支跟 VDF_ENG062/070/071/088 的定義重疊 0(新能力)· 其餘 19 支為倉內家族的舊版 / 變體 / 參考;收件 12 支 VCGC · 不收 13 支",
+   "evidence": "主機實跑:VIA_HostDedup --apply · 來源 91 · 刪 51(21.9 MB)· intake 17 包 / 25 支 · 留 40;intake/host-dedup-20261129_193257 只含 25 支(12452 行);容器:A 組 6 支跟 VDF_ENG062/070/071/088 的定義重疊 0(新能力)· 其餘 19 支為倉內家族的舊版 / 變體 / 參考;收件 5 支 VCGC · 不收 20 支(分析 11 · 片段 2 · 含本機路徑 7)",
    "next": "主機啟動 VDF 與 VCGC(各自入口);再跑 HostDedup 時只刪內容已在倉的包",
    "hand": "AI(VCGC)",
    "ts": "2026-11-29T11:45:41Z",
-   "updated_at": "2026-11-29T11:49:29Z"
+   "updated_at": "2026-11-29T11:50:51Z"
   }
  ],
  "non_requirements": [
