@@ -10213,6 +10213,59 @@
    "timeout_seconds": 900,
    "updated_at": "2026-11-29T15:40:00Z",
    "registered_at": "2026-11-29T15:40:00Z"
+  },
+  "C-vcgc-telemetry-actionhook-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_ActionHook_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_Telemetry_ActionHook v0100 本版 11/11 · PASS",
+   "scope": "遙測動作掛鉤 v0100(VCGC-REQ299)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_*_v*.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T16:30:00Z",
+   "registered_at": "2026-11-29T16:30:00Z"
+  },
+  "C-vcgc-sm-telemetry-v0126": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_SystemManager_v0126.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_SystemManager v0126 selftest 9/9",
+   "scope": "VCGC 管理器 v0126:動作自動掛上遙測(VCGC-REQ299)",
+   "dependencies": [
+    "supportive modules/registry/CGC_SystemManager_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_ActionHook_v*.py"
+   ],
+   "version": "v0126",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T16:30:00Z",
+   "registered_at": "2026-11-29T16:30:00Z"
+  },
+  "C-vdf-sm-telemetry-v0213": {
+   "argv": [
+    "--family",
+    "core",
+    "functional modules/VDF/VDF_SystemManager_v0213.py",
+    "--selftest"
+   ],
+   "success_marker": "VDF_SystemManager v0213 selftest 8/8",
+   "scope": "VDF 管理器 v0213:動作自動掛上遙測(VDF-REQ070)",
+   "dependencies": [
+    "functional modules/VDF/VDF_SystemManager_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_ActionHook_v*.py"
+   ],
+   "version": "v0213",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T16:30:00Z",
+   "registered_at": "2026-11-29T16:30:00Z"
   }
  },
  "work_items": [
@@ -19891,6 +19944,39 @@
    "verified_at": "2026-11-29T15:45:00+00:00",
    "verified_why": "handoff test C-vcgc-telemetry-accelrunner-v0101 rc 0 · 標記見到(容器)",
    "receipt": "docs/handoff/evidence/C-vcgc-telemetry-accelrunner-v0101.json"
+  },
+  {
+   "id": "VCGC-REQ299:C-vcgc-telemetry-actionhook-v0100",
+   "requirement": "VCGC-REQ299",
+   "case": "C-vcgc-telemetry-actionhook-v0100",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "遙測動作掛鉤 v0100(VCGC-REQ299)",
+   "next": "handoff test C-vcgc-telemetry-actionhook-v0100",
+   "updated_at": "2026-11-29T16:30:00Z",
+   "registered_at": "2026-11-29T16:30:00Z"
+  },
+  {
+   "id": "VCGC-REQ299:C-vcgc-sm-telemetry-v0126",
+   "requirement": "VCGC-REQ299",
+   "case": "C-vcgc-sm-telemetry-v0126",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "VCGC 管理器 v0126:動作自動掛上遙測(VCGC-REQ299)",
+   "next": "handoff test C-vcgc-sm-telemetry-v0126",
+   "updated_at": "2026-11-29T16:30:00Z",
+   "registered_at": "2026-11-29T16:30:00Z"
+  },
+  {
+   "id": "VDF-REQ070:C-vdf-sm-telemetry-v0213",
+   "requirement": "VDF-REQ070",
+   "case": "C-vdf-sm-telemetry-v0213",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "VDF 管理器 v0213:動作自動掛上遙測(VDF-REQ070)",
+   "next": "handoff test C-vdf-sm-telemetry-v0213",
+   "updated_at": "2026-11-29T16:30:00Z",
+   "registered_at": "2026-11-29T16:30:00Z"
   }
  ],
  "retired_files": {
