@@ -1,8 +1,8 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0356",
- "batch": "+VDF-REQ068 引擎單獨啟動成功帳 · 一鍵 ETF 步驟帶到同意閘",
- "ts": "2026-11-29T13:10:00Z",
+ "batch": "+VCGC-REQ297 主機整合去重 HOST_b20261129 · +VDF-REQ068 ENG244 v0102 網路橋",
+ "ts": "2026-11-29T11:45:41Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
   "messages": 163,
@@ -140,7 +140,7 @@
  "tally": {
   "RECORDED": 38,
   "COVERED": 141,
-  "PARTIAL": 221,
+  "PARTIAL": 222,
   "MISSING": 1
  },
  "requirements": [
@@ -9721,29 +9721,38 @@
    ]
   },
   {
-   "code": "VDF-REQ068",
-   "subsystem": "VDF",
-   "topic": "VDF 引擎單獨啟動成功帳(一個算一個、只增)· 一鍵 ETF 連外步驟真的帶到同意閘",
-   "requirement": "操作員 2026-11-29:「VDF引擎是可以單獨啟動成功一個算一個 記錄下來」。主機一鍵實錄:兩道閘已開,⑤ probe 卻報雙閘未開、⑥ 試 65 天全缺源 —— v0208/v0210 stream() 開子行程前一律拿掉兩道閘(hostrun 唯讀設計),v0211 加的 ETF 步驟沒帶到。v0212:① 只有 ENG078 probe / backfill 且視窗兩道閘都開才把閘帶進子行程,其餘步驟照舊拿掉;② vv 每支 PASS 的引擎記進 VDF_EngineSolo_Ledger.jsonl(同支同雜湊一次、只增、在跑的那台),動詞 wins [--record],hostrun 多 ②b 一步;③ VCGC 功能帳當執行期冊帶著走,更新倉不再被它擋。",
+   "code": "VCGC-REQ297",
+   "subsystem": "VCGC",
+   "topic": "主機四夾整合 · 去重 · 刪舊檔 + 收件 HOST_b20261129(只收 VCGC 維運工具;分析引擎不加入)",
+   "requirement": "操作員 2026-11-29:「整合去重刪除過去舊檔」。主機四夾(新增資料夾 ×3 · VIA Super HTML Parser)逐檔跟倉比內容:內容已在倉的散檔與 zip、同包多份 → 刪;倉內沒有 / 內容不同的程式檔(.py .ps1 .psm1)→ 主機以暫存 index 從 origin/main 建提交推 intake 分支,本倉原樣收進 supportive modules/references/intake/HOST_b20261129(凍結來源,不改、不註冊、不掛橋),附 MANIFEST(來源 · sha · 歸屬系統 · 處置)。文件與資料檔不收;含疑似明文金鑰的檔不收。 範圍裁定(操作員同日):「分析引擎不加入 · VDF 只單純擷取」「訂下範疇只收工 VDF · VCGC · 啟動他們兩個」→ 收件只留 VCGC 維運工具當凍結參考(5 支;另 7 支 PS 寫死本機路徑,凍結來源不改故不收);VDF 分析 11 支(族群資金流 6 引擎 + 3 測試 · TW10Y 回測 · 市場狀態摘要)與 2 支片段不收,雜湊記在 MANIFEST.excluded。",
    "status": "PARTIAL",
    "homes": [
-    "VDF-WKF039",
-    "VIA_Handoff_Continuity_SSOT_v0100.json"
+    "supportive modules/references/intake/HOST_b20261129/MANIFEST_intake_HOST_b20261129.json"
+   ],
+   "modules": [],
+   "evidence": "主機實跑:VIA_HostDedup --apply · 來源 91 · 刪 51(21.9 MB)· intake 17 包 / 25 支 · 留 40;intake/host-dedup-20261129_193257 只含 25 支(12452 行);容器:A 組 6 支跟 VDF_ENG062/070/071/088 的定義重疊 0(新能力)· 其餘 19 支為倉內家族的舊版 / 變體 / 參考;收件 5 支 VCGC · 不收 20 支(分析 11 · 片段 2 · 含本機路徑 7)",
+   "next": "主機啟動 VDF 與 VCGC(各自入口);再跑 HostDedup 時只刪內容已在倉的包",
+   "hand": "AI(VCGC)",
+   "ts": "2026-11-29T11:45:41Z",
+   "updated_at": "2026-11-29T11:50:51Z"
+  },
+  {
+   "code": "VDF-REQ068",
+   "subsystem": "VDF",
+   "topic": "VDF_ENG244 v0102 補 VDF 標準網路橋(SDD X-ACCEL 唯一紅)",
+   "requirement": "操作員 2026-11-29:「訂下範疇只收工 VDF · VCGC · 啟動他們兩個」。VCGC launch 容器實跑 SDD 驗證 RED 只有一條 X-ACCEL:VDF_ENG244_AsOfISORepair_v0101 缺 [VIA:NET-BRIDGE](VDF 工作流上的 .py 尾版都要帶,批115)。v0101 已進 main 不改 → 出 v0102 薄尾:補網路橋標記(只解析鎖冊網路工具路徑,本檔不出網)+ 加速器橋,行為全照 v0101。",
+   "status": "PARTIAL",
+   "homes": [
+    "VDF-WKF037"
    ],
    "modules": [
-    "VDF_SystemManager_v0212.py"
+    "VDF_ENG244_AsOfISORepair_v0102.py"
    ],
-   "evidence": "容器:自測 9/9 ×3(子行程真的開:probe 看得到兩道閘、status 看不到;成功帳只記 PASS · 冪等 · 只增 · 改版不減累計)+ 前版鏈自測照過;容器 hostrun --no-update:②b 成功帳 本輪新增 8 · 累計 8 / 105",
-   "next": "主機:git merge origin/main → 開閘 → Invoke-VDF-HostRun-v0103.ps1 -Full -EtfDays 5(vv 全部引擎一次,成功帳補齊)",
-   "hand": "AI(VDF)+ 操作員主機實跑",
-   "ts": "2026-11-29T13:10:00Z",
-   "updated_at": "2026-11-29T13:10:00Z",
-   "quotes": [
-    {
-     "ts": "2026-11-29T13:00:00Z",
-     "text": "VDF引擎是可以單獨啟動成功一個算一個ˊ記錄下來"
-    }
-   ]
+   "evidence": "容器:v0102 --selftest ×3 rc 0(OK 7 · FAIL 0,含前版 v0101 12/12)· ast+compile 過 · read 問題 0 · SDD X-ACCEL GREEN",
+   "next": "主機 VDF hostrun 實跑一次(未在主機實跑)",
+   "hand": "AI(VDF)",
+   "ts": "2026-11-29T11:57:13Z",
+   "updated_at": "2026-11-29T11:57:13Z"
   }
  ],
  "non_requirements": [
@@ -10237,5 +10246,5 @@
  "why_v0353": "登 VDF-REQ065(ENG094 v0105 attribution;PR #796 Codex P1:新需求與工作流要隨這次改動一起登)。舊列一字不動。",
  "why_v0354": "登 VDF-REQ066(ENG078 v0115 發行商歷史 PCF 車道;操作員 2026-11-29 持股歷史自 IPO)。舊列一字不動。",
  "why_v0355": "登 VDF-REQ067(VDF_SystemManager v0211 hostrun 含 ETF 持股史 · HostRun PS v0103;操作員 2026-11-29「ALL IN ONE PS」)。舊列一字不動。",
- "why_v0356": "登 VDF-REQ068(VDF_SystemManager v0212:引擎單獨啟動成功帳 · ETF 連外步驟帶到同意閘;主機實錄)。舊列一字不動。"
+ "why_v0356": "登 VCGC-REQ297。"
 }

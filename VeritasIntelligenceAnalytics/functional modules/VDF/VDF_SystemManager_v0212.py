@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # [VIA:ACCEL-BRIDGE:v0111]
-r"""VDF SystemManager v0212 — 薄尾(v0211 以前一字不動):一鍵的 ETF 步驟真的帶到同意閘 · 引擎單獨啟動成功帳(VDF-REQ068)
+r"""VDF SystemManager v0212 — 薄尾(v0211 以前一字不動):一鍵的 ETF 步驟真的帶到同意閘 · 引擎單獨啟動成功帳(VDF-REQ069)
 
 主機 2026-11-29 20:50 一鍵實錄(操作員貼回):兩道閘都開了,⑤ probe 卻印「網路工具缺席或雙閘未開」、⑥ 回補試 65 天全記缺源。
 根因:v0208 / v0210 的 stream() 為了讓 hostrun 唯讀,開每一步子行程前一律拿掉 VIA_NET_CONSENT / VIA_SCRAPE_CONSENT;

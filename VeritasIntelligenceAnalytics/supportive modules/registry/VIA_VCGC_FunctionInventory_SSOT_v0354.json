@@ -1,10 +1,10 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0354",
- "batch": "VDF-REQ068 C-vdf-sm-solo-wins-v0212",
- "ts": "2026-11-29T13:10:00Z",
+ "batch": "+C-vdf-eng244-asof-v0102",
+ "ts": "2026-11-29T11:57:13Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0353.json",
- "req": "VCGC-REQ296",
+ "req": "VDF-REQ068",
  "why": "操作員 2026-11-20:簡單工具可驗證就不往重型;CPU/DRAM 承受範圍 3~6 道同步;不傷電腦;自動最佳化;通用 VDF。go 的 A 道原本叫管理器 launch --run,繞過了 VDF_MDL022 / VRN_MDL260 的監工;v0106 改走它們。",
  "measured": "2026-09-30 容器乾淨工作樹逐支經 VCGC 實跑 64 支:rc 0 55 · rc 2(黃,待裁或無資料)8 · workflow 單獨跑 rc 1;寫已追蹤檔 0",
  "rules": [
@@ -9951,21 +9951,21 @@
    "updated_at": "2026-11-29T11:40:00Z"
   },
   {
-   "id": "C-vdf-sm-solo-wins-v0212",
-   "name": "VDF_SystemManager v0212 自測(引擎單獨啟動成功帳 · ETF 步驟帶到同意閘;前版鏈照跑)",
+   "id": "C-vdf-eng244-asof-v0102",
+   "name": "VDF_ENG244 v0102 自測(補 VDF 網路橋;前版 v0101 照跑)",
    "argv": [
     "run",
     "--family",
     "vdf",
-    "functional modules/VDF/VDF_SystemManager_v0212.py",
+    "functional modules/VDF/engine/VDF_ENG244_AsOfISORepair_v0102.py",
     "--selftest"
    ],
-   "timeout": 1800,
+   "timeout": 900,
    "deps": [
-    "functional modules/VDF/VDF_SystemManager_v*.py"
+    "functional modules/VDF/engine/VDF_ENG244_AsOfISORepair_v*.py"
    ],
-   "version": "v0212",
-   "updated_at": "2026-11-29T13:10:00Z"
+   "version": "v0102",
+   "updated_at": "2026-11-29T11:57:13Z"
   }
  ],
  "coverage": {
@@ -12232,9 +12232,9 @@
     "state": "COVERED",
     "by": "C-vdf-sm-hostrun-etf-v0211"
    },
-   "C-vdf-sm-solo-wins-v0212": {
+   "C-vdf-eng244-asof-v0102": {
     "state": "COVERED",
-    "by": "C-vdf-sm-solo-wins-v0212"
+    "by": "C-vdf-eng244-asof-v0102"
    }
   },
   "workflow": {
@@ -13240,6 +13240,5 @@
  "why_v0349": "站 C-changesync-v0101;coverage.case · coverage.workflow VCGC-WKF017-STP009。",
  "why_v0351": "加站 C-vdf-eng094-attribution-v0105(VDF-REQ065 · ENG094 v0105 attribution)與 coverage.case;其餘一字不動。",
  "why_v0352": "加站 C-vdf-eng078-lanes-v0115(VDF-REQ066 · ENG078 v0115 發行商歷史 PCF 車道)與 coverage.case;其餘一字不動。",
- "why_v0353": "加站 C-vdf-sm-hostrun-etf-v0211(VDF-REQ067 · VDF_SystemManager v0211)與 coverage.case;其餘一字不動。",
- "why_v0354": "加站 C-vdf-sm-solo-wins-v0212(VDF-REQ068 · VDF_SystemManager v0212)與 coverage.case;其餘一字不動。"
+ "why_v0353": "加站 C-vdf-sm-hostrun-etf-v0211(VDF-REQ067 · VDF_SystemManager v0211)與 coverage.case;其餘一字不動。"
 }
