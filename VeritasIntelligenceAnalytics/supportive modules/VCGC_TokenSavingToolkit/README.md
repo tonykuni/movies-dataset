@@ -42,3 +42,9 @@
 - [工作區掛載候選矩陣](telemetry_v0100/VIA_Telemetry_Hook_Matrix_v0100.html)
 
 72 項隔離測試通過；真實 psutil、JSONL、獨立 PID 與現有 v0312 UI 觀測範例已跑。原始引擎不變，遙測失敗不蓋過原結果；原生 PC 掛載及可選 Polars/DuckDB/River/LightGBM 待證據。此元件不取代既有 UI 或 SystemManager。
+
+## 全景矩陣與加速器入口(2026-11-29 整合 #790 · #800 · #802)
+
+- [VCGC 全景工具 / 指令矩陣](matrix_v0100/VCGC_ToolCommand_Matrix_v0100.md)(csv 同名;`python matrix_v0100/VCGC_ToolMatrix_v0100.py build` 重建)
+- 加速器入口(原件 SHA 不動,先載加速器再交原件 main):`v0312/VIA_PanoramaFusion_AccelRunner_v0100.py` · `v0311/VIA_PanoramaFusion_AccelRunner_v0100.py` · `telemetry_v0100/VIA_Telemetry_AccelRunner_v0100.py`
+- 自測:各入口 `--runner-selftest`;矩陣 `--selftest`。
