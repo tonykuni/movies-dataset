@@ -3,8 +3,8 @@
  "version": "v0126",
  "subsystem": "VDF",
  "zh": "資料鍛造工作流",
- "batch": "VDF-REQ063",
- "ts": "2026-11-29T04:32:49Z",
+ "batch": "VDF-REQ063 · VDF-REQ064",
+ "ts": "2026-11-29T04:43:34Z",
  "source": "操作員 R33(2026-09-28):「Implement SDD structures and build up workflow SSOT and register them and keep them a code VCGC-WKF001 … apply this logic to build up workflow SSOT VRN and VDF … integrate and consolidate … SSOT without conflict … self testing, cross testing, output validating SSOT」",
  "sdd": {
   "layers": [
@@ -2945,6 +2945,66 @@
      "expect": "rc 0 · 本版 12/12 · 前版 PASS"
     }
    ]
+  },
+  {
+   "code": "VDF-WKF037",
+   "alias": "vdf_asof_iso_repair",
+   "name": "etf_book as_of 轉 ISO:庫與單元檔分層也一次修",
+   "kind": "procedure",
+   "version": "v0100",
+   "updated_at": "2026-11-29T04:43:34Z",
+   "spec": {
+    "goal": "庫與單元檔的 as_of 都轉成 ISO,兩邊一致",
+    "requirements": [
+     "VDF-REQ064"
+    ],
+    "acceptance": [
+     "scan 只讀、位元不變",
+     "fix --apply 先備份(OneDrive 外)、交易後核對不符就 ROLLBACK",
+     "庫與單元檔都 已是 ISO = 總列數",
+     "同名兩份以上拒跑(不猜)",
+     "自測連過三次"
+    ],
+    "entry": "python \"functional modules/VDF/engine/VDF_ENG244_AsOfISORepair_v0101.py\" --selftest",
+    "evidence": "docs/handoff/evidence/C-vdf-eng244-asof-v0101.json",
+    "books": []
+   },
+   "plan": {
+    "enter": "VDF",
+    "exit": "VDF",
+    "order": "ENG240 panorama(前)→ scan → fix(乾跑)→ fix --apply → scan → ENG240 panorama(後)"
+   },
+   "steps": [
+    {
+     "code": "VDF-WKF037-STP001",
+     "alias": "asof_scan",
+     "name": "只讀盤點(庫 + 單元檔)",
+     "engine": "functional modules/VDF/engine/VDF_ENG244_AsOfISORepair_v*.py",
+     "verb": "scan --home <資料家>",
+     "inside": "VDF",
+     "evidence": "self:VDF_ENG244_AsOfISORepair",
+     "what": "可轉 · 撞鍵 · 認不出"
+    },
+    {
+     "code": "VDF-WKF037-STP002",
+     "alias": "asof_apply",
+     "name": "備份後轉 ISO(庫 + 單元檔)",
+     "engine": "functional modules/VDF/engine/VDF_ENG244_AsOfISORepair_v*.py",
+     "verb": "fix --home <資料家> --apply --backup-dir <OneDrive 外>",
+     "inside": "VDF",
+     "evidence": "step:VDF-WKF037-STP001",
+     "what": "交易後核對;單元檔暫存檔 + 原子換檔"
+    }
+   ],
+   "tests": [
+    {
+     "code": "VDF-WKF037-TST001",
+     "case": "C-vdf-eng244-asof-v0101",
+     "engine": "functional modules/VDF/engine/VDF_ENG244_AsOfISORepair_v0101.py",
+     "verb": "--selftest",
+     "expect": "rc 0 · 本版 11/11"
+    }
+   ]
   }
  ],
  "prior": "VIA_Workflow_VDF_SSOT_v0125.json",
@@ -2973,5 +3033,5 @@
  "why_v0123": "VDF-WKF034 +TST004(C-vdf-manager-v0191 · monitor --json 只留 JSON);其餘一字不動。",
  "why_v0124": "+VDF-WKF035(bare except 改型別);其餘一字不動。",
  "why_v0125": "VDF-REQ046:全域工作流 alias 去撞名(三條)。safe_parallel_launch / system_monitor / bare_except_fix 原與 VRN 同名,SDD X-CODE 全域 alias 唯一性紅、by_alias 全域解析相撞。改為 vdf_ 前綴;工作流代碼 VDF-WKF028/034/035 不變、0 支程式以舊 alias 字串呼叫(已驗 system_monitor 的 3 個命中皆為結構模板子專案名、非 alias 解析)。",
- "why_v0126": "VDF-REQ063:加 VDF-WKF036(ENG240 v0101 outputs · frames · panorama)。"
+ "why_v0126": "VDF-REQ063:加 VDF-WKF036(ENG240 v0101 outputs · frames · panorama)。 VDF-REQ064:加 VDF-WKF037(ENG244 v0101)。"
 }

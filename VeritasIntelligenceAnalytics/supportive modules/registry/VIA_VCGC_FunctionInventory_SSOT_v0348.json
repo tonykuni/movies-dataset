@@ -1,8 +1,8 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0348",
- "batch": "+C-vdf-eng240-datascope-v0101",
- "ts": "2026-11-29T04:34:25Z",
+ "batch": "+C-vdf-eng240-datascope-v0101 · +C-vdf-eng244-asof-v0101",
+ "ts": "2026-11-29T04:43:34Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0347.json",
  "req": "VCGC-REQ292",
  "why": "操作員 2026-11-20:簡單工具可驗證就不往重型;CPU/DRAM 承受範圍 3~6 道同步;不傷電腦;自動最佳化;通用 VDF。go 的 A 道原本叫管理器 launch --run,繞過了 VDF_MDL022 / VRN_MDL260 的監工;v0106 改走它們。",
@@ -9846,6 +9846,23 @@
    ],
    "version": "v0101",
    "updated_at": "2026-11-29T04:34:25Z"
+  },
+  {
+   "id": "C-vdf-eng244-asof-v0101",
+   "name": "VDF_ENG244_AsOfISORepair v0101 自測(庫與單元檔分層一次修;前版 v0100 照跑)",
+   "argv": [
+    "run",
+    "--family",
+    "vdf",
+    "functional modules/VDF/engine/VDF_ENG244_AsOfISORepair_v0101.py",
+    "--selftest"
+   ],
+   "timeout": 900,
+   "deps": [
+    "functional modules/VDF/engine/VDF_ENG244_AsOfISORepair_v*.py"
+   ],
+   "version": "v0101",
+   "updated_at": "2026-11-29T04:43:34Z"
   }
  ],
  "coverage": {
@@ -12087,6 +12104,10 @@
    "C-vdf-eng240-datascope-v0101": {
     "state": "COVERED",
     "by": "C-vdf-eng240-datascope-v0101"
+   },
+   "C-vdf-eng244-asof-v0101": {
+    "state": "COVERED",
+    "by": "C-vdf-eng244-asof-v0101"
    }
   },
   "workflow": {
@@ -13082,5 +13103,5 @@
  "why_v0345": "站 C-celeritas-gate-v0108(閘 v0108 · 帳 v0101)。 站 C-vcgc-startup-engine-v0201(#784 / #785 合併後補案)。",
  "why_v0346": "站 C-changesync-v0100 · C-rework-guard-v0107;coverage.workflow VCGC-WKF017-STP007。",
  "why_v0347": "站 C-celeritas-gate-v0109;coverage.workflow VCGC-WKF017-STP008。 站 C-vcgc-startup-engine-v0202;coverage.workflow VCGC-WKF057-STP006。",
- "why_v0348": "站 C-vdf-eng240-datascope-v0101;coverage.case。"
+ "why_v0348": "站 C-vdf-eng240-datascope-v0101;coverage.case。 站 C-vdf-eng244-asof-v0101。"
 }
