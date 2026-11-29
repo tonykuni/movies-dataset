@@ -94,8 +94,8 @@
 | id | 名稱 | 系統 | 入口 | 指令 | 狀態 | 加速器 | 證據 | 備註 |
 |---|---|---|---|---|---|---|---|---|
 | KIT-v0300 | v0300 | VCGC | v0300/VIA_PanoramaFusion_SuperEngine_v0300.py | python v0300/VIA_PanoramaFusion_SuperEngine_v0300.py … | FROZEN | MARKER_ONLY | v0300 凍結交付 | 只有標記(假加速) |
-| KIT-v0311 | v0311 | VCGC | v0311/VIA_PanoramaFusion_SuperEngine_v0311.py | python v0311/VIA_PanoramaFusion_AccelRunner_v0100.py … | SUPERSEDED | RUNNER | #790 · 測試 164 | #790 · VIA_PanoramaFusion_AccelRunner_v0100.py |
-| KIT-v0312 | v0312 | VCGC | v0312/VIA_PanoramaFusion_SuperEngine_v0312.py | python v0312/VIA_PanoramaFusion_AccelRunner_v0100.py … | CANDIDATE_NOT_ACTIVATED | RUNNER | 測試 222 · HTTP/DOM 14 · 原生 PENDING | #800 · VIA_PanoramaFusion_AccelRunner_v0100.py |
+| KIT-v0311 | v0311 | VCGC | v0311/VIA_PanoramaFusion_SuperEngine_v0311.py | python v0311/VIA_PanoramaFusionV0311_AccelRunner_v0100.py … | SUPERSEDED | RUNNER | #790 · 測試 164 | #790 · VIA_PanoramaFusionV0311_AccelRunner_v0100.py |
+| KIT-v0312 | v0312 | VCGC | v0312/VIA_PanoramaFusion_SuperEngine_v0312.py | python v0312/VIA_PanoramaFusionV0312_AccelRunner_v0100.py … | CANDIDATE_NOT_ACTIVATED | RUNNER | 測試 222 · HTTP/DOM 14 · 原生 PENDING | #800 · VIA_PanoramaFusionV0312_AccelRunner_v0100.py |
 | KIT-telemetry-v0100 | telemetry v0100 | VCGC | telemetry_v0100/VIA_Telemetry_AutoTuner_Engine_v0100.py | python telemetry_v0100/VIA_Telemetry_AccelRunner_v0100.py … | CANDIDATE | RUNNER | 測試 72 · 原生掛載 PENDING_OWNER_RECEIPTS | #802 · VIA_Telemetry_AccelRunner_v0100.py |
 
 ## ⑤ 能力目錄
@@ -171,14 +171,14 @@
 | PY-v0300/test_panorama_fusion_v0301.py | test_panorama_fusion_v0301.py | VCGC | v0300/test_panorama_fusion_v0301.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
 | PY-v0300/test_v0300_workflow.py | test_v0300_workflow.py | VCGC | v0300/test_v0300_workflow.py |  | GRAY | TEST | ast.parse(不執行) | 測試檔(橋規只管引擎) |
 | PY-v0300/test_v0301_workflow.py | test_v0301_workflow.py | VCGC | v0300/test_v0301_workflow.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
-| PY-v0311/VIA_PanoramaFusion_AccelRunner_v0100.py | VIA_PanoramaFusion_AccelRunner_v0100.py | VCGC | v0311/VIA_PanoramaFusion_AccelRunner_v0100.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
-| PY-v0311/VIA_PanoramaFusion_SuperEngine_v0311.py | VIA_PanoramaFusion_SuperEngine_v0311.py | VCGC | v0311/VIA_PanoramaFusion_SuperEngine_v0311.py |  | GREEN | RUNNER | ast.parse(不執行) | VIA_PanoramaFusion_AccelRunner_v0100.py |
+| PY-v0311/VIA_PanoramaFusionV0311_AccelRunner_v0100.py | VIA_PanoramaFusionV0311_AccelRunner_v0100.py | VCGC | v0311/VIA_PanoramaFusionV0311_AccelRunner_v0100.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
+| PY-v0311/VIA_PanoramaFusion_SuperEngine_v0311.py | VIA_PanoramaFusion_SuperEngine_v0311.py | VCGC | v0311/VIA_PanoramaFusion_SuperEngine_v0311.py |  | GREEN | RUNNER | ast.parse(不執行) | VIA_PanoramaFusionV0311_AccelRunner_v0100.py |
 | PY-v0311/test_guarded_v0311.py | test_guarded_v0311.py | VCGC | v0311/test_guarded_v0311.py |  | GRAY | TEST | ast.parse(不執行) | 測試檔(橋規只管引擎) |
 | PY-v0311/test_panorama_fusion_v0311.py | test_panorama_fusion_v0311.py | VCGC | v0311/test_panorama_fusion_v0311.py |  | GRAY | TEST | ast.parse(不執行) | 測試檔(橋規只管引擎) |
 | PY-v0311/test_resilience_v0311.py | test_resilience_v0311.py | VCGC | v0311/test_resilience_v0311.py |  | GRAY | TEST | ast.parse(不執行) | 測試檔(橋規只管引擎) |
 | PY-v0311/test_v0311_workflow.py | test_v0311_workflow.py | VCGC | v0311/test_v0311_workflow.py |  | GRAY | TEST | ast.parse(不執行) | 測試檔(橋規只管引擎) |
-| PY-v0312/VIA_PanoramaFusion_AccelRunner_v0100.py | VIA_PanoramaFusion_AccelRunner_v0100.py | VCGC | v0312/VIA_PanoramaFusion_AccelRunner_v0100.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
-| PY-v0312/VIA_PanoramaFusion_SuperEngine_v0312.py | VIA_PanoramaFusion_SuperEngine_v0312.py | VCGC | v0312/VIA_PanoramaFusion_SuperEngine_v0312.py |  | GREEN | RUNNER | ast.parse(不執行) | VIA_PanoramaFusion_AccelRunner_v0100.py |
+| PY-v0312/VIA_PanoramaFusionV0312_AccelRunner_v0100.py | VIA_PanoramaFusionV0312_AccelRunner_v0100.py | VCGC | v0312/VIA_PanoramaFusionV0312_AccelRunner_v0100.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
+| PY-v0312/VIA_PanoramaFusion_SuperEngine_v0312.py | VIA_PanoramaFusion_SuperEngine_v0312.py | VCGC | v0312/VIA_PanoramaFusion_SuperEngine_v0312.py |  | GREEN | RUNNER | ast.parse(不執行) | VIA_PanoramaFusionV0312_AccelRunner_v0100.py |
 | PY-v0312/test_desktop_v0312.py | test_desktop_v0312.py | VCGC | v0312/test_desktop_v0312.py |  | GRAY | TEST | ast.parse(不執行) | 測試檔(橋規只管引擎) |
 | PY-v0312/test_guarded_v0312.py | test_guarded_v0312.py | VCGC | v0312/test_guarded_v0312.py |  | GRAY | TEST | ast.parse(不執行) | 測試檔(橋規只管引擎) |
 | PY-v0312/test_panorama_fusion_v0312.py | test_panorama_fusion_v0312.py | VCGC | v0312/test_panorama_fusion_v0312.py |  | GRAY | TEST | ast.parse(不執行) | 測試檔(橋規只管引擎) |

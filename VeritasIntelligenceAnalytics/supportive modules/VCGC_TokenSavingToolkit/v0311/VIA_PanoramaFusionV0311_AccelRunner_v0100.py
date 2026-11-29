@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # [VIA:ACCEL-BRIDGE:v0111]
-r"""VIA_PanoramaFusion_AccelRunner v0100 — VIA_PanoramaFusion_SuperEngine_v*.py 的加速器入口(原件一位元都不動)
+r"""VIA_PanoramaFusionV0311_AccelRunner v0100 — VIA_PanoramaFusion_SuperEngine_v*.py 的加速器入口(原件一位元都不動)
 
-2026-11-29 全樹加速器稽核(語法樹 + 執行時載入):v0312/VIA_PanoramaFusion_SuperEngine_v0312.py(PR #800) 只有 [VIA:ACCEL-BRIDGE] 標記,語法樹裡沒有匯入
+2026-11-29 全樹加速器稽核(語法樹 + 執行時載入):v0311/VIA_PanoramaFusion_SuperEngine_v0311.py(PR #790) 只有 [VIA:ACCEL-BRIDGE] 標記,語法樹裡沒有匯入
 VIA_SuperAccel_Module(只有標記 = 假加速,CLAUDE.md REQ266)。
-為什麼不直接在原件裡插橋:原件的位元組由 VIA_Release_Manifest_v0312.json 記了 SHA-256,
+為什麼不直接在原件裡插橋:原件的位元組由 VIA_Release_Manifest_v0311.json 記了 SHA-256,
   改原件會讓發布清冊對不上(同 VRN2_NonStockCoreRunner_v0100 的作法)。
 本檔:先載入共用加速器(標準橋),再在同一個行程裡載入原件,把參數原樣交給它的 main(argv)。動詞 · 參數 · 輸出 · 結束碼全照原件。
-  python VIA_PanoramaFusion_AccelRunner_v0100.py <原件的參數…>
-  python VIA_PanoramaFusion_AccelRunner_v0100.py --runner-selftest      # 本檔自測(零網路 · 不寫倉 · 不開瀏覽器)
+  python VIA_PanoramaFusionV0311_AccelRunner_v0100.py <原件的參數…>
+  python VIA_PanoramaFusionV0311_AccelRunner_v0100.py --runner-selftest      # 本檔自測(零網路 · 不寫倉 · 不開瀏覽器)
 不改原件、不改測試、不改清冊;不 import VDF / VRN;零 TA-Lib。
 """
 from __future__ import annotations
@@ -36,12 +36,12 @@ import re
 import sys
 from pathlib import Path
 
-FAMILY = "VIA_PanoramaFusion_AccelRunner"
+FAMILY = "VIA_PanoramaFusionV0311_AccelRunner"
 VERSION = "v0100"
 TAG = FAMILY + " " + VERSION
 HERE = Path(__file__).resolve().parent
 ENGINE_GLOB = "VIA_PanoramaFusion_SuperEngine_v*.py"
-MANIFEST = HERE / "VIA_Release_Manifest_v0312.json"
+MANIFEST = HERE / "VIA_Release_Manifest_v0311.json"
 
 
 def _vnum(p) -> int:

@@ -46,5 +46,5 @@
 ## 全景矩陣與加速器入口(2026-11-29 整合 #790 · #800 · #802)
 
 - [VCGC 全景工具 / 指令矩陣](matrix_v0100/VCGC_ToolCommand_Matrix_v0100.md)(csv 同名;`python matrix_v0100/VCGC_ToolMatrix_v0100.py build` 重建)
-- 加速器入口(原件 SHA 不動,先載加速器再交原件 main):`v0312/VIA_PanoramaFusion_AccelRunner_v0100.py` · `v0311/VIA_PanoramaFusion_AccelRunner_v0100.py` · `telemetry_v0100/VIA_Telemetry_AccelRunner_v0100.py`
+- 加速器入口(原件 SHA 不動,先載加速器再交原件 main):`v0312/VIA_PanoramaFusionV0312_AccelRunner_v0100.py` · `v0311/VIA_PanoramaFusionV0311_AccelRunner_v0100.py` · `telemetry_v0100/VIA_Telemetry_AccelRunner_v0100.py`
 - 自測:各入口 `--runner-selftest`;矩陣 `--selftest`。
