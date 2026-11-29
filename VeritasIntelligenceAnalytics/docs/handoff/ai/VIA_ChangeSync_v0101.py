@@ -65,10 +65,31 @@ def __getattr__(name):  # 尾版律 TAILAPI:前版公開名稱經本檔轉接
     return getattr(PRIOR, name)
 
 
-def plan_numbering(r: dict, bk: dict, via: Path) -> dict:
-    """純規劃(不跑子行程):回 {scope: [VCGC 可直接編號的檔], peer: {系統…}(要跑 --peer-workflows), self_issue: [(系統, 檔)]}。"""
+def peer_supported(via: Path) -> set:
+    """--peer-workflows 實際收哪些系統:讀編號引擎自己的 PEER_BOOKS(語法樹,不匯入;同一把尺,不另抄清單)。
+    PR #792 Codex P2:v0123 只收 VDF / VRN 冊族;VAP 送去會回 rc 0 卻一步也沒編。讀不到 = 空集合(全部當不支援,不假綠)。"""
+    reg = via / "supportive modules" / "registry"
+    for p in sorted(reg.glob("CGC_MDL237_NumberingSystem_v*.py"), key=_vnum, reverse=True):
+        try:
+            tree = ast.parse(p.read_text(encoding="utf-8"))
+        except (OSError, SyntaxError):
+            continue
+        for n in tree.body:
+            if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "PEER_BOOKS" for t in n.targets):
+                try:
+                    stems = ast.literal_eval(n.value)
+                except ValueError:
+                    return set()
+                return {m.group(1) for st in stems for m in [re.match(r"VIA_Workflow_([A-Z0-9]+)_SSOT$", st)] if m}
+    return set()
+
+
+def plan_numbering(r: dict, bk: dict, via: Path, supported: set | None = None) -> dict:
+    """純規劃(不跑子行程):回 {scope: [VCGC 可直接編號的檔], peer: [系統…](要跑 --peer-workflows),
+    self_issue: [(系統, 檔)], unsupported: [(系統, 步)](同儕發號不收的系統 → 點名,不假綠)}。"""
+    supported = peer_supported(via) if supported is None else supported
     need = {f["need"] for f in r["findings"] if f["lamp"] in ("YELLOW", "RED")}
-    scope, peer, self_issue = [], set(), []
+    scope, peer, self_issue, unsupported = [], set(), [], []
 
     def add(rel):
         if rel and rel not in scope:
@@ -85,8 +106,10 @@ def plan_numbering(r: dict, bk: dict, via: Path) -> dict:
                 self_issue.append((sysn, rel))
         elif f["need"] == "number_stp":
             sysn = f.get("system") or "OTHER"
-            if sysn in PEER_SYSTEMS:
+            if sysn in PEER_SYSTEMS and sysn in supported:
                 peer.add(sysn)
+            elif sysn in PEER_SYSTEMS:
+                unsupported.append((sysn, f["target"]))
             else:
                 wb = ((bk.get("systems") or {}).get(sysn) or {}).get("workflow_book")
                 p = PRIOR.tail(via, wb) if wb else None
@@ -95,7 +118,7 @@ def plan_numbering(r: dict, bk: dict, via: Path) -> dict:
     if "number_req" in need and books.get("requirements"):
         p = PRIOR.tail(via, books["requirements"])
         add(p.relative_to(via).as_posix() if p else None)
-    return {"scope": scope, "peer": sorted(peer), "self_issue": self_issue}
+    return {"scope": scope, "peer": sorted(peer), "self_issue": self_issue, "unsupported": unsupported}
 
 
 def apply(via: Path = VIA, base: str = "origin/main", graph: bool = False) -> int:
@@ -134,6 +157,10 @@ def apply(via: Path = VIA, base: str = "origin/main", graph: bool = False) -> in
             if rc not in (0, 2):
                 print(f"[{TAG}] [RED] 同儕工作流編號 rc {rc}:沒完成")
                 worst = 1
+        for sysn, step in pl["unsupported"]:                                  # 同儕發號不收的系統:點名、亮黃(不假綠)
+            print(f"[{TAG}] [YELLOW] {sysn} 工作流新步 {step}:--peer-workflows 只收 {' / '.join(sorted(peer_supported(via))) or '(讀不到)'} 冊族"
+                  f" → 擴大範圍要操作員裁定;VCGC 不代寫 {sysn} 的冊")
+            worst = PRIOR._worse(worst, 2)
         for sysn, rel in pl["self_issue"]:                                    # 他系統正本:不代發
             print(f"[{TAG}] 由 {sysn} 自己發號(VCGC 不代發 · 邊界):{rel} → {SELF_ISSUER.get(sysn, sysn + ' 自己的發號動詞')}")
     for f in r["findings"]:                                                   # 圖:照 v0100
@@ -197,13 +224,18 @@ def selftest() -> int:
         {"lamp": Y, "need": "number_stp", "target": "VDF-WKF099-STP001", "system": "VDF"},
         {"lamp": Y, "need": "number_stp", "target": "VRN-WKF099-STP001", "system": "VRN"},
         {"lamp": "INFO", "need": "number", "target": "functional modules/VRN/x.json"}]}
-    pl = plan_numbering(r, bk, VIA)
+    pl = plan_numbering(r, bk, VIA, supported={"VDF", "VRN"})
     chk("② 程式檔不分系統進 --scope(VDF 引擎 · VCGC 模組)", pl["scope"][:2] == ["functional modules/VDF/engine/VDF_ENG999_X_v0101.py", "supportive modules/registry/CGC_MDL999_Y_v0101.py"], pl)
     chk("③ VDF / VRN 工作流新步 → --peer-workflows;他系統工作流冊不進 --scope",
         pl["peer"] == ["VDF", "VRN"] and not any("Workflow_VDF" in s or "Workflow_VRN" in s for s in pl["scope"]), pl)
     chk("④ VDF 自己的正本冊 → 點名由 VDF 自己發號,不進 --scope", pl["self_issue"] == [("VDF", "functional modules/VDF/registry/VDF_SSOT_Register_v0999.json")]
         and not any(s.endswith(".json") and "functional modules/VDF" in s for s in pl["scope"]), pl)
     chk("⑤ 只算黃 / 紅(INFO 不進編號)", not any("functional modules/VRN/x.json" in str(x) for x in pl["scope"] + [s for _, s in pl["self_issue"]]))
+    vap = plan_numbering({"findings": [{"lamp": Y, "need": "number_stp", "target": "VAP-WKF099-STP001", "system": "VAP"}]}, bk, VIA, supported={"VDF", "VRN"})
+    chk("⑤b VAP 工作流新步:同儕發號不收 → unsupported 點名(不進 peer、不進 scope)",
+        vap["peer"] == [] and vap["unsupported"] == [("VAP", "VAP-WKF099-STP001")] and vap["scope"] == [], vap)
+    real = peer_supported(VIA)
+    chk("⑤c 從編號引擎讀 PEER_BOOKS(同一把尺):目前收 VDF · VRN", real == {"VDF", "VRN"}, real)
     vc = plan_numbering({"findings": [{"lamp": Y, "need": "number_stp", "target": "VCGC-WKF099-STP001", "system": "VCGC"}]}, bk, VIA)
     chk("⑥ VCGC 自己的工作流新步照舊進 --scope(尾版工作流冊)", len(vc["scope"]) == 1 and "VIA_Workflow_VCGC_SSOT_v" in vc["scope"][0] and not vc["peer"], vc)
     chk("⑦ v0100 模組已換上本版 apply(main 走本版)", PRIOR.apply is apply and PRIOR.TAG == TAG)
