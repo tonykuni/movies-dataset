@@ -1,0 +1,64 @@
+{
+ "schema": "VIA-BACKUP-CARD/1.0",
+ "engine": "VIA_DailyBackup v0103",
+ "written_at": "2026-11-29T02:27:19Z",
+ "backup": {
+  "stamp": "20261124_083253Z",
+  "at": "2026-11-24T08:32:53Z",
+  "total_files": 622,
+  "systems": {
+   "VCGC": 62,
+   "VDF": 18,
+   "VRN2": 59,
+   "VQG": 3,
+   "VAP": 6,
+   "HANDOFF": 450,
+   "GRAPHIFY": 2,
+   "OMNIROUTE": 3
+  },
+  "git": [
+   "claude/optimistic-goodall-yhalc5",
+   "c0054ccd293c"
+  ]
+ },
+ "check": {
+  "lamp": "YELLOW",
+  "at": "2026-11-29T02:27:19Z",
+  "meaning": "可開工 · 但:267 檔變了 / git 已前進 c0054ccd→0f31cc73 / 另:0 個系統 0 檔 · 6 個範圍樣式沒對到檔",
+  "files": {
+   "same": 336,
+   "changed": 267,
+   "missing": 0
+  }
+ },
+ "restore": {
+  "lamp": "GRAY",
+  "at": null,
+  "apply": null,
+  "meaning": ""
+ },
+ "graphify": [
+  {
+   "sys": "VCGC",
+   "where": "VIA_Reports/vcgc/agentos/graphify",
+   "graph": true,
+   "bytes": 25856559,
+   "at": "2026-11-29T02:12Z"
+  },
+  {
+   "sys": "VDF",
+   "where": "VIA_Reports/vcgc/agentos/graphify",
+   "graph": true,
+   "bytes": 16245655,
+   "at": "2026-11-29T02:09Z"
+  }
+ ],
+ "commands": [
+  "via-bak(備份 + Graphify / OmniRoute)",
+  "via-bak check(對倉)",
+  "via-bak restore(乾跑:先驗證再列計畫)",
+  "via-bak restore --apply [--sys VCGC] [--only <路徑片段>](先另存現檔再還原)",
+  "via-bak card(重寫本卡)",
+  "via-graph status · via-graph query \"<問題>\" --sys VRN"
+ ]
+}

@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-11-28T18:12:58Z",
+ "updated_at": "2026-11-29T03:22:53+00:00",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -9860,6 +9860,40 @@
    "timeout_seconds": 900,
    "updated_at": "2026-11-28T18:12:58Z",
    "registered_at": "2026-11-28T18:12:58Z"
+  },
+  "C-celeritas-gate-v0109": {
+   "argv": [
+    "CGC_MDL183_CeleritasPolicyGate",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL183_CeleritasPolicyGate v0109 本版 6/6 · 前版 PASS · 合計 PASS",
+   "scope": "CGC_MDL183 v0109(VCGC-REQ292):實樹 scan 行程內記憶,整條前版鏈照驗;串測站不再逾時",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0109.py",
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0108.py"
+   ],
+   "version": "v0109",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T02:30:53Z",
+   "registered_at": "2026-11-29T02:30:53Z"
+  },
+  "C-vcgc-startup-engine-v0202": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/VCGC_StartupEngine_v0202.py",
+    "selftest"
+   ],
+   "success_marker": "[計] VCGC_StartupEngine v0202 本版 11/11 · 前版 VCGC_StartupEngine_v0201 89/89",
+   "scope": "VCGC_StartupEngine v0202(VCGC-REQ293):第 2 道看 via-graph 輸出夾的圖 · inventory 自動清點 Graphify / OmniRoute / agent-mem(只探測)",
+   "dependencies": [
+    "supportive modules/registry/VCGC_StartupEngine_v*.py",
+    "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v*.py"
+   ],
+   "version": "v0202",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T03:30:22Z",
+   "registered_at": "2026-11-29T03:19:12Z"
   }
  },
  "work_items": [
@@ -19258,6 +19292,34 @@
    "verified_at": "2026-11-28T18:24:55+00:00",
    "verified_why": "handoff test C-rework-guard-v0107 rc 0 · 標記見到(容器)",
    "receipt": "docs/handoff/evidence/C-rework-guard-v0107.json"
+  },
+  {
+   "id": "VCGC-REQ292:C-celeritas-gate-v0109",
+   "requirement": "VCGC-REQ292",
+   "case": "C-celeritas-gate-v0109",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "串測 upd 站 600 秒逾時 → 實樹記憶",
+   "next": "主機未實跑",
+   "updated_at": "2026-11-29T02:44:51+00:00",
+   "registered_at": "2026-11-29T02:30:53Z",
+   "verified_at": "2026-11-29T02:44:51+00:00",
+   "verified_why": "handoff test C-celeritas-gate-v0109 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0109.json"
+  },
+  {
+   "id": "VCGC-REQ293:C-vcgc-startup-engine-v0202",
+   "requirement": "VCGC-REQ293",
+   "case": "C-vcgc-startup-engine-v0202",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "StartupEngine v0202 自動清點 + 第 2 道圖的位置修正;容器自測",
+   "next": "handoff test C-vcgc-startup-engine-v0202;主機未實跑",
+   "updated_at": "2026-11-29T03:22:53+00:00",
+   "registered_at": "2026-11-29T03:19:12Z",
+   "verified_at": "2026-11-29T03:22:53+00:00",
+   "verified_why": "handoff test C-vcgc-startup-engine-v0202 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-startup-engine-v0202.json"
   }
  ],
  "retired_files": {
