@@ -1,5 +1,17 @@
 # VCGC Token-Saving Toolkit
 
+最新候選 **v0312**：單一 Python 自動開啟本機 HTML，可選檔案、檔案夾或系統；內含 7 模組、19 指令範本、6 Prompt、32 項已知能力與 13 項外部工具目錄。範本只供複製，未接線維持待驗。
+
+- [單檔入口與操作](v0312/README.md)
+- [標準指令、Prompt 與能力矩陣](v0312/VIA_VCGC_Standard_Commands_Prompts_v0312.md)
+- [完整範本 JSON](v0312/VIA_VCGC_Command_Prompt_Templates_v0312.json)
+- [HTML 示範矩陣](v0312/VIA_UI_Demo_Matrix_v0312.html)
+- [正式 owner 交付請求](v0312/VCGC_Toolkit_Integration_Request_v0312.json)
+
+驗證：222 項 Python 隔離測試＋14 項真實 HTTP／模擬 DOM 檢查通過。Windows 原生對話框、瀏覽器排版與正式服務仍待主機驗證；沒有原生啟用。既有尾版與來源保持不變。
+
+## 既有凍結交付
+
 | 項目 | 入口 | 狀態 |
 |---|---|---|
 | 模組化、簡化、整合 | `1 / unify` | v0300 凍結交付；原生註冊待驗 |
