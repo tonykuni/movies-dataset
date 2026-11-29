@@ -278,6 +278,7 @@ def install(module, system: str, family_prefix: str | None = None, config=None) 
         return receipt
     prefix = family_prefix or re.sub(r"_v\d+$", "", Path(getattr(module, "__file__", "") or "x").stem)
     shim = _SubprocessShim(system, config)
+    real = {id(getattr(subprocess, n)): n for n in ("Popen", "run", "call", "check_call", "check_output")}
     seen, stack = set(), [module]
     while stack:
         m = stack.pop()
@@ -285,11 +286,16 @@ def install(module, system: str, family_prefix: str | None = None, config=None) 
             continue
         seen.add(id(m))
         g = getattr(m, "__dict__", {})
-        cur = g.get("subprocess")
-        if cur is subprocess or isinstance(cur, _SubprocessShim):
-            if not isinstance(cur, _SubprocessShim):
-                m.subprocess = shim
-                receipt["patched"] += 1
+        hit = False
+        for name, val in list(g.items()):              # 以模組本身(身分)找,不靠名字:import subprocess as _sy_subprocess 也換
+            if val is subprocess:
+                setattr(m, name, shim)
+                hit = True
+            elif id(val) in real:                       # from subprocess import Popen / run … 綁成全域的名字也換
+                setattr(m, name, getattr(shim, real[id(val)]))
+                hit = True
+        if hit:
+            receipt["patched"] += 1
         receipt["defaults"] = receipt.get("defaults", 0) + _patch_defaults(g, shim)
         for v in list(g.values()):
             if isinstance(v, types.ModuleType) and not isinstance(v, _SubprocessShim) \
@@ -366,11 +372,14 @@ def selftest() -> int:
         other.subprocess = subprocess
         fake.OTHER = other
         exec("import subprocess\ndef steps(cmd, popen=subprocess.Popen):\n    p = popen(cmd)\n    while p.poll() is None:\n        pass\n    return p.returncode\n", prior.__dict__)
+        prior._sy_subprocess = subprocess
+        prior.P = subprocess.Popen
         rec = install(fake, "VCGC", config=cfg)
         again = install(fake, "VCGC", config=cfg)
         srec = prior.steps([sys.executable, "-c", "pass"])
-        chk("④ 掛上整條前版鏈(本版 + PRIOR)· 預設參數綁著的 Popen 也換(run_steps(popen=…) 那種)· 別家族不動 · 重複呼叫不疊包",
-            rec["patched"] == 2 and rec.get("defaults") == 1 and srec == 0 and again["patched"] == 0 and isinstance(prior.subprocess, _SubprocessShim)
+        chk("④ 掛上整條前版鏈(本版 + PRIOR)· 別名(_sy_subprocess)· from-import 的 Popen · 預設參數綁著的 Popen 都換 · 別家族不動 · 重複呼叫不疊包",
+            rec["patched"] == 2 and rec.get("defaults") == 1 and srec == 0 and again["patched"] == 0
+            and isinstance(prior._sy_subprocess, _SubprocessShim) and getattr(prior.P, "__name__", "") == "RecordingPopen" and isinstance(prior.subprocess, _SubprocessShim)
             and other.subprocess is subprocess, (rec, again))
         code = "import sys;print('out-ok');sys.stderr.write('err-ok');sys.exit(3)"
         real = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
@@ -388,9 +397,11 @@ def selftest() -> int:
         chk("⑥ check_output / Popen.wait / 逾時例外 照原生行為", out.strip() == "42" and prc == 0 and to == "TimeoutExpired", (out, prc, to))
         rep = report("VCGC", config=cfg)
         acts = {d["action"]: d for d in rep["actions"]}
+        has_ps = eng.optional("psutil") is not None
         mem = next((d for d in rep["actions"] if d["runs"] >= 1 and (d["peak_rss_mb"] or 0) >= 30), None)
-        chk("⑦ 每個子步驟都記一列:耗時 · 結束碼 · 子程序 RSS 峰值(30MB 那支量得到)",
-            rep["events"] >= 4 and all(d["p95_ms"] is not None for d in rep["actions"]) and mem is not None, (rep["events"], acts))
+        chk("⑦ 每個子步驟都記一列:耗時 · 結束碼 · " + ("子程序 RSS 峰值(30MB 那支量得到)" if has_ps else "RSS 沒量(這台沒裝 psutil → 照實空著,不補 0)"),
+            rep["events"] >= 4 and all(d["p95_ms"] is not None for d in rep["actions"])
+            and (mem is not None if has_ps else all(d["peak_rss_mb"] is None for d in rep["actions"])), (rep["events"], acts))
         spool = " ".join(p.read_text(encoding="utf-8", errors="replace") for p in (Path(td) / "state").rglob("*.jsonl"))
         chk("⑧ 紀錄裡沒有原始參數 · 沒有輸出(只有動作 ID 與指令雜湊)",
             spool and "out-ok" not in spool and "err-ok" not in spool and "41+1" not in spool and "command_sha256" in spool)

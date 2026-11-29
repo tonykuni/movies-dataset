@@ -177,6 +177,19 @@ def selftest() -> int:
             HOOK._STATE.update(saved)
 
 
+def seen_mods(root) -> list:
+    """root 經全域連到的所有 VDF_* 模組(含 root)。"""
+    seen, stack, out = set(), [root], []
+    while stack:
+        m = stack.pop()
+        if id(m) in seen:
+            continue
+        seen.add(id(m))
+        out.append(m)
+        stack += [v for v in vars(m).values() if type(v).__name__ == "module" and Path(getattr(v, "__file__", "") or "x").name.startswith("VDF_")]
+    return out
+
+
 def _selftest() -> int:
     ok, bad = [], []
 
@@ -197,6 +210,9 @@ def _selftest() -> int:
             layers.append(m)
         stack += [v for v in vars(m).values() if type(v).__name__ == "module" and Path(getattr(v, "__file__", "") or "x").name.startswith("VDF_")]
     shimmed = [m for m in layers if type(vars(m)["subprocess"]).__name__ == "_SubprocessShim"]
+    alias = [m for m in seen_mods(PRIOR) if "_sy_subprocess" in vars(m)]
+    chk("③b 別名匯入的 subprocess 也掛上(v0186 synchronizer 的 _sy_subprocess · %d 層)" % len(alias),
+        alias and all(type(vars(m)["_sy_subprocess"]).__name__ == "_SubprocessShim" for m in alias), len(alias))
     chk("③ 遙測掛上整條前版鏈:每一層的 subprocess 都換成記錄版(%d 層)" % len(layers),
         HOOK is not None and TELEMETRY.get("state") == "ON" and len(layers) >= 3 and shimmed == layers, (TELEMETRY, len(layers), len(shimmed)))
     v208 = PRIOR.V208
@@ -208,9 +224,11 @@ def _selftest() -> int:
         rep = HOOK.report("VDF")
         acts = {d["action"]: d for d in rep.get("actions", [])}
         a = acts.get("VDF_ENG999_Probe.status", {})
-        chk("④ hostrun 的 stream()(v0212 的閘規則照舊)開的步驟自動記錄:輸出原樣 · rc 0 · 耗時 · RSS 峰值量得到",
-            rc == 0 and out == ["probe-line"] and a.get("ok") == 1 and (a.get("p95_ms") or 0) >= 250 and (a.get("peak_rss_mb") or 0) >= 20,
-            (rc, out, a))
+        has_ps = HOOK.load_engine().optional("psutil") is not None
+        chk("④ hostrun 的 stream()(v0212 的閘規則照舊)開的步驟自動記錄:輸出原樣 · rc 0 · 耗時 · "
+            + ("RSS 峰值量得到" if has_ps else "RSS 沒量(這台沒裝 psutil → 照實空著)"),
+            rc == 0 and out == ["probe-line"] and a.get("ok") == 1 and (a.get("p95_ms") or 0) >= 250
+            and ((a.get("peak_rss_mb") or 0) >= 20 if has_ps else a.get("peak_rss_mb") is None), (rc, out, a))
     steps = PRIOR.V208.plan_steps(["--no-update", "--no-etf"])
     mgr = [s for s in steps if s[1] and len(s[1]) > 1 and Path(str(s[1][1])).name.startswith(STEM)]
     chk("⑧ hostrun 呼叫管理器自己的步驟(%d 步)都改用本檔跑(子行程也掛遙測)· 其餘步驟不動" % len(mgr),
