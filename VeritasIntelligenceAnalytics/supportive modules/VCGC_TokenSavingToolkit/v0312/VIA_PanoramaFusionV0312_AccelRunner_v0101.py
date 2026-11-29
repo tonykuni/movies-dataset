@@ -43,7 +43,7 @@ FAMILY = "VIA_PanoramaFusionV0312_AccelRunner"
 VERSION = "v0101"
 TAG = FAMILY + " " + VERSION
 HERE = Path(__file__).resolve().parent
-PRIOR_NAME = FAMILY + "_v0100.py"
+PRIOR_GLOB = FAMILY + "_v*.py"
 ENGINE_GLOB = "VIA_PanoramaFusion_SuperEngine_v*.py"   # 與 v0100 相同(工具矩陣靠這行認出本檔載的原件)
 REGISTRY = HERE.parents[1] / "registry"
 UI_BOOK_GLOB = "VIA_UI_Template_SSOT_v*.json"
@@ -68,8 +68,22 @@ _STYLE_RX = re.compile(r"<style>.*?</style>", re.S)
 _HEX_RX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 
 
+def _prior_path() -> Path:
+    """前版 = 同夾同家族、版號比自己小的最大那支(不寫死檔名;換版不斷鏈)。"""
+    me = int(VERSION[1:])
+    best, bv = None, -1
+    for q in HERE.glob(PRIOR_GLOB):
+        m = re.search(r"_v(\d{4})\.py$", q.name)
+        v = int(m.group(1)) if m else -1
+        if bv < v < me:
+            best, bv = q, v
+    if best is None:
+        raise FileNotFoundError(PRIOR_GLOB + " < " + VERSION)
+    return best
+
+
 def _load_prior():
-    p = HERE / PRIOR_NAME
+    p = _prior_path()
     spec = importlib.util.spec_from_file_location(p.stem, p)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

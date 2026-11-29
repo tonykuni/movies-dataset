@@ -36,14 +36,28 @@ from pathlib import Path
 VERSION = "v0101"
 TAG = "VCGC_ToolMatrix " + VERSION
 HERE = Path(__file__).resolve().parent
-PRIOR_NAME = "VCGC_ToolMatrix_v0100.py"
+PRIOR_GLOB = "VCGC_ToolMatrix_v*.py"
 RUNNER_GLOB = "*_AccelRunner_v*.py"
 _ENGINE_GLOB_RX = re.compile(r'ENGINE_GLOB\s*=\s*"([^"]+)"')
 _RUNNER_V_RX = re.compile(r"_v(\d{4})\.py$")
 
 
+def _prior_path() -> Path:
+    """前版 = 同夾同家族、版號比自己小的最大那支(不寫死檔名;換版不斷鏈)。"""
+    me = int(VERSION[1:])
+    best, bv = None, -1
+    for q in HERE.glob(PRIOR_GLOB):
+        m = re.search(r"_v(\d{4})\.py$", q.name)
+        v = int(m.group(1)) if m else -1
+        if bv < v < me:
+            best, bv = q, v
+    if best is None:
+        raise FileNotFoundError(PRIOR_GLOB + " < " + VERSION)
+    return best
+
+
 def _load_prior():
-    p = HERE / PRIOR_NAME
+    p = _prior_path()
     spec = importlib.util.spec_from_file_location(p.stem, p)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
