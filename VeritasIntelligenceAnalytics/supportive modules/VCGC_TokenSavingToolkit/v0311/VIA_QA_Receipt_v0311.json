@@ -1,0 +1,294 @@
+{
+  "schema": "VIA.PanoramaFusion.UpgradeReceipt.v1",
+  "version": "v0311",
+  "date_taipei": "2026-11-29",
+  "base_commit": "0f31cc73a3bf4c41938418103a2d2d9de08964a9",
+  "previous_public_tail": "v0310",
+  "status": "FIXTURE_VERIFIED_NATIVE_PENDING",
+  "engine_sha256": "b7e3d23bbba64f22fca506e3f17a987ec5aa3eaeb16e058eb64abab69b431072",
+  "failure_modes": [
+    {
+      "ID": "F01",
+      "可能失敗原因": "啟動版本／路徑／全域參數位置錯誤",
+      "偵測方法": "runtime、argv、root 檢查",
+      "內建處理": "正規化三指令參數；不支援版本回傳結構化原因",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 3,
+      "測試證據": "test_F01_global_options_after_command; test_F01_token_passthrough; test_F01_old_runtime_structured_block",
+      "PC原生": "待驗證",
+      "guard": "cli_normalization"
+    },
+    {
+      "ID": "F02",
+      "可能失敗原因": "apply、check-only、retire 組合互相矛盾",
+      "偵測方法": "命令與旗標契約",
+      "內建處理": "拒絕矛盾參數；2 禁止退役；策略停用時明列",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 3,
+      "測試證據": "test_F02_apply_check_only_rejected; test_F02_sweep_retirement_rejected; test_F02_api_requires_boolean",
+      "PC原生": "待驗證",
+      "guard": "flag_contract"
+    },
+    {
+      "ID": "F03",
+      "可能失敗原因": "設定型別錯誤或升版重複遷移失敗",
+      "偵測方法": "設定 schema 與逐欄型別",
+      "內建處理": "深合併預設值、可重複遷移、舊檔不覆寫",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 3,
+      "測試證據": "test_F03_config_bool_not_string; test_F03_nested_work_is_refused; test_F03_partial_config_deep_merge",
+      "PC原生": "待驗證",
+      "guard": "config_validation"
+    },
+    {
+      "ID": "F04",
+      "可能失敗原因": "VCGC／Graphify／環境／儲存接線缺漏",
+      "偵測方法": "前置閘與具體 blocker",
+      "內建處理": "列出缺哪個 adapter 與 NEXT；不假裝自動安裝",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 1,
+      "測試證據": "test_F04_named_blocker_without_fusion",
+      "PC原生": "待驗證",
+      "guard": "preflight_diagnostics"
+    },
+    {
+      "ID": "F05",
+      "可能失敗原因": "鎖冊、設定、補丁在執行中被換掉",
+      "偵測方法": "控制輸入 SHA 前後核對",
+      "內建處理": "寫入前再次核對；漂移即停止",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 1,
+      "測試證據": "test_F05_control_change_prevents_fusion",
+      "PC原生": "待驗證",
+      "guard": "control_drift"
+    },
+    {
+      "ID": "F06",
+      "可能失敗原因": "套件版本範圍被誤當零漂移／匯入失敗",
+      "偵測方法": "精確版本與 module 清單",
+      "內建處理": "拒絕模糊版本範圍；交既有環境管理器",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 1,
+      "測試證據": "test_F06_exact_environment_pin_required",
+      "PC原生": "待驗證",
+      "guard": "exact_environment"
+    },
+    {
+      "ID": "F07",
+      "可能失敗原因": "加速器 API、worker、回傳數不相容",
+      "偵測方法": "API 簽章、預算與結果分母",
+      "內建處理": "沿用鎖定 parallel_map、強制上限、錯誤列帳",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 2,
+      "測試證據": "test_F07_accelerator_coverage; test_F07_accelerator_threads_capped",
+      "PC原生": "待驗證",
+      "guard": "accelerator_contract"
+    },
+    {
+      "ID": "F08",
+      "可能失敗原因": "重複點擊或三個命令同時改同一專案",
+      "偵測方法": "跨工作目錄的 root OS 鎖",
+      "內建處理": "同一 root 單一流程，其他回 BUSY",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 1,
+      "測試證據": "test_F08_same_root_different_work_contends",
+      "PC原生": "待驗證",
+      "guard": "root_mutex"
+    },
+    {
+      "ID": "F09",
+      "可能失敗原因": "快取損毀／未來時間戳造成錯誤 304",
+      "偵測方法": "快取結構、SHA、時間與骨架型別",
+      "內建處理": "只清失效項並重新解析，不縮小範圍",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 2,
+      "測試證據": "test_F09_corrupt_cache_refresh; test_F09_future_cache_timestamp_refresh",
+      "PC原生": "待驗證",
+      "guard": "cache_rebuild"
+    },
+    {
+      "ID": "F10",
+      "可能失敗原因": "缺檔、語法錯誤或依賴環中斷整輪",
+      "偵測方法": "三輪分母、AST、DAG",
+      "內建處理": "獨立問題先存候選；整輪不冒然套用",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 2,
+      "測試證據": "test_F10_cycle_reported; test_F10_syntax_not_silent_skip",
+      "PC原生": "待驗證",
+      "guard": "scope_dependency"
+    },
+    {
+      "ID": "F11",
+      "可能失敗原因": "中文／CRLF／編碼註記／尾端註解遭破壞",
+      "偵測方法": "UTF-8 AST 位元座標與原編碼",
+      "內建處理": "精確切片、保留尾註與前導註記、ASCII helper",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 2,
+      "測試證據": "test_F11_encoding_crlf_and_cookie_preserved; test_F11_trailing_comment_preserved",
+      "PC原生": "待驗證",
+      "guard": "encoding_patch"
+    },
+    {
+      "ID": "F12",
+      "可能失敗原因": "把自訂 print 或同名 helper 當標準輸出改寫",
+      "偵測方法": "名稱綁定與 helper 語法比較",
+      "內建處理": "有歧義即保留待修，避免錯改功能",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 1,
+      "測試證據": "test_F12_shadowed_print_refused",
+      "PC原生": "待驗證",
+      "guard": "mcp_binding"
+    },
+    {
+      "ID": "F13",
+      "可能失敗原因": "補丁偷偷改既有容器／外部寫入的值",
+      "偵測方法": "完整寫入敘述 AST 差異",
+      "內建處理": "阻擋新增或改寫未核准外部寫入",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 1,
+      "測試證據": "test_F13_external_store_value_change_blocked",
+      "PC原生": "待驗證",
+      "guard": "effect_guard"
+    },
+    {
+      "ID": "F14",
+      "可能失敗原因": "stderr／心跳混入 JSON 被判 PASS",
+      "偵測方法": "stdout 完整 JSON 與 stderr 分流",
+      "內建處理": "嚴格解析 stdout；保存獨立日誌",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 3,
+      "測試證據": "test_F14_stderr_json_cannot_supply_pass; test_F14_clean_stdout_stderr_separate; test_F14_noisy_stdout_rejected",
+      "PC原生": "待驗證",
+      "guard": "stdout_protocol"
+    },
+    {
+      "ID": "F15",
+      "可能失敗原因": "模型回傳亂碼、拒絕或過大請求仍算成功",
+      "偵測方法": "JSON 回覆與輸入／批次預算",
+      "內建處理": "無效或超預算即受阻，不重放昂貴請求",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 2,
+      "測試證據": "test_F15_model_bad_shapes_and_denial; test_F15_large_deep_window_no_network",
+      "PC原生": "待驗證",
+      "guard": "model_contract"
+    },
+    {
+      "ID": "F16",
+      "可能失敗原因": "匯入失敗被 expected_error 誤算測試通過",
+      "偵測方法": "契約執行階段",
+      "內建處理": "只接受實際呼叫階段的預期例外",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 3,
+      "測試證據": "test_F16_import_error_not_expected_call_success; test_F16_binding_error_not_expected_call_success; test_F16_real_call_expected_exception_pass",
+      "PC原生": "待驗證",
+      "guard": "contract_phase"
+    },
+    {
+      "ID": "F17",
+      "可能失敗原因": "布林／字串零或錯 owner 通過註冊／圖譜稽核",
+      "偵測方法": "嚴格整數零與 owner 契約",
+      "內建處理": "不接受 False=0；拒絕不符擁有權的註冊",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 1,
+      "測試證據": "test_F17_strict_zero_and_owner",
+      "PC原生": "待驗證",
+      "guard": "typed_receipts"
+    },
+    {
+      "ID": "F18",
+      "可能失敗原因": "檢查模式仍寫進 DuckDB 或 agent-mem",
+      "偵測方法": "apply／core.applied／repair 三重條件",
+      "內建處理": "檢查及候選模式不寫權威儲存與記憶",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 1,
+      "測試證據": "test_F18_all_check_only_commands_skip_authoritative_writes",
+      "PC原生": "待驗證",
+      "guard": "readonly_purity"
+    },
+    {
+      "ID": "F19",
+      "可能失敗原因": "相同請求重跑，重複註冊／寫入",
+      "偵測方法": "明確 request-id、輸入與完成來源 SHA",
+      "內建處理": "完成結果安全重用；輸入變更或中斷則拒絕重放",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 3,
+      "測試證據": "test_F19_completed_request_replay_no_execution; test_F19_same_id_changed_source_refused; test_F19_same_id_changed_operation_refused",
+      "PC原生": "待驗證",
+      "guard": "idempotency"
+    },
+    {
+      "ID": "F20",
+      "可能失敗原因": "寫入後中斷／最後驗收拋錯而未回滾",
+      "偵測方法": "每作業 checkpoint 與交易 journal",
+      "內建處理": "異常回滾、CAS 衝突留 RECOVERY_REQUIRED、不假全綠",
+      "升級狀態": "已實作／Linux故障注入通過",
+      "故障測試數": 4,
+      "測試證據": "test_F20_unfinished_request_not_replayed; test_F20_exception_after_live_commit_rolls_back; test_F20_context_timeout_queries_once_without_rewrite; test_F20_unknown_context_commit_never_retried",
+      "PC原生": "待驗證",
+      "guard": "checkpoint_recovery"
+    }
+  ],
+  "tests": {
+    "scope": "Linux kernel/public fixtures; Windows PC native acceptance pending",
+    "status": "PASS",
+    "suites": [
+      {
+        "errors": 0,
+        "failures": 0,
+        "file": "test_panorama_fusion_v0311.py",
+        "passed": true,
+        "rc": 0,
+        "schema": "VIA.PanoramaFusion.v3",
+        "scope": "Linux fixtures; router is local mock; no user PC, real model inference, real remote service or VIA production acceptance",
+        "skipped": 0,
+        "tests": 61,
+        "version": "v0311"
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "file": "test_v0311_workflow.py",
+        "passed": true,
+        "rc": 0,
+        "schema": "VIA.PanoramaFusion.v3",
+        "scope": "isolated Linux fixtures, local mock model, no Windows PC or native registration",
+        "skipped": 0,
+        "tests": 46,
+        "version": "v0311"
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "file": "test_resilience_v0311.py",
+        "passed": true,
+        "rc": 0,
+        "scope": "isolated fixture failure injection",
+        "tests": 40
+      },
+      {
+        "errors": 0,
+        "failures": 0,
+        "file": "test_guarded_v0311.py",
+        "passed": true,
+        "rc": 0,
+        "scope": "public commands and latest governance guards; Linux fixtures",
+        "tests": 17
+      }
+    ],
+    "tests": 164
+  },
+  "public_policy": {
+    "candidate_only": true,
+    "in_place_apply": false,
+    "auto_env_install": false,
+    "raw_source_egress": false
+  },
+  "native": {
+    "windows_pc": "PENDING",
+    "owner_registration": "PENDING",
+    "graphify_live": "PENDING",
+    "omniroute_real_model": "PENDING",
+    "agent_mem_live": "PENDING",
+    "accelerator_performance": "PENDING"
+  }
+}

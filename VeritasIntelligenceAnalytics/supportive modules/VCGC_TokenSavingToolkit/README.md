@@ -1,16 +1,16 @@
 # VCGC Token-Saving Toolkit
 
-| 項目 | 入口 | 狀態 |
+| 候選版本 | 入口 | 驗證 |
 |---|---|---|
-| 模組化、簡化、整合 | `1 / unify` | v0300 凍結交付；原生註冊待驗 |
-| 全景三輪、AST 修復、全面複驗 | `2 / sweep` | v0300 凍結交付；PC 實機待驗 |
-| 共用流程 | `both` | 同一個 Python 入口 |
-| 測試 | 107/107 | Linux 隔離測試通過 |
-| 原生發號／啟用 | VCGC owner manager | 等待原生收據 |
+| v0311 | `1/unify`、`2/sweep`、`both` | 164/164 Linux 隔離測試；原生待驗 |
+| 新增防護 | F01–F20；40 項故障注入 | 每項具偵測、內建處理與測試證據 |
+| 最新治理 | 整合 v0302–v0310 限制 | 僅 VCGC 候選、環境只稽核、原碼不外送、不寫回原檔 |
 
-- [完整總覽矩陣](v0300/VIA_Risk20_TokenTools_v0300.md)
-- [可篩選 HTML 矩陣](v0300/VCGC_Toolkit_Matrix_v0300.html)
-- [工具包與操作入口](v0300/README.md)
-- [VCGC 註冊交付請求](v0300/VCGC_Toolkit_Integration_Request_v0300.json)
+- [v0311 完整故障／能力矩陣](v0311/VIA_Failure20_Matrix_v0311.md)
+- [v0311 可篩選 HTML](v0311/VCGC_Toolkit_Matrix_v0311.html)
+- [v0311 程式與操作方式](v0311/README.md)
+- [原生註冊交付請求](v0311/VCGC_Toolkit_Integration_Request_v0311.json)
+- [前版 v0310 入口](v0300/VIA_PanoramaFusion_SuperEngine_v0310.py)
+- [凍結 v0300 矩陣](v0300/VIA_Risk20_TokenTools_v0300.md)
 
-此目錄提供版本化工具候選與驗證證據；正式工具版本、號碼、短指令與啟用由既有 VCGC SSOT 管理。原 v0101 入口保留。OneDrive PC 交付路徑：`Desktop/測試/VCGC/PanoramaFusion_v0300`；雲端上傳與裝置下載／執行分開判讀。
+v0311 是待 owner 接納的升級候選；不自行發號或啟用。107 項底層回歸、40 項故障注入、17 項公開入口保護分開判讀。正式鎖冊仍為加速器 v1141、網路 v1652。OneDrive 交付路徑 `Desktop/測試/VCGC/PanoramaFusion_v0311`；雲端接收不代表 PC 下載或執行。
