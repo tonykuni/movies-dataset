@@ -1,33 +1,34 @@
 {
  "schema": "VIA-BACKUP-CARD/1.0",
  "engine": "VIA_DailyBackup v0103",
- "written_at": "2026-11-29T02:27:19Z",
+ "written_at": "2026-11-29T15:54:58Z",
  "backup": {
-  "stamp": "20261124_083253Z",
-  "at": "2026-11-24T08:32:53Z",
-  "total_files": 622,
+  "stamp": "20261129_155456Z",
+  "at": "2026-11-29T15:54:56Z",
+  "total_files": 750,
   "systems": {
    "VCGC": 62,
-   "VDF": 18,
+   "VDF": 20,
    "VRN2": 59,
    "VQG": 3,
    "VAP": 6,
-   "HANDOFF": 450,
-   "GRAPHIFY": 2,
-   "OMNIROUTE": 3
+   "HANDOFF": 596,
+   "GRAPHIFY": 1,
+   "OMNIROUTE": 3,
+   "GRAPHIFY_VCGC": 0
   },
   "git": [
-   "claude/optimistic-goodall-yhalc5",
-   "c0054ccd293c"
+   "claude/sweet-hamilton-gei01h",
+   "eb6c11e127ea"
   ]
  },
  "check": {
   "lamp": "YELLOW",
-  "at": "2026-11-29T02:27:19Z",
-  "meaning": "可開工 · 但:267 檔變了 / git 已前進 c0054ccd→0f31cc73 / 另:0 個系統 0 檔 · 6 個範圍樣式沒對到檔",
+  "at": "2026-11-29T15:54:58Z",
+  "meaning": "可開工 · 但:1 個系統 0 檔(GRAPHIFY_VCGC) / 11 個範圍樣式沒對到檔(GRAPHIFY 3·GRAPHIFY_VCGC 5·HANDOFF 2·VCGC 1)",
   "files": {
-   "same": 336,
-   "changed": 267,
+   "same": 750,
+   "changed": 0,
    "missing": 0
   }
  },
@@ -37,22 +38,7 @@
   "apply": null,
   "meaning": ""
  },
- "graphify": [
-  {
-   "sys": "VCGC",
-   "where": "VIA_Reports/vcgc/agentos/graphify",
-   "graph": true,
-   "bytes": 25856559,
-   "at": "2026-11-29T02:12Z"
-  },
-  {
-   "sys": "VDF",
-   "where": "VIA_Reports/vcgc/agentos/graphify",
-   "graph": true,
-   "bytes": 16245655,
-   "at": "2026-11-29T02:09Z"
-  }
- ],
+ "graphify": [],
  "commands": [
   "via-bak(備份 + Graphify / OmniRoute)",
   "via-bak check(對倉)",
