@@ -15,6 +15,10 @@ r"""VDF SystemManager v0212 — 薄尾(v0211 以前一字不動):一鍵的 ETF �
      動詞 wins [--record] [--json]:--record = 讀 VV_latest.json 的 PASS 列入帳;不加 = 只看帳。
      hostrun 在 ② vv 之後多一步「②b 單獨啟動成功帳」(= wins --record),摘要印「累計 X / Y 支」。
      帳只在跑的那台機器上(VIA_Reports 不入倉);容器跑出來的列標 Linux,主機標 Windows。
+     綁定受測版本(#801 Codex P2):vv 每支引擎測之前、測之後各算一次內容雜湊,兩次相同才在結果列寫 file / sha256_lf;
+     成功帳只收帶雜湊的 PASS 列、記的是「受測那一版」,不是現在磁碟上的檔(vv 之後改過的檔不會被記成過)。
+     所以 hostrun 的 ② 改用本檔跑 vv(本檔載入時才換得上這層);沒帶雜湊的舊結果一律不記。
+     vv --json:成功帳訊息走 stderr,stdout 只留 JSON(#801 Codex P2)。
   ③ 更新倉:VCGC 的 VIA_VCGC_FunctionLedger_v0100.jsonl(VCGC 自己的 test 會在主機上追加)也當執行期冊帶著走;
      其餘檔有改動照舊不切,兩邊都改過 git 會擋(照實回報,不丟改動)。
 其餘照 v0211。不碰 TA-Lib · 不 import VCGC · 不改別的系統的檔。
@@ -100,7 +104,7 @@ V209 = V211.V209
 V208 = V211.V208
 V207 = V211.V207
 V194 = V211.V194
-_ORIG = {"stream": V208.stream, "plan_steps": V208.plan_steps, "runtime_ok": V211.RUNTIME_OK}
+_ORIG = {"stream": V208.stream, "plan_steps": V208.plan_steps, "runtime_ok": V211.RUNTIME_OK, "run_engines": V194.run_engines}
 RUNTIME_OK = V211.RUNTIME_OK + ("supportive modules/registry/VIA_VCGC_FunctionLedger_v0100.jsonl",)
 
 
@@ -172,7 +176,8 @@ def _read_ledger(f: Path) -> list:
 
 
 def record_wins(root: Path, out_dir: Path, items=None, vv_rows=None, at: str | None = None) -> dict:
-    """VV_latest.json 的 PASS 列 → 成功帳(同 family + 同雜湊只記一次)。回 {新增, 累計, 總數, 還沒過}。"""
+    """VV_latest.json 的 PASS 列 → 成功帳(同 family + 同雜湊只記一次)。只收帶受測雜湊的列,記受測那一版。
+    回 {新增, 累計曾過, 現版本已驗過, 總數, 還沒過, 沒綁版本而沒記}。"""
     items = dict(V194.engine_items(root)) if items is None else dict(items)
     if vv_rows is None:
         vvf = out_dir / "VV_latest.json"
@@ -181,20 +186,19 @@ def record_wins(root: Path, out_dir: Path, items=None, vv_rows=None, at: str | N
     old = _read_ledger(f)
     seen = {(r.get("family"), r.get("sha256_lf")) for r in old}
     at = at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    new = []
+    new, unbound = [], 0
     for r in vv_rows:
         fam = r.get("family")
         if r.get("result") != "PASS" or fam not in items:
             continue
-        p = Path(items[fam])
-        try:
-            h = sha_lf(p)
-        except OSError:
+        h, fname = r.get("sha256_lf"), r.get("file")
+        if not h or not fname:                       # 沒帶受測版本的雜湊(舊 vv 結果、或測的期間檔被改)→ 不記
+            unbound += 1
             continue
         if (fam, h) in seen:
             continue
         seen.add((fam, h))
-        new.append({"at": at, "family": fam, "file": p.name, "sha256_lf": h, "rc": r.get("rc"), "secs": r.get("secs"),
+        new.append({"at": at, "family": fam, "file": fname, "sha256_lf": h, "rc": r.get("rc"), "secs": r.get("secs"),
                     "where": platform.system() or "?", "manager": TAG, "how": "vv:隔離環境單獨 --selftest(不靠 VCGC)"})
     if new:
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -206,10 +210,11 @@ def record_wins(root: Path, out_dir: Path, items=None, vv_rows=None, at: str | N
     current_ok = {r.get("family") for r in old + new if cur.get(r.get("family")) == r.get("sha256_lf")}
     never = sorted(fam for fam in items if fam not in passed)
     return {"new": len(new), "ever": len(passed & set(items)), "current": len(current_ok & set(items)), "total": len(items),
-            "never": never, "ledger": str(f)}
+            "never": never, "unbound": unbound, "ledger": str(f)}
 
 
-def cmd_wins(args: list) -> int:
+def cmd_wins(args: list, out=None) -> int:
+    out = out or sys.stdout
     root = V194._p("sm_via_root")()
     out_dir = V194._p("v73_out")(root)
     if "--record" in args:
@@ -217,14 +222,43 @@ def cmd_wins(args: list) -> int:
     else:
         res = record_wins(root, out_dir, vv_rows=[])
     if "--json" in args:
-        print(json.dumps(res, ensure_ascii=False, indent=1))
+        print(json.dumps(res, ensure_ascii=False, indent=1), file=out)
     else:
-        print(f"[單獨啟動] 成功帳 · 本輪新增 {res['new']} · 累計曾過 {res['ever']} / {res['total']} 支"
-              f" · 現版本已驗過 {res['current']} / {res['total']} · 還沒過過 {len(res['never'])} 支", flush=True)
+        print(f"[單獨啟動] 成功帳 · 這一步新增 {res['new']} · 累計曾過 {res['ever']} / {res['total']} 支"
+              f" · 現版本已驗過 {res['current']} / {res['total']} · 還沒過過 {len(res['never'])} 支"
+              + (f" · 沒綁受測版本而沒記 {res['unbound']}" if res["unbound"] else ""), file=out, flush=True)
         if res["never"]:
-            print("[單獨啟動] 還沒過過:" + " · ".join(res["never"][:20]) + (" …" if len(res["never"]) > 20 else ""), flush=True)
-        print(f"[收據] {Path(res['ledger']).name}(只增;只在這台機器)", flush=True)
+            print("[單獨啟動] 還沒過過:" + " · ".join(res["never"][:20]) + (" …" if len(res["never"]) > 20 else ""), file=out, flush=True)
+        print(f"[收據] {Path(res['ledger']).name}(只增;只在這台機器)", file=out, flush=True)
     return 0
+
+
+def run_engines(items, *a, **k):
+    """包住目前裝在 v0194 模組上的 run_engines(v0197 並行 + 逾時重跑 → v0202 主機環境):每支測前測後各算一次雜湊,
+    相同才在結果列寫 file / sha256_lf(= 受測那一版);測的期間檔被改 → 寫 hash_changed_during_test,不綁版本。"""
+    items = list(items)
+    before = {}
+    for fam, p in items:
+        try:
+            before[fam] = sha_lf(Path(p))
+        except OSError:
+            continue
+    res = _ORIG["run_engines"](items, *a, **k)
+    paths = {fam: Path(p) for fam, p in items}
+    for r in (res or {}).get("rows", []) if isinstance(res, dict) else []:
+        fam = r.get("family")
+        b, p = before.get(fam), paths.get(fam)
+        if not b or p is None:
+            continue
+        try:
+            after = sha_lf(p)
+        except OSError:
+            after = None
+        if after == b:
+            r["file"], r["sha256_lf"] = p.name, b
+        else:
+            r["hash_changed_during_test"] = True
+    return res
 
 
 # ---------------------------------------------------------------- 接進 hostrun
@@ -232,19 +266,24 @@ def plan_steps(args: list) -> list:
     steps = _ORIG["plan_steps"](args)
     me = str(Path(__file__).resolve())
     for i, s in enumerate(steps):
-        if s[0].startswith("②"):
+        if s[0].startswith("②") and s[1] and len(s[1]) > 2 and s[1][2] == "vv":
+            cmd = list(s[1])
+            cmd[1] = me                                  # 用本檔跑 vv:受測版本的雜湊這層才換得上
+            steps[i] = (s[0], cmd, s[2])
             steps.insert(i + 1, ("②b 單獨啟動成功帳", [sys.executable, me, "wins", "--record"], 300))
             break
     return steps
 
 
 def install():
+    V194.run_engines = run_engines
     V208.stream = stream
     V208.plan_steps = plan_steps
     V211.RUNTIME_OK = RUNTIME_OK
 
 
 def uninstall():
+    V194.run_engines = _ORIG["run_engines"]
     V208.stream = _ORIG["stream"]
     V208.plan_steps = _ORIG["plan_steps"]
     V211.RUNTIME_OK = _ORIG["runtime_ok"]
@@ -266,7 +305,7 @@ def selftest() -> int:
         print(("  [OK] " if cond else "  [FAIL] ") + name + ((" · " + str(note)[:240]) if note and not cond else ""), flush=True)
 
     _ENV0[:] = [os.environ.get(_NK), os.environ.get(_SK)]
-    print(f"[計] {TAG} 自測開始(本版 8 項 + 前版 {PRIOR_PATH.name} 自測 · 暫存夾 · 零網路)", flush=True)
+    print(f"[計] {TAG} 自測開始(本版 10 項 + 前版 {PRIOR_PATH.name} 自測 · 暫存夾 · 零網路)", flush=True)
     src = Path(__file__).read_text(encoding="utf-8")
     chk("T1 加速器真的載到 · 第 3 行標記 · 網路橋在", VIA_ACCEL is not None and src.splitlines()[2] == "# [VIA:ACCEL-BRIDGE:v0111]"
         and VIA_NET_TOOL_PATH is not None)
@@ -291,38 +330,90 @@ def selftest() -> int:
         r2 = stream([sys.executable, str(fake), "status"], 30, l2, base_env=given)
     chk("T3 真的開子行程驗:probe 子行程看得到 YES YES;status 子行程看不到(None None)",
         r1 == 0 and l1 == ["NET YES YES"] and r2 == 0 and l2 == ["NET None None"], (l1, l2))
+    def fake_run(items, *_a, **_k):          # 假的前版 run_engines:照給定結果回列;可在「測的期間」改檔
+        rows = []
+        for fam, p in items:
+            if fam in mutate_during:
+                Path(p).write_text("edited mid-test\n", encoding="utf-8")
+            rows.append({"family": fam, "result": results.get(fam, "PASS"), "rc": 0, "secs": 0.1})
+        return {"rows": rows}
+
     with tempfile.TemporaryDirectory(prefix="vdf_sm212_win_") as td:
         t = Path(td)
         a, b, c = t / "VDF_ENG001_A_v0101.py", t / "VDF_ENG002_B_v0103.py", t / "VDF_ENG003_C_v0100.py"
         for p, body in ((a, "a\n"), (b, "b\n"), (c, "c\n")):
             p.write_text(body, encoding="utf-8")
         items = {"VDF_ENG001_A": a, "VDF_ENG002_B": b, "VDF_ENG003_C": c}
-        rows1 = [{"family": "VDF_ENG001_A", "result": "PASS", "rc": 0, "secs": 1.0},
-                 {"family": "VDF_ENG002_B", "result": "FAIL", "rc": 1, "secs": 2.0},
-                 {"family": "VDF_ENG003_C", "result": "NODATA", "rc": 2, "secs": 0.5}]
-        s1 = record_wins(t, t / "out", items=items, vv_rows=rows1, at="2026-11-29T00:00:00Z")
-        s2 = record_wins(t, t / "out", items=items, vv_rows=rows1, at="2026-11-29T00:01:00Z")
-        rows2 = [{"family": "VDF_ENG002_B", "result": "PASS", "rc": 0, "secs": 2.0}]
-        s3 = record_wins(t, t / "out", items=items, vv_rows=rows2, at="2026-11-29T00:02:00Z")
-        a.write_text("a changed\n", encoding="utf-8")
-        s4 = record_wins(t, t / "out", items=items, vv_rows=[], at="2026-11-29T00:03:00Z")
-        s5 = record_wins(t, t / "out", items=items, vv_rows=rows1, at="2026-11-29T00:04:00Z")
+        keep = _ORIG["run_engines"]
+        _ORIG["run_engines"] = fake_run
+        try:
+            results, mutate_during = {"VDF_ENG001_A": "PASS", "VDF_ENG002_B": "FAIL", "VDF_ENG003_C": "NODATA"}, set()
+            rows1 = run_engines(list(items.items()))["rows"]
+            s1 = record_wins(t, t / "out", items=items, vv_rows=rows1, at="2026-11-29T00:00:00Z")
+            s2 = record_wins(t, t / "out", items=items, vv_rows=rows1, at="2026-11-29T00:01:00Z")
+            results = {"VDF_ENG002_B": "PASS"}
+            rows2 = run_engines([("VDF_ENG002_B", b)])["rows"]
+            s3 = record_wins(t, t / "out", items=items, vv_rows=rows2, at="2026-11-29T00:02:00Z")
+            a.write_text("a changed\n", encoding="utf-8")
+            s4 = record_wins(t, t / "out", items=items, vv_rows=rows1, at="2026-11-29T00:03:00Z")   # 舊 PASS 列重送
+            results = {"VDF_ENG001_A": "PASS"}
+            rows5 = run_engines([("VDF_ENG001_A", a)])["rows"]
+            s5 = record_wins(t, t / "out", items=items, vv_rows=rows5, at="2026-11-29T00:04:00Z")
+            mutate_during = {"VDF_ENG003_C"}
+            results = {"VDF_ENG003_C": "PASS"}
+            rows6 = run_engines([("VDF_ENG003_C", c)])["rows"]
+            s6 = record_wins(t, t / "out", items=items, vv_rows=rows6, at="2026-11-29T00:05:00Z")
+            s7 = record_wins(t, t / "out", items=items, vv_rows=[{"family": "VDF_ENG003_C", "result": "PASS", "rc": 0}],
+                             at="2026-11-29T00:06:00Z")
+        finally:
+            _ORIG["run_engines"] = keep
         led = _read_ledger(t / "out" / SOLO_LEDGER)
-    chk("T4 成功帳:只記 PASS(FAIL / NODATA 不記);同一支同雜湊重跑不重記",
-        s1["new"] == 1 and s2["new"] == 0 and s1["ever"] == 1 and s1["never"] == ["VDF_ENG002_B", "VDF_ENG003_C"], (s1, s2))
+    chk("T4 成功帳:只記 PASS(FAIL / NODATA 不記);同一支同雜湊重跑不重記;記的是受測時的檔名與雜湊",
+        s1["new"] == 1 and s2["new"] == 0 and s1["ever"] == 1 and s1["never"] == ["VDF_ENG002_B", "VDF_ENG003_C"]
+        and rows1[0].get("sha256_lf") and rows1[0].get("file") == a.name, (s1, s2, rows1))
     chk("T5 一個算一個:之後才過的那支加進來;累計只增", s3["new"] == 1 and s3["ever"] == 2 and s3["never"] == ["VDF_ENG003_C"], s3)
-    chk("T6 引擎檔改過 → 「現版本已驗過」減一但「累計曾過」不減;新版本過了再記一列(舊列不動)",
-        s4["ever"] == 2 and s4["current"] == 1 and s5["new"] == 1 and s5["current"] == 2 and len(led) == 3
+    chk("T6 (#801 Codex P2)vv 之後改了檔再送舊 PASS → 不記新版(現版本已驗過減一、累計不減);新版真的測過才記一列",
+        s4["new"] == 0 and s4["ever"] == 2 and s4["current"] == 1 and s5["new"] == 1 and s5["current"] == 2 and len(led) == 3
         and led[0]["file"] == "VDF_ENG001_A_v0101.py" and led[0]["at"] == "2026-11-29T00:00:00Z", (s4, s5, led))
+    chk("T10 (#801 Codex P2)測的期間檔被改 → 結果列不帶雜湊、標 hash_changed_during_test、不記;沒帶雜湊的 PASS(舊 vv 結果)也不記",
+        rows6[0].get("hash_changed_during_test") is True and "sha256_lf" not in rows6[0] and s6["new"] == 0 and s6["unbound"] == 1
+        and s7["new"] == 0 and s7["unbound"] == 1 and "VDF_ENG003_C" in s7["never"], (rows6, s6, s7))
+    import io
+    buf_out, buf_err = io.StringIO(), io.StringIO()
+    with tempfile.TemporaryDirectory(prefix="vdf_sm212_json_") as td:
+        saved = (V194._p, )
+        root = Path(td)
+        orig_p = V194._p
+
+        def fake_p(name):
+            if name == "sm_via_root":
+                return lambda: root
+            if name == "v73_out":
+                return lambda r: root / "out"
+            return orig_p(name)
+
+        V194._p = fake_p
+        keep_items = V194.engine_items
+        V194.engine_items = lambda r: []
+        try:
+            import contextlib
+            with contextlib.redirect_stdout(buf_out):
+                cmd_wins(["--record"], out=buf_err)
+        finally:
+            V194._p = orig_p
+            V194.engine_items = keep_items
+    chk("T11 (#801 Codex P2)vv --json 時成功帳訊息走 stderr:stdout 一個字都沒有",
+        buf_out.getvalue() == "" and "[單獨啟動]" in buf_err.getvalue(), (buf_out.getvalue()[:80], buf_err.getvalue()[:80]))
     steps = plan_steps(["--no-etf"])
     names = [s[0] for s in steps]
-    chk("T7 hostrun 在 ② vv 之後多一步 ②b 成功帳(wins --record,跑本檔);摘要留 [單獨啟動] 行",
+    chk("T7 hostrun 的 ② vv 改用本檔跑(受測雜湊這層才在);之後多一步 ②b 成功帳(wins --record);摘要留 [單獨啟動] 行",
         any(n.startswith("②b") for n in names) and names.index(next(n for n in names if n.startswith("②b"))) == 2
         and steps[2][1][-2:] == ["wins", "--record"] and Path(steps[2][1][1]).name == Path(__file__).name
+        and Path(steps[1][1][1]).name == Path(__file__).name and steps[1][1][2] == "vv"
         and any("[單獨啟動]" in k for k in V207.summarize(["[單獨啟動] 成功帳 · 本輪新增 1"])), names)
     chk("T8 更新倉:VCGC 功能帳也算執行期冊(帶著走);換上的是 v0208 的 stream / plan_steps、v0211 的 RUNTIME_OK;本檔不設閘",
         "supportive modules/registry/VIA_VCGC_FunctionLedger_v0100.jsonl" in V211.RUNTIME_OK
-        and V208.stream is stream and V208.plan_steps is plan_steps and ("os.environ[" + "_NK]") not in src
+        and V208.stream is stream and V208.plan_steps is plan_steps and V194.run_engines is run_engines and ("os.environ[" + "_NK]") not in src
         and os.environ.get(_NK) == _ENV0[0] and os.environ.get(_SK) == _ENV0[1]
         and "CGC_MDL" not in "".join(l for l in src.splitlines() if l.startswith(("import", "from"))))
     uninstall()
@@ -343,10 +434,15 @@ def main(argv=None) -> int:
         return cmd_wins(a[1:])
     if a[:1] == ["vv"]:
         rc = PRIOR.main(a)
+        side = sys.stderr if "--json" in a else sys.stdout      # vv --json:stdout 只留 JSON(#801 Codex P2)
         try:
-            cmd_wins(["--record"])
+            root = V194._p("sm_via_root")()
+            res = record_wins(root, V194._p("v73_out")(root))
+            print(f"[單獨啟動] vv 後入帳:新增 {res['new']} 支"
+                  + (f" · 沒綁受測版本而沒記 {res['unbound']}" if res["unbound"] else "")
+                  + "(累計看 wins;vv 只測了部分引擎時這裡不算總數)", file=side, flush=True)
         except (OSError, ValueError) as exc:
-            print(f"[單獨啟動] 成功帳沒寫成({type(exc).__name__});vv 結果照舊", flush=True)
+            print(f"[單獨啟動] 成功帳沒寫成({type(exc).__name__});vv 結果照舊", file=side, flush=True)
         return rc
     return PRIOR.main(a)
 
