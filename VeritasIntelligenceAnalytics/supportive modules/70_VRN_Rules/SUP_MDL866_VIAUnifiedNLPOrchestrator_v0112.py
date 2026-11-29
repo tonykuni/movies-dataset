@@ -9,8 +9,8 @@ v0110 已把三個中樞接到同一支入口(nlp_hub → SUP_MDL744 · layout_h
 「底下各族各自有哪些功能、誰重複、該叫哪一支」這一層,三樣都是「加」,前版動詞與行為一字不動:
 
   fnc-lib [--json] [--out 夾]
-      三個領域(NLP · LAYOUT · MARKDOWN)共用支援範圍內每一族的尾版:FNC(公開函式 / 類別 · 參數)· LIB(匯入根名)·
-      是否薄尾轉接(PRIOR / __getattr__)。跨族:SIMILAR(同名 FNC 出現在兩族以上)· IDENTICAL(函式本體語法樹相同 →
+      三個領域(NLP · LAYOUT · MARKDOWN)共用支援範圍內每一族的有效 API:FNC(公開函式 / 類別 · 參數)· LIB(匯入根名)·
+      是否薄尾轉接(PRIOR / __getattr__)。薄尾族沿轉接鏈往前版收沒被蓋掉的公開名稱(標 via 版本),走到本體為止。跨族:SIMILAR(同名 FNC 出現在兩族以上)· IDENTICAL(函式本體語法樹相同 →
       退役候選,不刪)。每檔只 ast.parse 一次,不執行被讀的檔。三數:應掃 · 已掃 · 略過(對不上 = 紅)。
       其他系統自有的族(VRN_* · VAP · WorkOps …)只列名與版數(只讀,不讀內容、不整合;系統獨立)。
       輸出:fnc_lib.json · fnc_lib.md(預設 VIA_Reports/nlp/fnc_lib,不入倉)。
@@ -173,13 +173,33 @@ def _card(p: Path) -> dict:
     return {"fnc": fnc, "lib": sorted(libs), "thin_tail": forwards}
 
 
+def _effective(vers: list) -> dict:
+    """薄尾族的有效 API:由尾版往前版走,前版的公開名稱沒被新版蓋掉的照收(標 via 版本);走到不是薄尾的本體就停。
+    每檔仍只 parse 一次;LIB 取聯集;任何一版語法錯 → 整族照實略過。"""
+    seen, fnc, libs, thin_tail = set(), [], set(), False
+    for i, (v, p) in enumerate(reversed(vers)):
+        c = _card(p)
+        if "error" in c:
+            return c
+        if i == 0:
+            thin_tail = c["thin_tail"]
+        for x in c["fnc"]:
+            if x["name"] not in seen:
+                seen.add(x["name"])
+                fnc.append({**x, "via": p.name} if i else x)
+        libs.update(c["lib"])
+        if not c["thin_tail"]:
+            break
+    return {"fnc": fnc, "lib": sorted(libs), "thin_tail": thin_tail}
+
+
 def fnc_lib(root: Path | None = None) -> dict:
     root = _via_root() if root is None else Path(root)
     shared, other, copies = _members(root)
     fams, skipped = [], []
     for (d, fam), vers in sorted(shared.items()):
         v, tail = vers[-1]
-        c = _card(tail)
+        c = _effective(vers)
         if "error" in c:
             skipped.append({"family": fam, "file": tail.name, "why": c["error"]})
             continue
@@ -352,8 +372,12 @@ def selftest() -> int:
         chk("⑥ 三數對得上(應掃 = 已掃 + 略過)· 有略過 → 黃不綠", r["expected"] == r["scanned"] + len(r["skipped"]) and r["lamp"] == "YELLOW", r["lamp"])
         chk("⑦ 取尾版 · 薄尾標記 · 中樞標記", fam["SUP_MDL744_NLPApplicationHub"]["versions"] == 2 and fam["SUP_MDL744_NLPApplicationHub"]["thin_tail"]
             and fam["SUP_MDL744_NLPApplicationHub"]["hub"] and not fam["SUP_MDL900_TestLexicon"]["hub"])
+        h744 = {x["name"]: x for x in fam["SUP_MDL744_NLPApplicationHub"]["fnc"]}
+        chk("⑦b 薄尾族收前版轉接出去的公開名稱(Hub 由 v0100 來 · normalize 由尾版蓋掉不重複)· LIB 取聯集",
+            h744.get("Hub", {}).get("via") == "SUP_MDL744_NLPApplicationHub_v0100.py" and "via" not in h744["normalize"]
+            and list(h744).count("normalize") == 1 and resolve("Hub", r)["found"], sorted(h744))
         chk("⑧ LIB 只收真正的 import 根名(不含 __future__)", fam["SUP_MDL900_TestLexicon"]["lib"] == ["collections"]
-            and fam["SUP_MDL744_NLPApplicationHub"]["lib"] == ["importlib"])
+            and fam["SUP_MDL744_NLPApplicationHub"]["lib"] == ["importlib", "json", "re"])
         chk("⑨ SIMILAR:同名 normalize 三族", r["similar"].get("normalize") == ["SUP_MDL744_NLPApplicationHub", "SUP_MDL900_TestLexicon", "SUP_MDL901_TestLayoutKit"])
         chk("⑩ IDENTICAL:docstring 不同、本體相同 → 同組;本體不同不入組",
             r["identical"] == [[("SUP_MDL744_NLPApplicationHub", "normalize"), ("SUP_MDL900_TestLexicon", "normalize")]], r["identical"])
