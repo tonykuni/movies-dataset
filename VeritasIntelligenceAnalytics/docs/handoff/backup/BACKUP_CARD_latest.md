@@ -1,7 +1,7 @@
-# VIA 備份卡(多 AI 共讀 · 只讀這一張就好)· 2026-11-29T15:54:58Z
+# VIA 備份卡(多 AI 共讀 · 只讀這一張就好)· 2026-11-29T17:45:10Z
 
-- 最新備份:20261129_155456Z · 750 檔 · git claude/sweet-hamilton-gei01h@eb6c11e127ea
-- 各系統檔數:GRAPHIFY 1 · GRAPHIFY_VCGC 0 · HANDOFF 596 · OMNIROUTE 3 · VAP 6 · VCGC 62 · VDF 20 · VQG 3 · VRN2 59
+- 最新備份:20261129_174509Z · 753 檔 · git claude/sweet-hamilton-gei01h@90af5db78e21
+- 各系統檔數:GRAPHIFY 1 · GRAPHIFY_VCGC 0 · HANDOFF 599 · OMNIROUTE 3 · VAP 6 · VCGC 62 · VDF 20 · VQG 3 · VRN2 59
 - 最近 check:**YELLOW** · 2026-11-29T15:54:58Z · 可開工 · 但:1 個系統 0 檔(GRAPHIFY_VCGC) / 11 個範圍樣式沒對到檔(GRAPHIFY 3·GRAPHIFY_VCGC 5·HANDOFF 2·VCGC 1)
 - 最近還原:**GRAY** · — · —
 - Graphify:本機還沒有圖(via-graph build 建)
