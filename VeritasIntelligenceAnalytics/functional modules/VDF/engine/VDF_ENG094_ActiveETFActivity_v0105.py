@@ -15,6 +15,7 @@
       ΔAUM            = AUM_t − AUM_p
       淨值波動         = 單位數_p × (NAV_t − NAV_p)            單位數缺時 = AUM_p × (NAV_t / NAV_p − 1)
       資金淨流(注資/提領)= (單位數_t − 單位數_p) × NAV_t        單位數缺時 = ΔAUM − 淨值波動(同 ENG096 aum_flow)
+      缺值的日子 MISSING、單位數 × NAV 有但 AUM 缺的日子 INCOMPLETE(殘差未驗):兩者都不進對帳彙總、不補 0,彙總標 reconciled=False
       流入 / 流出      = 淨流為正記流入、為負記流出(**日淨額**,不是毛申購 / 毛贖回 —— 那兩項沒有任何官方端點,照實 ABSENT)
       殘差            = ΔAUM − 淨值波動 − 資金淨流(AUM 與 單位數×NAV 來源不同、四捨五入、配息日等;不歸到任何一邊)
     期間彙總:期初 / 期末 AUM · Σ流入 · Σ流出 · Σ淨流 · Σ淨值波動 · Σ殘差 · 天數 · OFFICIAL / ESTIMATE 天數。
@@ -158,6 +159,9 @@ def attribute(rows: list) -> tuple:
             row["outflow"] = max(-row["net_flow"], 0.0)
             if row["delta_aum"] is not None:
                 row["residual"] = row["delta_aum"] - row["value_change"] - row["net_flow"]
+            else:                                         # 單位數 × NAV 有、AUM 缺:殘差無從驗,不當成 0(#796 Codex P2)
+                row["state"] = "INCOMPLETE"
+                row["method"] += " · 缺 AUM(殘差未驗)"
         both_official = str(p.get("kind") or "") == "OFFICIAL" and str(r.get("kind") or "") == "OFFICIAL"
         row["kind"] = "OFFICIAL_LEVELS" if both_official and row["method"] == "units×NAV" else "ESTIMATE"
         daily.append(row)
@@ -166,11 +170,13 @@ def attribute(rows: list) -> tuple:
         s = summary.setdefault(row["etf_ticker"], {"etf_ticker": row["etf_ticker"], "date_from": row["date_prev"],
                                                    "date_to": row["date"], "aum_start": row["aum_prev"], "aum_end": row["aum"],
                                                    "inflow": 0.0, "outflow": 0.0, "net_flow": 0.0, "value_change": 0.0,
-                                                   "residual": 0.0, "days": 0, "days_official": 0, "days_missing": 0})
+                                                   "residual": 0.0, "days": 0, "days_official": 0, "days_missing": 0,
+                                                   "days_incomplete": 0, "reconciled": True})
         s["date_to"], s["aum_end"] = row["date"], row["aum"]
         s["days"] += 1
-        if row["state"] == "MISSING":
-            s["days_missing"] += 1
+        if row["state"] in ("MISSING", "INCOMPLETE"):   # 缺值 / 殘差未驗的日子不進對帳彙總(不補 0)
+            s["days_missing" if row["state"] == "MISSING" else "days_incomplete"] += 1
+            s["reconciled"] = False
             continue
         s["days_official"] += row["kind"] == "OFFICIAL_LEVELS"
         for k in ("inflow", "outflow", "net_flow", "value_change"):
@@ -228,10 +234,11 @@ def print_attribution(res: dict) -> int:
     if not res["summary"]:
         print("  沒有可算的列(etf_daily_metrics 不在、或每檔不到兩個日期)→ 先跑 fetch --apply 累積日資料")
         return 2
-    print("  單位:億元   代碼        期初AUM     期末AUM     資金流入    資金流出    淨流(注資-提領)  淨值波動    殘差   天數(官方/缺)")
+    print("  單位:億元   代碼        期初AUM     期末AUM     資金流入    資金流出    淨流(注資-提領)  淨值波動    殘差   天數(官方/缺/未驗)")
     for s in res["summary"]:
         print(f"  {s['etf_ticker']:<10} {_fmt(s['aum_start']):>10} {_fmt(s['aum_end']):>10} {_fmt(s['inflow']):>10} {_fmt(s['outflow']):>10} "
-              f"{_fmt(s['net_flow']):>14} {_fmt(s['value_change']):>10} {_fmt(s['residual']):>8}   {s['days']}({s['days_official']}/{s['days_missing']})")
+              f"{_fmt(s['net_flow']):>14} {_fmt(s['value_change']):>10} {_fmt(s['residual']):>8}   {s['days']}({s['days_official']}/{s['days_missing']}/{s['days_incomplete']})"
+              + ("" if s["reconciled"] else "  ← 有缺值 / 未驗的日子,彙總只含完整的日子"))
     for n in res["notes"]:
         print("  註:" + n)
     if res.get("out"):
@@ -287,6 +294,13 @@ def selftest() -> int:
     d3 = [d for d in daily if d["etf_ticker"] == "00983A"][0]
     chk("⑥ 前日 NAV 缺 → 該日 MISSING、不補 0、不算進彙總", d3["state"] == "MISSING" and d3["net_flow"] is None
         and [s for s in summ if s["etf_ticker"] == "00983A"][0]["days_missing"] == 1)
+    inc = [  # 單位數 + NAV 都在、當日 AUM 缺(v0101 snapshot_rows 用 Yahoo NAV 補位時會出現)
+        {"etf_ticker": "00984A", "date": "2026-11-26", "aum": 1000.0, "nav": 10.0, "units_outstanding": 100.0, "kind": "OFFICIAL"},
+        {"etf_ticker": "00984A", "date": "2026-11-27", "aum": None, "nav": 10.5, "units_outstanding": 110.0, "kind": "ESTIMATE"}]
+    d_inc, s_inc = attribute(inc)
+    chk("⑥b 單位數 × NAV 有、AUM 缺 → INCOMPLETE、殘差不給 0、不進對帳彙總、reconciled=False(#796 Codex P2)",
+        d_inc[0]["state"] == "INCOMPLETE" and d_inc[0]["residual"] is None and s_inc[0]["days_incomplete"] == 1
+        and s_inc[0]["residual"] == 0.0 and s_inc[0]["net_flow"] == 0.0 and s_inc[0]["reconciled"] is False, (d_inc, s_inc))
     s1 = [s for s in summ if s["etf_ticker"] == "00981A"][0]
     chk("⑦ 期間彙總:期初 + Σ淨流 + Σ淨值波動 + Σ殘差 = 期末;官方天數 2",
         abs(s1["aum_start"] + s1["net_flow"] + s1["value_change"] + s1["residual"] - s1["aum_end"]) < 1e-6 and s1["days_official"] == 2, s1)

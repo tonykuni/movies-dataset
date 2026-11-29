@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-11-29T07:49:12+00:00",
+ "updated_at": "2026-11-29T08:45:00+00:00",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -9964,6 +9964,24 @@
    "timeout_seconds": 900,
    "updated_at": "2026-11-29T07:48:27Z",
    "registered_at": "2026-11-29T07:33:29Z"
+  },
+  "C-vdf-eng094-attribution-v0105": {
+   "argv": [
+    "--family",
+    "vdf",
+    "functional modules/VDF/engine/VDF_ENG094_ActiveETFActivity_v0105.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_ENG094_ActiveETFActivity v0105 本版 12/12 · PASS",
+   "scope": "VDF_ENG094_ActiveETFActivity v0105(VDF-REQ065):attribution AUM 變動拆解",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG094_ActiveETFActivity_v*.py",
+    "functional modules/VDF/engine/VDF_ENG096_ActiveETFMeasures_v*.py"
+   ],
+   "version": "v0105",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T08:45:00Z",
+   "registered_at": "2026-11-29T08:45:00Z"
   }
  },
  "work_items": [
@@ -19446,6 +19464,17 @@
    "verified_at": "2026-11-29T07:49:12+00:00",
    "verified_why": "handoff test C-nlp-sup866-v0112 rc 0 · 標記 OK 19 見到;真倉 fnc-lib GREEN 21/21(容器)",
    "receipt": "docs/handoff/evidence/C-nlp-sup866-v0112.json"
+  },
+  {
+   "id": "VDF-REQ065:C-vdf-eng094-attribution-v0105",
+   "requirement": "VDF-REQ065",
+   "case": "C-vdf-eng094-attribution-v0105",
+   "state": "REGISTERED",
+   "owner": "AI",
+   "reason": "ENG094 v0105 attribution;容器自測",
+   "next": "handoff test;主機 fetch --apply 累積後 attribution 實跑",
+   "updated_at": "2026-11-29T08:45:00Z",
+   "registered_at": "2026-11-29T08:45:00Z"
   }
  ],
  "retired_files": {
