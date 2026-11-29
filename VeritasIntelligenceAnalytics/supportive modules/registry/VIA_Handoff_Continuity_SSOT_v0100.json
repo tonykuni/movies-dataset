@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-11-29T04:48:15+00:00",
+ "updated_at": "2026-11-29T06:07:10+00:00",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -304,7 +304,9 @@
     "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json",
     "supportive modules/registry/VIA_Registry_Architecture_SSOT_v*.json"
    ],
-   "timeout_seconds": 180
+   "timeout_seconds": 600,
+   "updated_at": "2026-11-29T05:51:34Z",
+   "timeout_note": "2026-11-29:180 → 600 秒。自測全過但要 171 秒(v0120–v0124 前版鏈 · 編號冊約 13.4 萬列),加交接閘開銷超過 180 秒(rc 124)。測試內容不跳;加速另案(MDL237 新版比照政策閘 v0109 記憶)。"
   },
   "entry": {
    "argv": [
@@ -9929,6 +9931,24 @@
    "timeout_seconds": 900,
    "updated_at": "2026-11-29T04:58:26Z",
    "registered_at": "2026-11-29T04:43:34Z"
+  },
+  "C-changesync-v0101": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_ChangeSync_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_ChangeSync v0101 本版 12/12 · 前版 PASS · 合計 PASS",
+   "scope": "VIA_ChangeSync v0101(VCGC-REQ294):apply 編號照系統邊界分流",
+   "dependencies": [
+    "docs/handoff/ai/VIA_ChangeSync_v*.py",
+    "supportive modules/registry/VIA_ChangeLinkage_SSOT_v*.json"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T06:13:23Z",
+   "registered_at": "2026-11-29T06:03:29Z"
   }
  },
  "work_items": [
@@ -19383,6 +19403,20 @@
    "verified_at": "2026-11-29T04:48:15+00:00",
    "verified_why": "handoff test C-vdf-eng244-asof-v0101 rc 0 · 標記見到(容器)",
    "receipt": "docs/handoff/evidence/C-vdf-eng244-asof-v0101.json"
+  },
+  {
+   "id": "VCGC-REQ294:C-changesync-v0101",
+   "requirement": "VCGC-REQ294",
+   "case": "C-changesync-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "ChangeSync v0101 編號分流;容器自測",
+   "next": "handoff test",
+   "updated_at": "2026-11-29T06:07:10+00:00",
+   "registered_at": "2026-11-29T06:03:29Z",
+   "verified_at": "2026-11-29T06:07:10+00:00",
+   "verified_why": "handoff test C-changesync-v0101 rc 0 · 標記見到;apply 實跑一次走完(容器)",
+   "receipt": "docs/handoff/evidence/C-changesync-v0101.json"
   }
  ],
  "retired_files": {
