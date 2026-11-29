@@ -10,11 +10,13 @@
   原料   本支 fetch → etf_daily_metrics(規模 aum · 淨值 nav · 發行單位數 units_outstanding · 淨流量;kind OFFICIAL|ESTIMATE)
   公式   VDF_ENG096 aum_flow(單位數缺時的估法)
 本版只加一個唯讀動詞(零網路、不寫庫):
-  attribution [--db 檔] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--etf 代碼,…] [--json] [--out 夾]
+  attribution [--db 檔] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--etf 代碼,…] [--adjustments 檔] [--json] [--out 夾]
     每檔每兩個相鄰日期(前一日 p · 當日 t):
       ΔAUM            = AUM_t − AUM_p
       淨值波動         = 單位數_p × (NAV_t − NAV_p)            單位數缺時 = AUM_p × (NAV_t / NAV_p − 1)
       資金淨流(注資/提領)= (單位數_t − 單位數_p) × NAV_t        單位數缺時 = ΔAUM − 淨值波動(同 ENG096 aum_flow)
+      分割 / 合併:--adjustments 給已驗證的調整紀錄(格式同 v0100 fund_adjustment,加 etf_ticker;用 v0100 adjustment() 驗)→
+        前日單位數 × 係數、前日 NAV ÷ 係數再拆;沒有紀錄但「單位數倍數變動 × 淨值反向同比例、AUM 幾乎不變」→ REVIEW 不歸因(#796 Codex P2)
       缺值的日子 MISSING、單位數 × NAV 有但 AUM 缺的日子 INCOMPLETE(殘差未驗):兩者都不進對帳彙總、不補 0,彙總標 reconciled=False
       流入 / 流出      = 淨流為正記流入、為負記流出(**日淨額**,不是毛申購 / 毛贖回 —— 那兩項沒有任何官方端點,照實 ABSENT)
       殘差            = ΔAUM − 淨值波動 − 資金淨流(AUM 與 單位數×NAV 來源不同、四捨五入、配息日等;不歸到任何一邊)
@@ -126,8 +128,43 @@ def _f(v):
         return None
 
 
-def attribute(rows: list) -> tuple:
-    """rows = etf_daily_metrics 的列(dict)。→ (逐日列, 每檔彙總)。只用相鄰兩個日期;缺值的那一天照實列 MISSING,不補 0。"""
+SPLIT_UNIT_RATIO = 1.5      # 單位數一天變 ≥1.5 倍(或 ≤1/1.5)
+SPLIT_AUM_TOL = 0.05        # 且 單位數倍率 × 淨值倍率 ≈ 1(AUM 幾乎不變)→ 疑似分割 / 合併
+SPLIT_NAV_MOVE = 0.30       # 單位數缺時:淨值變動 >30% 且 AUM 變動 <10% → 疑似分割 / 合併(台股單日漲跌幅上限 10%)
+
+
+def suspected_split(u0, u1, n0, n1, a0, a1) -> float | None:
+    """回推估的係數(單位數倍率)或 None。只當「疑似」用:沒有已驗證的調整紀錄就不歸因(#796 Codex P2)。"""
+    if None not in (u0, u1, n0, n1) and u0 and n0:
+        ur, nr = u1 / u0, n1 / n0
+        if (ur >= SPLIT_UNIT_RATIO or ur <= 1 / SPLIT_UNIT_RATIO) and abs(ur * nr - 1.0) <= SPLIT_AUM_TOL:
+            return ur
+        return None
+    if None not in (n0, n1, a0, a1) and n0 and a0:
+        nr = n1 / n0
+        if abs(nr - 1.0) > SPLIT_NAV_MOVE and abs(a1 / a0 - 1.0) < 0.10:
+            return 1.0 / nr
+    return None
+
+
+def _adj_key(etf, start, end) -> tuple:
+    return (str(etf).upper(), str(start), str(end))
+
+
+def load_adjustments(path) -> dict:
+    """--adjustments 檔:list[記錄],格式同 v0100 的 fund_adjustment(state=VERIFIED · start · end · as_of · factor ·
+    source_url · fetched_at_utc)再加 etf_ticker。驗證交給 v0100 的 adjustment()(同一把尺)。"""
+    if not path:
+        return {}
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    rows = data if isinstance(data, list) else data.get("adjustments", [])
+    return {_adj_key(r.get("etf_ticker"), r.get("start"), r.get("end")): r for r in rows if isinstance(r, dict)}
+
+
+def attribute(rows: list, adjustments: dict | None = None) -> tuple:
+    """rows = etf_daily_metrics 的列(dict)。→ (逐日列, 每檔彙總)。只用相鄰兩個日期;缺值的那一天照實列 MISSING,不補 0。
+    分割 / 合併:有已驗證的調整紀錄 → 前日單位數 × 係數、前日 NAV ÷ 係數再拆;沒有但數字像分割 → REVIEW 不歸因(#796 Codex P2)。"""
+    adjustments = adjustments or {}
     daily, last = [], {}
     for r in sorted(rows, key=lambda x: (str(x["etf_ticker"]), str(x["date"]))):
         t = str(r["etf_ticker"])
@@ -141,7 +178,26 @@ def attribute(rows: list) -> tuple:
                "nav_prev": n0, "nav": n1, "units_prev": u0, "units": u1, "delta_aum": None, "value_change": None,
                "net_flow": None, "inflow": None, "outflow": None, "residual": None, "method": "", "kind": "",
                "state": "OK"}
-        if u0 is not None and u1 is not None and n0 is not None and n1 is not None:
+        rec = adjustments.get(_adj_key(t, p["date"], r["date"]))
+        factor, issues = None, []
+        if rec is not None:
+            factor = BODY.adjustment(rec, str(p["date"]), str(r["date"]), issues, "FUND")
+        guess = suspected_split(u0, u1, n0, n1, a0, a1)
+        if rec is not None and (issues or factor is None):
+            row["state"] = "REVIEW"
+            row["method"] = "分割調整紀錄未通過驗證:" + ",".join(issues or ["FUND:INVALID_ADJUSTMENT_FACTOR"])
+        elif factor is not None and None not in (u0, u1, n0, n1) and n0:
+            u0a, n0a = u0 * factor, n0 / factor
+            row["value_change"] = u0a * (n1 - n0a)
+            row["net_flow"] = (u1 - u0a) * n1
+            row["method"] = f"units×NAV(分割調整 ×{factor:g} 已驗證)"
+        elif factor is not None:
+            row["state"] = "REVIEW"
+            row["method"] = "有已驗證的分割調整,但這一天缺單位數 / NAV,無法調整 → 不歸因"
+        elif guess is not None:
+            row["state"] = "REVIEW"
+            row["method"] = f"疑似分割 / 合併(係數≈{guess:.4g}),沒有已驗證的調整紀錄 → 不歸因(給 --adjustments)"
+        elif u0 is not None and u1 is not None and n0 is not None and n1 is not None:
             row["value_change"] = u0 * (n1 - n0)
             row["net_flow"] = (u1 - u0) * n1
             row["method"] = "units×NAV"
@@ -149,7 +205,7 @@ def attribute(rows: list) -> tuple:
             row["value_change"] = a0 * (n1 / n0 - 1.0)
             row["net_flow"] = (a1 - a0) - row["value_change"]
             row["method"] = "AUM×NAV報酬(ENG096 aum_flow 同式)"
-        else:
+        elif row["state"] != "REVIEW":
             row["state"] = "MISSING"
             row["method"] = "缺 " + ",".join(k for k, v in (("aum", a1), ("aum_prev", a0), ("nav", n1), ("nav_prev", n0)) if v is None)
         if a0 is not None and a1 is not None:
@@ -163,7 +219,7 @@ def attribute(rows: list) -> tuple:
                 row["state"] = "INCOMPLETE"
                 row["method"] += " · 缺 AUM(殘差未驗)"
         both_official = str(p.get("kind") or "") == "OFFICIAL" and str(r.get("kind") or "") == "OFFICIAL"
-        row["kind"] = "OFFICIAL_LEVELS" if both_official and row["method"] == "units×NAV" else "ESTIMATE"
+        row["kind"] = "OFFICIAL_LEVELS" if both_official and row["method"].startswith("units×NAV") else "ESTIMATE"
         daily.append(row)
     summary = {}
     for row in daily:
@@ -171,11 +227,11 @@ def attribute(rows: list) -> tuple:
                                                    "date_to": row["date"], "aum_start": row["aum_prev"], "aum_end": row["aum"],
                                                    "inflow": 0.0, "outflow": 0.0, "net_flow": 0.0, "value_change": 0.0,
                                                    "residual": 0.0, "days": 0, "days_official": 0, "days_missing": 0,
-                                                   "days_incomplete": 0, "reconciled": True})
+                                                   "days_incomplete": 0, "days_review": 0, "reconciled": True})
         s["date_to"], s["aum_end"] = row["date"], row["aum"]
         s["days"] += 1
-        if row["state"] in ("MISSING", "INCOMPLETE"):   # 缺值 / 殘差未驗的日子不進對帳彙總(不補 0)
-            s["days_missing" if row["state"] == "MISSING" else "days_incomplete"] += 1
+        if row["state"] in ("MISSING", "INCOMPLETE", "REVIEW"):   # 缺值 / 殘差未驗 / 疑似分割的日子不進對帳彙總(不補 0)
+            s[{"MISSING": "days_missing", "INCOMPLETE": "days_incomplete", "REVIEW": "days_review"}[row["state"]]] += 1
             s["reconciled"] = False
             continue
         s["days_official"] += row["kind"] == "OFFICIAL_LEVELS"
@@ -190,7 +246,7 @@ def _in_range(r, d_from, d_to) -> bool:
     return (d_from is None or d >= d_from) and (d_to is None or d <= d_to)
 
 
-def attribution(db=None, d_from=None, d_to=None, etfs=None, out_dir=None) -> dict:
+def attribution(db=None, d_from=None, d_to=None, etfs=None, out_dir=None, adjustments=None) -> dict:
     db = Path(db) if db else Path(PRIOR.DB)
     rows = BODY.read_metrics(db)
     if etfs:
@@ -209,10 +265,11 @@ def attribution(db=None, d_from=None, d_to=None, etfs=None, out_dir=None) -> dic
         rows = keep
     elif d_to:
         rows = [r for r in rows if _in_range(r, None, d_to)]
-    daily, summary = attribute(rows)
+    daily, summary = attribute(rows, adjustments)
     res = {"tool": TAG, "db": str(db), "from": d_from, "to": d_to, "etfs": len(summary), "days": len(daily),
            "summary": summary, "notes": ["流入 / 流出 = 日淨額的正負拆分;毛申購 / 毛贖回 沒有官方端點(ABSENT)",
-                                         "殘差 = ΔAUM − 淨值波動 − 資金淨流(來源不同 · 四捨五入 · 配息日),不歸到任何一邊"]}
+                                         "殘差 = ΔAUM − 淨值波動 − 資金淨流(來源不同 · 四捨五入 · 配息日),不歸到任何一邊",
+                                         "分割 / 合併:沒有已驗證的調整紀錄(--adjustments)就標 REVIEW、不歸因"]}
     out = Path(out_dir) if out_dir else VIA / "VIA_Reports" / "vdf" / "etf_attribution"
     if daily:
         out.mkdir(parents=True, exist_ok=True)
@@ -234,11 +291,11 @@ def print_attribution(res: dict) -> int:
     if not res["summary"]:
         print("  沒有可算的列(etf_daily_metrics 不在、或每檔不到兩個日期)→ 先跑 fetch --apply 累積日資料")
         return 2
-    print("  單位:億元   代碼        期初AUM     期末AUM     資金流入    資金流出    淨流(注資-提領)  淨值波動    殘差   天數(官方/缺/未驗)")
+    print("  單位:億元   代碼        期初AUM     期末AUM     資金流入    資金流出    淨流(注資-提領)  淨值波動    殘差   天數(官方/缺/未驗/待查)")
     for s in res["summary"]:
         print(f"  {s['etf_ticker']:<10} {_fmt(s['aum_start']):>10} {_fmt(s['aum_end']):>10} {_fmt(s['inflow']):>10} {_fmt(s['outflow']):>10} "
-              f"{_fmt(s['net_flow']):>14} {_fmt(s['value_change']):>10} {_fmt(s['residual']):>8}   {s['days']}({s['days_official']}/{s['days_missing']}/{s['days_incomplete']})"
-              + ("" if s["reconciled"] else "  ← 有缺值 / 未驗的日子,彙總只含完整的日子"))
+              f"{_fmt(s['net_flow']):>14} {_fmt(s['value_change']):>10} {_fmt(s['residual']):>8}   {s['days']}({s['days_official']}/{s['days_missing']}/{s['days_incomplete']}/{s['days_review']})"
+              + ("" if s["reconciled"] else "  ← 有缺值 / 未驗 / 疑似分割的日子,彙總只含完整的日子"))
     for n in res["notes"]:
         print("  註:" + n)
     if res.get("out"):
@@ -301,6 +358,25 @@ def selftest() -> int:
     chk("⑥b 單位數 × NAV 有、AUM 缺 → INCOMPLETE、殘差不給 0、不進對帳彙總、reconciled=False(#796 Codex P2)",
         d_inc[0]["state"] == "INCOMPLETE" and d_inc[0]["residual"] is None and s_inc[0]["days_incomplete"] == 1
         and s_inc[0]["residual"] == 0.0 and s_inc[0]["net_flow"] == 0.0 and s_inc[0]["reconciled"] is False, (d_inc, s_inc))
+    sp = [{"etf_ticker": "00985A", "date": "2026-11-26", "aum": 10000.0, "nav": 10.0, "units_outstanding": 1000.0, "kind": "OFFICIAL"},
+          {"etf_ticker": "00985A", "date": "2026-11-27", "aum": 10000.0, "nav": 5.0, "units_outstanding": 2000.0, "kind": "OFFICIAL"}]
+    d_sp, s_sp = attribute(sp)
+    chk("⑥c 分割(單位數 ×2、NAV ÷2、AUM 不變)沒有已驗證紀錄 → REVIEW、不報流入 5000 / 虧損 −5000、不進彙總、reconciled=False(#796 Codex P2)",
+        d_sp[0]["state"] == "REVIEW" and d_sp[0]["net_flow"] is None and d_sp[0]["value_change"] is None
+        and s_sp[0]["days_review"] == 1 and s_sp[0]["net_flow"] == 0.0 and s_sp[0]["reconciled"] is False, d_sp)
+    rec = {"etf_ticker": "00985A", "state": "VERIFIED", "start": "2026-11-26", "end": "2026-11-27", "as_of": "2026-11-27",
+           "factor": 2, "source_url": "https://example.test/split", "fetched_at_utc": "2026-11-27T10:00:00Z"}
+    d_ok, s_ok = attribute(sp, {_adj_key("00985A", "2026-11-26", "2026-11-27"): rec})
+    chk("⑥d 有已驗證的分割調整(v0100 adjustment() 同一把尺)→ 淨流 0 · 淨值波動 0 · 殘差 0(同 test_fund_split_is_not_subscription)",
+        d_ok[0]["state"] == "OK" and abs(d_ok[0]["net_flow"]) < 1e-9 and abs(d_ok[0]["value_change"]) < 1e-9
+        and abs(d_ok[0]["residual"]) < 1e-9 and s_ok[0]["reconciled"] is True, d_ok)
+    bad = dict(rec, state="CANDIDATE")
+    d_bad, _ = attribute(sp, {_adj_key("00985A", "2026-11-26", "2026-11-27"): bad})
+    chk("⑥e 調整紀錄沒驗證(state≠VERIFIED)→ REVIEW、不歸因", d_bad[0]["state"] == "REVIEW" and d_bad[0]["net_flow"] is None, d_bad)
+    sp2 = [{"etf_ticker": "00986A", "date": "2026-11-26", "aum": 10000.0, "nav": 10.0, "units_outstanding": None, "kind": "ESTIMATE"},
+           {"etf_ticker": "00986A", "date": "2026-11-27", "aum": 10100.0, "nav": 5.0, "units_outstanding": None, "kind": "ESTIMATE"}]
+    d_sp2, _ = attribute(sp2)
+    chk("⑥f 單位數缺:NAV 腰斬但 AUM 幾乎不變 → 疑似分割 REVIEW(不用 AUM × NAV 報酬硬拆)", d_sp2[0]["state"] == "REVIEW", d_sp2)
     s1 = [s for s in summ if s["etf_ticker"] == "00981A"][0]
     chk("⑦ 期間彙總:期初 + Σ淨流 + Σ淨值波動 + Σ殘差 = 期末;官方天數 2",
         abs(s1["aum_start"] + s1["net_flow"] + s1["value_change"] + s1["residual"] - s1["aum_end"]) < 1e-6 and s1["days_official"] == 2, s1)
@@ -353,7 +429,8 @@ def main(argv=None) -> int:
             print(json.dumps({"via": "vdf", "state": "DENY", "why": "只經 VDF 管理器(VIA_FROM_VDFSM=YES)或 VCGC(VIA_FROM_VCGC=YES)"}, ensure_ascii=False))
             return 2
         etfs = _opt(a, "--etf")
-        res = attribution(_opt(a, "--db"), _opt(a, "--from"), _opt(a, "--to"), etfs.split(",") if etfs else None, _opt(a, "--out"))
+        res = attribution(_opt(a, "--db"), _opt(a, "--from"), _opt(a, "--to"), etfs.split(",") if etfs else None, _opt(a, "--out"),
+                          load_adjustments(_opt(a, "--adjustments")))
         if "--json" in a:
             print(json.dumps(res, ensure_ascii=False, indent=1))
             return 0 if res["summary"] else 2
