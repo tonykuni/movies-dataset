@@ -83,6 +83,9 @@ def run(verb: str, home_arg=None, apply: bool = False, backup_dir=None, db_arg=N
         if not db.is_file():
             print(f"[{TAG}] 拒跑 · --db {db} 不在")
             return 2
+        if db.name != DB_NAME:                              # v0100 的 run 照檔名開庫:換名的副本會被同夾的正名檔頂替 → 寫入前就拒跑(PR #791 Codex P2)
+            print(f"[{TAG}] 拒跑 · --db 檔名要是 {DB_NAME}(給的是 {db.name});換名的副本先放到單獨的夾並改回原名")
+            return 2
     else:
         db, cands = locate(home, DB_NAME)
         if db is None:
@@ -96,6 +99,9 @@ def run(verb: str, home_arg=None, apply: bool = False, backup_dir=None, db_arg=N
     unit, ucands = (Path(unit_arg), [Path(unit_arg)]) if unit_arg else (locate(home, UNIT) if home else (None, []))
     if unit_arg and not unit.is_file():
         print(f"[{TAG}] 拒跑 · --unit {unit} 不在")
+        return 2
+    if unit_arg and unit.name != UNIT:                       # 同上:單元檔也是照檔名重組路徑
+        print(f"[{TAG}] 拒跑 · --unit 檔名要是 {UNIT}(給的是 {unit.name});換名的副本先放到單獨的夾並改回原名")
         return 2
     if unit is None and len(ucands) > 1:
         print(f"[{TAG}] 拒跑 · 底下有 {len(ucands)} 份 {UNIT},不猜(用 --unit 指定):")
@@ -157,6 +163,16 @@ def selftest() -> int:
         dup.mkdir()
         shutil.copy2(db, dup / DB_NAME)
         chk("⑥ 同名庫兩份 → 拒跑 rc 2(不猜);--db 指定就照跑", run("scan", str(home)) == 2 and run("scan", str(home), db_arg=str(db)) == 0)
+        odd = td / "odd"
+        odd.mkdir()
+        shutil.copy2(db, odd / "copy_of_market.duckdb")
+        shutil.copy2(home / UNIT, odd / "copy_unit.parquet")
+        before = (db.read_bytes(), (home / UNIT).read_bytes())
+        chk("⑥b --db / --unit 換名的檔 → 寫入前就拒跑 rc 2(不會改到同夾正名的那份)",
+            run("fix", str(home), apply=True, db_arg=str(odd / "copy_of_market.duckdb")) == 2
+            and run("fix", str(home), apply=True, db_arg=str(db), unit_arg=str(odd / "copy_unit.parquet")) == 2
+            and (db.read_bytes(), (home / UNIT).read_bytes()) == before)
+        shutil.rmtree(odd)
         shutil.rmtree(dup)
         rc_mega = run("scan", str(mega))
         chk("⑦ --home 給 mega:找不到單元檔 → 照 v0100 只看庫(不拒跑)", rc_mega == 0)

@@ -273,8 +273,7 @@ def matrix_page(res: dict, path: Path) -> Path:
 
 def write_matrix(res: dict, out: Path) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    stamp = res["at"].replace("-", "").replace(":", "")
-    for name in (f"VDF_OutputMatrix_{stamp}.json", "VDF_OutputMatrix_latest.json"):
+    for name in (f"VDF_OutputMatrix_{_uniq(res['at'])}.json", "VDF_OutputMatrix_latest.json"):
         (out / name).write_text(json.dumps(res, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     with (out / "VDF_OutputMatrix_latest.csv").open("w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
@@ -359,19 +358,31 @@ def diff(prev: dict | None, cur: dict) -> dict:
             if d:
                 changes.append({"what": "變動", "key": k, **{f: {"前": v[0], "後": v[1]} for f, v in d.items()}})
     oa = {r["id"]: r for r in prev.get("outputs") or []}
+    ob = {r["id"]: r for r in cur.get("outputs") or []}
+    for i in sorted(set(oa) - set(ob)):                     # 輸出本身也比:多了 / 少了 / 列數 / 量測狀態(不只靠範圍表)
+        changes.append({"what": "輸出不見", "key": f"{i} {oa[i].get('table')}", "rows": oa[i].get("rows")})
     for r in cur.get("outputs") or []:
         o = oa.get(r["id"])
         if not o:
+            changes.append({"what": "新輸出", "key": f"{r['id']} {r.get('table')}", "rows": r.get("rows")})
             continue
+        d = {f: {"前": o.get(f), "後": r.get(f)} for f in ("rows", "measure", "lamp") if o.get(f) != r.get(f)}
+        if d:
+            changes.append({"what": "輸出變動", "key": f"{r['id']} {r.get('table')}", **d})
         ca = {c["name"]: c.get("raw") or c["dtype"] for c in o.get("actual") or []}   # 比原始 DuckDB 型別(INTEGER→BIGINT · DECIMAL 精度也算變)
         cb = {c["name"]: c.get("raw") or c["dtype"] for c in r.get("actual") or []}
         if ca and cb and ca != cb:
             changes.append({"what": "欄位", "key": f"{r['id']} {r['table']}", "加": sorted(set(cb) - set(ca)), "減": sorted(set(ca) - set(cb)),
                             "型別": {n: [ca[n], cb[n]] for n in set(ca) & set(cb) if ca[n] != cb[n]}})
-    exp = len(set(a) | set(b))
-    comp = len(set(a) & set(b)) + len(set(a) ^ set(b))
+    exp = len(set(a) | set(b)) + len(set(oa) | set(ob))
+    comp = len(set(a) & set(b)) + len(set(a) ^ set(b)) + len(set(oa) & set(ob)) + len(set(oa) ^ set(ob))
     return {"base": prev.get("at"), "expected": exp, "compared": comp, "skipped": [], "changes": changes,
             "lamp": "RED" if comp != exp else ("YELLOW" if changes else "GREEN")}
+
+
+def _uniq(at: str) -> str:
+    """快照檔名:UTC 秒 + 奈秒序號(同一秒多次也不互蓋;字串排序 = 時間順序)(PR #791 Codex P2)。"""
+    return at.replace("-", "").replace(":", "") + f"_{time.time_ns():020d}"
 
 
 def _snapshots(out: Path) -> list:
@@ -388,12 +399,11 @@ def panorama(home_arg=None, fetch_home=None, lake=None, start=None, out: Path | 
     matrix = build_matrix(home_arg) if matrix is None else matrix
     at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     cur = {"at": at, "scope": [{k: r.get(k) for k in ("source", "db", "table", "rows", "min_date", "max_date", "lamp", "category")} for r in scope.get("rows") or []],
-           "outputs": [{k: r.get(k) for k in ("id", "table", "actual", "rows", "lamp")} for r in matrix["rows"]]}
+           "outputs": [{k: r.get(k) for k in ("id", "table", "actual", "rows", "lamp", "measure")} for r in matrix["rows"]]}
     snaps = _snapshots(out)
     prev = json.loads(snaps[-1].read_text(encoding="utf-8")) if snaps else None
     d = diff(prev, cur)
-    stamp = at.replace("-", "").replace(":", "")
-    (out / f"VDF_DataChange_snap_{stamp}.json").write_text(json.dumps(cur, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    (out / f"VDF_DataChange_snap_{_uniq(at)}.json").write_text(json.dumps(cur, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     res = {"tool": TAG, "at": at, **d}
     (out / "VDF_DataChange_latest.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     t, e = PRIOR.tokens(), html.escape
@@ -544,14 +554,27 @@ def selftest() -> int:
         scope2 = {"lamp": "GREEN", "rows": [{"source": "duckdb", "db": "fx_market.duckdb", "table": "px", "rows": 3, "min_date": "2024-01-02", "max_date": "2024-01-04", "lamp": "GREEN"},
                                             {"source": "duckdb", "db": "fx_market.duckdb", "table": "new", "rows": 1, "lamp": "GREEN"}]}
         p2 = panorama(str(home), out=out, scope=scope2, matrix=mx2)
-        kinds = sorted(c["what"] for c in p2["changes"])
+        kinds = sorted(c["what"] for c in p2["changes"] if not c["what"].startswith("輸出"))
+        okinds = [c for c in p2["changes"] if c["what"] == "輸出變動" and c["key"].startswith("OUT-A")]
         ck("⑧ 異動全景:第一份 GRAY(沒有前一份);第二份抓到 變動(列數 · 迄日)· 新表 · 不見 · 欄位加 volume;三數對得上",
-           p1["lamp"] == "GRAY" and p2["base"] == p1["at"] and kinds == ["不見", "新表", "欄位", "變動"] and p2["expected"] == p2["compared"] == 3
+           p1["lamp"] == "GRAY" and p2["base"] == p1["at"] and kinds == ["不見", "新表", "欄位", "變動"] and p2["expected"] == p2["compared"] == 3 + 4
+           and okinds and okinds[0]["rows"] == {"前": 2, "後": 3}
            and any(c["what"] == "欄位" and c["加"] == ["volume"] for c in p2["changes"]) and (out / "VDF_DataChange_latest.html").is_file(), p2["changes"])
         con = duckdb.connect(str(db))
         con.execute("ALTER TABLE px ALTER volume TYPE INTEGER")
         con.close()
         p_typ = panorama(str(home), out=out, scope=scope2, matrix=build_matrix(str(home), bk=bk))
+        same = {"lamp": "GREEN", "rows": []}
+        q1 = panorama(str(td / "elsewhere"), out=td / "out2", scope=same, matrix={"lamp": "GREEN", "rows": [
+            {"id": "OUT-A", "table": "px", "actual": [{"name": "x", "dtype": "int", "raw": "BIGINT"}], "rows": 1, "lamp": "GREEN", "measure": "GREEN"},
+            {"id": "OUT-Z", "table": "gone", "actual": None, "rows": None, "lamp": "YELLOW", "measure": "YELLOW"}]})
+        q2 = panorama(str(td / "elsewhere"), out=td / "out2", scope=same, matrix={"lamp": "GREEN", "rows": [
+            {"id": "OUT-A", "table": "px", "actual": [{"name": "x", "dtype": "int", "raw": "BIGINT"}], "rows": 99, "lamp": "GREEN", "measure": "GREEN"},
+            {"id": "OUT-N", "table": "new", "actual": None, "rows": 5, "lamp": "GREEN", "measure": "GREEN"}]})
+        snaps = sorted((td / "out2").glob("VDF_DataChange_snap_*.json"))
+        ck("⑧c 範圍表沒變、只有輸出變:列數 1 → 99 · 新輸出 · 輸出不見 都抓得到(不假綠);同一秒兩份快照都留著",
+           q1["lamp"] == "GRAY" and q2["lamp"] == "YELLOW" and sorted(c["what"] for c in q2["changes"]) == ["新輸出", "輸出不見", "輸出變動"]
+           and len(snaps) == 2 and q2["expected"] == q2["compared"] == 3, (q2["changes"], [x.name for x in snaps]))
         ck("⑧b 只改型別(BIGINT → INTEGER;正規化後都是 int)也抓得到:比原始型別",
            p_typ["base"] == p2["at"] and [c["what"] for c in p_typ["changes"]] == ["欄位"] and "volume" in p_typ["changes"][0]["型別"], p_typ["changes"])
     finally:
