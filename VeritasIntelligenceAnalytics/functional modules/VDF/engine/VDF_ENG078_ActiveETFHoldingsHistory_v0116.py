@@ -127,13 +127,21 @@ def plan(M, cov: dict, ck: dict, max_days: int = 0, start: str = "", end: str = 
     return out
 
 
-def prefetch(M, items: list, net, lanes: int) -> tuple:
-    """依投信分組並行:同一家一次一個、不同家同時抓。回 (cache {(車道id, 檔, 日): rows}, 統計)。"""
+def prefetch(M, items: list, net, lanes: int, ck: dict | None = None, cov_today: str | None = None) -> tuple:
+    """依投信分組並行:同一家一次一個、不同家同時抓。回 (cache {(車道id, 檔, 日): rows}, 統計)。
+    抓到資料的那一天當場寫進檢查點(STAGED · 同本體外呼後、落庫前的寫法)並存檔:中途被砍,已抓到的不會丟,
+    下一輪本體照舊「已存批次重播」零外呼落庫(PR #805 Codex P2)。沒資料的(空)只留在記憶體。"""
     groups: dict = {}
     for it in items:
         groups.setdefault(it[0], []).append(it)
-    cache, lock, stat = {}, threading.Lock(), {"fetched": 0, "errors": 0}
+    cache, lock, stat = {}, threading.Lock(), {"fetched": 0, "errors": 0, "staged": 0, "revived_staged": 0}
+    today = None
+    try:
+        today = M.date.today().isoformat()
+    except Exception:  # noqa: BLE001
+        pass
     fd = M.fetch_dated
+    box_today = [cov_today]
 
     def work(group):
         for _iss, t, d, dated in group:
@@ -145,8 +153,16 @@ def prefetch(M, items: list, net, lanes: int) -> tuple:
                         stat["errors"] += 1
                     break
                 with lock:
-                    cache[(l.get("id"), t, d)] = hs
                     stat["fetched"] += 1
+                    if hs and ck is not None:
+                        prev = str(ck["days"].get(t, {}).get(d, {}).get("state") or "")
+                        if prev == "NO_SOURCE" or (prev == "PENDING_TODAY" and d != (box_today[0] or today)):
+                            stat["revived_staged"] += 1      # 本體會把它算成 revived;改走重播後由這裡補回計數
+                        ck["days"].setdefault(t, {})[d] = {"state": "STAGED", "rows": hs, "src_url": l.get("url", ""), "lane": l["id"]}
+                        stat["staged"] += 1
+                        M._save_ckpt(ck)          # 每抓到一天就落檢查點(可復原批次)
+                    else:
+                        cache[(l.get("id"), t, d)] = hs
                 if hs:
                     break
     t0 = time.perf_counter()
@@ -171,7 +187,7 @@ def make_backfill(M):
             cov = orig_cov(net_, ck, start=start, end=end, save=save)
             if cov.get("state") == "OK" and ck is not None and box["stat"] is None:
                 items = plan(M, cov, ck, max_days, start, end)
-                box["cache"], box["stat"] = prefetch(M, items, net_, _lanes_n())
+                box["cache"], box["stat"] = prefetch(M, items, net_, _lanes_n(), ck, cov.get("today"))
             return cov
 
         def fetch_dated(lane, ticker, day, net_):
@@ -186,6 +202,8 @@ def make_backfill(M):
         finally:
             M.coverage, M.fetch_dated = orig_cov, orig_fd
         if isinstance(res, dict) and box["stat"] is not None:
+            if res.get("state") == "OK" and isinstance(res.get("revived"), int):
+                res["revived"] += box["stat"].get("revived_staged", 0)
             res["prefetch"] = {**box["stat"], "hits": box["hits"]}
         return res
     backfill.__wrapped__ = orig_backfill
@@ -331,11 +349,13 @@ def selftest() -> int:
         r_par = M.backfill(0, object())
         t_par = time.perf_counter() - t0
         pre = r_par.pop("prefetch", {})
+        def states(ck):
+            return {t: {d: v.get("state") for d, v in m.items()} for t, m in ck["days"].items()}
         chk("③ 結果與循序版相同:計數 · 寫庫順序與內容 · 每一格的最終狀態(含換第二條車道 · 當日無資料 · 庫裡已有 · NO_SOURCE 復活)",
-            r_seq == r_par and seq_writes == writes and json.dumps(seq_ck, sort_keys=True) == json.dumps(box["ck"], sort_keys=True),
-            (r_seq, r_par))
-        chk("④ 外呼的 (車道, 檔, 日) 集合相同(沒多抓 · 沒漏抓)· 全部命中預抓(第 ③ 步零外呼)",
-            seq_calls == sorted(calls) and pre.get("hits") == pre.get("fetched") == len(calls) and pre.get("errors") == 0, pre)
+            r_seq == r_par and seq_writes == writes and states(seq_ck) == states(box["ck"]), (r_seq, r_par))
+        chk("④ 外呼的 (車道, 檔, 日) 集合相同(沒多抓 · 沒漏抓)· 第 ③ 步零外呼(有資料的走檢查點重播 · 空的走預抓快取)",
+            seq_calls == sorted(calls) and pre.get("fetched") == len(calls) and pre.get("staged", 0) > 0
+            and pre.get("errors") == 0, pre)
         chk("⑤ 不同投信同時抓(最多 %d 道)· 同一家仍一次一個" % _lanes_n(),
             in_flight["max"] >= 2 and in_flight["max"] <= _lanes_n() and in_flight["per_issuer_max"] == 1, in_flight)
         chk("⑥ 牆鐘變快(循序 %.2fs → 並行 %.2fs)" % (t_seq, t_par), t_par < t_seq * 0.6, (t_seq, t_par))
@@ -364,6 +384,14 @@ def selftest() -> int:
         r_flaky = M.backfill(0, object())
         pf = r_flaky.pop("prefetch", {})
         chk("⑨ 預抓途中出錯 → 那一筆不快取,第 ③ 步照舊外呼補上(結果仍與循序相同)", r_flaky == r_seq and pf.get("errors") == 1, (pf, r_flaky))
+        M.fetch_dated = fake_fetch_dated
+        saves = []
+        M._save_ckpt = lambda ck: saves.append(sum(1 for m in ck["days"].values() for v in m.values() if v.get("state") == "STAGED"))
+        ck_i = fresh_ck()
+        items = plan(M, M.coverage(None, ck_i), ck_i)
+        _c, st_i = prefetch(M, items, object(), _lanes_n(), ck_i)
+        chk("⑪ 抓到一天就落檢查點(STAGED · 存檔次數 = 抓到的天數 · 每次存檔累計遞增):中途被砍也不丟已抓的",
+            st_i["staged"] > 0 and len(saves) == st_i["staged"] and saves == sorted(saves) and saves[-1] == st_i["staged"], (st_i, saves[:5]))
     finally:
         for n, v in saved.items():
             setattr(M, n, v)
