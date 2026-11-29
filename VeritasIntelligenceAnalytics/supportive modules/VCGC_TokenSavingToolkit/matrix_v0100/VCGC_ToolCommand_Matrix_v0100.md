@@ -9,7 +9,7 @@
 | ③ 系統動詞 | 36 | 32 | 0 | 4 | 0 |
 | ④ 工具包候選 | 4 | 0 | 0 | 0 | 4 |
 | ⑤ 能力目錄 | 45 | 0 | 0 | 0 | 45 |
-| ⑥ 加速器 | 35 | 21 | 1 | 13 | 0 |
+| ⑥ 加速器 | 36 | 22 | 1 | 13 | 0 |
 | ⑦ 待上傳 | 5 | 0 | 0 | 0 | 5 |
 
 ## ① 註冊工具
@@ -96,7 +96,7 @@
 | KIT-v0300 | v0300 | VCGC | v0300/VIA_PanoramaFusion_SuperEngine_v0300.py | python v0300/VIA_PanoramaFusion_SuperEngine_v0300.py … | FROZEN | MARKER_ONLY | v0300 凍結交付 | 只有標記(假加速) |
 | KIT-v0311 | v0311 | VCGC | v0311/VIA_PanoramaFusion_SuperEngine_v0311.py | python v0311/VIA_PanoramaFusionV0311_AccelRunner_v0100.py … | SUPERSEDED | RUNNER | #790 · 測試 164 | #790 · VIA_PanoramaFusionV0311_AccelRunner_v0100.py |
 | KIT-v0312 | v0312 | VCGC | v0312/VIA_PanoramaFusion_SuperEngine_v0312.py | python v0312/VIA_PanoramaFusionV0312_AccelRunner_v0101.py … | CANDIDATE_NOT_ACTIVATED | RUNNER | 測試 222 · HTTP/DOM 14 · 原生 PENDING | #800 · VIA_PanoramaFusionV0312_AccelRunner_v0101.py |
-| KIT-telemetry-v0100 | telemetry v0100 | VCGC | telemetry_v0100/VIA_Telemetry_AutoTuner_Engine_v0100.py | python telemetry_v0100/VIA_Telemetry_AccelRunner_v0100.py … | CANDIDATE | RUNNER | 測試 72 · 原生掛載 PENDING_OWNER_RECEIPTS | #802 · VIA_Telemetry_AccelRunner_v0100.py |
+| KIT-telemetry-v0100 | telemetry v0100 | VCGC | telemetry_v0100/VIA_Telemetry_AutoTuner_Engine_v0100.py | python telemetry_v0100/VIA_Telemetry_AccelRunner_v0101.py … | CANDIDATE | RUNNER | 測試 72 · 原生掛載 PENDING_OWNER_RECEIPTS | #802 · VIA_Telemetry_AccelRunner_v0101.py |
 
 ## ⑤ 能力目錄
 
@@ -155,7 +155,8 @@
 | PY-matrix_v0100/VCGC_ToolMatrix_v0100.py | VCGC_ToolMatrix_v0100.py | VCGC | matrix_v0100/VCGC_ToolMatrix_v0100.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
 | PY-matrix_v0100/VCGC_ToolMatrix_v0101.py | VCGC_ToolMatrix_v0101.py | VCGC | matrix_v0100/VCGC_ToolMatrix_v0101.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
 | PY-telemetry_v0100/VIA_Telemetry_AccelRunner_v0100.py | VIA_Telemetry_AccelRunner_v0100.py | VCGC | telemetry_v0100/VIA_Telemetry_AccelRunner_v0100.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
-| PY-telemetry_v0100/VIA_Telemetry_AutoTuner_Engine_v0100.py | VIA_Telemetry_AutoTuner_Engine_v0100.py | VCGC | telemetry_v0100/VIA_Telemetry_AutoTuner_Engine_v0100.py |  | GREEN | RUNNER | ast.parse(不執行) | VIA_Telemetry_AccelRunner_v0100.py |
+| PY-telemetry_v0100/VIA_Telemetry_AccelRunner_v0101.py | VIA_Telemetry_AccelRunner_v0101.py | VCGC | telemetry_v0100/VIA_Telemetry_AccelRunner_v0101.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
+| PY-telemetry_v0100/VIA_Telemetry_AutoTuner_Engine_v0100.py | VIA_Telemetry_AutoTuner_Engine_v0100.py | VCGC | telemetry_v0100/VIA_Telemetry_AutoTuner_Engine_v0100.py |  | GREEN | RUNNER | ast.parse(不執行) | VIA_Telemetry_AccelRunner_v0101.py |
 | PY-telemetry_v0100/test_telemetry_autotuner_v0100.py | test_telemetry_autotuner_v0100.py | VCGC | telemetry_v0100/test_telemetry_autotuner_v0100.py |  | GRAY | TEST | ast.parse(不執行) | 測試檔(橋規只管引擎) |
 | PY-v0300/VIA_PanoramaFusion_SuperEngine_v0300.py | VIA_PanoramaFusion_SuperEngine_v0300.py | VCGC | v0300/VIA_PanoramaFusion_SuperEngine_v0300.py |  | YELLOW | MARKER_ONLY | ast.parse(不執行) | 只有標記(假加速) |
 | PY-v0300/VIA_PanoramaFusion_SuperEngine_v0301.py | VIA_PanoramaFusion_SuperEngine_v0301.py | VCGC | v0300/VIA_PanoramaFusion_SuperEngine_v0301.py |  | GREEN | REAL | ast.parse(不執行) | 語法樹真匯入 |
