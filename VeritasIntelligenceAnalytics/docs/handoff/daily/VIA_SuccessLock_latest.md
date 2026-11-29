@@ -197,3 +197,45 @@
 | 2026-11-27T02:45:00Z | VCGC_CommandHub_v0122.py | 0122 | VIA-CORE-MDL917 | 532eaff904b3 | via-graph 路由 · 舊名照原意 | 自測 7/7 |
 | 2026-11-27T07:45:00Z | VIA_HostBoot_v0107.py | 0107 | VIA-CORE-MDL918 | ef5fac720be7 | up 三步同時 | 自測 7/7 |
 | 2026-11-27T08:20:00Z | VIA_VCGC_ToolModules_v0100.py | 0100 | VIA-SUP-MDL1208 | 68d9623e3906 | 導入補強工具模組 | 自測 2/2 · 回歸 34 |
+| 2026-11-27T12:45:00Z | CGC_MDL245_SDDValidator_v0110.py | 0110 | VIA-VCGC-MDL1724 | f1f390716183 | 主機實跑步對事件帳(match_args) | 自測 12/12 |
+| 2026-11-27T12:45:00Z | VIA_Workflow_VCGC_SSOT_v0166.json | 0166 | — | 479f44b50d3b | WKF056 欄位 · 主機步用事件帳 | X-COL 綠 · STP003 NOT_RUN |
+| 2026-11-27T13:10:00Z | CGC_MDL245_SDDValidator_v0110.py | 0110 | VIA-VCGC-MDL1724 | b650660acd1f | 同版修正後重鎖:參數要連在一起 | 自測 14/14 |
+| 2026-11-27T13:10:00Z | VIA_Workflow_VCGC_SSOT_v0166.json | 0166 | — | fbe7f6ec0f3f | 同版修正後重鎖:STP003 要 --system VDF | X-COL 綠 |
+| 2026-11-27T14:30:00Z | CGC_MDL237_NumberingSystem_v0124.py | 0124 | VIA-VCGC-MDL1725 | b8de710e4d13 | 需求號對齊冊上代碼 | 自測 20/20 · 三個 0 |
+| 2026-11-27T14:30:00Z | VIA_Numbering_Realign_Ledger_v0100.jsonl | 0100 | — | 2fe326721192 | 對齊帳 14 列 | 已套用 14 / 14 |
+| 2026-11-27T15:00:00Z | CGC_MDL237_NumberingSystem_v0124.py | 0124 | VIA-VCGC-MDL1725 | 06cfbb469845 | 同版修正後重鎖:audit 只放行帳上那一步 | 自測 23/23 |
+| 2026-11-27T15:30:00Z | CGC_MDL237_NumberingSystem_v0124.py | 0124 | VIA-VCGC-MDL1725 | d44a5de09b38 | 同版修正後重鎖:原主要在目的地 | 自測 24/24 |
+| 2026-11-27T15:50:00Z | CGC_MDL237_NumberingSystem_v0124.py | 0124 | VIA-VCGC-MDL1725 | 93fabd070903 | 同版修正後重鎖:退役列的號算佔用 | 自測 25/25 |
+| 2026-11-27T14:34:00Z | CGC_MDL230_ToolCoverageProbe_v0108.py | 0108 | VIA-VCGC-MDL1726 | 831ae7d2edf0 | 自測改在暫存樹上比對;真樹整鏈對照改 --selftest --full | 自測 13/13 |
+| 2026-11-27T14:45:00Z | CGC_MDL230_ToolCoverageProbe_v0108.py | 0108 | VIA-VCGC-MDL1726 | 3ba4ca34bb27 | 同版修正後重鎖:只認 --selftest 旗標 | 自測 13/13 |
+| 2026-11-27T15:13:50Z | CGC_MDL149_VeritasCentralGovernanceConsole_v0203.py | 0203 | VIA-VCGC-MDL1727 | a6f5337702e2 | 元件掃描同名兩份登正本 | 自測 16/16 |
+| 2026-11-27T15:13:50Z | CGC_MDL245_SDDValidator_v0111.py | 0111 | VIA-VCGC-MDL1728 | 2fae1238d0e3 | X-REG 分開步釘前版與註冊冊落後 | 自測 12/12 |
+| 2026-11-27T15:43:03Z | CGC_MDL245_SDDValidator_v0112.py | 0112 | VIA-VCGC-MDL1729 | 5835ae2e39f9 | X-REG:已退役的步不要求正主註冊 | 自測 11/11 |
+| 2026-11-27T16:52:36Z | CGC_MDL140_HandoverConsole_v0112.py | 0112 | VIA-VCGC-MDL1730 | 464fe45626a8 | 有退役清冊的搬移不算 FILE_REMOVED | 自測 12/12 |
+| 2026-11-27T18:15:27Z | CGC_SystemManager_v0122.py | 0122 | VIA-VCGC-MDL1731 | 3f8c1ed8379a | launch:VCGC 一鍵啟用 | 自測 19/19 |
+| 2026-11-27T18:15:27Z | Start-VCGC-v0101.ps1 | 0101 | VIA-CORE-MDL924 | e31eb06de447 | 一支 PS 啟用 VCGC(只認主工作倉) | 主機起跑 |
+| 2026-11-27T19:32:46Z | CGC_SystemManager_v0123.py | 0123 | VIA-VCGC-MDL1732 | a1fb3768d1f0 | launch 總燈與三數照實 | 自測 13/13 |
+| 2026-11-27T19:45:36Z | CGC_SystemManager_v0124.py | 0124 | VIA-VCGC-MDL1733 | 0514e62930e6 | 容器跑的 launch 最多黃 | 自測 10/10 |
+| 2026-11-27T19:58:19Z | CGC_SystemManager_v0125.py | 0125 | VIA-VCGC-MDL1734 | d358611cb50b | launch 的 NEXT 也看 overview | 自測 11/11 |
+| 2026-11-27T20:31:36Z | CGC_MDL140_HandoverConsole_v0113.py | 0113 | VIA-VCGC-MDL1735 | f281d6124a00 | 舊案不計入現況燈 · 兩系統範圍 | 自測 19/19 |
+| 2026-11-27T21:54:32Z | VIA_HostBoot_v0108.py | 0108 | VIA-CORE-MDL928 | 25e159740b0c | 一支 PY 同時啟用 VCGC 與 VDF | 自測 12/12 |
+| 2026-11-27T22:07:42Z | VIA_HostBoot_v0109.py | 0109 | VIA-CORE-MDL929 | 54f07ee702d3 | 一鍵啟用也用網路模組 | 自測 11/11 |
+| 2026-11-27T22:24:15Z | VIA_HostBoot_v0110.py | 0110 | VIA-CORE-MDL930 | dd068af048fe | 監工不卡死 · 三數照三道 | 自測 9/9 |
+| 2026-11-28T01:56:42Z | CGC_MDL183_CeleritasPolicyGate_v0107.py | 0107 | VIA-VCGC-MDL1738 | 8ce0cc1c81b3 | 加速器政策閘照裁定甲:18 支既有 PS · 前版鏈 PY 2 支列帳,帳外照紅 | 自測 7/7 ×3 · handoff test rc 0 |
+| 2026-11-28T01:56:42Z | CGC_MDL058_Lessons_v0104.py | 0104 | VIA-VCGC-MDL1736 | 747fd0f1e281 | 教訓帳自測不吃本機帳(暫存合成帳)· 明寫轉出跨行程鎖 | 自測 5/5 ×3 · handoff test rc 0 |
+| 2026-11-28T01:56:42Z | CGC_MDL256_SubsystemBundle_v0102.py | 0102 | VIA-VCGC-MDL1739 | ae18154a4be8 | 下載包認退役清冊證明(retired 照列) | 自測 5/5 · handoff test rc 0 |
+| 2026-11-28T01:56:42Z | CGC_MDL170_VDFChainRunner_v0106.py | 0106 | VIA-VCGC-MDL1737 | dd8c336d7560 | VDF 鏈跑器自測只驗本版與直接前版 · 真樹未審 0 | 自測 6/6 ×3 · handoff test rc 0 |
+| 2026-11-28T01:56:42Z | via_bridge_sweeper_v0106.py | 0106 | VIA-VCGC-MDL1740 | 916ea11100a3 | 掃橋器:系統收件夾一律收容件 · 真樹加速缺 0 | 自測 7/7 ×3 · handoff test rc 0 |
+| 2026-11-28T01:56:42Z | VIA_WorkbenchLock_v0103.py | 0103 | VIA-CORE-MDL932 | 3d6beb7ae24b | WorkbenchLock 自測只驗本版與直接前版 | 自測 4/4 ×3 · handoff test rc 0 |
+| 2026-11-28T01:56:42Z | VIA_LakeMatrix_v0102.py | 0102 | VIA-CORE-MDL931 | eb693645be7f | LakeMatrix 自測時鐘凍在夾具時刻 | 自測 5/5 ×3 · handoff test rc 0 |
+| 2026-11-28T02:05:20Z | VIA_WorkbenchLock_v0103.py | 0103 | VIA-CORE-MDL938 | 3d6beb7ae24b | 改號(CORE-MDL932 讓給 main 的 GovernanceApply_v0102) | 重號 0 |
+| 2026-11-28T07:07:17Z | VDF_MDL004_TWFullMarketEngine_v0104.py | 0104 | VIA-VDF-MDL343 | bea70fb20eae | 前版自測要跑完才容忍舊 ⓪ | 自測 4/4 ×3 |
+| 2026-11-28T05:12:23Z | CGC_MDL253_ToolingInventory_v0106.py | 0106 | VIA-VCGC-MDL1741 | 3acf836d6f26 | 工具盤點自測只驗本版與直接前版 · 前版鏈照實寫未跑 | 自測 4/4 ×3 · handoff test rc 0 |
+| 2026-11-28T05:12:23Z | SUP_MDL866_VIAUnifiedNLPOrchestrator_v0110.py | 0110 | VIA-SUP-MDL1212 | e1772496e479 | SUP_MDL866 歸 VCGC 後補發中央編號(檔未改) | 尾版 v0111 自測 6/6(含本版 8/8)· handoff test nlp ×2 rc 0 |
+| 2026-11-28T06:39:02Z | CGC_MDL149_SourceLane_v0103.py | 0103 | VIA-VCGC-MDL1742 | 28fe5fb91139 | 貼回包不帶市場數值 | 自測 4/4 ×3 |
+| 2026-11-28T11:20:00Z | VDF_MDL008_FetchSystem_v0115.py | 0115 | VIA-VDF-MDL387 | 0f24af5b76f5 | 擷取家改寫認得參數橋相對寫法 · 夾具不寫倉內 db/ | 自測 8/8 ×3 · fetch test 23/23 |
+| 2026-11-28T11:55:00Z | VDF_MDL020_DataPlane_v0107.py | 0107 | VIA-VDF-MDL388 | 9b74e4303231 | 自測只驗本版與直接前版 v0106(裁定甲)· 功能本體 v0104 六檢照跑 | 自測 4/4 ×3 |
+| 2026-11-28T11:55:00Z | VDF_MDL022_SafeParallelLaunch_v0114.py | 0114 | VIA-VDF-MDL389 | 1a1d5bb60441 | 自測只驗本版與直接前版 v0113(裁定甲) | 自測 4/4 ×3 |
+| 2026-11-28T13:30:00Z | CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py | 0204 | VIA-VCGC-MDL1743 | 98394c53a4fd | 元件掃描認得 FAMILY + glob 的薄尾(前版元件不再誤判退役) | 自測 6/6 ×3 · handoff test C-console-v0204 rc 0 · registry-sync 退役 0 |
+| 2026-11-28T13:30:00Z | VDF_ENG232_TWIndexOfficial_v0109.py | 0109 | VIA-VDF-ENG415 | 09e6f41681e4 | 自測只驗本版與直接前版 v0108(裁定甲) | 自測 4/4 ×3 |
+| 2026-11-28T13:30:00Z | VDF_MDL013_ActivateVDF_v0123.py | 0123 | VIA-VDF-MDL392 | 3695b30b1b0f | 自測只驗本版與直接前版 v0122(裁定甲) | 自測 4/4 ×3 |
