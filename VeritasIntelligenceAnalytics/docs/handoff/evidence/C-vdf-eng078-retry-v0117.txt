@@ -24,10 +24,10 @@
   [環境計畫] 自測通過才裝該裝的。刪除段只印命令,不自動砍境。
   [回覆] AI 用全景讀倉,不讀整檔。下一動只執行貼回裡 NEXT: 那一行。
   [衝突] L08 L12 L13 L19 L24 L32 L82 L84 L88 L107
-  [衝突] 現況 NODATA 先 via-envgov eight-hub
+  [衝突] 現況 RED · 2026-11-29T18:00:16
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
-  [還原] 最佳點 NODATA 沒有過關紀錄,不新建假的 · 歷史 0
+  [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 2
 [政策] L50 全景 · 尾版 742 · import 0 · 提及 170 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
@@ -42,11 +42,12 @@
   [OK] ⑦ 本體載入後:_net_or_none 回重試外殼 · fetch_dated 帶心跳 · v0116 並行預抓與 v0115 車道照掛
   [OK] ⑦b _net_or_none 有工具時回 RetryNet、沒有時回 None(不硬造)
   [OK] ⑧ 心跳:外呼完成後印「[回補] 進行中 · 已外呼 N 次」(間隔可調;回傳值原樣)
+  [OK] ⑧c 外呼還在跑就有心跳(計時執行緒 · 第一次外呼開始前起算;Codex P2)· 回傳值原樣 · 沒外呼在跑計時執行緒自己收掉
   [OK] ⑧b 本體的 _save_ckpt 換成防佔住版(唯一暫存檔 · 換檔重試 · 待補存)
   [OK] ⑪ 換檔被佔住(WinError 32)兩次 → 等 0.2 · 0.5 秒第 3 次換成 · 暫存檔名唯一(行程 · 執行緒 · 時間)· 不留暫存檔
   [OK] ⑫ 一直被佔住 → 不丟例外、不中斷、記待補存並印黃;收尾補存仍被佔住 → rc 1 點名檔案;能寫時補存成功 rc 0、已存內容 = 最新檢查點
   [OK] ⑨ 直接前版自測(乾淨子行程)rc 0 · [計] VDF_ENG078_ActiveETFHoldingsHistory v0116 本版 11/11 · PAS
   [OK] ⑩ 第 3 行標記 · 語法樹真匯入 · 網路橋在 · 本檔不直接開 urllib / requests(外呼一律走統包網路工具)
-[計] VDF_ENG078_ActiveETFHoldingsHistory v0117 本版 14/14 · PASS
-  [同步] 樹有變 · 註冊冊待同步 {'new': 7, 'changed': 24, 'stale': 0, 'expected': 24563, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 4137 · 觸碰 run --family · 交接閘 RED · 落後 940 提交 · 快照 1388.7h · 未推 4 · 未登 2442 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[計] VDF_ENG078_ActiveETFHoldingsHistory v0117 本版 15/15 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 11, 'changed': 24, 'stale': 0, 'expected': 24567, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 4137 · 觸碰 run --family · 交接閘 RED · 落後 941 提交 · 快照 1388.8h · 未登 2442 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

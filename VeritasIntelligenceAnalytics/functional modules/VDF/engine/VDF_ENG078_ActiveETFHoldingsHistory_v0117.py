@@ -11,7 +11,8 @@ r"""VDF_ENG078_ActiveETFHoldingsHistory v0117 — 薄尾(v0116 以前一字不�
      遇到暫時性錯誤(curl rc 52/56/28/7/35 · Empty reply · timed out · connection reset/refused/aborted · 502/503/504)
      等 1s · 2s 再試(共 3 次);404 / 403 / 解析錯 / 閘沒開這類不是暫時性的照舊一次就回,不重試。
      工具仍是統包網路工具尾版(SUP_MDL740_NetUnified)本身,雙閘 · 法遵 · 合約全在它那一層,本檔只在外面包重試。
-  ② 回補心跳:每次外呼完成後若距上一行超過 15 秒(VIA_ETF_HEARTBEAT_S 可調),印一行「[回補] 進行中 · 已外呼 N 次 · 經過 T 秒」。
+  ② 回補心跳:外呼進行中由計時執行緒每 15 秒(VIA_ETF_HEARTBEAT_S 可調)印一行「[回補] 進行中 · 已外呼 N 次 · 在跑 K · 經過 T 秒」,
+     不等外呼回來(PR #806 Codex P2:單次請求含重試可能沉默約 93 秒);時鐘在第一次外呼開始前起算。
   ③ 檢查點換檔(主機 2026-11-29 第二輪實錄:⑥ 回補 PermissionError [WinError 32] holdings_history_checkpoint.tmp → .json,
      檔案被另一個程序佔住 —— OneDrive 同步 / 防毒正在讀它 —— 整輪回補當場中斷):
      暫存檔改唯一檔名(行程 · 執行緒 · 時間),os.replace 遇 PermissionError 等 0.2 · 0.5 · 1 · 2 · 4 秒再試;
@@ -131,32 +132,65 @@ class RetryNet:
         return call
 
 
-def _counter_wrap(fn):
-    """回補心跳:外呼完成後距上一行超過 N 秒就印一行(預抓的工作執行緒 · 循序模式都適用)。"""
-    st = {"n": 0, "t0": None, "last": None}
+def _gap() -> float:
+    try:
+        return float(os.environ.get("VIA_ETF_HEARTBEAT_S", "15"))
+    except ValueError:
+        return 15.0
+
+
+def _counter_wrap(fn, clock=time.monotonic, out=None):
+    """回補心跳(PR #806 Codex P2):外呼「進行中」也由計時執行緒定時印一行,不等它回來;外呼完成後距上一行超過 N 秒也印。
+    時鐘在第一次外呼「開始前」就起算。預抓的工作執行緒 · 循序模式都適用;沒有外呼在跑時計時執行緒自己收掉。"""
+    st = {"n": 0, "active": 0, "t0": None, "last": None, "ticker": None}
     lock = threading.Lock()
+    stop = threading.Event()
+    say = out or (lambda line: print(line, flush=True))
+
+    def _line(now):
+        st["last"] = now
+        return "[回補] 進行中 · 已外呼 %d 次 · 在跑 %d · 經過 %.0f 秒" % (st["n"], st["active"], now - st["t0"])
+
+    def _tick():
+        while True:
+            gap = _gap()
+            if stop.wait(min(max(gap / 3.0, 0.05), 5.0)):
+                return
+            line = None
+            with lock:
+                if st["active"] == 0:
+                    st["ticker"] = None
+                    return
+                now = clock()
+                if gap > 0 and now - st["last"] >= gap:
+                    line = _line(now)
+            if line:
+                say(line)
 
     def fetch_dated(lane, ticker, day, net):
+        with lock:
+            now = clock()
+            if st["t0"] is None:
+                st["t0"] = st["last"] = now
+            st["active"] += 1
+            if _gap() > 0 and st["ticker"] is None:
+                st["ticker"] = threading.Thread(target=_tick, name="etfhist_heartbeat", daemon=True)
+                st["ticker"].start()
         try:
             return fn(lane, ticker, day, net)
         finally:
-            try:
-                gap = float(os.environ.get("VIA_ETF_HEARTBEAT_S", "15"))
-            except ValueError:
-                gap = 15.0
-            now = time.monotonic()
             line = None
             with lock:
                 st["n"] += 1
-                if st["t0"] is None:
-                    st["t0"] = st["last"] = now
-                if now - st["last"] >= gap:
-                    st["last"] = now
-                    line = "[回補] 進行中 · 已外呼 %d 次 · 經過 %.0f 秒" % (st["n"], now - st["t0"])
+                st["active"] -= 1
+                now = clock()
+                if now - st["last"] >= _gap():
+                    line = _line(now)
             if line:
-                print(line, flush=True)
+                say(line)
     fetch_dated.__wrapped__ = fn
     fetch_dated.via_heartbeat = st
+    fetch_dated.via_stop = stop
     return fetch_dated
 
 
@@ -370,6 +404,22 @@ def selftest() -> int:
             os.environ.pop("VIA_ETF_HEARTBEAT_S", None)
         chk("⑧ 心跳:外呼完成後印「[回補] 進行中 · 已外呼 N 次」(間隔可調;回傳值原樣)",
             "[回補] 進行中 · 已外呼 2 次" in buf.getvalue() and f({}, "x", "d", None) == [1], buf.getvalue())
+        os.environ["VIA_ETF_HEARTBEAT_S"] = "0.1"
+        try:
+            got_lines, during = [], []
+
+            def slow(l, t, d, n):
+                time.sleep(0.6)
+                during.extend(got_lines)          # 還沒回來之前就已經有心跳行
+                return [2]
+            g = _counter_wrap(slow, out=got_lines.append)
+            res = g({}, "00981A", "2026-09-03", None)
+            time.sleep(0.2)
+            ticker_gone = g.via_heartbeat["ticker"] is None
+        finally:
+            os.environ.pop("VIA_ETF_HEARTBEAT_S", None)
+        chk("⑧c 外呼還在跑就有心跳(計時執行緒 · 第一次外呼開始前起算;Codex P2)· 回傳值原樣 · 沒外呼在跑計時執行緒自己收掉",
+            res == [2] and any("已外呼 0 次 · 在跑 1" in x for x in during) and ticker_gone, (during[:2], got_lines[-1:], ticker_gone))
         chk("⑧b 本體的 _save_ckpt 換成防佔住版(唯一暫存檔 · 換檔重試 · 待補存)", hasattr(M._save_ckpt, "__wrapped__")
             and M._save_ckpt.__wrapped__ is not None and M._save_ckpt.__code__.co_name == "_save_ckpt"
             and M._save_ckpt.__code__ is not M._save_ckpt.__wrapped__.__code__)
