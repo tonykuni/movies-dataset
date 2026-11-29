@@ -128,6 +128,26 @@ def _f(v):
         return None
 
 
+OFFICIAL_LEVEL_TAGS = ("units=TWSE_t187ap47_L", "nav=TWSE_etfNav")
+NON_OFFICIAL_LEVEL_TAGS = ("YAHOO", "(ESTIMATE)", "DATE_MISMATCH")
+FLOW_TAG = " · flow="
+
+
+def levels_official(row: dict) -> bool:
+    """這一列的「水位」(單位數 · NAV)是不是官方的,跟流量是不是估算分開判(#796 Codex P2)。
+    v0101 compute_flows 算了淨流量就把整列改成 kind=ESTIMATE,並在 source 尾端接「 · flow=…」;
+    所以 kind=ESTIMATE 時,只看 flow 標記之前那段 source:兩個官方標記都在、沒有 Yahoo / 日期對不上 → 水位官方。
+    沒有 flow 標記的 ESTIMATE = 水位本身就是估的。"""
+    kind = str(row.get("kind") or "")
+    if kind == "OFFICIAL":
+        return True
+    src = str(row.get("source") or "")
+    if kind != "ESTIMATE" or FLOW_TAG not in src:
+        return False
+    levels = src.split(FLOW_TAG, 1)[0]
+    return all(t in levels for t in OFFICIAL_LEVEL_TAGS) and not any(t in levels for t in NON_OFFICIAL_LEVEL_TAGS)
+
+
 SPLIT_UNIT_RATIO = 1.5      # 單位數一天變 ≥1.5 倍(或 ≤1/1.5)
 SPLIT_AUM_TOL = 0.05        # 且 單位數倍率 × 淨值倍率 ≈ 1(AUM 幾乎不變)→ 疑似分割 / 合併
 SPLIT_NAV_MOVE = 0.30       # 單位數缺時:淨值變動 >30% 且 AUM 變動 <10% → 疑似分割 / 合併(台股單日漲跌幅上限 10%)
@@ -218,7 +238,7 @@ def attribute(rows: list, adjustments: dict | None = None) -> tuple:
             else:                                         # 單位數 × NAV 有、AUM 缺:殘差無從驗,不當成 0(#796 Codex P2)
                 row["state"] = "INCOMPLETE"
                 row["method"] += " · 缺 AUM(殘差未驗)"
-        both_official = str(p.get("kind") or "") == "OFFICIAL" and str(r.get("kind") or "") == "OFFICIAL"
+        both_official = levels_official(p) and levels_official(r)
         row["kind"] = "OFFICIAL_LEVELS" if both_official and row["method"].startswith("units×NAV") else "ESTIMATE"
         daily.append(row)
     summary = {}
@@ -377,6 +397,22 @@ def selftest() -> int:
            {"etf_ticker": "00986A", "date": "2026-11-27", "aum": 10100.0, "nav": 5.0, "units_outstanding": None, "kind": "ESTIMATE"}]
     d_sp2, _ = attribute(sp2)
     chk("⑥f 單位數缺:NAV 腰斬但 AUM 幾乎不變 → 疑似分割 REVIEW(不用 AUM × NAV 報酬硬拆)", d_sp2[0]["state"] == "REVIEW", d_sp2)
+    snaps = BODY.snapshot_rows(["00989A"], {"00989A": {"units": 1000.0, "as_of": "2026-11-25"}},
+                               {"00989A": {"nav": 10.0, "date": "2026-11-25"}}, {}, "2026-11-25T10:00:00Z", "2026-11-25")
+    lv = []
+    for d, u, n in (("2026-11-26", 1100.0, 10.2), ("2026-11-27", 1050.0, 10.098)):
+        r0 = BODY.snapshot_rows(["00989A"], {"00989A": {"units": u, "as_of": d}}, {"00989A": {"nav": n, "date": d}}, {}, d + "T10:00:00Z", d)
+        lv += r0
+    flows = BODY.compute_flows(snaps + lv, aum_flow=eng096.aum_flow)
+    d_of, s_of = attribute(flows)
+    chk("⑥g 三列官方水位先過 v0101 compute_flows(整列被改 ESTIMATE)再拆 → 兩個區間仍是 OFFICIAL_LEVELS、days_official=2(#796 Codex P2)",
+        all(r["kind"] == "ESTIMATE" for r in flows[1:]) and [r["kind"] for r in d_of] == ["OFFICIAL_LEVELS", "OFFICIAL_LEVELS"]
+        and s_of[0]["days_official"] == 2, [(r["kind"], r["source"][:60]) for r in flows])
+    yh = BODY.snapshot_rows(["00989A"], {"00989A": {"units": 1200.0, "as_of": "2026-11-28"}}, {},
+                            {"00989A": {"nav": 10.3, "aum": 12360.0}}, "2026-11-28T10:00:00Z", "2026-11-28")
+    f2 = BODY.compute_flows(lv[-1:] + yh, aum_flow=eng096.aum_flow)
+    d_yh, _ = attribute(f2)
+    chk("⑥h 一邊用了 Yahoo NAV(水位是估的)→ ESTIMATE(不被當官方)", d_yh[0]["kind"] == "ESTIMATE" and not levels_official(f2[-1]), f2[-1].get("source"))
     s1 = [s for s in summ if s["etf_ticker"] == "00981A"][0]
     chk("⑦ 期間彙總:期初 + Σ淨流 + Σ淨值波動 + Σ殘差 = 期末;官方天數 2",
         abs(s1["aum_start"] + s1["net_flow"] + s1["value_change"] + s1["residual"] - s1["aum_end"]) < 1e-6 and s1["days_official"] == 2, s1)

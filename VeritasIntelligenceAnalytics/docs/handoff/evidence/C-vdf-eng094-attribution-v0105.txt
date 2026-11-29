@@ -45,11 +45,13 @@
   [OK] ⑥d 有已驗證的分割調整(v0100 adjustment() 同一把尺)→ 淨流 0 · 淨值波動 0 · 殘差 0(同 test_fund_split_is_not_subscription)
   [OK] ⑥e 調整紀錄沒驗證(state≠VERIFIED)→ REVIEW、不歸因
   [OK] ⑥f 單位數缺:NAV 腰斬但 AUM 幾乎不變 → 疑似分割 REVIEW(不用 AUM × NAV 報酬硬拆)
+  [OK] ⑥g 三列官方水位先過 v0101 compute_flows(整列被改 ESTIMATE)再拆 → 兩個區間仍是 OFFICIAL_LEVELS、days_official=2(#796 Codex P2)
+  [OK] ⑥h 一邊用了 Yahoo NAV(水位是估的)→ ESTIMATE(不被當官方)
   [OK] ⑦ 期間彙總:期初 + Σ淨流 + Σ淨值波動 + Σ殘差 = 期末;官方天數 2
   [OK] ⑧ 端到端(暫存庫):--from 2026-11-26 仍帶入前一日算第一天;寫 json + csv 報告;rc 0
   [OK] ⑨ 庫不在 → 沒有可算的列 rc 2、不寫報告
   [OK] ⑩ 本版沒有 eval / exec、不出網(attribution 只讀庫);第 3 行是加速器橋標記
-  [計] VDF_ENG094_ActiveETFActivity v0105 本版 16/16 · PASS
+  [計] VDF_ENG094_ActiveETFActivity v0105 本版 18/18 · PASS
   [同步] SDD 驗證 RED:X-ACCEL 缺標準橋:VDF_ENG244_AsOfISORepair_v0101.py(網路橋) | X-REG 未註冊 [] · 註冊冊不是尾版(待 registry-sync --apply)['VDF_ENG094_ActiveETFActivity_v0105.py → via-vcgc sdd check
-  [同步] 樹有變 · 註冊冊待同步 {'new': 3, 'changed': 22, 'stale': 0, 'expected': 23876, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 9499 · 觸碰 run --family · 交接閘 RED · 落後 906 提交 · 快照 1379.6h · 未推 6 · 未登 2438 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [同步] 樹有變 · 註冊冊待同步 {'new': 4, 'changed': 22, 'stale': 0, 'expected': 23877, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 9499 · 觸碰 run --family · 交接閘 RED · 落後 907 提交 · 快照 1379.7h · 未登 2438 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
