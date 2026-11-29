@@ -9929,7 +9929,7 @@
    "code": "VDF-REQ072",
    "subsystem": "VDF",
    "topic": "ETF 持股史外呼暫時性錯誤重試 · 回補心跳 · 檢查點換檔防佔住(ENG078 v0117)",
-   "requirement": "主機 2026-11-29 一鍵:⑤ probe 中信 00995A token 取不到(curl rc52 Empty reply),半小時前同車道 PASS 56 列 —— 一次暫時性失敗就讓車道這輪沒升 VERIFIED、⑥ 也跳過;v0116 並行預抓跑完前不印字,看起來像卡住。ENG078 v0117:本體 _net_or_none 回重試外殼(post_json · http_json · http_text · http_bytes · curl_json 遇 curl rc52/56/28/7/35 · Empty reply · timed out · connection reset/refused/aborted · 50x 等 1s · 2s 再試共 3 次;404/403/解析錯/閘沒開不重試);回補外呼每 15 秒至少一行心跳(計時執行緒,外呼進行中也印;PR #806 Codex P2)。工具仍是統包網路工具尾版本身。VIA_ETF_RETRY=0 關重試。 同日第二輪主機實錄:⑥ 回補 PermissionError [WinError 32] holdings_history_checkpoint.tmp → .json 被另一個程序佔住(OneDrive / 防毒),整輪回補中斷 → v0117 另換本體 _save_ckpt:唯一暫存檔名 + os.replace 遇 PermissionError 等 0.2/0.5/1/2/4 秒再試;仍被佔住 → 記待補存、下一次存檔一起寫(檢查點累積、不丟資料)並印黃;整輪結束仍有待補存 → 較長退避再試,失敗 rc 1 點名檔案。",
+   "requirement": "主機 2026-11-29 一鍵:⑤ probe 中信 00995A token 取不到(curl rc52 Empty reply),半小時前同車道 PASS 56 列 —— 一次暫時性失敗就讓車道這輪沒升 VERIFIED、⑥ 也跳過;v0116 並行預抓跑完前不印字,看起來像卡住。ENG078 v0117:本體 _net_or_none 回重試外殼(post_json · http_json · http_text · http_bytes · curl_json 遇 curl rc52/56/28/7/35 · Empty reply · timed out · connection reset/refused/aborted · 50x 等 1s · 2s 再試共 3 次;404/403/解析錯/閘沒開不重試);回補外呼每 15 秒至少一行心跳(計時執行緒,外呼進行中也印;PR #806 Codex P2)。工具仍是統包網路工具尾版本身。VIA_ETF_RETRY=0 關重試。 同日第二輪主機實錄:⑥ 回補 PermissionError [WinError 32] holdings_history_checkpoint.tmp → .json 被另一個程序佔住(OneDrive / 防毒),整輪回補中斷 → v0117 另換本體 _save_ckpt:唯一暫存檔名 + os.replace 遇 PermissionError 等 0.2/0.5/1/2/4 秒再試;仍被佔住 → 記待補存、下一次存檔一起寫(檢查點累積、不丟資料)並印黃;待補存期間本體重讀檢查點讀到待補存那份、不是磁碟舊檔(PR #806 Codex P2);整輪結束仍有待補存 → 較長退避再試,失敗 rc 1 點名檔案。",
    "status": "PARTIAL",
    "homes": [
     "VIA_Handoff_Continuity_SSOT_v0100.json"
@@ -9937,11 +9937,11 @@
    "modules": [
     "VDF_ENG078_ActiveETFHoldingsHistory_v0117.py"
    ],
-   "evidence": "容器:自測 15/15 ×3(外呼進行中就有心跳 · rc52/逾時重試後成功 · 404 不重試 · 三次都失敗照實回 FAIL · 連線例外重試 · 心跳行 · 換檔被佔住兩次第 3 次成功且不留暫存檔 · 一直被佔住不中斷、收尾補存失敗 rc 1、能寫時補存成功 · v0116 自測 11/11)",
+   "evidence": "容器:自測 16/16 ×3(待補存期間重讀不讀舊檔 · 外呼進行中就有心跳 · rc52/逾時重試後成功 · 404 不重試 · 三次都失敗照實回 FAIL · 連線例外重試 · 心跳行 · 換檔被佔住兩次第 3 次成功且不留暫存檔 · 一直被佔住不中斷、收尾補存失敗 rc 1、能寫時補存成功 · v0116 自測 11/11)",
    "next": "主機:合併 main 後一鍵,看 ⑤ 中信是否 PASS、⑥ 有心跳行且不再因 WinError 32 中斷",
    "hand": "AI(VDF)+ 操作員主機",
    "ts": "2026-11-29T19:10:00Z",
-   "updated_at": "2026-11-29T22:05:00Z",
+   "updated_at": "2026-11-29T22:20:00Z",
    "quotes": [
     {
      "ts": "2026-11-29T17:45:00Z",

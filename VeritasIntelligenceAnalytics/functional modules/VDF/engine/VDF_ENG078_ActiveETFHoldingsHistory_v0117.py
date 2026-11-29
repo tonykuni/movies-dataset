@@ -17,6 +17,7 @@ r"""VDF_ENG078_ActiveETFHoldingsHistory v0117 — 薄尾(v0116 以前一字不�
      檔案被另一個程序佔住 —— OneDrive 同步 / 防毒正在讀它 —— 整輪回補當場中斷):
      暫存檔改唯一檔名(行程 · 執行緒 · 時間),os.replace 遇 PermissionError 等 0.2 · 0.5 · 1 · 2 · 4 秒再試;
      還是被佔住 → 這次先不落檔、記成「待補存」(檢查點是累積的,下一次存檔一起寫進去,不丟資料),印一行黃;
+     待補存期間本體重讀檢查點(_load_ckpt)讀到的是待補存那份,不是磁碟舊檔(PR #806 Codex P2);
      整輪結束時還有待補存 → 再試一次(較長退避),仍失敗 → 結束碼 1 並點名檔案(照實紅,不假裝存好)。
 其餘照 v0116(依投信並行預抓 · 預抓到一天就落檢查點)。VIA_ETF_RETRY=0 → 不重試。
 用法同前版:python VDF_ENG078_ActiveETFHoldingsHistory_v0117.py daily|backfill|discover|probe|status|--selftest
@@ -237,6 +238,21 @@ def make_save_ckpt(module, sleep=time.sleep, replace=os.replace):
     return _save_ckpt
 
 
+def make_load_ckpt(module):
+    """換掉本體的 _load_ckpt(PR #806 Codex P2):還有待補存時,讀到的是待補存那份(最新 · 含 STAGED),不是磁碟上的舊檔;
+    回傳複本(呼叫端改了沒存,不會偷改待補存那份)。沒有待補存 → 照本體原樣讀磁碟。"""
+    import json as _json
+    orig = module._load_ckpt
+
+    def _load_ckpt() -> dict:
+        pend, target = _DEFER["ck"], _DEFER["target"]
+        if pend is not None and target is not None and Path(target) == Path(module.CKPT):
+            return _json.loads(_json.dumps(pend, ensure_ascii=False))
+        return orig()
+    _load_ckpt.__wrapped__ = orig
+    return _load_ckpt
+
+
 def flush_deferred(sleep=time.sleep, replace=os.replace) -> int:
     """整輪結束時還有待補存 → 較長退避再寫一次。0 = 沒待補存或補存成功;1 = 仍被佔住(照實紅)。"""
     if _DEFER["ck"] is None:
@@ -274,6 +290,8 @@ def patch(module) -> bool:
     module.fetch_dated = _counter_wrap(module.fetch_dated)
     if "_save_ckpt" in vars(module) and "CKPT" in vars(module):
         module._save_ckpt = make_save_ckpt(module)
+        if "_load_ckpt" in vars(module):
+            module._load_ckpt = make_load_ckpt(module)
     module._V0117_PATCHED = True
     return True
 
@@ -420,7 +438,8 @@ def selftest() -> int:
             os.environ.pop("VIA_ETF_HEARTBEAT_S", None)
         chk("⑧c 外呼還在跑就有心跳(計時執行緒 · 第一次外呼開始前起算;Codex P2)· 回傳值原樣 · 沒外呼在跑計時執行緒自己收掉",
             res == [2] and any("已外呼 0 次 · 在跑 1" in x for x in during) and ticker_gone, (during[:2], got_lines[-1:], ticker_gone))
-        chk("⑧b 本體的 _save_ckpt 換成防佔住版(唯一暫存檔 · 換檔重試 · 待補存)", hasattr(M._save_ckpt, "__wrapped__")
+        chk("⑧b 本體的 _save_ckpt 換成防佔住版(唯一暫存檔 · 換檔重試 · 待補存)· _load_ckpt 先看待補存", hasattr(M._load_ckpt, "__wrapped__")
+            and hasattr(M._save_ckpt, "__wrapped__")
             and M._save_ckpt.__wrapped__ is not None and M._save_ckpt.__code__.co_name == "_save_ckpt"
             and M._save_ckpt.__code__ is not M._save_ckpt.__wrapped__.__code__)
     import tempfile
@@ -460,6 +479,29 @@ def selftest() -> int:
             still == {"a": 1} and deferred and "待補存 1 次" in buf.getvalue() and rc_locked == 1 and "仍失敗" in buf.getvalue()
             and rc_ok == 0 and rc_none == 0 and _json.loads(tgt.read_text())["days"]["00981A"]["2026-09-01"]["state"] == "STAGED"
             and sorted(x.name for x in Path(td).iterdir()) == [tgt.name], buf.getvalue()[-300:])
+        _DEFER.update(ck=None, target=None, count=0)
+        tgt.write_text('{"days": {}}', encoding="utf-8")
+
+        class Body2:
+            CKPT = tgt
+
+            @staticmethod
+            def _load_ckpt():
+                return _json.loads(tgt.read_text(encoding="utf-8"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            sv2 = make_save_ckpt(Body2, sleep=lambda s: None, replace=busy(10 ** 6))
+            ld2 = make_load_ckpt(Body2)
+            sv2({"days": {"00981A": {"2026-09-04": {"state": "STAGED", "rows": [1]}}}})   # 被佔住 → 待補存
+            again = ld2()                                                                  # 下一輪 coverage 重讀
+            again["days"].setdefault("00982A", {})["2026-09-04"] = {"state": "NO_SOURCE"}
+            sv2(again)                                                                     # 仍被佔住 → 待補存換成新的
+            rc_f = flush_deferred(sleep=lambda s: None, replace=os.replace)
+        disk = _json.loads(tgt.read_text(encoding="utf-8"))["days"]
+        plain = make_load_ckpt(Body2)()
+        chk("⑫b 待補存期間重讀檢查點 → 讀到待補存那份(含 STAGED · 不是磁碟舊檔;Codex P2)→ 再存仍被佔住也不丟 → 收尾補存後磁碟兩筆都在 · 沒待補存照讀磁碟",
+            again["days"].get("00981A", {}).get("2026-09-04", {}).get("state") == "STAGED" and rc_f == 0
+            and disk.get("00981A", {}).get("2026-09-04", {}).get("state") == "STAGED" and "00982A" in disk and plain["days"] == disk,
+            (again, disk))
         _DEFER.update(ck=None, target=None, count=0)
     r = __import__("subprocess").run([sys.executable, str(PRIOR_PATH), "--selftest"], capture_output=True, text=True,
                                      encoding="utf-8", errors="replace", timeout=900,
