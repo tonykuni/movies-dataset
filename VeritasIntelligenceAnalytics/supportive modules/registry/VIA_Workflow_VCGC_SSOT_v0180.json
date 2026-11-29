@@ -3,8 +3,8 @@
  "version": "v0180",
  "subsystem": "VCGC",
  "zh": "中央治理 · 中樞工作流",
- "batch": "+VCGC-WKF017-STP008 閘 v0109 實樹記憶",
- "ts": "2026-11-29T02:55:54Z",
+ "batch": "+VCGC-WKF017-STP008 閘 v0109 實樹記憶 · +VCGC-WKF057-STP006 自動清點",
+ "ts": "2026-11-29T03:19:12Z",
  "source": "操作員 R33(2026-09-28):「Implement SDD structures and build up workflow SSOT and register them and keep them a code VCGC-WKF001 … apply this logic to build up workflow SSOT VRN and VDF … integrate and consolidate … SSOT without conflict … self testing, cross testing, output validating SSOT」",
  "sdd": {
   "layers": [
@@ -4804,11 +4804,12 @@
    "name": "GOVERNANCE-ADDENDUM:先降壓 → 三道啟動 · 環境 100% · 遠端控制狀態",
    "kind": "procedure",
    "version": "v0100",
-   "updated_at": "2026-11-28T12:30:00Z",
+   "updated_at": "2026-11-29T03:19:12Z",
    "spec": {
     "goal": "一行 PS 觸發 Python 統一啟動:先降壓 → 三個獨立子行程(快讀備份與環境快檢 · 加速器 / MCP / Graphify / 全景核心 · 遠端控制狀態)→ 一行就緒摘要;不加第 16 個動詞、不另做第三支啟動器",
     "requirements": [
-     "VCGC-REQ288"
+     "VCGC-REQ288",
+     "VCGC-REQ293"
     ],
     "acceptance": "StartupEngine 薄尾自測連過三次;容器 launch --jobs 三道各有 PID · 日誌 · 健康收據、一道故障不拖垮另兩道;via-health 收據有 vcgc_env_coverage / missing_count;遠端那道只回報狀態(容器標「容器」);主機端對端收據貼回才算收尾",
     "entry": "python VCGC_CommandHub_v<尾版>.py x via-boot",
@@ -4888,6 +4889,16 @@
       "--jobs"
      ],
      "evidence_note": "host:pending(未在主機實跑)。主機打 via-vcgc run VCGC_StartupEngine launch --jobs <boot 任務清單>:事件帳記 target = VCGC_StartupEngine · act = launch · args 含「launch --jobs」。沒有這一筆就是 NOT_RUN,單元自測與容器演練都不能代替(PR #781 Codex P1)。"
+    },
+    {
+     "code": "VCGC-WKF057-STP006",
+     "alias": "tool_inventory",
+     "name": "自動清點:Graphify · OmniRoute · agent-mem(裝了沒 · 在用 · 為何不見 · 修法);開機第 2 道看 via-graph 輸出夾",
+     "engine": "supportive modules/registry/VCGC_StartupEngine_v*.py",
+     "verb": "inventory",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_StartupEngine",
+     "what": "只探測不裝(裁定 11 · REQ185);收據 tool_inventory_status.json;驗收:圖逐系統 FRESH/STALE/ABSENT 照實 · agent-mem 沒採用不算在用(不假綠)"
     }
    ],
    "tests": {
@@ -4976,5 +4987,5 @@
  "why_v0177": "VCGC-REQ289 → VCGC-WKF001 · VCGC-WKF004;代碼 · 步序 · 正主一律不動",
  "why_v0178": "VCGC-WKF017 加 STP006(閘 v0108 讀帳新增鍵)· requirements 加 VCGC-REQ290。",
  "why_v0179": "VCGC-WKF017 加 STP007(ChangeSync)· requirements 加 VCGC-REQ291。",
- "why_v0180": "VCGC-WKF017 加 STP008(CGC_MDL183 v0109 實樹 scan 行程內記憶)· requirements 加 VCGC-REQ292。"
+ "why_v0180": "VCGC-WKF017 加 STP008(CGC_MDL183 v0109 實樹 scan 行程內記憶)· requirements 加 VCGC-REQ292。 VCGC-WKF057 加 STP006(StartupEngine v0202 inventory)· requirements 加 VCGC-REQ293。"
 }

@@ -1,8 +1,8 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0347",
- "batch": "+C-celeritas-gate-v0109",
- "ts": "2026-11-29T02:30:53Z",
+ "batch": "+C-celeritas-gate-v0109 · +C-vcgc-startup-engine-v0202",
+ "ts": "2026-11-29T03:19:12Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0346.json",
  "req": "VCGC-REQ292",
  "why": "操作員 2026-11-20:簡單工具可驗證就不往重型;CPU/DRAM 承受範圍 3~6 道同步;不傷電腦;自動最佳化;通用 VDF。go 的 A 道原本叫管理器 launch --run,繞過了 VDF_MDL022 / VRN_MDL260 的監工;v0106 改走它們。",
@@ -9810,6 +9810,24 @@
    ],
    "version": "v0109",
    "updated_at": "2026-11-29T02:30:53Z"
+  },
+  {
+   "id": "C-vcgc-startup-engine-v0202",
+   "name": "VCGC_StartupEngine v0202 自測(第 2 道看 via-graph 輸出夾 · inventory 自動清點 Graphify / OmniRoute / agent-mem;前版 v0201 照跑)",
+   "argv": [
+    "run",
+    "--family",
+    "core",
+    "supportive modules/registry/VCGC_StartupEngine_v0202.py",
+    "selftest"
+   ],
+   "timeout": 900,
+   "deps": [
+    "supportive modules/registry/VCGC_StartupEngine_v*.py",
+    "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v*.py"
+   ],
+   "version": "v0202",
+   "updated_at": "2026-11-29T03:19:12Z"
   }
  ],
  "coverage": {
@@ -12824,6 +12842,10 @@
    },
    "VCGC-WKF017-STP008": {
     "station": "C-celeritas-gate-v0109"
+   },
+   "VCGC-WKF057-STP006": {
+    "state": "COVERED",
+    "by": "C-vcgc-startup-engine-v0202"
    }
   },
   "ps": {
@@ -13033,5 +13055,5 @@
  "why_v0344": "console v0204(VCGC-REQ289)登站與交接案覆蓋;其餘一字不動",
  "why_v0345": "站 C-celeritas-gate-v0108(閘 v0108 · 帳 v0101)。 站 C-vcgc-startup-engine-v0201(#784 / #785 合併後補案)。",
  "why_v0346": "站 C-changesync-v0100 · C-rework-guard-v0107;coverage.workflow VCGC-WKF017-STP007。",
- "why_v0347": "站 C-celeritas-gate-v0109;coverage.workflow VCGC-WKF017-STP008。"
+ "why_v0347": "站 C-celeritas-gate-v0109;coverage.workflow VCGC-WKF017-STP008。 站 C-vcgc-startup-engine-v0202;coverage.workflow VCGC-WKF057-STP006。"
 }

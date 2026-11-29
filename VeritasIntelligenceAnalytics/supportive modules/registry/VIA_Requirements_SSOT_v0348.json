@@ -1,8 +1,8 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0348",
- "batch": "+VCGC-REQ292 加速器政策閘 v0109 實樹記憶(串測逾時紅)",
- "ts": "2026-11-29T02:30:53Z",
+ "batch": "+VCGC-REQ292 加速器政策閘 v0109 實樹記憶(串測逾時紅) · +VCGC-REQ293 自動清點 Graphify/OmniRoute/agent-mem",
+ "ts": "2026-11-29T03:19:12Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
   "messages": 163,
@@ -140,7 +140,7 @@
  "tally": {
   "RECORDED": 38,
   "COVERED": 141,
-  "PARTIAL": 211,
+  "PARTIAL": 212,
   "MISSING": 1
  },
  "requirements": [
@@ -9523,6 +9523,25 @@
    "hand": "AI(VCGC)",
    "ts": "2026-11-29T02:30:53Z",
    "updated_at": "2026-11-29T02:30:53Z"
+  },
+  {
+   "code": "VCGC-REQ293",
+   "subsystem": "VCGC",
+   "topic": "自動清點 Graphify · OmniRoute · agent-mem(開機第 2 道看對圖的位置)",
+   "requirement": "操作員 2026-11-29:「GRAPHIFY OMNIROUTE AGENCY-MEM 有被安裝使用嗎 · 為何老是憑空消失」「自動清點狀況功能」。根因:StartupEngine v0200 第 2 道去倉根找 graphify-out/graph.json(.gitignore 擋、也不是 via-graph build 的輸出夾)→ 每次開機都報 ABSENT;Graphify 隔離 venv 與圖只在本機(容器回收就清空);OmniRoute 是主機 Node 服務、容器不常駐;agent-mem 從沒裝過(採用待重裁 REQ185)。VCGC_StartupEngine v0202:graph_status 改看 via-graph 輸出夾逐系統 FRESH / STALE / ABSENT + 工具本身在不在;新動詞 inventory 三列(裝了沒 · 在用 · 為何不見 · 修法)寫 tool_inventory_status.json;第 2 道每次 boot 也寫。agent-mem / OmniRoute 只探測(裁定 11 · REQ185)。",
+   "status": "PARTIAL",
+   "homes": [
+    "VCGC-WKF057-STP006",
+    "supportive modules/registry/VCGC_StartupEngine_v0202.py"
+   ],
+   "modules": [
+    "VCGC_StartupEngine_v0202.py"
+   ],
+   "evidence": "容器:自測本版 10/10 · 前版 89/89 ×3;inventory 實跑 0/3 在用(Graphify 裝了但圖 STALE · OmniRoute 沒裝 · agent-mem 沒裝)",
+   "next": "主機 inventory 實跑一次;OmniRoute 主機安裝啟動;agent-mem 待操作員重裁 REQ185",
+   "hand": "AI(VCGC)",
+   "ts": "2026-11-29T03:19:12Z",
+   "updated_at": "2026-11-29T03:19:12Z"
   }
  ],
  "non_requirements": [
@@ -10008,5 +10027,5 @@
  "why_v0345": "+VCGC-REQ289(元件掃描盲點);其餘 387 條一字不動",
  "why_v0346": "登 VCGC-REQ290(加速器政策閘 v0108:既有債帳只增新鍵 · 檢數照帳)。",
  "why_v0347": "登 VCGC-REQ291。",
- "why_v0348": "登 VCGC-REQ292。"
+ "why_v0348": "登 VCGC-REQ292 · VCGC-REQ293。"
 }
