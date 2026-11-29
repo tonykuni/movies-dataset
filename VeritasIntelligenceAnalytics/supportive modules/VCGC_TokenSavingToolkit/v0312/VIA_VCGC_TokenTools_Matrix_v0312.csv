@@ -1,0 +1,46 @@
+﻿id,name,module,contract,integration,native,source
+TS01,來源清冊與內容指紋,SCOPE,路徑、版本、權限 → 來源 ID 與 SHA-256；檔名相同但內容改變必須失效,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS02,增量掃描與續跑,SCOPE,只解析新增或改變來源；掃描不完整不能把未讀到的來源當成刪除,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS03,read 與 ETag 重用,READ,已知版本重讀回傳未變；變更來源必須提供新內容或明確變更狀態,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS04,slice 與 AST 定位,READ,以符號、行號、頁碼或資料欄位取必要區段，附基準指紋,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS05,本機中英文檢索,READ,DuckDB 管理詞項與排序；中文分詞或 n-gram 與程式符號分開處理,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS06,Graphify 受影響範圍,GRAPH_AST,由依賴圖選取相關模組與測試；保留圖譜版本和未覆蓋節點,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS07,精準 SQL 讀取,READ,選必要欄、時間與資料集版本，利用 Parquet 欄位與條件裁剪；保留查詢參數,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS08,未命中與缺口摘要,SCOPE,回傳已查範圍、缺少來源及下一個精準查詢，限制反覆全景重掃,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS09,FULL／DELTA 交接,HANDOFF,只對確認持有基準的接收端送差異；缺基準改發完整包,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS10,證據卡與原文取回,READ,先送證據 ID、摘要與定位；需要時按 ID 取完整片段,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS11,工具輸出摘要,READ,通過項回數量與收據；失敗保留錯誤、預期／實際值與原文入口,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS12,故障指紋去重,READ,相同故障合併顯示次數，保留各次事件、首次和最近版本,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS13,Headroom 類內容壓縮,READ,JSON、程式、日誌與文字分別處理；小內容或未節省時可透傳,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS14,必保欄位驗證,READ,數字、負號、日期、股號、Adj 欄位、單位、公式、來源與 RC 不可遺失,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS15,表格共用結構,READ,表頭與契約只交一次，列值保留主鍵、型別及缺值語意,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS16,相同內容重複傳送抑制,READ,重用受權限約束的證據參照；接收端沒有內容時不能只給指紋,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS17,任務範圍裁剪,SCOPE,載入目標、限制、所需系統與可用資料，排除無關歷史,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS18,Skills 按需載入,ROUTE_MEMORY,常駐僅保留最小目錄；完整規則在符合任務時載入,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS19,MCP 工具清單分組,ROUTE_MEMORY,按治理、資料、文件、計算與顯示選工具組，計入清單本身的 Token 成本,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS20,固定規則前綴,HANDOFF,穩定規則與變動事件分開排序，保留供應商可利用的快取前綴,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS21,分層記憶,ROUTE_MEMORY,區分本輪任務、專案決策、長期教訓，依相關性與版本查詢,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS22,記憶失效與衝突,ROUTE_MEMORY,原始碼、政策或資料版本改變時重驗；互斥結論保留各自來源,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS23,跨 AI 接手摘要,HANDOFF,固定交付任務、基準、證據、結果、待辦與續跑點,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS24,共用術語與規則版本,GRAPH_AST,沿用 VIA 命名與字典，減少重複解釋；同名異義按系統分開,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS25,按能力與預算選模型,ROUTE_MEMORY,分類、擷取、程式修改與裁定分開設定；品質門檻限制低價路由,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS26,模型結果快取,ROUTE_MEMORY,鍵含任務、來源、模型、參數、規則、權限及契約；有副作用的操作不快取重播,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS27,重試與循環偵測,VERIFY,同樣輸入與失敗反覆出現時停止，回傳診斷及可續跑點,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS28,有條件的獨立覆核,VERIFY,僅在契約變更、安全或互相矛盾時增加覆核；用量計入整個任務,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS29,有界任務與併行,VERIFY,避免重複掃描與寫入碰撞；依 RAM、CPU 及資料庫所有權排程,LOCAL_STATIC_OR_EXISTING_ROUTE,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS30,Task Observer 改善回路,ROUTE_MEMORY,將有效糾正轉成精簡規則與回歸案例，量測後續重犯率,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS31,Token 與費用帳本,ROUTE_MEMORY,逐次記錄估算、實耗、快取、輸出、重試、觀察與取回成本,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+TS32,A/B 與發布決策,VERIFY,同任務、同資料比較正確率、總用量、費用與時間；只有對應版本證據能啟用,OWNER_ADAPTER_OR_NATIVE_EVIDENCE_REQUIRED,PENDING,VCGC v0103 2026/11/27 capability snapshot
+EXT01,Claude Code Setup,EXTERNAL_SUPPORT,盤點專案；推薦 MCP、Skills、Hooks、專用覆核及快捷流程；檢查重複配置；產生設定差異,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup
+EXT02,ECC,EXTERNAL_SUPPORT,按專案選取技能；建立開發、測試、研究及安全設定；整合 Hooks；檢查代理能力；記錄有效規則,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/affaan-m/ECC
+EXT03,claude-mem,EXTERNAL_SUPPORT,擷取工作事件；形成摘要；按專案搜尋歷史；注入相關記憶；回查原始證據；撤回過期記憶,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/thedotmack/claude-mem
+EXT04,OmniRoute,EXTERNAL_SUPPORT,建立模型能力清冊；按任務與預算選路；檢查額度；有界備援；記錄模型、費用與失敗原因,ADAPTER_IMPLEMENTED_NATIVE_PENDING,PENDING,https://github.com/cheaper-inference/OmniRoute
+EXT05,Headroom,EXTERNAL_SUPPORT,按內容類型壓縮；保留原文取回；保護關鍵欄位；量測節省；必要時回退原文,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/headroomlabs-ai/headroom
+EXT06,Task Observer,EXTERNAL_SUPPORT,記錄糾正與重複工作；歸類失敗；提出技能候選；產生規則差異；追蹤改善效果,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/rebelytics/one-skill-to-rule-them-all
+EXT07,Hallmark,EXTERNAL_SUPPORT,頁面結構檢查；視覺一致性；制式樣式偵測；受限改版建議,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/Nutlope/hallmark
+EXT08,Anatomy,EXTERNAL_SUPPORT,產生系統運作解說；互動拆解圖；流程教學；圖上來源與說明,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/wheresryan22/anatomy
+EXT09,Impeccable,EXTERNAL_SUPPORT,排版、留白及對比檢查；無障礙；窄螢幕；元件一致性；操作回饋檢查,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/pbakaus/impeccable
+EXT10,Ponytail,EXTERNAL_SUPPORT,限定最小修改；檢查既有功能可重用性；減少不必要抽象與依賴；精簡重複流程,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/DietrichGebert/ponytail
+EXT11,Matt Pocock Skills,EXTERNAL_SUPPORT,需求澄清；共用術語；決策紀錄；任務拆分；工程交接與重構方法,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/mattpocock/skills
+EXT12,Cloudflare Security Audit,EXTERNAL_SUPPORT,架構與信任邊界盤點；覆蓋清冊；漏洞候選；獨立驗證；結構化發現與報告,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/cloudflare/security-audit-skill
+EXT13,REA,EXTERNAL_SUPPORT,應用行為調查；模組及呼叫關係；執行時證據；必要的二進位分析；結果比對,PLANNED_NOT_INSTALLED_BY_ENGINE,PENDING,https://github.com/morluto/rea

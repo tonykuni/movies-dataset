@@ -1,27 +1,68 @@
 {
   "schema": "VIA.VCGC.TokenSaving.ToolkitIndex.v1",
   "owner": "VCGC",
-  "available_candidate": "v0300",
-  "entrypoint": "v0300/VIA_PanoramaFusion_SuperEngine_v0310.py",
+  "available_candidate": "v0312",
+  "entrypoint": "v0312/VIA_PanoramaFusion_SuperEngine_v0312.py",
   "actions": {
     "1": "unify",
     "2": "sweep",
     "both": "both"
   },
-  "matrix": "v0300/VIA_Risk20_TokenTools_v0300.md",
-  "engine_sha256": "aa5bc53ec4fcf7d0873447d9f3528f6d746e971e2129d14c2c926d3e70163fa6",
+  "matrix": "v0312/VIA_VCGC_Standard_Commands_Prompts_v0312.md",
+  "engine_sha256": "bd2bec3621b12bba6b40122498bff5a342bc805297cebe1371955d74623a32fd",
   "validation": {
-    "fixture_tests": 107,
+    "fixture_tests": 222,
     "passed": true,
+    "http_dom_checks": 14,
+    "browser_visual": "PENDING",
     "native_registration": "PENDING",
     "pc_device_receipt": "PENDING"
   },
   "side_effects": {
-    "feature_work": "STOPPED",
+    "feature_work": "UI_AND_TEMPLATE_CANDIDATE_READY",
     "run_on_pc": false
   },
   "authority": "candidate index; VCGC SSOT remains canonical",
   "frozen_implementation": "v0300/VIA_PanoramaFusion_SuperEngine_v0300.py",
-  "engine_sha256_of": "frozen_implementation",
-  "guarded_tail_note": "v0302 起:只寫 VCGC · 環境只稽核 · --apply 不寫回原檔 · 深修不外送原始碼;v0305 回收沒人用的備份 blob;v0306 備份來源不在 / 讀不了就不發布、不輪替;v0307 產生的 FNC 調度器載得到同層模組;v0308 同名同層模組模稜兩可就拒絕;v0309 子行程拿到這一輪實際生效的設定;v0310 被同層裸名匯入的重複模組不退役"
+  "engine_sha256_of": "entrypoint",
+  "guarded_tail_note": "v0302 起:只寫 VCGC · 環境只稽核 · --apply 不寫回原檔 · 深修不外送原始碼;v0305 回收沒人用的備份 blob;v0306 備份來源不在 / 讀不了就不發布、不輪替;v0307 產生的 FNC 調度器載得到同層模組;v0308 同名同層模組模稜兩可就拒絕;v0309 子行程拿到這一輪實際生效的設定;v0310 被同層裸名匯入的重複模組不退役;v0311 整合20類故障防護,保留v0310候選/環境唯讀/來源邊界;v0312 單檔HTML入口、目標選擇、NodeTransformer候選、雙軌三輪與指令/Prompt工作台",
+  "previous_entrypoint": "v0311/VIA_PanoramaFusion_SuperEngine_v0311.py",
+  "frozen_engine_sha256": "aa5bc53ec4fcf7d0873447d9f3528f6d746e971e2129d14c2c926d3e70163fa6",
+  "single_python_runtime": true,
+  "ui": "AUTOMATIC_LOCAL_BROWSER",
+  "module_count": 7,
+  "command_templates": 19,
+  "prompt_modes": 6,
+  "known_token_capabilities": 32,
+  "external_support_catalog": 13,
+  "native_registry_completeness": "PENDING_OWNER_EXPORT",
+  "superseded_candidates": {
+    "v0311": {
+      "entrypoint": "v0311/VIA_PanoramaFusion_SuperEngine_v0311.py",
+      "engine_sha256": "b7e3d23bbba64f22fca506e3f17a987ec5aa3eaeb16e058eb64abab69b431072",
+      "matrix": "v0311/VIA_Failure20_Matrix_v0311.md",
+      "fixture_tests": 164,
+      "pr": "#790",
+      "accelerated_entrypoint": "v0311/VIA_PanoramaFusionV0311_AccelRunner_v0100.py"
+    }
+  },
+  "upgrade_status": "CANDIDATE_NOT_ACTIVATED",
+  "components": {
+    "telemetry": {
+      "version": "v0100",
+      "entrypoint": "telemetry_v0100/VIA_Telemetry_AutoTuner_Engine_v0100.py",
+      "engine_sha256": "ab49d7b6cece7a469173ddc4956a235eb47fc65cde8e3063998bca4fa3b854e7",
+      "independent": true,
+      "fixture_tests": 72,
+      "actual_process_demo": "THREE_DISTINCT_PIDS_AND_OBSERVED_V0312_UI",
+      "native_hook_coverage": "PENDING_OWNER_RECEIPTS",
+      "native_warehouse_and_ml": "PENDING",
+      "source_changes": 0,
+      "accelerated_entrypoint": "telemetry_v0100/VIA_Telemetry_AccelRunner_v0101.py"
+    }
+  },
+  "accelerated_entrypoint": "v0312/VIA_PanoramaFusionV0312_AccelRunner_v0101.py",
+  "accelerator_note": "2026-11-29:v0311 / v0312 / telemetry 原件只有 [VIA:ACCEL-BRIDGE] 標記、語法樹沒匯入;原件 SHA 由各自發布清冊鎖著不改,改由同夾 *_AccelRunner_v0100.py 先載加速器再交原件 main(同一行程)。v0300 為凍結實作照舊。v0312 入口 v0101(PR #803 Codex P1):同一行程裡把原件桌面頁 · 下載報告 · scan 頁的寫死樣式換成 VIA_UI_Template_SSOT 尾版的鎖定 token(原件不動)。telemetry 入口 v0101(PR #803 Codex 兩則 P2):逾時收整個程序群組後才放租約 · 共用資源的 job 排程避開並退避重排(原件不動)。",
+  "tool_matrix": "matrix_v0100/VCGC_ToolCommand_Matrix_v0100.md",
+  "tool_matrix_builder": "matrix_v0100/VCGC_ToolMatrix_v0101.py"
 }
