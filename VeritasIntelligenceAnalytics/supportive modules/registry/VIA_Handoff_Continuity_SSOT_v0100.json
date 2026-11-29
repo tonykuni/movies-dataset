@@ -9999,6 +9999,24 @@
    "timeout_seconds": 1500,
    "updated_at": "2026-11-29T09:40:00Z",
    "registered_at": "2026-11-29T09:40:00Z"
+  },
+  "C-vdf-sm-hostrun-etf-v0211": {
+   "argv": [
+    "--family",
+    "vdf",
+    "functional modules/VDF/VDF_SystemManager_v0211.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_SystemManager v0211 自測 11/11 PASS",
+   "scope": "VDF_SystemManager v0211(VDF-REQ067):hostrun 一鍵含 ETF 持股史",
+   "dependencies": [
+    "functional modules/VDF/VDF_SystemManager_v*.py",
+    "functional modules/VDF/engine/VDF_ENG078_ActiveETFHoldingsHistory_v*.py"
+   ],
+   "version": "v0211",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-11-29T11:40:00Z",
+   "registered_at": "2026-11-29T11:40:00Z"
   }
  },
  "work_items": [
@@ -19509,6 +19527,20 @@
    "verified_at": "2026-11-29T09:50:00+00:00",
    "verified_why": "handoff test C-vdf-eng078-lanes-v0115 rc 0 · 標記見到(容器)",
    "receipt": "docs/handoff/evidence/C-vdf-eng078-lanes-v0115.json"
+  },
+  {
+   "id": "VDF-REQ067:C-vdf-sm-hostrun-etf-v0211",
+   "requirement": "VDF-REQ067",
+   "case": "C-vdf-sm-hostrun-etf-v0211",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF_SystemManager v0211 hostrun 含 ETF 持股史;容器自測",
+   "next": "主機:git merge origin/main → 開閘 → Invoke-VDF-HostRun-v0103.ps1",
+   "updated_at": "2026-11-29T11:45:00+00:00",
+   "registered_at": "2026-11-29T11:40:00Z",
+   "verified_at": "2026-11-29T11:45:00+00:00",
+   "verified_why": "handoff test C-vdf-sm-hostrun-etf-v0211 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vdf-sm-hostrun-etf-v0211.json"
   }
  ],
  "retired_files": {
