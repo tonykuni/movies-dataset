@@ -12,6 +12,11 @@ r"""VDF_ENG078_ActiveETFHoldingsHistory v0117 — 薄尾(v0116 以前一字不�
      等 1s · 2s 再試(共 3 次);404 / 403 / 解析錯 / 閘沒開這類不是暫時性的照舊一次就回,不重試。
      工具仍是統包網路工具尾版(SUP_MDL740_NetUnified)本身,雙閘 · 法遵 · 合約全在它那一層,本檔只在外面包重試。
   ② 回補心跳:每次外呼完成後若距上一行超過 15 秒(VIA_ETF_HEARTBEAT_S 可調),印一行「[回補] 進行中 · 已外呼 N 次 · 經過 T 秒」。
+  ③ 檢查點換檔(主機 2026-11-29 第二輪實錄:⑥ 回補 PermissionError [WinError 32] holdings_history_checkpoint.tmp → .json,
+     檔案被另一個程序佔住 —— OneDrive 同步 / 防毒正在讀它 —— 整輪回補當場中斷):
+     暫存檔改唯一檔名(行程 · 執行緒 · 時間),os.replace 遇 PermissionError 等 0.2 · 0.5 · 1 · 2 · 4 秒再試;
+     還是被佔住 → 這次先不落檔、記成「待補存」(檢查點是累積的,下一次存檔一起寫進去,不丟資料),印一行黃;
+     整輪結束時還有待補存 → 再試一次(較長退避),仍失敗 → 結束碼 1 並點名檔案(照實紅,不假裝存好)。
 其餘照 v0116(依投信並行預抓 · 預抓到一天就落檢查點)。VIA_ETF_RETRY=0 → 不重試。
 用法同前版:python VDF_ENG078_ActiveETFHoldingsHistory_v0117.py daily|backfill|discover|probe|status|--selftest
 """
@@ -64,6 +69,9 @@ RETRY_METHODS = ("post_json", "http_json", "http_text", "http_bytes", "curl_json
 TRANSIENT_RX = re.compile(r"rc\s*:?\s*(52|56|28|7|35)\b|Empty reply|timed?\s*out|Connection (reset|refused|aborted)"
                           r"|RemoteDisconnected|Remote end closed|temporar|\b50[234]\b", re.I)
 BACKOFF = (1.0, 2.0)
+REPLACE_BACKOFF = (0.2, 0.5, 1.0, 2.0, 4.0)        # 換檔被佔住(WinError 32)時的等待
+FINAL_BACKOFF = (1.0, 2.0, 4.0, 8.0, 15.0)         # 收尾補存的等待
+_DEFER: dict = {"ck": None, "target": None, "count": 0}
 
 
 def _vnum(p) -> int:
@@ -152,6 +160,66 @@ def _counter_wrap(fn):
     return fetch_dated
 
 
+def atomic_write(target: Path, text: str, backoff=REPLACE_BACKOFF, sleep=time.sleep, replace=os.replace) -> int:
+    """唯一暫存檔名 + 原子換檔;換檔遇 PermissionError(Windows 檔案被佔住)照 backoff 再試。回傳試了幾次;都失敗 → 丟出最後那次。"""
+    target = Path(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_name("%s.%d.%d.%d.tmp" % (target.stem, os.getpid(), threading.get_ident(), time.time_ns()))
+    tmp.write_text(text, encoding="utf-8")
+    try:
+        for i, wait in enumerate((*backoff, None), 1):
+            try:
+                replace(tmp, target)
+                return i
+            except PermissionError:
+                if wait is None:
+                    raise
+                sleep(wait)
+    finally:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except OSError:
+            pass
+    return 0
+
+
+def make_save_ckpt(module, sleep=time.sleep, replace=os.replace):
+    """換掉本體的 _save_ckpt:atomic_write + 被佔住就記待補存(下一次存檔一起寫),不讓整輪回補中斷。"""
+    import json as _json
+
+    def _save_ckpt(ck: dict) -> None:
+        target = Path(module.CKPT)
+        text = _json.dumps(ck, ensure_ascii=False, indent=1)
+        try:
+            atomic_write(target, text, sleep=sleep, replace=replace)
+        except PermissionError as exc:
+            _DEFER.update(ck=ck, target=target, count=_DEFER["count"] + 1)
+            print("[回補] 黃 · 檢查點被另一個程序佔住(%s)→ 這次先不落檔,下一次存檔一起寫 · 待補存 %d 次"
+                  % (type(exc).__name__, _DEFER["count"]), flush=True)
+            return
+        _DEFER.update(ck=None, target=None)
+    _save_ckpt.__wrapped__ = vars(module).get("_save_ckpt")
+    return _save_ckpt
+
+
+def flush_deferred(sleep=time.sleep, replace=os.replace) -> int:
+    """整輪結束時還有待補存 → 較長退避再寫一次。0 = 沒待補存或補存成功;1 = 仍被佔住(照實紅)。"""
+    if _DEFER["ck"] is None:
+        return 0
+    import json as _json
+    target = _DEFER["target"]
+    try:
+        atomic_write(target, _json.dumps(_DEFER["ck"], ensure_ascii=False, indent=1), backoff=FINAL_BACKOFF, sleep=sleep, replace=replace)
+    except PermissionError as exc:
+        print("[回補] 紅 · 收尾補存檢查點仍失敗:%s 被另一個程序佔住(%s)→ 關掉佔住它的程序(OneDrive 暫停同步 / 防毒排除)後重跑;"
+              "已抓到的資料這輪沒寫進檢查點" % (target, exc), flush=True)
+        return 1
+    print("[回補] 收尾補存檢查點成功 · %s" % Path(target).name, flush=True)
+    _DEFER.update(ck=None, target=None)
+    return 0
+
+
 def _base_is_body(module) -> bool:
     m = PRIOR
     while m is not None and not hasattr(m, "is_body"):
@@ -170,6 +238,8 @@ def patch(module) -> bool:
     _net_or_none.__wrapped__ = orig_net
     module._net_or_none = _net_or_none
     module.fetch_dated = _counter_wrap(module.fetch_dated)
+    if "_save_ckpt" in vars(module) and "CKPT" in vars(module):
+        module._save_ckpt = make_save_ckpt(module)
     module._V0117_PATCHED = True
     return True
 
@@ -211,14 +281,15 @@ def main(argv=None) -> int:
         return selftest()
     saved = sys.argv
     sys.argv = [str(PRIOR_PATH)] + a
+    rc = 0
     try:
         with _Hook():
             runpy.run_path(str(PRIOR_PATH), run_name="__main__")
-        return 0
     except SystemExit as exc:
-        return exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
+        rc = exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
     finally:
         sys.argv = saved
+    return flush_deferred() or rc
 
 
 def selftest() -> int:
@@ -299,6 +370,47 @@ def selftest() -> int:
             os.environ.pop("VIA_ETF_HEARTBEAT_S", None)
         chk("⑧ 心跳:外呼完成後印「[回補] 進行中 · 已外呼 N 次」(間隔可調;回傳值原樣)",
             "[回補] 進行中 · 已外呼 2 次" in buf.getvalue() and f({}, "x", "d", None) == [1], buf.getvalue())
+        chk("⑧b 本體的 _save_ckpt 換成防佔住版(唯一暫存檔 · 換檔重試 · 待補存)", hasattr(M._save_ckpt, "__wrapped__")
+            and M._save_ckpt.__wrapped__ is not None and M._save_ckpt.__code__.co_name == "_save_ckpt"
+            and M._save_ckpt.__code__ is not M._save_ckpt.__wrapped__.__code__)
+    import tempfile
+    import json as _json
+    with tempfile.TemporaryDirectory() as td:
+        tgt = Path(td) / "holdings_history_checkpoint.json"
+        calls, waits = [], []
+
+        def busy(n):
+            def rep(a, b):
+                calls.append(Path(a).name)
+                if len(calls) <= n:
+                    raise PermissionError(32, "being used by another process")
+                os.replace(a, b)
+            return rep
+        tries = atomic_write(tgt, '{"a": 1}', sleep=waits.append, replace=busy(2))
+        left = sorted(x.name for x in Path(td).iterdir())
+        chk("⑪ 換檔被佔住(WinError 32)兩次 → 等 0.2 · 0.5 秒第 3 次換成 · 暫存檔名唯一(行程 · 執行緒 · 時間)· 不留暫存檔",
+            tries == 3 and waits == [0.2, 0.5] and _json.loads(tgt.read_text()) == {"a": 1} and left == [tgt.name]
+            and calls[0] != "holdings_history_checkpoint.tmp" and calls[0].endswith(".tmp"), (tries, waits, left, calls[:1]))
+
+        class Body:
+            CKPT = tgt
+        calls.clear()
+        _DEFER.update(ck=None, target=None, count=0)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            sv = make_save_ckpt(Body, sleep=lambda s: None, replace=busy(99))
+            sv({"days": {"00981A": {"2026-09-01": {"state": "STAGED"}}}})
+        still = _json.loads(tgt.read_text())
+        deferred = _DEFER["ck"] is not None and _DEFER["count"] == 1
+        with contextlib.redirect_stdout(buf):
+            rc_locked = flush_deferred(sleep=lambda s: None, replace=busy(10 ** 6))
+            rc_ok = flush_deferred(sleep=lambda s: None, replace=os.replace)
+            rc_none = flush_deferred()
+        chk("⑫ 一直被佔住 → 不丟例外、不中斷、記待補存並印黃;收尾補存仍被佔住 → rc 1 點名檔案;能寫時補存成功 rc 0、已存內容 = 最新檢查點",
+            still == {"a": 1} and deferred and "待補存 1 次" in buf.getvalue() and rc_locked == 1 and "仍失敗" in buf.getvalue()
+            and rc_ok == 0 and rc_none == 0 and _json.loads(tgt.read_text())["days"]["00981A"]["2026-09-01"]["state"] == "STAGED"
+            and sorted(x.name for x in Path(td).iterdir()) == [tgt.name], buf.getvalue()[-300:])
+        _DEFER.update(ck=None, target=None, count=0)
     r = __import__("subprocess").run([sys.executable, str(PRIOR_PATH), "--selftest"], capture_output=True, text=True,
                                      encoding="utf-8", errors="replace", timeout=900,
                                      env=dict(os.environ, PYTHONUTF8="1", VIA_FROM_VDFSM="YES"))
