@@ -28,7 +28,7 @@
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
   [還原] 最佳點 NODATA 沒有過關紀錄,不新建假的 · 歷史 0
-[政策] L50 全景 · 尾版 731 · import 0 · 提及 170 · 已裝 False · GREEN
+[政策] L50 全景 · 尾版 731 · import 0 · 提及 171 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
   [via-vcgc run] [流程] 政策過 · VDF_ENG240_DataScopeMatrix_v0101.py(家族 vdf)
@@ -55,14 +55,17 @@
   [OK] ② 類別 × 引擎:兩類 · 引擎含 (冊上沒寫);應列 4 = 已列 4
   [OK] ③ 庫在子夾(output_hub/mega)也找得到;判法同管理器:缺必填 net = 紅 · 缺非必填 volume = 黃
   [OK] ④ 兩冊不一致照實標:writers 空 → 『沒寫輸出引擎』
+  [OK] ③b 子夾另有更大的舊副本 → 仍選 mega 那份(同管理器正典 locate)
   [OK] ⑤ 沒有資料家 → 實測 GRAY(不假綠)
   [OK] ⑥ 矩陣檔(json · csv · html)只寫 schema 與計數,不含資料值
+  [OK] ⑥b 沒量到(找不到庫 / 表)的輸出 in_db 留空,不假稱欄位在庫裡;量到的照實 True / False
   [OK] ⑦ 資料框依矩陣畫:欄序照表頭冊(date → ticker → close)· 缺的欄標刪除線 · 值只在本機頁
   [OK] ⑦b 庫在、表還沒擷取 → 資料框判灰(未擷取),不當成讀壞的紅
   [OK] ⑧ 異動全景:第一份 GRAY(沒有前一份);第二份抓到 變動(列數 · 迄日)· 新表 · 不見 · 欄位加 volume;三數對得上
+  [OK] ⑧b 只改型別(BIGINT → INTEGER;正規化後都是 int)也抓得到:比原始型別
   [OK] ⑨ 本版沒有 eval / exec、不 import 別的系統;第 3 行是加速器橋標記
   [OK] ⑩ 尾版保有前版公開名稱(TAILAPI)
-  [計] VDF_ENG240_DataScopeMatrix v0101 本版 12/12 · 前版 PASS · 合計 PASS
-  [同步] SDD 驗證 RED:X-REG 未註冊 [] · 註冊冊不是尾版(待 registry-sync --apply)['VDF_ENG240_DataScopeMatrix_v0101.py(冊 | X-NUM 尾版沒編號(待 CGC_MDL237 --apply):['VDF_ENG240_DataScopeMatrix_v0101.py'] | X-NUM WKF/STP/REQ 還沒編號(待 CGC_MDL237 v0104 --apply):5 個,例 ['VDF-WKF036', 'VDF-WKF036-ST → via-vcgc sdd check
-  [同步] 樹有變 · 註冊冊待同步 {'new': 21, 'changed': 20, 'stale': 0, 'expected': 23836, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 已在背景起全景監控 pid 10446 · 閒置 1800 秒自停 · 交接閘 RED · 落後 1309 提交 · 快照 1375.4h · 未推 3 · 未登 2439 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [計] VDF_ENG240_DataScopeMatrix v0101 本版 15/15 · 前版 PASS · 合計 PASS
+  [同步] SDD 驗證 RED:X-ACCEL 缺標準橋:VDF_ENG244_AsOfISORepair_v0101.py(網路橋) → via-vcgc sdd check
+  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 17, 'stale': 0, 'expected': 23839, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 10446 · 觸碰 run --family · 交接閘 RED · 落後 1315 提交 · 快照 1375.6h · 未登 2438 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

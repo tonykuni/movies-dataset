@@ -145,14 +145,12 @@ def resolve_home(arg, resolver) -> tuple:
 
 
 def locate(o: dict, home: Path) -> Path | None:
-    """庫 / 檔照 VDF 資料家律:先家本身,再往下找(散在子夾也找得到;略過 _quarantine / _tmp / selftest)。"""
+    """庫 / 檔的實際位置:直接用 VDF_SystemManager 的正典 locate(MDL020 find_dbs · mega 優先 · 略過備份 / 自測 / 暫存),
+    跟管理器 outputs 同一份庫(PR #791 Codex P2:不用範圍掃描那套「output_hub + 最大檔」的選法)。"""
     name = o.get("db") or o.get("file")
     if not name:
         return None
-    direct = home / name
-    if direct.is_file():
-        return direct
-    return PRIOR.find_db(name, [home])
+    return manager().locate(home, name)
 
 
 def spec_cols(hit) -> list:
@@ -187,7 +185,7 @@ def build_matrix(home_arg=None, root: Path | None = None, bk: dict | None = None
             if path is None:
                 r.update(measure="YELLOW", why=f"{o.get('db') or o.get('file')} 在資料家底下找不到(未擷取)")
             else:
-                mm = m.measure(o, path.parent)
+                mm = m.measure(o, home)                    # 管理器自己再照同一個 locate 找庫,量到的就是 path 那份
                 r["path"] = str(path)
                 if mm.get("exists") is True:
                     r["rows"] = mm["rows"]
@@ -285,7 +283,7 @@ def write_matrix(res: dict, out: Path) -> dict:
             missing = set(r.get("missing_cols") or [])
             for p in r["params"] or [{"name": "", "dtype": "", "key": False, "required": False}]:
                 w.writerow([r["lamp"], r["category"], r["id"], r["table"], r.get("db") or r.get("file"), "/".join(r["writers"]), r.get("owner") or "",
-                            p["name"], p["dtype"], p["key"], p["required"], "" if r.get("measure") == "GRAY" else p["name"] not in missing,
+                            p["name"], p["dtype"], p["key"], p["required"], "" if "actual" not in r else p["name"] not in missing,
                             r.get("rows", ""), r["contract"], r["measure"]])
     return {"json": out / "VDF_OutputMatrix_latest.json", "csv": out / "VDF_OutputMatrix_latest.csv",
             "html": matrix_page(res, out / "VDF_OutputMatrix_latest.html")}
@@ -365,8 +363,8 @@ def diff(prev: dict | None, cur: dict) -> dict:
         o = oa.get(r["id"])
         if not o:
             continue
-        ca = {c["name"]: c["dtype"] for c in o.get("actual") or []}
-        cb = {c["name"]: c["dtype"] for c in r.get("actual") or []}
+        ca = {c["name"]: c.get("raw") or c["dtype"] for c in o.get("actual") or []}   # 比原始 DuckDB 型別(INTEGER→BIGINT · DECIMAL 精度也算變)
+        cb = {c["name"]: c.get("raw") or c["dtype"] for c in r.get("actual") or []}
         if ca and cb and ca != cb:
             changes.append({"what": "欄位", "key": f"{r['id']} {r['table']}", "加": sorted(set(cb) - set(ca)), "減": sorted(set(ca) - set(cb)),
                             "型別": {n: [ca[n], cb[n]] for n in set(ca) & set(cb) if ca[n] != cb[n]}})
@@ -503,13 +501,30 @@ def selftest() -> int:
            and by["OUT-C"]["measure"] == "YELLOW" and "找不到" in by["OUT-C"]["why"], {k: (v["measure"], v.get("problems"), v.get("why")) for k, v in by.items()})
         ck("④ 兩冊不一致照實標:writers 空 → 『沒寫輸出引擎』",
            "資料平面冊沒寫輸出引擎" in by["OUT-B"]["notes"] and not by["OUT-A"]["notes"], by["OUT-B"]["notes"])
+        legacy = home / "output_hub" / "old"
+        legacy.mkdir(parents=True)
+        con = duckdb.connect(str(legacy / "fx_market.duckdb"))
+        con.execute("CREATE TABLE px(date DATE, ticker VARCHAR, close DOUBLE, volume BIGINT, pad VARCHAR)")
+        con.executemany("INSERT INTO px VALUES (?,?,?,?,?)", [("2020-01-01", "x", 1.0, 1, "p" * 500)] * 400)
+        con.close()
+        mx_l = build_matrix(str(home), bk=bk)
+        pa = {r["id"]: r for r in mx_l["rows"]}["OUT-A"]
+        chk_mega = pa.get("path") == str(db) and pa.get("rows") == 2
+        shutil.rmtree(legacy)
+        ck("③b 子夾另有更大的舊副本 → 仍選 mega 那份(同管理器正典 locate)", chk_mega, (pa.get("path"), pa.get("rows")))
         no_home = build_matrix(str(td / "missing"), bk=bk)
         ck("⑤ 沒有資料家 → 實測 GRAY(不假綠)", all(r["measure"] == "GRAY" for r in no_home["rows"]) and no_home["lamp"] != "GREEN")
         out = td / "out"
         files = write_matrix(mx, out)
         js = files["json"].read_text(encoding="utf-8")
+        csv_txt = files["csv"].read_text(encoding="utf-8-sig")
         ck("⑥ 矩陣檔(json · csv · html)只寫 schema 與計數,不含資料值", files["html"].is_file() and "600.0" not in js and "2330" not in js
-           and "600.0" not in files["csv"].read_text(encoding="utf-8-sig"))
+           and "600.0" not in csv_txt)
+        rows_c = list(csv.DictReader(csv_txt.splitlines()))
+        ck("⑥b 沒量到(找不到庫 / 表)的輸出 in_db 留空,不假稱欄位在庫裡;量到的照實 True / False",
+           {r["in_db"] for r in rows_c if r["id"] in ("OUT-C", "OUT-D")} == {""} and
+           {(r["param"], r["in_db"]) for r in rows_c if r["id"] == "OUT-A"} == {("date", "True"), ("ticker", "True"), ("close", "True"), ("volume", "False")},
+           [(r["id"], r["param"], r["in_db"]) for r in rows_c])
         fr = frames(mx, out, 5)
         pg = fr["page"].read_text(encoding="utf-8")
         st = {s["id"]: s for s in fr["shapes"]}
@@ -533,6 +548,12 @@ def selftest() -> int:
         ck("⑧ 異動全景:第一份 GRAY(沒有前一份);第二份抓到 變動(列數 · 迄日)· 新表 · 不見 · 欄位加 volume;三數對得上",
            p1["lamp"] == "GRAY" and p2["base"] == p1["at"] and kinds == ["不見", "新表", "欄位", "變動"] and p2["expected"] == p2["compared"] == 3
            and any(c["what"] == "欄位" and c["加"] == ["volume"] for c in p2["changes"]) and (out / "VDF_DataChange_latest.html").is_file(), p2["changes"])
+        con = duckdb.connect(str(db))
+        con.execute("ALTER TABLE px ALTER volume TYPE INTEGER")
+        con.close()
+        p_typ = panorama(str(home), out=out, scope=scope2, matrix=build_matrix(str(home), bk=bk))
+        ck("⑧b 只改型別(BIGINT → INTEGER;正規化後都是 int)也抓得到:比原始型別",
+           p_typ["base"] == p2["at"] and [c["what"] for c in p_typ["changes"]] == ["欄位"] and "volume" in p_typ["changes"][0]["型別"], p_typ["changes"])
     finally:
         shutil.rmtree(td, ignore_errors=True)
     src = HERE.read_text(encoding="utf-8")

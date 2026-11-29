@@ -2879,7 +2879,7 @@
    "name": "VDF 輸出參數分類別 × 分引擎矩陣 · 資料框依矩陣顯示 · 資料異動全景",
    "kind": "procedure",
    "version": "v0100",
-   "updated_at": "2026-11-29T04:32:49Z",
+   "updated_at": "2026-11-29T04:50:27Z",
    "spec": {
     "goal": "輸出項目參數依類別 / 引擎排成矩陣;資料框照同一矩陣顯示(值只在本機);任何資料異動前後有全景對照",
     "requirements": [
@@ -2890,7 +2890,8 @@
      "判法與 VDF_SystemManager outputs 同一把尺(measure / judge)",
      "矩陣檔只含 schema 與計數;資料值只在本機 frames 頁",
      "panorama:應比 = 已比;第一份 GRAY 不假綠",
-     "自測連過三次"
+     "自測連過三次",
+     "找庫用 VDF_SystemManager 正典 locate(mega 優先);schema 異動比原始型別;沒量到的欄 in_db 留空"
     ],
     "entry": "python \"functional modules/VDF/engine/VDF_ENG240_DataScopeMatrix_v0101.py\" --selftest",
     "evidence": "docs/handoff/evidence/C-vdf-eng240-datascope-v0101.json",
@@ -2942,7 +2943,7 @@
      "case": "C-vdf-eng240-datascope-v0101",
      "engine": "functional modules/VDF/engine/VDF_ENG240_DataScopeMatrix_v0101.py",
      "verb": "--selftest",
-     "expect": "rc 0 · 本版 12/12 · 前版 PASS"
+     "expect": "rc 0 · 本版 15/15 · 前版 PASS"
     }
    ]
   },
