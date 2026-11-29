@@ -1,7 +1,7 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0361",
- "batch": "v0361 +VCGC-REQ299 +VDF-REQ070 動作自動掛上遙測(VCGC v0126 · VDF v0213)",
+ "batch": "v0361 +VCGC-REQ299 +VDF-REQ070 動作自動掛上遙測(VCGC v0126 · VDF v0213) · CGC_MDL140 v0114 交接檢查加速",
  "ts": "2026-11-29T16:30:00Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
@@ -9831,20 +9831,21 @@
    "code": "VCGC-REQ299",
    "subsystem": "VCGC",
    "topic": "動作自動掛上遙測(時間 · 資源)· VCGC 管理器 v0126",
-   "requirement": "引擎本體已在倉(VIA_Telemetry_AutoTuner_Engine_v0100 · #802;經 VIA_Telemetry_AccelRunner v0101 載入含 #803 修正)。本需求只做「接上實際動作」:VIA_Telemetry_ActionHook_v0100.py 的 install(管理器, 系統) 把管理器整條前版鏈的 subprocess(含函式預設參數綁著的 Popen)換成記錄版,每個子步驟記 動作 ID(腳本家族.動詞)· 耗時 · 子程序樹 CPU · RSS 峰值 · I/O · 結束碼;不存參數與輸出;fail-open;VIA_TELEMETRY_OFF=1 關。CGC_SystemManager_v0126 載入時掛上(launch 的 token · 各道 · overview 每步都記),新動詞 telemetry 唯讀列表,launch 收據標籤改 v0126。另一個 AI 貼來的整套方案(覆寫 CLAUDE.md · 全倉 AST 改寫 · 寫死本機路徑 · VCGC 替 VRN 寫九宮格)不照搬,操作員 15:30 選「接上實際動作」。",
+   "requirement": "引擎本體已在倉(VIA_Telemetry_AutoTuner_Engine_v0100 · #802;經 VIA_Telemetry_AccelRunner v0101 載入含 #803 修正)。本需求只做「接上實際動作」:VIA_Telemetry_ActionHook_v0100.py 的 install(管理器, 系統) 把管理器整條前版鏈的 subprocess(含函式預設參數綁著的 Popen)換成記錄版,每個子步驟記 動作 ID(腳本家族.動詞)· 耗時 · 子程序樹 CPU · RSS 峰值 · I/O · 結束碼;不存參數與輸出;fail-open;VIA_TELEMETRY_OFF=1 關。CGC_SystemManager_v0126 載入時掛上(launch 的 token · 各道 · overview 每步都記),新動詞 telemetry 唯讀列表,launch 收據標籤改 v0126。另一個 AI 貼來的整套方案(覆寫 CLAUDE.md · 全倉 AST 改寫 · 寫死本機路徑 · VCGC 替 VRN 寫九宮格)不照搬,操作員 15:30 選「接上實際動作」。 ⑧ 操作員「速度要更快」:遙測量到 launch 最慢是 test --quick 的 V-handoff-check(60s)→ CGC_MDL140_HandoverConsole_v0114 薄尾:Tree.tail / locate 改查索引(原本每次掃 ~2.5 萬支 .py)· sha 行程內快取(路徑 · mtime · 大小);check 輸出與 v0113 一字不差,容器 46s → 15s。",
    "status": "PARTIAL",
    "homes": [
     "VIA_Handoff_Continuity_SSOT_v0100.json"
    ],
    "modules": [
     "VIA_Telemetry_ActionHook_v0100.py",
-    "CGC_SystemManager_v0126.py"
+    "CGC_SystemManager_v0126.py",
+    "CGC_MDL140_HandoverConsole_v0114.py"
    ],
-   "evidence": "容器:掛鉤自測 11/11 ×3 · CGC_SystemManager v0126 自測 9/9 · 真跑 launch(容器)",
+   "evidence": "容器:掛鉤自測 11/11 ×3 · CGC_SystemManager v0126 自測 9/9 · 真跑 launch(容器);CGC_MDL140 v0114 自測 7/7 ×3(真樹 check 輸出與 v0113 逐行相同 · 46.5s → 15s)",
    "next": "主機:via-vcgc launch 後跑 CGC_SystemManager telemetry 看每步耗時;River / LightGBM 等函式庫走 via-health → via-install 補裝(另案)",
    "hand": "AI(VCGC)+ 操作員主機",
    "ts": "2026-11-29T16:30:00Z",
-   "updated_at": "2026-11-29T16:30:00Z",
+   "updated_at": "2026-11-29T17:20:00Z",
    "quotes": [
     {
      "ts": "2026-11-29T15:20:00Z",
@@ -9857,6 +9858,10 @@
     {
      "ts": "2026-11-29T15:40:00Z",
      "text": "全部授權依序完成vcgc工具整合串聯啟動測試功能無誤 vdf 實測輸出檢視 速度夠快完成備份收工"
+    },
+    {
+     "ts": "2026-11-29T16:05:00Z",
+     "text": "確認已導入 速度要更快"
     }
    ]
   },

@@ -1,7 +1,7 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0359",
- "batch": "VCGC-REQ299 · VDF-REQ070 遙測掛鉤三站",
+ "batch": "VCGC-REQ299 · VDF-REQ070 遙測掛鉤三站 · +CGC_MDL140 v0114",
  "ts": "2026-11-29T16:30:00Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0358.json",
  "req": "VDF-REQ068",
@@ -10198,6 +10198,23 @@
    ],
    "version": "v0213",
    "updated_at": "2026-11-29T16:30:00Z"
+  },
+  {
+   "id": "C-vcgc-mdl140-speed-v0114",
+   "name": "CGC_MDL140 v0114:交接檢查加速、結果不變(VCGC-REQ299 ⑧) 自測",
+   "argv": [
+    "run",
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL140_HandoverConsole_v0114.py",
+    "--selftest"
+   ],
+   "timeout": 1500,
+   "deps": [
+    "supportive modules/registry/CGC_MDL140_HandoverConsole_v*.py"
+   ],
+   "version": "v0114",
+   "updated_at": "2026-11-29T17:20:00Z"
   }
  ],
  "coverage": {
@@ -12519,6 +12536,10 @@
    "C-vdf-sm-telemetry-v0213": {
     "state": "COVERED",
     "by": "C-vdf-sm-telemetry-v0213"
+   },
+   "C-vcgc-mdl140-speed-v0114": {
+    "state": "COVERED",
+    "by": "C-vcgc-mdl140-speed-v0114"
    }
   },
   "workflow": {
