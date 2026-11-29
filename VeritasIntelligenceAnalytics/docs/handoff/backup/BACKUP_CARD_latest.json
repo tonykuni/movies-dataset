@@ -1,7 +1,7 @@
 {
  "schema": "VIA-BACKUP-CARD/1.0",
  "engine": "VIA_DailyBackup v0103",
- "written_at": "2026-11-29T17:45:10Z",
+ "written_at": "2026-11-29T18:41:21Z",
  "backup": {
   "stamp": "20261129_174509Z",
   "at": "2026-11-29T17:45:09Z",
@@ -24,11 +24,11 @@
  },
  "check": {
   "lamp": "YELLOW",
-  "at": "2026-11-29T15:54:58Z",
-  "meaning": "可開工 · 但:1 個系統 0 檔(GRAPHIFY_VCGC) / 11 個範圍樣式沒對到檔(GRAPHIFY 3·GRAPHIFY_VCGC 5·HANDOFF 2·VCGC 1)",
+  "at": "2026-11-29T18:41:21Z",
+  "meaning": "可開工 · 但:23 檔變了 / git 已前進 90af5db7→8dfd60c9 / 另:1 個系統 0 檔 · 11 個範圍樣式沒對到檔",
   "files": {
-   "same": 750,
-   "changed": 0,
+   "same": 730,
+   "changed": 23,
    "missing": 0
   }
  },
@@ -38,7 +38,50 @@
   "apply": null,
   "meaning": ""
  },
- "graphify": [],
+ "graphify": [
+  {
+   "sys": "AOS",
+   "where": "VIA_Reports/vcgc/agentos/graphify",
+   "graph": true,
+   "bytes": 278681,
+   "at": "2026-11-29T18:05Z"
+  },
+  {
+   "sys": "VCGC",
+   "where": "VIA_Reports/vcgc/agentos/graphify",
+   "graph": true,
+   "bytes": 25919802,
+   "at": "2026-11-29T18:40Z"
+  },
+  {
+   "sys": "VDF",
+   "where": "VIA_Reports/vcgc/agentos/graphify",
+   "graph": true,
+   "bytes": 16529202,
+   "at": "2026-11-29T18:40Z"
+  },
+  {
+   "sys": "VQG",
+   "where": "VIA_Reports/vcgc/agentos/graphify",
+   "graph": true,
+   "bytes": 319972,
+   "at": "2026-11-29T18:05Z"
+  },
+  {
+   "sys": "VRN",
+   "where": "VIA_Reports/vcgc/agentos/graphify",
+   "graph": true,
+   "bytes": 17066232,
+   "at": "2026-11-29T18:06Z"
+  },
+  {
+   "sys": "VRN_Shared",
+   "where": "VIA_Reports/vcgc/agentos/graphify",
+   "graph": true,
+   "bytes": 17066232,
+   "at": "2026-11-29T18:05Z"
+  }
+ ],
  "commands": [
   "via-bak(備份 + Graphify / OmniRoute)",
   "via-bak check(對倉)",
