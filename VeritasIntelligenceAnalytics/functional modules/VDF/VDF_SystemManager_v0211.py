@@ -11,6 +11,9 @@ tidy 乾跑 · vv · outputs · ENG232 check-db。持股史(ENG078 尾版 · via
 同意閘:⑤⑥ 要連外。兩道閘(VIA_NET_CONSENT=YES · VIA_SCRAPE_CONSENT=YES 或責任字串)由操作員在同一個視窗開;
   本檔只讀、不設、不寫進任何檔。閘沒開 → ⑤⑥ 略過亮黃(SKIP 不是綠),⑦ 照跑。
 參數(加在 hostrun 後面,PS 尾版會轉交):--etf-days N(⑥ 每檔最多補 N 天;0 = 全部,預設)· --no-etf(不跑 ⑤⑥⑦)
+燈號(#798 Codex P2):ENG078 的 probe / backfill / status 不論有沒有做到都回 0,所以這三步不能只看 rc:
+  ⑤ 探測 0 條、PASS 0、有 FAIL / 撤銷、或網路閘沒開 → 黃;⑥ 回補 state ≠ OK(例:宇宙缺 SKIP)、有 NO_SOURCE、試了卻一天都沒補到、
+  讀不到回補結果 → 黃;⑦ 日格 0、或有 FILLED / PENDING_TODAY 以外的日格(缺源 · 待補)→ 黃。rc ≠ 0 照前版判。
 摘要開頭原本寫「唯讀 · 不擷取」;閘開跑了 ⑤⑥ 時改寫成「閘開:ETF 持股史有擷取」,照實。
 更新倉:probe --apply 會改寫倉內的車道冊(VIA_ActiveETF_HistoryLanes_v0100.json,執行期冊),v0209 一看到未提交改動
   就不切分支 → 一鍵從此更新不了。本版只把「這一支執行期冊」當成可帶著走的改動:其餘檔有改動照舊不切;
@@ -50,6 +53,7 @@ except Exception:  # noqa: BLE001
     VIA_NET_TOOL_PATH = None
 # ===== [VIA:NET-BRIDGE:END] =====
 
+import ast
 import importlib.util
 import os
 import re
@@ -92,7 +96,7 @@ V209 = V210.V209
 V208 = V210.V208
 V207 = V208.V207
 V194 = V208.V194
-_ORIG = {"plan_steps": V208.plan_steps, "summarize": V207.summarize, "hostrun208": V208.cmd_hostrun, "update": V209.update}
+_ORIG = {"classify": V208.classify, "plan_steps": V208.plan_steps, "summarize": V207.summarize, "hostrun208": V208.cmd_hostrun, "update": V209.update}
 _STATE = {"fetched": False}
 
 
@@ -141,6 +145,71 @@ def etf_steps(days: int, env=None, via: Path | None = None) -> list:
         steps.append(("⑤ etfhist probe/backfill", _skip_cmd(msg), 60))
     steps.append(("⑦ etfhist status", [sys.executable, str(eng), "status"], 300))
     return steps
+
+
+_PROBE_RX = re.compile(r"\[探測\]\s*(\d+)\s*條\s*·\s*PASS\s*(\d+)")
+_CKPT_RX = re.compile(r"checkpoint 日格\s*(\d+)\s*·\s*(\{.*?\})")
+DONE_STATES = {"FILLED", "PENDING_TODAY"}
+
+
+def etf_lamp(name: str, lines: list) -> tuple:
+    """⑤⑥⑦ rc 0 時看輸出判燈 → (燈, 理由)。看不懂一律黃(不當綠)。"""
+    text = "\n".join(lines)
+    if name.startswith("⑤"):
+        m = _PROBE_RX.search(text)
+        if "雙閘未開" in text or "網路工具缺席" in text:
+            return "YELLOW", "網路工具缺席或雙閘未開"
+        if not m:
+            return "YELLOW", "讀不到探測結果"
+        n, passed = int(m.group(1)), int(m.group(2))
+        bad = sum(1 for ln in lines if "[FAIL]" in ln or "[DEMOTE]" in ln)
+        if n == 0 or passed == 0:
+            return "YELLOW", f"探測 {n} 條 · PASS {passed}"
+        if bad:
+            return "YELLOW", f"探測 {n} 條 · PASS {passed} · 不過 {bad}"
+        return "GREEN", f"探測 {n} 條全過"
+    if name.startswith("⑥"):
+        res = None
+        for ln in lines:
+            if "[回補]" in ln:
+                try:
+                    res = ast.literal_eval(ln.split("[回補]", 1)[1].strip())
+                except (ValueError, SyntaxError):
+                    res = None
+        if not isinstance(res, dict):
+            return "YELLOW", "讀不到回補結果"
+        if res.get("state") != "OK":
+            return "YELLOW", f"回補 state {res.get('state')}:{str(res.get('note', ''))[:60]}"
+        tried, filled, nosrc = int(res.get("tried") or 0), int(res.get("filled") or 0), int(res.get("no_source") or 0)
+        if nosrc:
+            return "YELLOW", f"回補 試 {tried} · 補到 {filled} · 缺源 {nosrc}"
+        if tried and not filled:
+            return "YELLOW", f"回補 試 {tried} 天一天都沒補到"
+        return "GREEN", f"回補 試 {tried} · 補到 {filled}"
+    if name.startswith("⑦"):
+        m = _CKPT_RX.search(text)
+        if not m:
+            return "YELLOW", "讀不到覆蓋率帳"
+        try:
+            states = ast.literal_eval(m.group(2))
+        except (ValueError, SyntaxError):
+            return "YELLOW", "覆蓋率帳格式看不懂"
+        if int(m.group(1)) == 0:
+            return "YELLOW", "覆蓋率帳 0 格(還沒回補過)"
+        rest = {k: v for k, v in (states or {}).items() if k not in DONE_STATES}
+        if rest:
+            return "YELLOW", "未補齊:" + " · ".join(f"{k} {v}" for k, v in rest.items())
+        return "GREEN", "日格都已補齊"
+    return "GREEN", ""
+
+
+def classify(name: str, rc: int, lines: list) -> str:
+    if rc == 0 and name[:1] in ("⑤", "⑥", "⑦") and "etfhist" in name:
+        lamp, why = etf_lamp(name, lines)
+        if why:
+            lines.append(f"[etfhist] {name} 判燈 {lamp}:{why}")
+        return lamp
+    return _ORIG["classify"](name, rc, lines)
 
 
 def plan_steps(args: list) -> list:
@@ -206,6 +275,7 @@ def update(repo: Path, branch: str) -> list:
 
 
 def install():
+    V208.classify = classify
     V208.plan_steps = plan_steps
     V207.summarize = summarize
     V208.cmd_hostrun = hostrun208
@@ -213,6 +283,7 @@ def install():
 
 
 def uninstall():
+    V208.classify = _ORIG["classify"]
     V208.plan_steps = _ORIG["plan_steps"]
     V207.summarize = _ORIG["summarize"]
     V208.cmd_hostrun = _ORIG["hostrun208"]
@@ -233,7 +304,7 @@ def selftest() -> int:
         ok.append(bool(cond))
         print(("  [OK] " if cond else "  [FAIL] ") + name + ((" · " + str(note)[:240]) if note and not cond else ""), flush=True)
 
-    print(f"[計] {TAG} 自測開始(本版 10 項 + 前版 {PRIOR_PATH.name} 自測 · 暫存夾 · 零網路)", flush=True)
+    print(f"[計] {TAG} 自測開始(本版 11 項 + 前版 {PRIOR_PATH.name} 自測 · 暫存夾 · 零網路)", flush=True)
     src = Path(__file__).read_text(encoding="utf-8")
     chk("T1 加速器真的載到 · 第 3 行標記 · 網路橋在", VIA_ACCEL is not None and src.splitlines()[2] == "# [VIA:ACCEL-BRIDGE:v0111]"
         and VIA_NET_TOOL_PATH is not None)
@@ -295,8 +366,26 @@ def selftest() -> int:
             ok1 and any("已切到" in x for x in n1) and any("帶著走" in x for x in n1) and any("不切分支" in x for x in n2), (n1, n2))
     else:
         chk("T10 更新倉(這台沒有 git → 照實記灰,不算過)", False, "no git")
+    cases = [
+        ("⑤ etfhist probe --apply", ["  [PASS] a", "  [PASS] b", "[探測] 2 條 · PASS 2 · 撤銷 0"], "GREEN"),
+        ("⑤ etfhist probe --apply", ["  [PASS] a", "  [FAIL] b token", "[探測] 2 條 · PASS 1 · 撤銷 0"], "YELLOW"),
+        ("⑤ etfhist probe --apply", ["[探測] 0 條 · PASS 0 · 撤銷 0"], "YELLOW"),
+        ("⑤ etfhist probe --apply", ["[探測] 網路工具缺席或雙閘未開=誠實停"], "YELLOW"),
+        ("⑥ etfhist backfill(全部)", ["[回補] {'state': 'SKIP', 'note': '宇宙缺(先 via-etfuniv)', 'etfs': []}"], "YELLOW"),
+        ("⑥ etfhist backfill(全部)", ["[回補] {'state': 'OK', 'tried': 30, 'filled': 30, 'no_source': 0}"], "GREEN"),
+        ("⑥ etfhist backfill(全部)", ["[回補] {'state': 'OK', 'tried': 30, 'filled': 20, 'no_source': 10}"], "YELLOW"),
+        ("⑥ etfhist backfill(全部)", ["[回補] {'state': 'OK', 'tried': 5, 'filled': 0, 'no_source': 0}"], "YELLOW"),
+        ("⑥ etfhist backfill(全部)", ["沒有結果行"], "YELLOW"),
+        ("⑦ etfhist status", ["  checkpoint 日格 0 · {} · 車道冊 在"], "YELLOW"),
+        ("⑦ etfhist status", ["  checkpoint 日格 40 · {'FILLED': 39, 'PENDING_TODAY': 1} · 車道冊 在"], "GREEN"),
+        ("⑦ etfhist status", ["  checkpoint 日格 40 · {'FILLED': 30, 'NO_SOURCE': 10} · 車道冊 在"], "YELLOW"),
+    ]
+    got = [classify(n, 0, list(ls)) for n, ls, _w in cases]
+    chk("T11 (#798 Codex P2)⑤⑥⑦ rc 0 也看輸出判燈:SKIP / 缺源 / 試了沒補到 / 探測有 FAIL / 日格 0 → 黃;做到了才綠;其他步驟照前版",
+        got == [w for _n, _l, w in cases] and classify("② vv 上一輪沒過的", 0, []) == "GREEN" and classify("⑥ etfhist backfill(全部)", 124, []) == "RED",
+        [(c[0][:3], g, c[2]) for c, g in zip(cases, got)])
     chk("T8 換上的是 v0208 的 plan_steps / cmd_hostrun · v0207 的 summarize · v0209 的 update;本檔不設同意閘、不 import VCGC",
-        V208.plan_steps is plan_steps and V208.cmd_hostrun is hostrun208 and V207.summarize is summarize and V209.update is update
+        V208.plan_steps is plan_steps and V208.classify is classify and V208.cmd_hostrun is hostrun208 and V207.summarize is summarize and V209.update is update
         and ("environ[" + "_NK") not in src and "CGC_MDL" not in "".join(l for l in src.splitlines() if l.startswith(("import", "from"))))
     uninstall()
     try:
