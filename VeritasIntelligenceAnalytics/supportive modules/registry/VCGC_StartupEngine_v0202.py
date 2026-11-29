@@ -174,6 +174,18 @@ def agent_mem_probe(home: Path | None = None) -> dict:
             "why": "採用要操作員重裁 VCGC-REQ185;裁定前不裝、不接,只探測"}
 
 
+GATED_INSTALL = "via-health → via-install --plan-check → via-install --from-plan --yes(操作員在主機下;不直接 pip / npm)"
+
+
+def omniroute_fix(installed: bool, status: str | None) -> str:
+    """在跑 → 不用修;裝了沒在跑 → 只提示啟動;沒裝 → 走安裝閘(環境規範 REQ258 · 裁定 8 / 13)。"""
+    if status in ("ONLINE", "ONLINE_AUTH_REQUIRED"):
+        return ""
+    if installed:
+        return "已裝、沒在跑:在主機啟動 OmniRoute 服務 → 再跑 inventory"
+    return "沒裝:先列進安裝計畫,照安裝閘 " + GATED_INSTALL + " → 啟動 → 再跑 inventory"
+
+
 def inventory(repo: Path | None = None, graph: dict | None = None, omni: dict | None = None, mem: dict | None = None,
               write: bool = True) -> dict:
     """自動清點:三樣工具各一列(裝了沒 · 有沒有在用 · 在哪台 · 為什麼會不見 · 修法)。"""
@@ -191,12 +203,12 @@ def inventory(repo: Path | None = None, graph: dict | None = None, omni: dict | 
          "fix": graph.get("fix") or "—"},
         {"tool": "OmniRoute", "installed": bool(shutil.which("omniroute")), "in_use": omni.get("status"),
          "detail": omni.get("url", ""),
-         "why_lost": "它是 Node 服務:要在主機裝(npm)並啟動才會 ONLINE;容器不常駐,重開就沒有;只在 AI 工具層用(裁定 11)",
-         "fix": "" if omni.get("status") in ("ONLINE", "ONLINE_AUTH_REQUIRED") else "主機:npm i -g omniroute(Node 22.22–22.x 或 24–26)→ 啟動 → 再跑 inventory"},
+         "why_lost": "它是主機上的服務:要經安裝閘裝好、啟動後才會 ONLINE;容器不常駐,重開就沒有;只在 AI 工具層用(裁定 11)",
+         "fix": omniroute_fix(bool(shutil.which("omniroute")), omni.get("status"))},
         {"tool": "agent-mem", "installed": mem.get("status") == "PRESENT", "in_use": "NOT_ADOPTED",
          "detail": " · ".join(mem.get("found") or []) or "沒有找到",
          "why_lost": "從沒裝過、也沒接:採用待操作員重裁 VCGC-REQ185(不是裝了又消失)",
-         "fix": "操作員重裁 VCGC-REQ185 後,照環境規範 via-health → via-install --plan-check → --from-plan --yes"},
+         "fix": "操作員重裁 VCGC-REQ185 後,照安裝閘 " + GATED_INSTALL},
     ]
     ok = [r for r in rows if r["installed"] and r["in_use"] in ("FRESH", "ONLINE", "ONLINE_AUTH_REQUIRED")]
     res = {"tool": TAG, "where": here, "checked_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "rows": rows,
@@ -306,6 +318,11 @@ def selftest() -> list:
             and inv["lamp"] == "YELLOW" and saved["summary"] == inv["summary"], inv["summary"])
         full = inventory(repo, g1, {"status": "ONLINE"}, {"status": "PRESENT", "found": ["py:x"]}, write=False)
         chk("T7 agent-mem 沒採用就不算在用 → 不會假綠", full["lamp"] == "YELLOW" and full["rows"][2]["in_use"] == "NOT_ADOPTED", full["summary"])
+        fixes = [omniroute_fix(False, "OFFLINE"), omniroute_fix(True, "OFFLINE"), omniroute_fix(True, "ONLINE")]
+        every = fixes + [r["fix"] for r in inv["rows"] + full["rows"]]
+        chk("T7b 修法只走安裝閘:沒裝 → via-install 計畫;裝了沒在跑 → 只提示啟動;在跑 → 不用修;任何修法都不出現直接 npm / pip 安裝",
+            "via-install --plan-check" in fixes[0] and "啟動" in fixes[1] and "via-install" not in fixes[1] and fixes[2] == ""
+            and not any(re.search(r"\b(npm\s+(i|install)|pip\s+install)\b", f or "") for f in every), fixes)
     finally:
         if old is None:
             os.environ.pop("VCGC_STARTUP_WORK", None)
