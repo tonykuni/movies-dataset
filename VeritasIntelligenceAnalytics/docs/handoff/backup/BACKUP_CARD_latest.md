@@ -1,10 +1,10 @@
-# VIA 備份卡(多 AI 共讀 · 只讀這一張就好)· 2026-11-29T02:27:19Z
+# VIA 備份卡(多 AI 共讀 · 只讀這一張就好)· 2026-11-29T15:54:58Z
 
-- 最新備份:20261124_083253Z · 622 檔 · git claude/optimistic-goodall-yhalc5@c0054ccd293c
-- 各系統檔數:GRAPHIFY 2 · HANDOFF 450 · OMNIROUTE 3 · VAP 6 · VCGC 62 · VDF 18 · VQG 3 · VRN2 59
-- 最近 check:**YELLOW** · 2026-11-29T02:27:19Z · 可開工 · 但:267 檔變了 / git 已前進 c0054ccd→0f31cc73 / 另:0 個系統 0 檔 · 6 個範圍樣式沒對到檔
+- 最新備份:20261129_155456Z · 750 檔 · git claude/sweet-hamilton-gei01h@eb6c11e127ea
+- 各系統檔數:GRAPHIFY 1 · GRAPHIFY_VCGC 0 · HANDOFF 596 · OMNIROUTE 3 · VAP 6 · VCGC 62 · VDF 20 · VQG 3 · VRN2 59
+- 最近 check:**YELLOW** · 2026-11-29T15:54:58Z · 可開工 · 但:1 個系統 0 檔(GRAPHIFY_VCGC) / 11 個範圍樣式沒對到檔(GRAPHIFY 3·GRAPHIFY_VCGC 5·HANDOFF 2·VCGC 1)
 - 最近還原:**GRAY** · — · —
-- Graphify:VCGC 有圖 2026-11-29T02:12Z · VDF 有圖 2026-11-29T02:09Z
+- Graphify:本機還沒有圖(via-graph build 建)
 
 指令(一行一個):
 - `via-bak(備份 + Graphify / OmniRoute)`
