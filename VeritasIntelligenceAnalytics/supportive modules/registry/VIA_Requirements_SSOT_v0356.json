@@ -1,7 +1,7 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0356",
- "batch": "+VCGC-REQ297 主機整合去重 HOST_b20261129",
+ "batch": "+VCGC-REQ297 主機整合去重 HOST_b20261129 · +VDF-REQ068 ENG244 v0102 網路橋",
  "ts": "2026-11-29T11:45:41Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
@@ -140,7 +140,7 @@
  "tally": {
   "RECORDED": 38,
   "COVERED": 141,
-  "PARTIAL": 221,
+  "PARTIAL": 222,
   "MISSING": 1
  },
  "requirements": [
@@ -9735,6 +9735,24 @@
    "hand": "AI(VCGC)",
    "ts": "2026-11-29T11:45:41Z",
    "updated_at": "2026-11-29T11:50:51Z"
+  },
+  {
+   "code": "VDF-REQ068",
+   "subsystem": "VDF",
+   "topic": "VDF_ENG244 v0102 補 VDF 標準網路橋(SDD X-ACCEL 唯一紅)",
+   "requirement": "操作員 2026-11-29:「訂下範疇只收工 VDF · VCGC · 啟動他們兩個」。VCGC launch 容器實跑 SDD 驗證 RED 只有一條 X-ACCEL:VDF_ENG244_AsOfISORepair_v0101 缺 [VIA:NET-BRIDGE](VDF 工作流上的 .py 尾版都要帶,批115)。v0101 已進 main 不改 → 出 v0102 薄尾:補網路橋標記(只解析鎖冊網路工具路徑,本檔不出網)+ 加速器橋,行為全照 v0101。",
+   "status": "PARTIAL",
+   "homes": [
+    "VDF-WKF037"
+   ],
+   "modules": [
+    "VDF_ENG244_AsOfISORepair_v0102.py"
+   ],
+   "evidence": "容器:v0102 --selftest ×3 rc 0(OK 7 · FAIL 0,含前版 v0101 12/12)· ast+compile 過 · read 問題 0 · SDD X-ACCEL GREEN",
+   "next": "主機 VDF hostrun 實跑一次(未在主機實跑)",
+   "hand": "AI(VDF)",
+   "ts": "2026-11-29T11:57:13Z",
+   "updated_at": "2026-11-29T11:57:13Z"
   }
  ],
  "non_requirements": [
