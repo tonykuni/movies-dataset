@@ -1,0 +1,62 @@
+{
+  "schema": "VIA.TelemetryAutoTuner.v1",
+  "sample_seconds": 0.1,
+  "batch_rows": 32,
+  "flush_seconds": 2.0,
+  "thread_cap": 2,
+  "max_slots": 6,
+  "allow_scale_up": false,
+  "reserve_ram_mb": 1536,
+  "cpu_ceiling": 75.0,
+  "batch_min": 8,
+  "batch_max": 4096,
+  "target_batch_ms": 2000,
+  "auto_tune": true,
+  "jobs": [
+    {
+      "id": "VDF_FLOW",
+      "system": "VDF",
+      "enabled": false,
+      "approved": false,
+      "argv": [
+        "<既有執行檔>",
+        "<既有參數>"
+      ],
+      "cwd": "<既有工作目錄>",
+      "source_file": "<啟動器完整檔名>",
+      "source_sha256": "<原始碼SHA256>",
+      "batch_parameter_enabled": false,
+      "exclusive_resources": []
+    },
+    {
+      "id": "VRN_FLOW",
+      "system": "VRN",
+      "enabled": false,
+      "approved": false,
+      "argv": [
+        "<既有執行檔>",
+        "<既有參數>"
+      ],
+      "cwd": "<既有工作目錄>",
+      "source_file": "<啟動器完整檔名>",
+      "source_sha256": "<原始碼SHA256>",
+      "batch_parameter_enabled": false,
+      "exclusive_resources": []
+    },
+    {
+      "id": "VCGC_FLOW",
+      "system": "VCGC",
+      "enabled": false,
+      "approved": false,
+      "argv": [
+        "<既有執行檔>",
+        "<既有參數>"
+      ],
+      "cwd": "<既有工作目錄>",
+      "source_file": "<啟動器完整檔名>",
+      "source_sha256": "<原始碼SHA256>",
+      "batch_parameter_enabled": false,
+      "exclusive_resources": []
+    }
+  ]
+}

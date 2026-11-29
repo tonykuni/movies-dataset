@@ -1,0 +1,87 @@
+{
+  "schema": "VIA.TelemetryAutoTuner.v1",
+  "version": "v0100",
+  "engine": "VIA_Telemetry_AutoTuner_Engine_v0100.py",
+  "engine_sha256": "ab49d7b6cece7a469173ddc4956a235eb47fc65cde8e3063998bca4fa3b854e7",
+  "owner": "VCGC",
+  "independent": true,
+  "business_engine_dependency": false,
+  "public_api": [
+    "track_action",
+    "TELEMETRY_ENGINE.instrument",
+    "TelemetryEngine",
+    "run_job",
+    "run_three_independent_flows",
+    "observe_python",
+    "hook_plan",
+    "maintain",
+    "daemon"
+  ],
+  "registration": "PENDING_EACH_SYSTEM_MANAGER",
+  "system_hooks": [
+    {
+      "system": "VCGC",
+      "mode": "PROCESS_COMMAND_ENVELOPE_OR_VERIFIED_ACTION_HOOK",
+      "status": "PENDING_NATIVE_RECEIPT",
+      "foreign_source_write": false
+    },
+    {
+      "system": "VDF",
+      "mode": "PROCESS_COMMAND_ENVELOPE_OR_VERIFIED_ACTION_HOOK",
+      "status": "PENDING_NATIVE_RECEIPT",
+      "foreign_source_write": false
+    },
+    {
+      "system": "VRN",
+      "mode": "PROCESS_COMMAND_ENVELOPE_OR_VERIFIED_ACTION_HOOK",
+      "status": "PENDING_NATIVE_RECEIPT",
+      "foreign_source_write": false
+    },
+    {
+      "system": "VQG",
+      "mode": "PROCESS_COMMAND_ENVELOPE_OR_VERIFIED_ACTION_HOOK",
+      "status": "PENDING_NATIVE_RECEIPT",
+      "foreign_source_write": false
+    },
+    {
+      "system": "VAP",
+      "mode": "PROCESS_COMMAND_ENVELOPE_OR_VERIFIED_ACTION_HOOK",
+      "status": "PENDING_NATIVE_RECEIPT",
+      "foreign_source_write": false
+    }
+  ],
+  "control_policy": {
+    "cold_slots": 1,
+    "max_slots": 6,
+    "thread_cap": 2,
+    "allow_scale_up_default": false,
+    "profile_usage": "LIVE_GUARD_INTERSECT_PERSISTED_HYSTERESIS_PROFILE",
+    "models": "ADVISORY_ONLY",
+    "batch_binding": "EXPLICIT_WHOLE_ARG_PLACEHOLDER_ONLY"
+  },
+  "periodic_maintenance": {
+    "command": [
+      "python",
+      "-X",
+      "utf8",
+      "VIA_Telemetry_AutoTuner_Engine_v0100.py",
+      "--config",
+      "<telemetry_config.json>",
+      "daemon",
+      "--interval",
+      "60"
+    ],
+    "singleton": "OS_FILE_LOCK",
+    "auto_rewrite_code": false
+  },
+  "storage": {
+    "raw": "ATOMIC_MONTH_GROUPED_JSONL_MICROBATCH",
+    "warehouse": "OPTIONAL_POLARS_ZSTD_PARQUET_AND_DUCKDB",
+    "single_writer": true,
+    "no_sqlite_fallback": true,
+    "safe_payload": "STRUCTURAL_METRICS_ONLY"
+  },
+  "source_changes": 0,
+  "native_closeout": "PENDING",
+  "cloud_schedule_attachment": "SEPARATE_DELIVERY_RECEIPT"
+}
