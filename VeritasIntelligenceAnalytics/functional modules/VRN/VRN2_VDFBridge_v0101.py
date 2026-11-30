@@ -80,6 +80,13 @@ def _view_name(rel: str) -> str:
     return "v_" + re.sub(r"\W+", "_", re.sub(r"\.parquet$", "", rel, flags=re.I)).strip("_").lower()
 
 
+def _unique(name: str, rel: str, used: set) -> str:
+    """名字撞了(tw/prices.parquet 與 tw_prices.parquet 都成 v_tw_prices)→ 加路徑雜湊尾碼,保證唯一且穩定(PR #816 Codex P2)。"""
+    out = name if name not in used else "%s_%s" % (name, hashlib.sha1(rel.encode("utf-8")).hexdigest()[:8])
+    used.add(out)
+    return out
+
+
 def _files(home: Path) -> tuple:
     """→ (parquet 檔, duckdb 檔, 是否被上限截斷)。超過 MAX_FILES 不默默略過:回 truncated=True(PR #816 Codex P2)。"""
     pq, db, truncated = [], [], False
@@ -103,7 +110,7 @@ def context(data_home: Path, out_dir: Path | None = None, write: bool = True) ->
         return {"version": VERSION, "ts": now, "status": "VDF_ABSENT", "lamp": "GRAY", "data_home": str(home), "datasets": [], "why": "沒有 parquet / duckdb"}
     duck = importlib.util.find_spec("duckdb") and __import__("duckdb")
     pa = importlib.util.find_spec("pyarrow") and __import__("pyarrow.parquet", fromlist=["parquet"])
-    sets, errors = [], []
+    sets, errors, used = [], [], set()
     for p in pq:
         rel = p.relative_to(home).as_posix()
         try:
@@ -117,7 +124,7 @@ def context(data_home: Path, out_dir: Path | None = None, write: bool = True) ->
                     rows = c.execute("SELECT COUNT(*) FROM read_parquet(?)", [str(p)]).fetchone()[0]
             else:
                 raise RuntimeError("NO_PARQUET_READER")
-            sets.append({"kind": "parquet", "file": rel, "view": _view_name(rel), "columns": cols, "rows": int(rows),
+            sets.append({"kind": "parquet", "file": rel, "view": _unique(_view_name(rel), rel, used), "columns": cols, "rows": int(rows),
                          "bytes": p.stat().st_size, "sha256": _sha(p)})
         except Exception as e:  # noqa: BLE001 — 一檔壞了照實記,不拖垮別檔
             errors.append({"file": rel, "error": type(e).__name__})
@@ -137,7 +144,7 @@ def context(data_home: Path, out_dir: Path | None = None, write: bool = True) ->
                     cols = [{"name": r[0], "type": r[1]} for r in c.execute("DESCRIBE " + q).fetchall()]
                     rows = c.execute("SELECT COUNT(*) FROM " + q).fetchone()[0] if typ == "BASE TABLE" else None
                     tables.append({"schema": schema, "name": name, "type": "view" if typ == "VIEW" else "table", "columns": cols, "rows": rows})
-            sets.append({"kind": "duckdb", "file": rel, "alias": _view_name(rel.replace(".duckdb", "")).replace("v_", "db_", 1),
+            sets.append({"kind": "duckdb", "file": rel, "alias": _unique(_view_name(rel.replace(".duckdb", "")).replace("v_", "db_", 1), rel, used),
                          "tables": tables, "bytes": p.stat().st_size, "sha256": _sha(p)})
         except Exception as e:  # noqa: BLE001
             errors.append({"file": rel, "error": type(e).__name__})
@@ -271,6 +278,21 @@ def selftest() -> int:
                 and con_none is None and con_ok is not None, {k: part[k] for k in ("status", "lamp", "truncated")})
             if con_ok is not None:
                 con_ok.close()
+    if importlib.util.find_spec("polars") and importlib.util.find_spec("duckdb"):
+        import polars as pl
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            (home / "tw").mkdir()
+            pl.DataFrame({"a": [1]}).write_parquet(home / "tw" / "prices.parquet")
+            pl.DataFrame({"a": [1, 2]}).write_parquet(home / "tw_prices.parquet")
+            cx = context(home, write=False)
+            views = [d["view"] for d in cx["datasets"]]
+            con = open_readonly(home, cx)
+            counts = sorted(con.execute("SELECT COUNT(*) FROM %s" % v).fetchone()[0] for v in views) if con else []
+            if con:
+                con.close()
+        chk("⑧ 路徑正規化撞名(tw/prices · tw_prices)→ 加穩定雜湊尾碼 · 兩個視圖都開得起來(PR #816 Codex P2)",
+            len(set(views)) == 2 and counts == [1, 2], (views, counts))
     env = dict(os.environ, PYTHONUTF8="1")
     rr = subprocess.run([sys.executable, str(PRIOR_PATH), "--selftest"], capture_output=True, text=True, encoding="utf-8",
                         errors="replace", env=env, timeout=600)

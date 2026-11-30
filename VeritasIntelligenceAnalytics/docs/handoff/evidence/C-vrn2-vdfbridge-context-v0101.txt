@@ -39,7 +39,8 @@
   [OK] ④ 收據只有結構,不含資料內容(1130.0 · TPEX 這類值不在收據裡)
   [OK] ⑤ open_readonly:parquet 視圖與 duckdb 視圖讀得到 · 寫入被擋(READ_ONLY)· VDF 檔前後 sha256 一字不變
   [OK] ⑦ 檔數超過上限 → PARTIAL 黃 · truncated=True(不冒稱 READY 綠)· open_readonly 預設拒給、allow_partial 才給(PR #816 Codex P2)
+  [OK] ⑧ 路徑正規化撞名(tw/prices · tw_prices)→ 加穩定雜湊尾碼 · 兩個視圖都開得起來(PR #816 Codex P2)
   [OK] ⑥ 直接前版 v0100 自測 rc 0 · 第 3 行標記 · 語法樹真匯入加速器 · 不出網 · 不匯入 VCGC / VDF 模組(系統獨立)
-[計] VRN2_VDFBridge v0101 本版 7/7 · PASS
-  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 12, 'stale': 0, 'expected': 24719, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 30933 · 觸碰 run --family · 交接閘 RED · 落後 987 提交 · 快照 1410.7h · 未登 2440 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[計] VRN2_VDFBridge v0101 本版 8/8 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 1, 'changed': 13, 'stale': 0, 'expected': 24720, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 已在背景起全景監控 pid 1630 · 閒置 1800 秒自停 · 交接閘 RED · 落後 988 提交 · 快照 1410.8h · 未登 2440 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
