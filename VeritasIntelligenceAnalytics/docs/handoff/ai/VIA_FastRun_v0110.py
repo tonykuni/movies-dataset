@@ -156,6 +156,38 @@ def _err_line(r: dict, out: Path, via: Path = VIA, since: float = 0.0) -> dict:
     return r
 
 
+class _LaneClock:
+    """給前版 run_job 的時鐘:各道(執行緒名 = 道名)扣掉被監工暫停的時間 → 暫停不吃逾時預算(PR #815 Codex P2)。"""
+
+    def __init__(self, real):
+        self._real, self.total, self.since = real, {}, {}
+
+    def time(self):
+        name, now = threading.current_thread().name, self._real.time()
+        return now - self.total.get(name, 0.0) - (now - self.since[name] if name in self.since else 0.0)
+
+    def paused(self, name):
+        if name and name not in self.since:
+            self.since[name] = self._real.time()
+
+    def resumed(self, name):
+        if name in self.since:
+            self.total[name] = self.total.get(name, 0.0) + self._real.time() - self.since.pop(name)
+
+    def __getattr__(self, n):
+        return getattr(self._real, n)
+
+
+def _job_of(pid: int, jobs: list):
+    """子行程 pid → 道名(比對命令列);比不到回 None。"""
+    try:
+        import psutil  # noqa: PLC0415
+        cmd = [str(x) for x in psutil.Process(pid).cmdline()]
+    except Exception:  # noqa: BLE001
+        return None
+    return next((j["name"] for j in jobs if [str(x) for x in j.get("argv", [])] == cmd), None)
+
+
 def supervised(jobs: list, out: Path, cap: int, say, sampler=None, ctl=None, runner=None, sleep=time.sleep,
                interval: float = 2.0, beat: float = 20.0, calm_wait: float | None = None, L=None) -> list:
     """先降壓 → 3~6 道 → 監工;每道仍走前版 run_job(各自環境 · 日誌 · 逾時停整棵樹 · 取燈)。"""
@@ -178,6 +210,8 @@ def supervised(jobs: list, out: Path, cap: int, say, sampler=None, ctl=None, run
            res0.get("mem_avail_gb"), "psutil 取樣 · 過熱暫停最新一道" if measured else "沒有量測工具 → 只減道不暫停(黃)"))
     pending, threads, results, lock = list(jobs), {}, {}, threading.Lock()
     paused0, reduced, peak, t0 = [], 0, 0, time.time()
+    clock, keep_time, pid_job = _LaneClock(time), P2.time, {}
+    P2.time = clock                                           # 前版 run_job 的逾時改用「扣掉暫停」的時鐘
     last = t0
 
     def work(j):
@@ -211,11 +245,14 @@ def supervised(jobs: list, out: Path, cap: int, say, sampler=None, ctl=None, run
                     active = _lane_pids(ctl.paused)
                     if len(active) > 1 and ctl.pause(active[-1]):         # 至少留一道在跑
                         paused0.append(active[-1])
+                        pid_job[active[-1]] = _job_of(active[-1], jobs)
+                        clock.paused(pid_job[active[-1]])
                         say("監工 · 過熱(CPU %s%% · DRAM %s%%)→ 道數 %d · 暫停最新一道 pid %s" % (s["cpu"], s["mem"], slots, active[-1]))
                     reduced += 1
                 elif s["cpu"] <= L.COOL["cpu"] and s["mem"] <= L.COOL["mem"]:
                     pid = ctl.resume_one()
                     if pid is not None:
+                        clock.resumed(pid_job.pop(pid, None))
                         say("監工 · 冷卻 → 恢復 pid %s" % pid)
                     elif slots < ceiling:
                         slots += 1
@@ -226,6 +263,9 @@ def supervised(jobs: list, out: Path, cap: int, say, sampler=None, ctl=None, run
             sleep(interval)
     finally:
         ctl.resume_all()
+        for name in list(clock.since):
+            clock.resumed(name)
+        P2.time = keep_time
     INFO.update(lamp="GREEN" if measured else "YELLOW",
                 bits=["降壓 %s" % calm.get("note"), "道數 %d→峰值 %d" % (ceiling, peak), "過熱減道 %d 次" % reduced,
                       "暫停過 %d 道" % len(paused0), "優先權 %s" % prio] + ([] if measured else ["沒有 psutil(黃)"]))
@@ -263,8 +303,7 @@ def main(argv=None) -> int:
     global CALM_WAIT
     if "--calm-wait" in a:
         i = a.index("--calm-wait")
-        CALM_WAIT = float(a[i + 1])
-        del a[i:i + 2]
+        CALM_WAIT = float(a[i + 1])                           # 不從 argv 拿掉:經 VCGC 重入時要原樣帶過去(PR #815 Codex P2)
     _install()
     if a[:1] == ["--boots-json"]:
         return boots_with_why(Path(a[1]), TRK._cap(a))
@@ -398,6 +437,37 @@ def selftest() -> int:
     chk("⑧ 一般啟動經 VCGC 重入本檔 · boots 道子行程也叫本檔(LL-20261130-03)· host5 的並行換成監工版",
         seen and seen[0][3] == HERE.relative_to(VIA).as_posix() and boots and boots[0]["argv"][1] == str(HERE)
         and PRIOR._parallel is _host5_parallel and P2.render is render, (seen[:1], boots[:1]))
+    global CALM_WAIT
+    keep_cw, keep_sync, keep_p, keep_env = CALM_WAIT, TRK.git_sync, P2.subprocess.Popen, os.environ.pop("VIA_FROM_VCGC", None)
+    seen2 = []
+
+    def _fake_popen2(cmd, **kw):
+        seen2.append(list(cmd))
+        raise _Stop()
+    TRK.git_sync = lambda *x, **k: ("GREEN", "selftest")
+    P2.subprocess.Popen = _fake_popen2
+    try:
+        main(["--set", "host5", "--calm-wait", "7"])
+    except _Stop:
+        pass
+    finally:
+        cw = CALM_WAIT
+        CALM_WAIT, TRK.git_sync, P2.subprocess.Popen = keep_cw, keep_sync, keep_p
+        if keep_env is not None:
+            os.environ["VIA_FROM_VCGC"] = keep_env
+    chk("⑩ --calm-wait 經 VCGC 重入原樣帶到執行的那個行程(PR #815 Codex P2)",
+        cw == 7.0 and seen2 and seen2[0][-2:] == ["--calm-wait", "7"], seen2[:1])
+    with tempfile.TemporaryDirectory() as td:
+        jj = [{"name": "lane:%s" % k, "argv": [sys.executable, "-c", "import time; time.sleep(0.8)  # " + k], "env": "vcgc", "timeout": 2}
+              for k in ("a", "b")]
+        samples = iter([{"cpu": 10, "mem": 10, "cpu_n": 8, "mem_avail_gb": 16}] * 2 + [{"cpu": 99, "mem": 10}] * 40
+                       + [{"cpu": 10, "mem": 10}] * 400)
+        said3 = []
+        INFO.clear()
+        rows3 = supervised(jj, Path(td), 2, said3.append, sampler=lambda: next(samples), interval=0.1, beat=99, calm_wait=1, L=L)
+    paused_ok = any("暫停最新一道" in x for x in said3)
+    chk("⑪ 被監工暫停的時間不吃逾時預算:2 秒上限的 0.8 秒道被暫停約 3.5 秒仍 rc 0(前版時鐘會 rc 124)· 收尾還原時鐘",
+        paused_ok and [r["rc"] for r in rows3] == [0, 0] and P2.time is time, ([r["rc"] for r in rows3], said3[-6:]))
     e2 = dict(os.environ, VIA_FROM_VCGC="YES", PYTHONUTF8="1")
     e2.pop("VIA_NET_CONSENT", None)
     rr = subprocess.run([sys.executable, str(PRIOR_PATH), "--selftest"], capture_output=True, text=True, encoding="utf-8",
