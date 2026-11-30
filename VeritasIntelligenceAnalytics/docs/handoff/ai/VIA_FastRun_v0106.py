@@ -285,11 +285,14 @@ def _is_precheck(argv: list) -> bool:
 
 
 def _cap(argv: list) -> int:
-    if "--timeout" in argv:
-        try:
-            return int(argv[argv.index("--timeout") + 1])
-        except (IndexError, ValueError):
-            pass
+    """--timeout N 與 --timeout=N 都認(PR #809 Codex P2:原本只認分開兩個字);讀不懂 → 預設 1800。"""
+    for i, a in enumerate(argv):
+        val = a.split("=", 1)[1] if a.startswith("--timeout=") else (argv[i + 1] if a == "--timeout" and i + 1 < len(argv) else None)
+        if val is not None:
+            try:
+                return max(1, int(val))
+            except ValueError:
+                return LANE_CAP
     return LANE_CAP
 
 
@@ -424,8 +427,10 @@ def selftest() -> int:
         (TELEMETRY.get("state") == "ON" and TELEMETRY.get("patched", 0) >= 1) or (HOOK is None and TELEMETRY.get("state") == "ABSENT")
         or TELEMETRY.get("state") == "OFF", TELEMETRY)
     j10, _sk = precheck_jobs(cap=10)
-    chk("⑫c --timeout 套到三道(每道 timeout = 要求的上限,不被固定 1800 蓋掉;Codex P2)",
-        len(j10) == 3 and all(j["timeout"] == 10 for j in j10) and all(j["timeout"] == LANE_CAP for j in jobs), [j["timeout"] for j in j10])
+    chk("⑫c --timeout N 與 --timeout=N 都認、套到三道(不被固定 1800 蓋掉;Codex P2 ×2)",
+        len(j10) == 3 and all(j["timeout"] == 10 for j in j10) and all(j["timeout"] == LANE_CAP for j in jobs)
+        and _cap(["--set", "precheck", "--timeout", "10"]) == 10 and _cap(["--set=precheck", "--timeout=10"]) == 10
+        and _cap(["--set", "precheck"]) == LANE_CAP and _cap(["--timeout=abc"]) == LANE_CAP, [j["timeout"] for j in j10])
     chk("⑫ 只認 --set precheck;其餘照前版", _is_precheck(["--set", "precheck"]) and _is_precheck(["--set=precheck"])
         and not _is_precheck(["--set", "env"]) and not _is_precheck([]))
     env = dict(os.environ, PYTHONUTF8="1")
