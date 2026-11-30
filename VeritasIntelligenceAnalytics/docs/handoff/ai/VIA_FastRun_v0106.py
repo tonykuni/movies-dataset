@@ -338,8 +338,8 @@ def selftest() -> int:
 
     print("=== %s 自測(暫存夾 · 假工作 · 零安裝 · 零網路)===" % TAG, flush=True)
     chk("① 加速器橋執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None)
-    chk("② 掛在 v0105 上 · 經 VCGC 重新進來跑本檔(P2.HERE · BASE.HERE = 本檔)· 子行程環境換成支援 dict 模式",
-        PRIOR_PATH.name == "VIA_FastRun_v0105.py" and P2.HERE == HERE and BASE.HERE == HERE and BASE.child_env is child_env)
+    chk("② 掛在比自己小的最大版上(glob 取)· 經 VCGC 重新進來跑本檔(P2.HERE · BASE.HERE = 本檔)· 子行程環境換成支援 dict 模式",
+        0 <= _vnum(PRIOR_PATH) < _vnum(HERE) and callable(getattr(PRIOR, "run_env", None)) and P2.HERE == HERE and BASE.HERE == HERE and BASE.child_env is child_env)
     jobs, skipped = precheck_jobs()
     by = {j["name"]: j for j in jobs}
     eg, dc, dl = by.get("precheck:envgov"), by.get("precheck:doctor"), by.get("precheck:delta")
