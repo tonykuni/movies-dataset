@@ -28,7 +28,7 @@
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
   [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 12
-[政策] L50 全景 · 尾版 743 · import 0 · 提及 168 · 已裝 False · GREEN
+[政策] L50 全景 · 尾版 743 · import 0 · 提及 167 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
   [via-vcgc run] [流程] 政策過 · VIA_Telemetry_AutoTuner_Engine_v0101.py(家族 core)
@@ -38,9 +38,9 @@
   [OK] ③ 三榜照真欄位算:慢榜第一 slow(平均 8500ms)· 記憶體第一 hog(4000MB)· 失敗榜 flaky(FAILED + TIMEOUT 都算 → 66.67%)
   [OK] ④ 燈號:hog 紅(記憶體 ≥ 3072)· flaky 紅(失敗 ≥ 20%)· slow 黃(P95 ≥ 5000ms)· fast 綠 · 總燈紅
   [OK] ⑤ 門檻從設定檔來(不寫死):放寬後 slow 綠 · hog 綠 · flaky 黃 · top 2 只回兩列 · 欄位缺(old 段沒有峰值 / CPU)照算不報錯
-  [OK] ⑥ 四個視圖建在遙測自己的 telemetry.duckdb(不碰 VDF 庫)· 壞門檻(NaN)擋下
-  [OK] ⑦ CLI bottleneck --json 空夾 rc 2 NO_TELEMETRY · 第 3 行標記 · 語法樹真匯入加速器 · 不出網 · 吃 --selftest
-[計] VIA_Telemetry_AutoTuner_Engine v0101 本版 7/7 · PASS
-  [同步] SDD 驗證 RED:X-REG 未註冊 [] · 註冊冊不是尾版(待 registry-sync --apply)['VIA_Telemetry_AutoTuner_Engine_v0101. | X-NUM 尾版沒編號(待 CGC_MDL237 --apply):['VIA_Telemetry_AutoTuner_Engine_v0101.py'] | X-NUM WKF/STP/REQ 還沒編號(待 CGC_MDL237 v0104 --apply):2 個,例 ['VCGC-WKF012-STP011', 'VCGC- → via-vcgc sdd check
-  [同步] 樹有變 · 註冊冊待同步 {'new': 28, 'changed': 30, 'stale': 0, 'expected': 24716, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 30933 · 觸碰 run --family · 交接閘 RED · 落後 980 提交 · 快照 1410.2h · 未登 2440 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [OK] ⑥ 四個視圖建在遙測自己的 telemetry.duckdb(不碰 VDF 庫)· 壞門檻(NaN)擋下 · module / func 全 None 的段(instrument 路徑)退回 system / action(PR #816 Codex P2)
+  [OK] ⑥b 只有 instrument() 路徑的段(module / func 全 None → parquet NULL 型別)照樣出榜:退回 system / action(PR #816 Codex P2)
+  [OK] ⑦ CLI --config 檔 --state 夾 bottleneck --json(全域選項在動詞前,PR #816 Codex P2)空夾 rc 2 NO_TELEMETRY · 第 3 行標記 · 語法樹真匯入加速器 · 不出網 · 吃 --selftest
+[計] VIA_Telemetry_AutoTuner_Engine v0101 本版 8/8 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 11, 'stale': 0, 'expected': 24719, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 30933 · 觸碰 run --family · 交接閘 RED · 落後 986 提交 · 快照 1410.6h · 未登 2440 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

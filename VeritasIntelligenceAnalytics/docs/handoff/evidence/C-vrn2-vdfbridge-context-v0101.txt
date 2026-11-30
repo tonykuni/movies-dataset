@@ -28,17 +28,17 @@
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
   [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 12
-[政策] L50 全景 · 尾版 743 · import 0 · 提及 168 · 已裝 False · GREEN
+[政策] L50 全景 · 尾版 743 · import 0 · 提及 167 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
   [via-vcgc run] [流程] 政策過 · VRN2_VDFBridge_v0101.py(家族 vrn)
 === VRN2_VDFBridge v0101 自測(暫存夾夾具 · 零網路 · 不寫 VDF)===
   [OK] ① 加速器橋執行時載到(VIA_ACCEL is not None)
   [OK] ② VDF 不在 / 空夾 → VDF_ABSENT 灰,不丟例外 · open_readonly 回 None(VRN 走退路)
-  [OK] ③ context:parquet 欄名 · 列數 · sha256 · duckdb 表 + 視圖都列出 · 收據寫 VRN 自己的夾 · 綠
+  [OK] ③ context:parquet 欄名 · 列數 · sha256 · duckdb 表 + 視圖都列出(含非預設 schema canon 的表,PR #816 Codex P2)· 收據寫 VRN 自己的夾 · 綠
   [OK] ④ 收據只有結構,不含資料內容(1130.0 · TPEX 這類值不在收據裡)
   [OK] ⑤ open_readonly:parquet 視圖與 duckdb 視圖讀得到 · 寫入被擋(READ_ONLY)· VDF 檔前後 sha256 一字不變
   [OK] ⑥ 直接前版 v0100 自測 rc 0 · 第 3 行標記 · 語法樹真匯入加速器 · 不出網 · 不匯入 VCGC / VDF 模組(系統獨立)
 [計] VRN2_VDFBridge v0101 本版 6/6 · PASS
-  [沿用] gate_ok · 鑰匙 a757a45fb185f2c5 · 2s 前算的(--fresh 強制重算)
-[監控] 背景全景監控中 pid 30933 · 觸碰 run --family · 交接閘 RED · 落後 980 提交 · 快照 1410.2h · 未登 2440 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 11, 'stale': 0, 'expected': 24719, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 30933 · 觸碰 run --family · 交接閘 RED · 落後 986 提交 · 快照 1410.6h · 未登 2440 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

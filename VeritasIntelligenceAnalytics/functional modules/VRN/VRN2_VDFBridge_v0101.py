@@ -129,12 +129,15 @@ def context(data_home: Path, out_dir: Path | None = None, write: bool = True) ->
             continue
         try:
             with duck.connect(str(p), read_only=True) as c:
-                objs = c.execute("SELECT table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('information_schema','pg_catalog')").fetchall()
+                objs = c.execute("SELECT table_schema, table_name, table_type FROM information_schema.tables "
+                                 "WHERE table_schema NOT IN ('information_schema','pg_catalog') AND table_catalog = current_database() "
+                                 "ORDER BY table_schema, table_name").fetchall()
                 tables = []
-                for name, typ in objs:
-                    cols = [{"name": r[0], "type": r[1]} for r in c.execute('DESCRIBE "%s"' % name.replace('"', '""')).fetchall()]
-                    rows = c.execute('SELECT COUNT(*) FROM "%s"' % name.replace('"', '""')).fetchone()[0] if typ == "BASE TABLE" else None
-                    tables.append({"name": name, "type": "view" if typ == "VIEW" else "table", "columns": cols, "rows": rows})
+                for schema, name, typ in objs:                  # 保留 schema(VDF 有表放在 canon 之類的 schema 下,PR #816 Codex P2)
+                    q = '"%s"."%s"' % (schema.replace('"', '""'), name.replace('"', '""'))
+                    cols = [{"name": r[0], "type": r[1]} for r in c.execute("DESCRIBE " + q).fetchall()]
+                    rows = c.execute("SELECT COUNT(*) FROM " + q).fetchone()[0] if typ == "BASE TABLE" else None
+                    tables.append({"schema": schema, "name": name, "type": "view" if typ == "VIEW" else "table", "columns": cols, "rows": rows})
             sets.append({"kind": "duckdb", "file": rel, "alias": _view_name(rel.replace(".duckdb", "")).replace("v_", "db_", 1),
                          "tables": tables, "bytes": p.stat().st_size, "sha256": _sha(p)})
         except Exception as e:  # noqa: BLE001
@@ -216,16 +219,20 @@ def selftest() -> int:
             with duckdb.connect(str(home / "vdf_catalog.duckdb")) as c:
                 c.execute("CREATE TABLE listing AS SELECT * FROM (VALUES ('2330','TWSE'),('8358','TPEX'),('2317','TWSE')) t(ticker, market)")
                 c.execute("CREATE VIEW v_twse AS SELECT * FROM listing WHERE market='TWSE'")
+                c.execute("CREATE SCHEMA canon")
+                c.execute("CREATE TABLE canon.sector AS SELECT * FROM (VALUES ('IT', 0.3), ('FIN', 0.1)) t(sector, w)")
             before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in home.rglob("*") if p.is_file()}
             out = Path(td) / "out"
             rep = context(home, out)
             pqs = [s for s in rep["datasets"] if s["kind"] == "parquet"]
             dbs = [s for s in rep["datasets"] if s["kind"] == "duckdb"]
             tbl = {t["name"]: t for t in dbs[0]["tables"]} if dbs else {}
-            chk("③ context:parquet 欄名 · 列數 · sha256 · duckdb 表 + 視圖都列出 · 收據寫 VRN 自己的夾 · 綠",
+            canon = tbl.get("sector", {})
+            chk("③ context:parquet 欄名 · 列數 · sha256 · duckdb 表 + 視圖都列出(含非預設 schema canon 的表,PR #816 Codex P2)· 收據寫 VRN 自己的夾 · 綠",
                 rep["lamp"] == "GREEN" and pqs and pqs[0]["rows"] == 2 and [c["name"] for c in pqs[0]["columns"]] == ["ticker", "px"]
                 and len(pqs[0]["sha256"]) == 64 and tbl.get("listing", {}).get("rows") == 3 and tbl.get("v_twse", {}).get("type") == "view"
-                and (out / "VRN2_VDFContext_latest.json").is_file(), rep)
+                and (out / "VRN2_VDFContext_latest.json").is_file() and canon.get("schema") == "canon" and canon.get("rows") == 2
+                and not rep["errors"], rep)
             receipt = (out / "VRN2_VDFContext_latest.json").read_text(encoding="utf-8")
             chk("④ 收據只有結構,不含資料內容(1130.0 · TPEX 這類值不在收據裡)", "1130" not in receipt and "TPEX" not in receipt, receipt[:200])
             con = open_readonly(home, rep)

@@ -85,8 +85,11 @@ def _col(cols: set, name: str, expr: str | None = None, cast: str = "DOUBLE") ->
 def view_sql(glob: str, cols: set, t: dict) -> list:
     """依 parquet 真有的欄位組 SQL(缺欄給 NULL);門檻值已驗過是有限數字才內嵌。"""
     g = glob.replace("'", "''")
-    mod = "COALESCE(module_name, system)" if "module_name" in cols else ("system" if "system" in cols else "'unknown'")
-    fn = "COALESCE(func_name, action)" if "func_name" in cols else ("action" if "action" in cols else "'unknown'")
+    # instrument() 收的事件 module_name / func_name 常全是 None → parquet 欄型別是 NULL(DuckDB 讀成 INTEGER),先轉 VARCHAR 再 COALESCE
+    sysx = "CAST(system AS VARCHAR)" if "system" in cols else "'unknown'"
+    actx = "CAST(action AS VARCHAR)" if "action" in cols else "'unknown'"
+    mod = "COALESCE(CAST(module_name AS VARCHAR), %s)" % sysx if "module_name" in cols else sysx
+    fn = "COALESCE(CAST(func_name AS VARCHAR), %s)" % actx if "func_name" in cols else actx
     rss = "rss_end_mb - rss_start_mb" if {"rss_end_mb", "rss_start_mb"} <= cols else None
     fail = " OR ".join("status = '%s'" % s for s in FAILED)
     rate = "100.0 * SUM(CASE WHEN %s THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0)" % fail
@@ -178,7 +181,10 @@ def main(argv=None) -> int:
     a = list(sys.argv[1:] if argv is None else argv)
     if a[:1] in (["--selftest"], ["selftest-v0101"]):
         return selftest()
-    if "bottleneck" in a[:3]:
+    i, opts = 0, {"--config", "--state", "--project-root"}             # 前版全域選項(各帶一個值)可放在動詞前
+    while i < len(a) and a[i] in opts:
+        i += 2
+    if a[i:i + 1] == ["bottleneck"]:
         cfg_path = _opt(a, "--config")
         cfg = PRIOR.validate_config(PRIOR.read_json(Path(cfg_path)) if cfg_path and Path(cfg_path).exists() else None)
         if _opt(a, "--state"):
@@ -226,7 +232,8 @@ def selftest() -> int:
             a = [ev("M", "slow", 9000, peak=500), ev("M", "slow", 8000, peak=520), ev("M", "fast", 50, peak=200), ev("M", "fast", 60, peak=210),
                  ev("M", "hog", 100, peak=4000), ev("M", "flaky", 100, "FAILED"), ev("M", "flaky", 100, "TIMEOUT"), ev("M", "flaky", 100)]
             b = [{k: v for k, v in ev("N", "old", 30, day="02").items() if k not in ("observed_peak_rss_mb", "process_cpu_pct")}]
-            for i, rows in enumerate((a, b)):
+            nul = [dict(ev(None, None, 40, day="03"), action="inst_act", system="VCGC")]        # instrument() 路徑:module / func 全 None
+            for i, rows in enumerate((a, b, nul)):
                 p = root / "parquet" / ("ym=2026-1%d" % i)
                 p.mkdir(parents=True)
                 pl.DataFrame(rows).write_parquet(p / "seg.parquet", compression="zstd")
@@ -238,7 +245,7 @@ def selftest() -> int:
                 and top[VIEWS[3]][0]["func_name"] == "flaky" and abs(top[VIEWS[3]][0]["failure_rate_pct"] - 66.67) < 0.01, top)
             chk("④ 燈號:hog 紅(記憶體 ≥ 3072)· flaky 紅(失敗 ≥ 20%)· slow 黃(P95 ≥ 5000ms)· fast 綠 · 總燈紅",
                 badge.get(("M", "hog")) == "RED" and badge.get(("M", "flaky")) == "RED" and badge.get(("M", "slow")) == "YELLOW"
-                and badge.get(("M", "fast")) == "GREEN" and r["lamp"] == "RED" and r["actions"] == 5 and r["runs"] == 9, (badge, r["lamp"]))
+                and badge.get(("M", "fast")) == "GREEN" and r["lamp"] == "RED" and r["actions"] == 6 and r["runs"] == 10, (badge, r["lamp"], r.get("actions")))
             cfg2 = dict(cfg, bottleneck={"p95_yellow_ms": 10000.0, "rss_red_mb": 5000.0, "fail_red_pct": 90.0, "top": 2})
             r2 = bottleneck(cfg2)
             b2 = {(x["module_name"], x["func_name"]): x["health_badge"] for x in r2["top"][VIEWS[1]] + r2["top"][VIEWS[2]] + r2["top"][VIEWS[3]]}
@@ -252,16 +259,33 @@ def selftest() -> int:
                 thresholds({"bottleneck": {"rss_red_mb": float("nan")}})
             except ValueError as e:
                 bad = str(e)
-            chk("⑥ 四個視圖建在遙測自己的 telemetry.duckdb(不碰 VDF 庫)· 壞門檻(NaN)擋下", set(VIEWS) <= have and bad == "BOTTLENECK_THRESHOLD:rss_red_mb", (have, bad))
+            with duck.connect(str(root / "telemetry.duckdb"), read_only=True) as db:
+                inst = db.execute("SELECT module_name, func_name FROM v_via_telemetry_action_summary WHERE func_name='inst_act'").fetchall()
+            chk("⑥ 四個視圖建在遙測自己的 telemetry.duckdb(不碰 VDF 庫)· 壞門檻(NaN)擋下 · module / func 全 None 的段(instrument 路徑)退回 system / action(PR #816 Codex P2)",
+                set(VIEWS) <= have and bad == "BOTTLENECK_THRESHOLD:rss_red_mb" and inst == [("VCGC", "inst_act")], (have, bad, inst))
+    if pl is not None and duck is not None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "parquet" / "ym=2026-11").mkdir(parents=True)
+            pl.DataFrame([{"module_name": None, "func_name": None, "action": "inst_act", "system": "VCGC",
+                           "started_utc": "2026-11-03T01:00:00+00:00", "duration_ms": 40.0, "status": "SUCCESS"}] * 2
+                         ).write_parquet(root / "parquet" / "ym=2026-11" / "seg.parquet", compression="zstd")
+            try:
+                rn = bottleneck(PRIOR.validate_config({"state_root": str(root)}))
+                rows = rn["top"][VIEWS[1]]
+            except Exception as e:  # noqa: BLE001
+                rn, rows = {"status": type(e).__name__ + ": " + str(e)[:80]}, []
+            chk("⑥b 只有 instrument() 路徑的段(module / func 全 None → parquet NULL 型別)照樣出榜:退回 system / action(PR #816 Codex P2)",
+                rn.get("status") == "BOTTLENECK_READY" and rows and rows[0]["module_name"] == "VCGC" and rows[0]["func_name"] == "inst_act", rn.get("status"))
     env = dict(os.environ, PYTHONUTF8="1")
-    rr = subprocess.run([sys.executable, str(HERE), "bottleneck", "--state", tempfile.mkdtemp(), "--json"], capture_output=True, text=True,
+    rr = subprocess.run([sys.executable, str(HERE), "--config", str(Path(tempfile.mkdtemp()) / "none.json"), "--state", tempfile.mkdtemp(), "bottleneck", "--json"], capture_output=True, text=True,
                         encoding="utf-8", errors="replace", env=env, timeout=300)
     j = json.loads(rr.stdout.strip().splitlines()[-1]) if rr.stdout.strip() else {}
     src = HERE.read_text(encoding="utf-8")
     tree = ast.parse(src)
     names = {x.name for n in ast.walk(tree) if isinstance(n, ast.Import) for x in n.names} | \
             {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
-    chk("⑦ CLI bottleneck --json 空夾 rc 2 NO_TELEMETRY · 第 3 行標記 · 語法樹真匯入加速器 · 不出網 · 吃 --selftest",
+    chk("⑦ CLI --config 檔 --state 夾 bottleneck --json(全域選項在動詞前,PR #816 Codex P2)空夾 rc 2 NO_TELEMETRY · 第 3 行標記 · 語法樹真匯入加速器 · 不出網 · 吃 --selftest",
         rr.returncode == 2 and j.get("status") == "NO_TELEMETRY" and src.splitlines()[2] == "# [VIA:ACCEL-BRIDGE:v0111]"
         and "VIA_SuperAccel_Module" in names and not ({"requests", "urllib.request", "http.client", "socket"} & names), (rr.returncode, rr.stdout[-200:]))
     print("[計] %s 本版 %d/%d · %s" % (TAG, sum(ok), len(ok), "PASS" if all(ok) else "FAIL"), flush=True)
