@@ -82,7 +82,12 @@ def _view_name(rel: str) -> str:
 
 def _unique(name: str, rel: str, used: set) -> str:
     """名字撞了(tw/prices.parquet 與 tw_prices.parquet 都成 v_tw_prices)→ 加路徑雜湊尾碼,保證唯一且穩定(PR #816 Codex P2)。"""
-    out = name if name not in used else "%s_%s" % (name, hashlib.sha1(rel.encode("utf-8")).hexdigest()[:8])
+    out = name
+    if out in used:
+        h = hashlib.sha1(rel.encode("utf-8")).hexdigest()[:8]
+        out, n = "%s_%s" % (name, h), 2
+        while out in used:                                   # 尾碼名也可能已被別的檔佔走(A_B_<雜湊>.parquet)→ 再加序號直到沒人用
+            out, n = "%s_%s_%d" % (name, h, n), n + 1
     used.add(out)
     return out
 
@@ -293,6 +298,10 @@ def selftest() -> int:
                 con.close()
         chk("⑧ 路徑正規化撞名(tw/prices · tw_prices)→ 加穩定雜湊尾碼 · 兩個視圖都開得起來(PR #816 Codex P2)",
             len(set(views)) == 2 and counts == [1, 2], (views, counts))
+    used, h = set(), hashlib.sha1(b"a_b.parquet").hexdigest()[:8]
+    names = [_unique(_view_name(r), r, used) for r in ("A_B_%s.parquet" % h.upper(), "a/b.parquet", "a_b.parquet")]
+    chk("⑨ 尾碼名已被別的檔佔走(A_B_<雜湊>.parquet 先掃到)→ 再加序號,三個名字仍各不相同(PR #816 Codex P2)",
+        len(set(names)) == 3, names)
     env = dict(os.environ, PYTHONUTF8="1")
     rr = subprocess.run([sys.executable, str(PRIOR_PATH), "--selftest"], capture_output=True, text=True, encoding="utf-8",
                         errors="replace", env=env, timeout=600)
