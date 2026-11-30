@@ -349,3 +349,13 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
   - 覆蓋率要寫出 `vcgc_env_coverage`(%)與 `missing_count`,兩個數都對得上才綠;缺漏與違禁名單的處理見待裁定 13。
 - **§6 遠端控制**(新增;只能在主機上驗)
   - 啟動流程最後只檢查遠端控制的狀態,寫 `remote_control_status.json`,並印一行就緒摘要;容器裡跑出的結果一律標「容器」。
+
+**2026-11-30 操作員令「1–4 全加」(待登需求 VCGC-REQ304;不是律。來源:外部「Cline + OmniRoute + Graphify + memsearch + Ponytail」黃金配置稿,只收不違反現行裁定的 4 條;OmniRoute 拉起與送外部模型 · CLAUDE.md 縮到 450 Token · `universal_ledger` · 自編 SSOT 號 · 新 PS 啟動器 / 改 `$PROFILE` · AI 自己重建環境都不收,子系統自鎖 SSOT 快照與 memsearch 採用待裁定)**
+
+- **輸出極簡梯**(補 REQ265「選動作的順序」第 3 步):真的要自己寫時,依序先試 刪掉不寫 → 標準函式庫 → 該境已裝的套件 → 一行表達 → 最小實作 + 自測;不為省一行另造輪子、不加沒被要求的重構,回覆只寫結論與證據。
+- **Graphify 只查局部**(補 §1 省 Token):不把整份 `GRAPH_REPORT.md` 或 `graph.json` 讀進對話;只查單一節點、它的鄰居或一個社群,一次最多 15 個鄰居。圖過期先 `via-graph build --sys <系統>`(只跑本機 AST),不拿過期圖下結論。
+- **安裝:從乾淨基線增量 · 成功一次備份一次**(補 REQ258 環境安裝規範):
+  - 新工具只從「上一次成功組合(envgov 的 LKGC)」或「衝突修好、驗過之後的基線」往上加;基線不綠就先修,不在髒環境上疊裝。
+  - 每次安裝成功(含修環境成功)當輪就寫:成功鎖帳 `VIA_SuccessLock_Ledger_v0100.jsonl` 一列(境名 · 計畫檔 · 裝前裝後 `.dist-info` 指紋 · 時間)+ envgov 的 LKGC 快照 + 每日備份;三樣缺一 = 沒完成,不推進基線。
+  - 安裝失敗也要留紀錄(每日教訓帳),但不推進基線;回到上一個 LKGC。安裝仍只走 `via-health` → `via-install --plan-check` → `via-install --from-plan --yes`,由操作員的手(裁定 8)。
+- **全景分批**(補 §2 修復迴圈):大範圍盤點一次只做一個社群 / 一個家族(最多 5 個檔的切片),結論當輪寫進交接冊 `handoff` 或每日教訓帳,下一批先讀這兩本再動手,不靠對話記憶;記憶工具(memsearch / agent-mem)採用前不接。
