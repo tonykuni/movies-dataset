@@ -7,7 +7,7 @@ VERITAS INTELLIGENCE ANALYTICS
 ## 本版改了什麼
 
 - **P1 鎖定樣式**:啟動監控報告(`render_startup()`)與治理頁(`render()`)的樣式改由 `locked_css()` 生成,只用 `VIA_UI_Template_SSOT` 的鎖定 token(在倉內取尾版;單獨解壓時用包內 `authority_snapshot/VIA_UI_Template_SSOT_v0104.json`,位元相同)。本資料夾的兩頁與圖表也改用同一份 token:內容不變,只換樣式與圖表配色(對照表在 `Delivery_Manifest.json`)。
-- **P2 大檔不被固定預算砍掉**:普通啟動在原預算 `max(lane_timeout_seconds, documents_count × seconds_per_document)` 內行為不變;超過預算後,只有整棵程序樹的 CPU 與 I/O 停住超過 `lane_timeout_seconds` 才停那一道。沒有新增參數(共享契約不開放改值)。
+- **P2 大檔不被固定預算砍掉**:普通啟動在原預算 `max(lane_timeout_seconds, documents_count × seconds_per_document)` 內行為不變;超過預算後,只有整棵程序樹的 CPU 與 I/O 停住超過 `lane_timeout_seconds` 才停那一道;進度基準只在認定有進度時前移,很慢的 CPU 增量也會累積。沒有新增參數(共享契約不開放改值)。
 
 ## 怎麼跑
 
@@ -19,7 +19,7 @@ python .\Run_VRN.py --samples "C:\測試樣本報告"
 
 ## 驗證(容器)
 
-- startup_tests 26 項 × 3 全過(原 15 + 新 11:鎖定樣式 5 · 停道規則 6)。
+- startup_tests 28 項 × 3 全過(原 15 + 新 13:鎖定樣式 5 · 停道規則 8)。
 - 治理頁實渲染:`<style>` 等於 `locked_css()`,token 定義之外沒有色碼或 Arial。
 - 執行期註冊冊:用包內 `describe()` 重建改過的兩列,既有函式號全留,新增 FNC024–027;`audit()` PASS(77/77 · 0 issue)。
 - `SHA256SUMS.json` 222 檔全對。
