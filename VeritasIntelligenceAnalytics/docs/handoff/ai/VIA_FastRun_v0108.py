@@ -235,6 +235,19 @@ def _inv_lines(probe: dict) -> list:
     return out or ["上線清點 · " + json.dumps(inv, ensure_ascii=False)[:220]]
 
 
+def _hydra(before: dict, fp0: str, repo: Path) -> list:
+    """跑前快照 vs 現在:HEAD · 已追蹤檔(含內容指紋)· 已裝套件;回不一致的項目(空 = 綠)。"""
+    after, fp1 = TRK.tracked_state(repo), TRK.dist_fingerprint()
+    out = []
+    if after["head"] != before["head"]:
+        out.append("git HEAD 被改")
+    if after["tracked"] != before["tracked"]:
+        out.append("已追蹤檔被改:" + " · ".join(sorted(set(after["tracked"]) ^ set(before["tracked"])))[:300])
+    if fp1 != fp0:
+        out.append("已裝套件變了")
+    return out
+
+
 def closure(cap: int = STEP_CAP, via: Path = VIA, repo: Path = REPO, out: Path | None = None, say=None, pre=None,
             runner=subprocess.run, root: Path | None = None, probe=None, py: str = sys.executable) -> int:
     say = say or BASE.say
@@ -259,6 +272,9 @@ def closure(cap: int = STEP_CAP, via: Path = VIA, repo: Path = REPO, out: Path |
             continue
         r = boot(st, via, out, py, cap, runner=runner)
         r["backup"] = None
+        bad = _hydra(before, fp0, repo)                         # 備份前先驗(PR #811 Codex P2):這段改了倉或套件 → 不備份、停
+        if bad and r["lamp"] in ("GREEN", "YELLOW"):
+            r["lamp"], r["note"] = "RED", "防九頭龍 · 本段啟動後:" + " | ".join(bad)[:200] + " → 不備份"
         if r["lamp"] == "GREEN":
             if gate:
                 try:
@@ -272,14 +288,7 @@ def closure(cap: int = STEP_CAP, via: Path = VIA, repo: Path = REPO, out: Path |
             stop = True
         say("  %-15s %-6s %s" % (r["id"], r["lamp"], (r["backup"] or {}).get("sha256", "")[:16] or r["note"][:90]))
         results.append(r)
-    after, fp1 = TRK.tracked_state(repo), TRK.dist_fingerprint()
-    hydra = []
-    if after["head"] != before["head"]:
-        hydra.append("git HEAD 被改")
-    if after["tracked"] != before["tracked"]:
-        hydra.append("已追蹤檔被改:" + " · ".join(sorted(set(after["tracked"]) ^ set(before["tracked"])))[:300])
-    if fp1 != fp0:
-        hydra.append("已裝套件變了")
+    hydra = _hydra(before, fp0, repo)
     lamps = [r["lamp"] for r in results]
     worst = "RED" if hydra or "RED" in lamps or pre_lamp == "RED" else (
         "YELLOW" if not gate or any(x in ("YELLOW", "GRAY", "SKIP") for x in lamps) else "GREEN")
@@ -394,7 +403,10 @@ def selftest() -> int:
             return subprocess.CompletedProcess(argv, 0, "", "")
         rc_h = closure(cap=30, out=t / "oh", pre=lambda c: 0, runner=dirty_runner, **dict(kw, root=t / "bk4"))
         txt4 = (via / "VIA_Reports" / "fastrun" / "CLOSURE_latest.txt").read_text(encoding="utf-8")
-        chk("⑥ 防九頭龍:啟動途中已追蹤檔被改 → 總燈紅並點名", rc_h == 1 and "防九頭龍 · 紅" in txt4, txt4[:300])
+        bk4_written = (t / "bk4").exists()
+    chk("⑥ 防九頭龍:某段 rc 0 但改了已追蹤檔 → 那段紅、不寫任何備份與收據(PR #811 Codex P2)· 後面 SKIP · 總燈紅並點名",
+        rc_h == 1 and "防九頭龍 · 紅" in txt4 and "ENG-LIST-STOCK  RED" in txt4 and not bk4_written and txt4.count("SKIP") == 7,
+        txt4[:500])
     env = boot_env()
     chk("⑦ 單獨冷啟動的環境:不帶 VIA_FROM_VCGC · 不帶任何同意閘 · 備份夾在倉外",
         not ({"VIA_FROM_VCGC", "VIA_NET_CONSENT", "VIA_SCRAPE_CONSENT"} & set(env))
