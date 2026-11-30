@@ -10,8 +10,8 @@
                              Graphify 只查局部:讀本機 graph.json(VCGC_StartupEngine 尾版的 graph_out),只印一個節點、
                              它的鄰居(上限 15)或一個社群(上限 15 個節點 + 總數);圖過期預設拒答、印重建指令。不讀 GRAPH_REPORT。
   ③ install-check [--env 名]  安裝前:基線要綠(envgov 的 RUN_latest / LKGC_latest),不綠就停並說先修。
-     install-record --env 名 --plan 檔 --rc N [--before 指紋 --after 指紋]
-                             安裝後:rc 0 → 成功鎖帳寫一列 + 檢查 LKGC 快照 + 當日每日備份;三樣缺一 = rc 1「沒完成」。
+     install-record --env 名 --plan 檔 --rc N --finished <安裝完成 UTC> --after 裝後指紋 [--before 指紋]
+                             安裝後:rc 0 → 成功鎖帳寫一列 + 檢查「安裝完成之後」的 LKGC 快照(含這個境)與每日備份;缺一 = 黃「沒完成」。
                              rc ≠ 0 → 每日教訓帳寫一列、不碰成功鎖帳(基線不推進)。本動詞不裝任何東西(裁定 8)。
   ④ batch <夾> [--size 5] [--next | --done <批號> --note <結論>]
                              全景分批:按家族(去掉 _vNNNN)切成每批 ≤ 5 檔;--next 印下一批與省 Token 指令;
@@ -211,27 +211,44 @@ def graph_query(graph: dict, mode: str, name: str, cap: int = MAX_NEIGHBORS) -> 
 
 
 # ---------------------------------------------------------------- ③ install
+def _ts(v):
+    """LKGC ts(20261129_180011_1805)· BACKUP 檔名(20261130_010101Z)· ISO → datetime(UTC);讀不懂回 None。"""
+    if not v:
+        return None
+    s = str(v)
+    for fmt, n in (("%Y%m%d_%H%M%S", 15), ("%Y-%m-%dT%H:%M:%S", 19)):
+        try:
+            return datetime.strptime(s[:n], fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
 def baseline(env: str | None = None, out: Path = ENVGOV_OUT) -> dict:
-    """安裝前的基線:LKGC_latest eligible → LKGC;否則看 RUN_latest(指定境看該境那一列)。"""
+    """安裝前的基線:只看「現在」乾不乾淨(RUN_latest;指定境看該境那一列)。舊的 LKGC 只代表有回滾點,
+    不代表現在乾淨(PR #812 Codex P2:lkgc_promote 會保留前一次成功快照)。"""
     run = _read_json(out / "RUN_latest.json") or {}
     lk = _read_json(out / "LKGC_latest.json") or {}
     row = next((r for r in run.get("via_rows") or [] if r.get("env") == env), None) if env else None
     if env and row is not None:
         ok = row.get("status") == "OK" and not row.get("conflicts")
         src = "RUN_latest · %s %s · 衝突 %s" % (env, row.get("status"), row.get("conflicts"))
+    elif env:
+        ok, src = False, "RUN_latest 沒有 %s 這一列(先跑 via-envgov run)" % env
     else:
         ok = run.get("verdict") == "GREEN"
         src = "RUN_latest 總判 %s" % run.get("verdict", "沒跑過")
-    origin = "LKGC" if lk.get("eligible") else ("修好後的基線" if ok else None)
-    return {"lamp": "GREEN" if (ok or lk.get("eligible")) else ("GRAY" if not run else "RED"), "origin": origin,
-            "source": src, "lkgc_ts": lk.get("ts"), "run_ts": run.get("ts"),
-            "next": None if (ok or lk.get("eligible")) else "基線不綠:先 via-envgov plan → 操作員 via-envgov apply --approve,修好再裝(裁定 8)"}
+    origin = ("LKGC" if lk.get("eligible") else "修好後的基線") if ok else None
+    return {"lamp": "GREEN" if ok else ("GRAY" if not run else "RED"), "origin": origin, "source": src,
+            "lkgc_ts": lk.get("ts"), "rollback": bool(lk.get("eligible")), "run_ts": run.get("ts"),
+            "next": None if ok else "現在的基線不綠:先 via-envgov plan → 操作員 via-envgov apply --approve,修好再裝(裁定 8);舊 LKGC 只是回滾點"}
 
 
 def install_record(env: str, plan: str, rc: int, before: str = "", after: str = "", today: str | None = None,
                    lock_path: Path = LOCK_LEDGER, lessons_path: Path = LESSONS, out: Path = ENVGOV_OUT,
-                   backup_dir: Path = BACKUP_DIR, git_head: str | None = None) -> dict:
-    """成功 → 成功鎖帳一列 + LKGC 快照 + 當日每日備份,三樣缺一 = 沒完成;失敗 → 教訓帳一列、不推進基線。"""
+                   backup_dir: Path = BACKUP_DIR, git_head: str | None = None, finished: str | None = None) -> dict:
+    """成功 → 成功鎖帳一列 + 這次安裝之後的 LKGC 快照(含這個境)+ 這次安裝之後的每日備份,缺一 = 沒完成;
+    失敗 → 教訓帳一列、不推進基線。快照與備份都要晚於安裝完成時間(PR #812 Codex P2:不吃舊快照 / 早上的備份)。"""
     today = today or datetime.now(timezone.utc).strftime("%Y%m%d")
     if rc != 0:
         row = {"id": "LL-%s-INST-%s" % (today, hashlib.sha256((env + plan + _now()).encode()).hexdigest()[:6]),
@@ -240,17 +257,20 @@ def install_record(env: str, plan: str, rc: int, before: str = "", after: str = 
                "fix": "不推進基線;回上一個 LKGC", "check": "下一輪先 install-check(基線綠才裝)"}
         _append(lessons_path, row)
         return {"done": False, "lamp": "RED", "wrote": [str(lessons_path)], "missing": [], "why": "安裝 rc %d → 只寫教訓帳" % rc}
+    fin = _ts(finished)
     lk = _read_json(out / "LKGC_latest.json") or {}
-    lk_files = sorted(out.glob("LKGC_*.json")) if out.is_dir() else []
-    has_lkgc = bool(lk) or any(p.name != "LKGC_candidate.json" for p in lk_files)
-    has_backup = any(today in p.name for p in backup_dir.glob("BACKUP_MANIFEST_*.json")) if backup_dir.is_dir() else False
+    lk_at = _ts(lk.get("ts"))
+    lk_ok = bool(fin and lk_at and lk_at >= fin and lk.get("eligible") and env in (lk.get("envs") or {}))
+    bks = [(_ts(p.stem.replace("BACKUP_MANIFEST_", "")), p) for p in backup_dir.glob("BACKUP_MANIFEST_2*.json")] if backup_dir.is_dir() else []
+    bk_ok = bool(fin and any(t and t >= fin for t, _ in bks))
     row = {"locked_at": _now(), "git_head": git_head or _git_head(), "kind": "INSTALL", "env": env, "plan": plan,
-           "dist_fp_before": before, "dist_fp_after": after, "lkgc_ts": lk.get("ts"), "backup_today": has_backup,
-           "what": "安裝成功 · 境 %s(VCGC-REQ304 ③)" % env}
+           "dist_fp_before": before, "dist_fp_after": after, "finished": finished, "lkgc_ts": lk.get("ts"),
+           "lkgc_after_install": lk_ok, "backup_after_install": bk_ok, "what": "安裝成功 · 境 %s(VCGC-REQ304 ③)" % env}
     _append(lock_path, row)
-    missing = [n for n, ok in (("LKGC 快照", has_lkgc), ("當日每日備份", has_backup)) if not ok]
+    missing = [n for n, ok in (("安裝完成時間 --finished", bool(fin)), ("裝後指紋 --after", bool(after)),
+                               ("安裝之後的 LKGC 快照(含 %s)" % env, lk_ok), ("安裝之後的每日備份", bk_ok)) if not ok]
     return {"done": not missing, "lamp": "GREEN" if not missing else "YELLOW", "wrote": [str(lock_path)], "missing": missing,
-            "why": "三樣齊全" if not missing else "缺 %s → 沒完成,補齊前不推進基線" % " · ".join(missing)}
+            "why": "四樣齊全" if not missing else "缺 %s → 沒完成,補齊前不推進基線" % " · ".join(missing)}
 
 
 def _git_head() -> str:
@@ -360,9 +380,9 @@ def main(argv=None) -> int:
     if verb == "install-record":
         env, plan, rc = _opt(rest, "--env"), _opt(rest, "--plan", ""), _opt(rest, "--rc")
         if not env or rc is None:
-            print("用法:install-record --env 名 --plan 檔 --rc N [--before 指紋 --after 指紋]")
+            print("用法:install-record --env 名 --plan 檔 --rc N --finished <UTC> --after 指紋 [--before 指紋]")
             return 2
-        r = install_record(env, plan, int(rc), _opt(rest, "--before", ""), _opt(rest, "--after", ""))
+        r = install_record(env, plan, int(rc), _opt(rest, "--before", ""), _opt(rest, "--after", ""), finished=_opt(rest, "--finished"))
         _say(r)
         return 0 if r["done"] else (2 if r["lamp"] == "YELLOW" else 1)
     if verb == "batch":
@@ -408,23 +428,30 @@ def selftest() -> int:
         t = Path(td)
         out = t / "eg"
         out.mkdir()
-        (out / "RUN_latest.json").write_text(json.dumps({"verdict": "RED", "ts": "x", "via_rows": [{"env": "via_x", "status": "OK", "conflicts": 0}]}), encoding="utf-8")
-        b_red, b_env = baseline(None, out), baseline("via_x", out)
+        (out / "RUN_latest.json").write_text(json.dumps({"verdict": "RED", "ts": "x", "via_rows": [
+            {"env": "via_x", "status": "OK", "conflicts": 0}, {"env": "via_bad", "status": "CONFLICT", "conflicts": 3}]}), encoding="utf-8")
+        (out / "LKGC_latest.json").write_text(json.dumps({"ts": "20261129_180011_1805", "eligible": True, "envs": {"via_bad": {}, "via_x": {}}}), encoding="utf-8")
+        b_red, b_env, b_bad = baseline(None, out), baseline("via_x", out), baseline("via_bad", out)
         b_gray = baseline(None, t / "none")
-        chk("④ install-check:總判紅 → 停並說先修 · 指定境乾淨 → 綠(修好後的基線)· 沒跑過 → 灰",
-            b_red["lamp"] == "RED" and "先 via-envgov plan" in b_red["next"] and b_env["lamp"] == "GREEN"
-            and b_env["origin"] == "修好後的基線" and b_gray["lamp"] == "GRAY", (b_red, b_env, b_gray))
+        chk("④ install-check:總判紅 → 停 · 指定境乾淨 → 綠 · 舊 LKGC eligible 但現在有衝突 → 紅(Codex P2)· 沒跑過 → 灰",
+            b_red["lamp"] == "RED" and "先 via-envgov plan" in b_red["next"] and b_env["lamp"] == "GREEN" and b_env["origin"] == "LKGC"
+            and b_bad["lamp"] == "RED" and b_bad["rollback"] and b_gray["lamp"] == "GRAY", (b_red, b_env, b_bad, b_gray))
         lock, les, bk = t / "lock.jsonl", t / "les.jsonl", t / "bk"
         bk.mkdir()
-        f1 = install_record("via_x", "p.json", 1, lock_path=lock, lessons_path=les, out=out, backup_dir=bk, git_head="h")
-        f2 = install_record("via_x", "p.json", 0, lock_path=lock, lessons_path=les, out=out, backup_dir=bk, git_head="h", today="20261130")
-        (out / "LKGC_latest.json").write_text(json.dumps({"ts": "t", "eligible": True}), encoding="utf-8")
         (bk / "BACKUP_MANIFEST_20261130_010101Z.json").write_text("{}", encoding="utf-8")
-        f3 = install_record("via_x", "p.json", 0, lock_path=lock, lessons_path=les, out=out, backup_dir=bk, git_head="h", today="20261130")
+        kw = dict(lock_path=lock, lessons_path=les, out=out, backup_dir=bk, git_head="h")
+        f1 = install_record("via_x", "p.json", 1, **kw)
+        f2 = install_record("via_x", "p.json", 0, after="fp", finished="2026-11-30T09:00:00", **kw)
+        (out / "LKGC_latest.json").write_text(json.dumps({"ts": "20261130_100000_0001", "eligible": True, "envs": {"via_x": {}}}), encoding="utf-8")
+        (bk / "BACKUP_MANIFEST_20261130_100500Z.json").write_text("{}", encoding="utf-8")
+        f3 = install_record("via_x", "p.json", 0, after="fp", finished="2026-11-30T09:00:00", **kw)
+        f4 = install_record("via_y", "p.json", 0, after="fp", finished="2026-11-30T09:00:00", **kw)
+        f5 = install_record("via_x", "p.json", 0, finished=None, **kw)
         lock_rows = lock.read_text(encoding="utf-8").splitlines()
-        chk("⑤ install-record:失敗只寫教訓帳不碰鎖帳 · 成功但缺 LKGC / 當日備份 → 黃「沒完成」· 三樣齊 → 綠",
-            not f1["done"] and les.is_file() and not f2["done"] and set(f2["missing"]) == {"LKGC 快照", "當日每日備份"}
-            and f3["done"] and len(lock_rows) == 2 and json.loads(lock_rows[-1])["kind"] == "INSTALL", (f1, f2, f3))
+        chk("⑤ install-record:失敗只寫教訓帳 · 舊 LKGC / 早上的備份不算(Codex P2)· 安裝之後的 LKGC(含該境)+ 備份 → 綠 · 別的境 / 沒給完成時間與裝後指紋 → 黃",
+            not f1["done"] and les.is_file() and not f2["done"] and len(f2["missing"]) == 2 and f3["done"]
+            and not f4["done"] and any("via_y" in m for m in f4["missing"]) and not f5["done"] and len(f5["missing"]) >= 3
+            and len(lock_rows) == 4 and json.loads(lock_rows[-1])["kind"] == "INSTALL", (f2, f3, f4, f5))
         src = t / "src"
         src.mkdir()
         for n in ("A_v0100", "A_v0101", "B_v0100", "C_v0100", "C_v0101", "C_v0102", "D_v0100"):

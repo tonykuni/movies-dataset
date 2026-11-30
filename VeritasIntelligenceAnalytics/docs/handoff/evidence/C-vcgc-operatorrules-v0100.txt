@@ -24,11 +24,11 @@
   [環境計畫] 自測通過才裝該裝的。刪除段只印命令,不自動砍境。
   [回覆] AI 用全景讀倉,不讀整檔。下一動只執行貼回裡 NEXT: 那一行。
   [衝突] L08 L12 L13 L19 L24 L32 L82 L84 L88 L107
-  [衝突] 現況 RED · 2026-11-30T07:49:16
+  [衝突] 現況 RED · 2026-11-30T11:58:27
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
-  [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 8
-[政策] L50 全景 · 尾版 743 · import 0 · 提及 169 · 已裝 False · GREEN
+  [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 9
+[政策] L50 全景 · 尾版 743 · import 0 · 提及 168 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
   [via-vcgc run] [流程] 政策過 · VIA_OperatorRules_v0100.py(家族 core)
@@ -36,13 +36,12 @@
   [OK] ① 加速器橋執行時載到(VIA_ACCEL is not None)
   [OK] ② ladder:先 VCGC 工具、再標準庫、再已裝套件;三階都沒有 → 最小實作 + 缺口一行
   [OK] ③ graph 只回局部:節點 · 鄰居上限 15(總數照報 30)· 社群上限 15
-  [OK] ④ install-check:總判紅 → 停並說先修 · 指定境乾淨 → 綠(修好後的基線)· 沒跑過 → 灰
-  [OK] ⑤ install-record:失敗只寫教訓帳不碰鎖帳 · 成功但缺 LKGC / 當日備份 → 黃「沒完成」· 三樣齊 → 綠
+  [OK] ④ install-check:總判紅 → 停 · 指定境乾淨 → 綠 · 舊 LKGC eligible 但現在有衝突 → 紅(Codex P2)· 沒跑過 → 灰
+  [OK] ⑤ install-record:失敗只寫教訓帳 · 舊 LKGC / 早上的備份不算(Codex P2)· 安裝之後的 LKGC(含該境)+ 備份 → 綠 · 別的境 / 沒給完成時間與裝後指紋 → 黃
   [OK] ⑥ batch:每批 ≤ 5 檔 · 同家族不拆 · --next 給下一批與 read 指令 · --done 要對批號且結論不能空 · 結論進教訓帳並前移
 未知動詞 nope;已知:ladder · graph · install-check · install-record · batch · --selftest
   [OK] ⑦ CLI:未知動詞 rc 2 · 動詞表含四條規則的動詞
   [OK] ⑧ 第 3 行標記 · 語法樹真匯入加速器 · 不出網(不匯入 urllib / requests / socket)· 不呼叫 pip / 安裝閘 · 不寫同意閘
 [計] VIA_OperatorRules v0100 本版 8/8 · PASS
-  [同步] SDD 驗證 RED:X-REG 未註冊 ['VIA_OperatorRules_v0100.py'] · 註冊冊不是尾版(待 registry-sync --apply)[] | X-NUM 尾版沒編號(待 CGC_MDL237 --apply):['VIA_OperatorRules_v0100.py'] | X-NUM WKF/STP/REQ 還沒編號(待 CGC_MDL237 v0104 --apply):1 個,例 ['VCGC-WKF057-STP008'] → via-vcgc sdd check
-  [同步] 樹有變 · 註冊冊待同步 {'new': 26, 'changed': 10, 'stale': 0, 'expected': 24639, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 1640 · 觸碰 run --family · 交接閘 RED · 落後 963 提交 · 快照 1406.2h · 未登 2441 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [同步] 樹有變 · 註冊冊待同步 {'new': 1, 'changed': 20, 'stale': 0, 'expected': 24657, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 1640 · 觸碰 run --family · 交接閘 RED · 落後 967 提交 · 快照 1406.8h · 未登 2441 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

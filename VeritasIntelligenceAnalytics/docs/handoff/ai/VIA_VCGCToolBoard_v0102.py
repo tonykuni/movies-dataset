@@ -268,8 +268,7 @@ def _plotly_parts(m: dict):
         link["color"].append(col[st]); link["label"].append(st)
     sankey = go.Figure(go.Sankey(node={"label": wfs + fams, "pad": 6, "thickness": 10, "color": css_color("line")},
                                  link=link, arrangement="snap"))
-    sankey.update_layout(height=max(500, 14 * len(wfs)), margin={"l": 4, "r": 4, "t": 4, "b": 4},
-                         paper_bgcolor="rgba(0,0,0,0)", font={"size": 11})
+    sankey.update_layout(height=max(500, 14 * len(wfs)), margin={"l": 4, "r": 4, "t": 4, "b": 4}, paper_bgcolor="rgba(0,0,0,0)")
     heat = go.Figure()
     for st in STATUS:                                                   # 每一欄用自己的燈色(看板 CSS 變數),0 = 卡片底色
         z = [[sum(1 for r in m["steps"] if r["wf"] == w and r["status"] == st)] for w in wfs]
@@ -278,69 +277,67 @@ def _plotly_parts(m: dict):
                                   xgap=1, ygap=1, hovertemplate="%{y} · %{x}:%{z}<extra></extra>"))
     heat.update_xaxes(type="category", categoryorder="array", categoryarray=list(STATUS))
     heat.update_layout(height=max(420, 16 * len(wfs)), margin={"l": 4, "r": 4, "t": 4, "b": 4},
-                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font={"size": 11}, yaxis={"autorange": "reversed"})
+                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", yaxis={"autorange": "reversed"})
     return (sankey.to_html(full_html=False, include_plotlyjs=True, div_id="vcgc-sankey"),
             heat.to_html(full_html=False, include_plotlyjs=False, div_id="vcgc-heat"))
 
 
-EXTRA_CSS = """
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;overflow-wrap:anywhere}
-.card b{font-size:13px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;flex:none}
-.dot.g{background:var(--g)}.dot.y{background:var(--y)}.dot.r{background:var(--r)}.dot.n{background:var(--n)}
-.card button{margin-top:6px;font:inherit;font-size:11px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:2px 8px;cursor:pointer}
-.mute{color:var(--mute)}.hidden{display:none}.bar{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
-table.gaps{border-collapse:collapse;width:100%;font-size:12px}table.gaps td,table.gaps th{border:1px solid var(--line);padding:3px 6px;text-align:left;overflow-wrap:anywhere}
-"""
+BADGE = {"READY": "GREEN", "VERB_ONLY": "YELLOW", "UNCOVERED": "YELLOW", "MISSING": "RED", "MANUAL": "GRAY"}
 
 JS = """
 <script>
-function vcgcFilter(wf){document.querySelectorAll('.card').forEach(function(c){c.classList.toggle('hidden', wf && (c.dataset.wf||'').split(' ').indexOf(wf)<0)});
- var t=document.getElementById('flt'); if(t){t.textContent = wf ? ('只顯示 '+wf+' 用到的家族 · 點空白處還原') : '全部家族'}}
-function vcgcCopy(b){var p=b.getAttribute('data-p'); if(navigator.clipboard){navigator.clipboard.writeText(p)}; b.textContent='已複製'}
+function vcgcFilter(wf){document.querySelectorAll('[data-wf]').forEach(function(c){c.hidden = !!wf && (c.dataset.wf||'').split(' ').indexOf(wf)<0});
+ var t=document.getElementById('flt'); if(t){t.textContent = wf ? ('只顯示 '+wf+' 用到的家族') : '全部家族'}}
+function vcgcCopy(a){var p=a.getAttribute('data-p'); if(navigator.clipboard){navigator.clipboard.writeText(p)}; a.textContent='已複製'; return false}
 window.addEventListener('load',function(){
  var s=document.getElementById('vcgc-sankey'), h=document.getElementById('vcgc-heat');
  if(s&&s.on){s.on('plotly_click',function(d){var p=d.points&&d.points[0]; var lb=p&&(p.label||(p.source&&p.source.label)); if(lb&&/^[A-Z]+-WKF/.test(lb)){vcgcFilter(lb)}})}
  if(h&&h.on){h.on('plotly_click',function(d){var p=d.points&&d.points[0]; if(p){vcgcFilter(p.y)}})}
- document.getElementById('reset').addEventListener('click',function(){vcgcFilter('')});
 });
 </script>
 """
 
 
 def to_html_map(m: dict, refresh: int = 0, plotly_parts=None) -> str:
+    """只用 v0100 看板既有的元件與樣式(header · strip / tile · cats · lamp · table · cnt · s);不加任何 CSS(PR #812 Codex P1)。"""
     e = html.escape
     parts = _plotly_parts(m) if plotly_parts is None else plotly_parts
     c = m["counts"]
-    head = ("<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            + ("<meta http-equiv='refresh' content='%d'>" % refresh if refresh else "")
-            + "<title>VCGC 工具串接地圖</title><style>%s%s</style></head><body><main style='padding:12px'>" % (CSS, EXTRA_CSS))
-    out = [head, "<h1 style='font-size:18px;margin:4px 0'>VCGC 工具串接地圖</h1>",
-           "<div class='bar'>%s</div>" % " ".join("<span><span class='dot %s'></span>%s %d</span>" % (LAMP[s], s, c[s]) for s in STATUS),
-           "<p class='mute'>%s · 步 應掃 %d · 已掃 %d · 略過 %d · 來源:工作流冊 %s · 盤點冊 %s</p>"
-           % (e(m["at"]), m["three"]["should"], m["three"]["done"], m["three"]["skipped"], e(Path(m["sources"]["workflow"]).name), e(Path(m["sources"]["inventory"]).name))]
+    worst = "RED" if c["MISSING"] else ("YELLOW" if c["VERB_ONLY"] or c["UNCOVERED"] else "GREEN")
+    out = ["<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>",
+           ("<meta http-equiv='refresh' content='%d'>" % refresh) if refresh else "",
+           "<title>VCGC 工具串接地圖</title><style>%s</style></head><body>" % CSS,
+           '<header><span class="lamp big %s">%s</span><h1>VCGC 工具串接地圖</h1><span class="meta">%s · 步 應掃 %d · 已掃 %d · 略過 %d</span></header><main>'
+           % (worst, worst, e(m["at"]), m["three"]["should"], m["three"]["done"], m["three"]["skipped"]),
+           '<section class="strip">']
+    for st in STATUS:
+        out.append('<div class="tile"><span class="lamp %s">%s</span><div class="t">%d</div><div class="s">%s</div></div>'
+                   % (BADGE[st], st, c[st], e({"READY": "引擎 · 動詞 · 站都在", "VERB_ONLY": "冊上有動詞、程式裡找不到", "UNCOVERED": "沒有測試站",
+                                               "MISSING": "冊上的引擎檔不在", "MANUAL": "人工步或外部工具"}[st])))
+    out.append('</section><div class="s">來源:工作流冊 %s · 盤點冊 %s · 給 AI 讀 TOOLMAP_latest.mmd 與 .json 的 gaps</div>'
+               % (e(Path(m["sources"]["workflow"]).name), e(Path(m["sources"]["inventory"]).name)))
     if parts:
-        out += ["<h2 style='font-size:15px'>① 串接流程圖(工作流 → 引擎家族 · 線色 = 狀態 · 點工作流篩卡片)</h2>", parts[0],
-                "<h2 style='font-size:15px'>② 缺口矩陣(工作流 × 狀態 · 點格子篩卡片)</h2>", parts[1]]
+        out += ["<h2>① 串接流程圖(工作流 → 引擎家族 · 線色 = 狀態 · 點工作流篩卡片)</h2>", parts[0],
+                "<h2>② 缺口矩陣(工作流 × 狀態 · 點格子篩卡片)</h2>", parts[1]]
     else:
-        out.append("<p class='mute'>Plotly 不在這個境:流程圖與矩陣改出表格(內容相同)。</p>")
-        out.append("<table class='gaps'><tr><th>工作流</th>%s</tr>%s</table>" % ("".join("<th>%s</th>" % s for s in STATUS), "".join(
-            "<tr><td><a href='#' onclick=\"vcgcFilter('%s');return false\">%s</a></td>%s</tr>" % (e(w), e(w), "".join(
-                "<td>%d</td>" % sum(1 for r in m["steps"] if r["wf"] == w and r["status"] == s) for s in STATUS))
-            for w in sorted({r["wf"] for r in m["steps"]}))))
-    out.append("<h2 style='font-size:15px'>③ 缺口清單(黃 / 紅 · %d 項 · 每項附給 AI 的補齊指令)</h2>" % len(m["gaps"]))
-    out.append("<table class='gaps'><tr><th>燈</th><th>步</th><th>家族</th><th>冊上動詞</th><th>補什麼</th><th></th></tr>%s</table>" % "".join(
-        "<tr><td><span class='dot %s'></span>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td><button data-p='%s' onclick='vcgcCopy(this)'>複製給 AI</button></td></tr>"
-        % (LAMP[g["status"]], g["status"], e(g["step"]), e(" · ".join(g["families"])), e(str(g["verb"])[:80]), e(g["fix"]), e(g["ai_prompt"]))
-        for g in m["gaps"]))
-    out.append("<h2 style='font-size:15px'>④ 家族卡片 <span id='flt' class='mute'>全部家族</span> <button id='reset'>全部</button></h2><div class='cards'>")
+        out.append("<h2>② 缺口矩陣(Plotly 不在這個境,改表格)</h2><div class='wrap'><table><tr><th>工作流</th>%s</tr>%s</table></div>" % (
+            "".join("<th>%s</th>" % s for s in STATUS), "".join(
+                "<tr><td><a href='#' onclick=\"vcgcFilter('%s');return false\">%s</a></td>%s</tr>" % (e(w), e(w), "".join(
+                    "<td>%d</td>" % sum(1 for r in m["steps"] if r["wf"] == w and r["status"] == s) for s in STATUS))
+                for w in sorted({r["wf"] for r in m["steps"]}))))
+    out.append("<h2>③ 缺口清單(%d 項 · 每項附給 AI 的補齊指令)</h2><div class='wrap'><table><tr><th>燈</th><th>步</th><th>家族</th><th>冊上動詞</th><th>補什麼</th><th></th></tr>%s</table></div>" % (
+        len(m["gaps"]), "".join(
+            "<tr><td><span class='lamp %s'>%s</span></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td><a href='#' data-p='%s' onclick='return vcgcCopy(this)'>複製給 AI</a></td></tr>"
+            % (BADGE[g["status"]], g["status"], e(g["step"]), e(" · ".join(g["families"])), e(str(g["verb"])[:80]), e(g["fix"]), e(g["ai_prompt"]))
+            for g in m["gaps"])))
+    out.append("<h2>④ 家族卡片 <span class='s' id='flt'>全部家族</span> · <a href='#' onclick=\"vcgcFilter('');return false\">全部</a></h2><div class='cats'>")
     for f in m["families"]:
-        out.append("<div class='card' data-wf='%s'><span class='dot %s'></span><b>%s</b><div class='mute'>%s</div><div>動詞:%s</div><div class='mute'>用在:%s</div></div>"
-                   % (e(" ".join(f["workflows"])), LAMP[f["worst"]], e(f["family"]), e(f.get("tail") or "尾版不在"),
-                      e(" · ".join(f["verbs"]) or "(冊上沒寫)"), e(" · ".join(f["workflows"]))))
+        out.append("<div class='tile' data-wf='%s'><span class='lamp %s'>%s</span> <strong>%s</strong><div class='s'>%s</div><div class='cnt'>%s</div><div class='s'>用在:%s</div></div>"
+                   % (e(" ".join(f["workflows"])), BADGE[f["worst"]], f["worst"], e(f["family"]), e(f.get("tail") or "尾版不在"),
+                      "".join("<span>%s</span>" % e(v) for v in f["verbs"]) or "<span>(冊上沒寫)</span>", e(" · ".join(f["workflows"]))))
     for t in m["tools"]:
-        out.append("<div class='card' data-wf=''><span class='dot g'></span><b>鎖冊工具 · %s</b><div class='mute'>%s</div></div>" % (e(t["family"]), e(Path(t["path"] or "").name)))
-    out.append("</div><p class='mute'>給 AI:讀 TOOLMAP_latest.mmd(鏈與斷點)與 TOOLMAP_latest.json 的 gaps,不讀整張頁。</p></main>%s</body></html>" % JS)
+        out.append("<div class='tile' data-wf=''><span class='lamp GREEN'>GREEN</span> <strong>鎖冊工具 · %s</strong><div class='s'>%s</div></div>" % (e(t["family"]), e(Path(t["path"] or "").name)))
+    out.append("</div></main>%s</body></html>" % JS)
     return "".join(out)
 
 
@@ -481,11 +478,15 @@ def selftest() -> int:
         page = to_html_map(m, refresh=15)
         plain = to_html_map(m, plotly_parts=False)
         chk("⑥ 頁面:Plotly 流程圖 + 矩陣 div · 點擊篩卡片 JS · 缺口「複製給 AI」鈕 · 自動重新整理 · Plotly 不在 → 表格版內容不缺",
-            "vcgc-sankey" in page and "vcgc-heat" in page and "plotly_click" in page and "vcgcCopy" in page
+            "vcgc-sankey" in page and "vcgc-heat" in page and "plotly_click" in page and "vcgcCopy" in page and "data-wf=" in page
             and "http-equiv='refresh' content='15'" in page and 'id="vcgc-sankey"' in page and 'id="vcgc-sankey"' not in plain and "VCGC-WKF900" in plain and "複製給 AI" in plain
             if _plotly_parts(m) else ("VCGC-WKF900" in plain), page[:200])
-        css_new = set(re.findall(r"#[0-9a-fA-F]{3,8}\b", EXTRA_CSS + JS))
-        chk("⑦ 視覺鎖定:新增的 CSS / JS 沒有任何新色碼,顏色只取看板 CSS 變數", not css_new and css_color("g").startswith("#"), css_new)
+        styles = re.findall(r"<style>(.*?)</style>", page, flags=re.S)
+        chk("⑦ 視覺鎖定(PR #812 Codex P1):頁面只有一段 <style> 且就是 v0100 看板 CSS · 沒有 style= 行內樣式 · JS 沒色碼 · 只用看板既有元件",
+            styles == [CSS] and " style=" not in re.sub(r"<div[^>]*vcgc-(sankey|heat).*?</script>", "", page.split("<main>")[1], flags=re.S).split("<script>")[0].replace("style=", " style=")
+            .split("<h2>①")[0] + plain.split("<main>")[1].split("<script>")[0]
+            and not re.findall(r"#[0-9a-fA-F]{3,8}\b", JS) and "class='cats'" in page and "class=\"strip\"" in page
+            and css_color("g").startswith("#"), styles[:1] != [CSS])
         out = Path(td) / "out"
         r = run_map(via, png=True, out=out)
         r2 = run_map(via, no_write=True, out=Path(td) / "none")
