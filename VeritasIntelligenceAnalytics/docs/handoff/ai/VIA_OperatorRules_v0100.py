@@ -259,12 +259,13 @@ def install_record(env: str, plan: str, rc: int, before: str = "", after: str = 
         return {"done": False, "lamp": "RED", "wrote": [str(lessons_path)], "missing": [], "why": "安裝 rc %d → 只寫教訓帳" % rc}
     fin = _ts(finished)
     lk = _read_json(out / "LKGC_latest.json") or {}
-    lk_at = _ts(lk.get("ts"))
-    lk_ok = bool(fin and lk_at and lk_at >= fin and lk.get("eligible") and env in (lk.get("envs") or {}))
+    rec = (lk.get("envs") or {}).get(env) or {}                    # 逐境晉升(MDL135 lkgc_promote):看這個境自己的 good_at,
+    lk_at = _ts(rec.get("good_at"))                                 # 不看全境 ts / eligible(別的境壞不擋這個境;PR #812 Codex P2)
+    lk_ok = bool(fin and lk_at and lk_at >= fin and not rec.get("stale_since"))
     bks = [(_ts(p.stem.replace("BACKUP_MANIFEST_", "")), p) for p in backup_dir.glob("BACKUP_MANIFEST_2*.json")] if backup_dir.is_dir() else []
     bk_ok = bool(fin and any(t and t >= fin for t, _ in bks))
     row = {"locked_at": _now(), "git_head": git_head or _git_head(), "kind": "INSTALL", "env": env, "plan": plan,
-           "dist_fp_before": before, "dist_fp_after": after, "finished": finished, "lkgc_ts": lk.get("ts"),
+           "dist_fp_before": before, "dist_fp_after": after, "finished": finished, "lkgc_ts": rec.get("good_at"),
            "lkgc_after_install": lk_ok, "backup_after_install": bk_ok, "what": "安裝成功 · 境 %s(VCGC-REQ304 ③)" % env}
     _append(lock_path, row)
     missing = [n for n, ok in (("安裝完成時間 --finished", bool(fin)), ("裝後指紋 --after", bool(after)),
@@ -442,16 +443,19 @@ def selftest() -> int:
         kw = dict(lock_path=lock, lessons_path=les, out=out, backup_dir=bk, git_head="h")
         f1 = install_record("via_x", "p.json", 1, **kw)
         f2 = install_record("via_x", "p.json", 0, after="fp", finished="2026-11-30T09:00:00", **kw)
-        (out / "LKGC_latest.json").write_text(json.dumps({"ts": "20261130_100000_0001", "eligible": True, "envs": {"via_x": {}}}), encoding="utf-8")
+        (out / "LKGC_latest.json").write_text(json.dumps({"ts": "20261129_180011_1805", "eligible": False, "envs": {
+            "via_x": {"good_at": "20261130_100000_0001"}, "via_bad": {"good_at": "20261130_100000_0001", "stale_since": "20261130_100000_0001"}}}),
+            encoding="utf-8")
         (bk / "BACKUP_MANIFEST_20261130_100500Z.json").write_text("{}", encoding="utf-8")
         f3 = install_record("via_x", "p.json", 0, after="fp", finished="2026-11-30T09:00:00", **kw)
         f4 = install_record("via_y", "p.json", 0, after="fp", finished="2026-11-30T09:00:00", **kw)
         f5 = install_record("via_x", "p.json", 0, finished=None, **kw)
+        f6 = install_record("via_bad", "p.json", 0, after="fp", finished="2026-11-30T09:00:00", **kw)
         lock_rows = lock.read_text(encoding="utf-8").splitlines()
-        chk("⑤ install-record:失敗只寫教訓帳 · 舊 LKGC / 早上的備份不算(Codex P2)· 安裝之後的 LKGC(含該境)+ 備份 → 綠 · 別的境 / 沒給完成時間與裝後指紋 → 黃",
+        chk("⑤ install-record:失敗只寫教訓帳 · 舊 LKGC / 早上的備份不算(Codex P2)· 該境自己的 good_at 在安裝之後(全境 ts 舊、別的境壞也算;Codex P2)+ 備份 → 綠 · 該境 stale / 別的境 / 沒給完成時間與裝後指紋 → 黃",
             not f1["done"] and les.is_file() and not f2["done"] and len(f2["missing"]) == 2 and f3["done"]
             and not f4["done"] and any("via_y" in m for m in f4["missing"]) and not f5["done"] and len(f5["missing"]) >= 3
-            and len(lock_rows) == 4 and json.loads(lock_rows[-1])["kind"] == "INSTALL", (f2, f3, f4, f5))
+            and not f6["done"] and len(lock_rows) == 5 and json.loads(lock_rows[-1])["kind"] == "INSTALL", (f2, f3, f4, f5, f6))
         src = t / "src"
         src.mkdir()
         for n in ("A_v0100", "A_v0101", "B_v0100", "C_v0100", "C_v0101", "C_v0102", "D_v0100"):
