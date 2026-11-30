@@ -80,6 +80,16 @@ def __getattr__(name):
     return getattr(PRIOR, name)
 
 
+def _install():
+    """經 VCGC 重新進來時要跑本檔(PR #811 Codex P1:前版 _install 把 P2.HERE 設成 v0107,closure 會掉回 v0107)。"""
+    PRIOR.TAG = TAG
+    BASE.HERE, BASE.TAG = HERE, TAG
+    P2.HERE = HERE
+
+
+_install()
+
+
 # 8 段:(段號, 系統, [(夾, 家族, 動詞…)], 沒有引擎時的說明)
 STAGES = (
     ("ENG-LIST-STOCK", "VDF", [("functional modules/VDF/engine", "VDF_ENG087_MarketListGovernance", ["--selftest"]),
@@ -389,9 +399,26 @@ def selftest() -> int:
     chk("⑦ 單獨冷啟動的環境:不帶 VIA_FROM_VCGC · 不帶任何同意閘 · 備份夾在倉外",
         not ({"VIA_FROM_VCGC", "VIA_NET_CONSENT", "VIA_SCRAPE_CONSENT"} & set(env))
         and REPO not in backup_root().parents and backup_root({"VIA_BACKUP_ROOT": "/x/y"}) == Path("/x/y"))
-    chk("⑧ 只認 --set closure;--set precheck 與其餘照前版",
+    seen = []
+
+    class _Stop(Exception):
+        pass
+
+    def _fake_popen(cmd, **kw):
+        seen.append(list(cmd))
+        raise _Stop()
+    keep_popen = P2.subprocess.Popen
+    P2.subprocess.Popen = _fake_popen
+    try:
+        P2.via_vcgc(["--set", "closure"])
+    except _Stop:
+        pass
+    finally:
+        P2.subprocess.Popen = keep_popen
+    chk("⑧ 只認 --set closure;--set precheck 與其餘照前版 · 一般啟動經 VCGC 重入的是本檔(P2.HERE · BASE.HERE = v0108;PR #811 Codex P1)",
         _is_closure(["--set", "closure"]) and _is_closure(["--set=closure"]) and not _is_closure(["--set", "precheck"])
-        and not _is_closure([]))
+        and not _is_closure([]) and P2.HERE == HERE and BASE.HERE == HERE
+        and bool(seen) and seen[0][3] == HERE.relative_to(VIA).as_posix() and seen[0][-2:] == ["--set", "closure"], seen)
     e2 = dict(os.environ, VIA_FROM_VCGC="YES", PYTHONUTF8="1")
     e2.pop("VIA_NET_CONSENT", None)
     r = subprocess.run([sys.executable, str(PRIOR_PATH), "--selftest"], capture_output=True, text=True, encoding="utf-8",
