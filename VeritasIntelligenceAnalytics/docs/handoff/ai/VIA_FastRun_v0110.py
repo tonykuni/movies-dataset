@@ -9,8 +9,8 @@
 本版(不另做一支:沿用 VCGC 自己的 CGC_MDL134_ParallelLanes 尾版的降壓 / 道數 / 監工零件):
   ① 先降壓:本行程降優先權(子行程繼承)→ wait_calm 等系統靜下來(上限 --calm-wait,預設 120 秒)。
   ② 3~6 道:auto_slots 依核數與可用記憶體取道數(夾 3~6,步數少就用步數);沒靜下來 → 從下限起。
-  ③ 監工:每 2 秒取樣,過熱(MDL134 HOT)減一道並暫停最新起跑、且內層逾時扣得掉暫停的那道(host5 只有 boots;其餘道的引擎用牆鐘逾時,
-     只減道不暫停 · 至少留一道在跑 · 只剩暫停道就立刻恢復一道),冷卻(COOL)恢復一道 / 加回一道;各道逾時都扣掉被暫停的時間;
+  ③ 監工:每 2 秒取樣,過熱(MDL134 HOT)減一道、不起新道;只暫停自己宣告 pause_safe 且已 exec 的道(host5 五道的引擎含巢狀子行程
+     都用牆鐘逾時 → host5 一律只減道不暫停;至少留一道在跑 · 只剩暫停道就立刻恢復一道),冷卻(COOL)恢復一道 / 加回一道;各道逾時都扣掉被暫停的時間;
      20 秒內必有一行心跳。沒有 psutil → 只減道不暫停,總燈記黃(照實)。MDL134 載不到 → 退回 v0109 並行,記黃。
   ④ 錯誤行不取心跳行;boots 紅段把「哪一家 · rc · 最後一行」寫進總結;外層進度列清行改用顯示寬度(中文兩格)。
 其餘(步驟 0 同步 · 經 VCGC 重入 · 五道內容 · 環境閘 · 防九頭龍 · 逐段備份 · 剪貼簿)全照 v0109。
@@ -290,8 +290,9 @@ def supervised(jobs: list, out: Path, cap: int, say, sampler=None, ctl=None, run
 def _host5_parallel(jobs, out, cap, say):
     """給 v0109 host5 的 parallel:監工版結果 + 一列「監工」(燈照實:沒量測工具 = 黃,寫進 HOST5.txt)。"""
     INFO.clear()
-    for j in jobs:                                            # 只有 boots 的內層逾時扣得掉暫停(pause_aware_run);其餘道的引擎用牆鐘逾時
-        j["pause_safe"] = j["name"] == "host:boots"          # → 過熱時不暫停,只減道(PR #815 Codex P2 第 3 輪)
+    for j in jobs:                                            # host5 五道的引擎(含 boots 各段裡 VDF / VRN 管理器自己的子行程)都用牆鐘逾時,
+        j["pause_safe"] = False                               # 暫停會讓健康的工作逾時變紅、關掉備份閘 → host5 監工只減道 · 不起新道,不暫停
+                                                              # (PR #815 Codex P2 第 3 · 4 輪;暫停只留給自己宣告 pause_safe 的道)
     rows = supervised(jobs, out, cap, say)
     return rows + [{"name": SUPERVISOR, "rc": 0 if INFO.get("lamp") == "GREEN" else 2, "secs": 0.0,
                     "lamp": INFO.get("lamp", "YELLOW"), "bits": INFO.get("bits", [])}]
@@ -565,9 +566,9 @@ def selftest() -> int:
         _host5_parallel(pj, Path("."), 1, lambda *_: None)
     finally:
         globals()["supervised"] = keep_sup
-    chk("⑭ 只暫停內層逾時扣得掉暫停的道(host5 只有 boots):牆鐘逾時的道過熱時不暫停、只減道(PR #815 Codex P2 第 3 輪)",
+    chk("⑭ 只暫停宣告 pause_safe 的道;host5 五道(含 boots 巢狀子行程)都是牆鐘逾時 → 全部只減道不暫停(PR #815 Codex P2 第 3 · 4 輪)",
         "暫停最新可暫停的一道 lane:safe" in t5 and "lane:wall(" not in t5 and [r["rc"] for r in rows5] == [0, 0]
-        and {j["name"]: j["pause_safe"] for j in pj} == {n: n == "host:boots" for n in PRIOR.LANES5}, (t5[-400:], pj))
+        and {j["name"]: j["pause_safe"] for j in pj} == {n: False for n in PRIOR.LANES5}, (t5[-400:], pj))
     e2 = dict(os.environ, VIA_FROM_VCGC="YES", PYTHONUTF8="1")
     e2.pop("VIA_NET_CONSENT", None)
     rr = subprocess.run([sys.executable, str(PRIOR_PATH), "--selftest"], capture_output=True, text=True, encoding="utf-8",
