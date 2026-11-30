@@ -9,13 +9,14 @@
  },
  "union": {
   "val_files": 142,
-  "big_files": 147,
+  "big_files": 148,
   "val_lost": 0,
   "big_added": [
    "VRN_ENG439_ExtractorAdapters.py",
    "VRN_ENG440_ExtractorVerification.py",
    "VRN_MDL267_ExtractionHub.py",
    "VRN_NineGrid_Inventory.csv",
+   "manager_tests/test_cache_identity.py",
    "manager_tests/test_extraction_hub.py"
   ],
   "rows": [
@@ -121,7 +122,7 @@
     "file": "VRN_MDL265_Recovery.py",
     "rule": "BIG body supersedes VAL (defs superset)",
     "val_sha256": "e4cec243beb6383dbe184b62ef1be0c756dd6493f1240c310b3694495072c954",
-    "big_sha256": "84fc26008b54307aafa1ba814e97097a2d0f935483f50ad99cd70cb9e3b87647"
+    "big_sha256": "62036d6fa43fc777e7420ae08f3f59af7b39659d47b23224e76592a0f6c879f3"
    },
    {
     "file": "VRN_MDL266_Regression.py",
@@ -159,7 +160,7 @@
     "file": "VRN_Runtime_History.jsonl",
     "rule": "BIG generated copy (register/inventory/doc)",
     "val_sha256": "db107dbbff6f1e33d787670b8df00b333404a7aa6e5f40e2e60e7b4036579d2d",
-    "big_sha256": "3f9f84dec1e2d7402402fde03d32aec8cfa6a0b260aafa050e97442a6991d703"
+    "big_sha256": "7d311753facab3697c3415b707b901cea0fa859e26d6448b22fe92a95bf02845"
    },
    {
     "file": "VRN_Runtime_Register.json",
@@ -623,8 +624,8 @@
  },
  "source_zip": {
   "path": "VRN_BigEngine_20261201_v0103_source.zip",
-  "sha256": "0072faf551b047c70aa6ae34b8de9ac8ddb3ac09786c8bae36c7c2da21f291f1",
-  "files": 147
+  "sha256": "28fcc33ff7a679ecb18dc420638c8e64bfb9bd40338e8db49bc71bc3b84f1ea3",
+  "files": 148
  },
  "files": [
   {
@@ -734,8 +735,8 @@
   },
   {
    "path": "VRN_Integration/VRN_MDL265_Recovery.py",
-   "sha256": "84fc26008b54307aafa1ba814e97097a2d0f935483f50ad99cd70cb9e3b87647",
-   "bytes": 18244
+   "sha256": "62036d6fa43fc777e7420ae08f3f59af7b39659d47b23224e76592a0f6c879f3",
+   "bytes": 18340
   },
   {
    "path": "VRN_Integration/VRN_MDL266_Regression.py",
@@ -784,12 +785,12 @@
   },
   {
    "path": "VRN_Integration/VRN_Runtime_History.jsonl",
-   "sha256": "3f9f84dec1e2d7402402fde03d32aec8cfa6a0b260aafa050e97442a6991d703",
-   "bytes": 6758
+   "sha256": "7d311753facab3697c3415b707b901cea0fa859e26d6448b22fe92a95bf02845",
+   "bytes": 6937
   },
   {
    "path": "VRN_Integration/VRN_Runtime_Register.json",
-   "sha256": "c34b4fc295933235f8f3ebe684d84d02586bf8e6545287f75484a17814320a66",
+   "sha256": "b15f59e9946607494c28bb60f60f82340685ea4c4fa5d9870fd48041117b5d72",
    "bytes": 385713
   },
   {
@@ -926,6 +927,11 @@
    "path": "VRN_Integration/fixtures/supportive modules/references/intake/VIA_GrokConsole_AuroraAcorn_b383/src/lib/via/incoming-roster.ts",
    "sha256": "3eb0586b38b8adb45179113163f7bd8218bfb38d98eda3a7335347ef6980217a",
    "bytes": 3696
+  },
+  {
+   "path": "VRN_Integration/manager_tests/test_cache_identity.py",
+   "sha256": "76b49266016cafb0490300ca4ef18cdbdd6feac937c2d78a2a9f9e359196ee93",
+   "bytes": 2114
   },
   {
    "path": "VRN_Integration/manager_tests/test_extraction_hub.py",
@@ -2489,10 +2495,10 @@
  "host_tests_container_vs_host": "host (Windows 11, via_core_312 Python 3.12.12)",
  "host_tests": {
   "bigeng_manager_tests": [
-   "======================== 45 passed in 97.61s (0:01:37) ========================"
+   "======================= 46 passed in 163.62s (0:02:43) ========================"
   ],
   "bigeng_recovery_tests": [
-   "============================= 11 passed in 7.64s =============================="
+   "============================= 11 passed in 9.84s =============================="
   ],
   "bigeng_regression": [
    "FAILED (failures=1, skipped=3)"

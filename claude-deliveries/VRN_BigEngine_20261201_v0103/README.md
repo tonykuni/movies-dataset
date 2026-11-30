@@ -17,16 +17,17 @@ python VRN_Integration\VRN_MDL262_SystemManager.py loop --samples <sample folder
 
 Other verbs: `register` · `audit` · `status` · `monitor --work <folder>` · `extract --document <pdf> --mode auto|single|dual` · `verbs`.
 
-## Round-1 fixes (found on the Windows host; the uploads were tested on Linux only)
+## Fixes (found on the Windows host; the uploads were tested on Linux only)
 
 | Fix | Module(s) | Cause | Effect |
 |---|---|---|---|
 | R1-1 incremental register | `VRN_ENG402_RuntimeRegistry.describe` | every `register` re-parsed, compiled and dumped all 46 modules | a module whose sha256 is unchanged reuses its prior AST rows. `describe` went from 108 s to 0.2 s and `manager_tests` from 337 s to 98 s, and the `test_existing_function_ids_survive_insertion` timeout (60 s limit) now passes |
 | R1-2 LF-normalised source pins | `VRN_ENG401_SharedSSOT.text_hash` (new) · `VRN_MDL264_Control` · `VRN_MDL265_Recovery` · `VRN_MDL266_Regression` | pins are LF hashes, but a Windows checkout is CRLF, so all 21 pinned sources read as "版本不同" | the regression harness runs. Bundle-owned files are LF, so their hashes are unchanged |
+| P1 filename-aware result cache (Codex on #817) | `VRN_MDL265_Recovery.recover_one` · `native_document` | cache reuse was keyed on bytes + runtime only, while the database engine derives ticker/date/FileID from the filename | a renamed copy now recomputes its document result (page OCR checkpoints are still reused); new `manager_tests/test_cache_identity.py` fails before the fix and passes after |
 
 ## Host verification (Windows 11 · via_core_312 · Python 3.12.12)
 
-- `manager_tests` 45 passed · `recovery_tests` 11 passed (final code)
+- `manager_tests` 46 passed · `recovery_tests` 11 passed (final code)
 - regression harness over main's VRN tree: baseline 154 run, 1 FAIL (`test_small_publishers_on_both_sides_exclude_body`) → integrated 154 run, OK (3 skipped: data-dependent NODATA / DB)
 - `register` PASS 54/54 · `audit` PASS · accelerator loaded at run time
 - real `loop` over the operator's sample folder (97 PDF + 7 DOCX): see the `loop` row of `VRN_BigEngine_Matrix.html`. Until it finishes, that row is YELLOW
