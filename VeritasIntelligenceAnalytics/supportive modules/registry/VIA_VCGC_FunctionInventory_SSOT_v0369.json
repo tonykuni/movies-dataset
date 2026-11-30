@@ -1,7 +1,7 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0369",
- "batch": "VCGC-REQ306 FastRun v0109 一站 + PS 入口一站",
+ "batch": "VCGC-REQ306 FastRun v0109 一站(PS 入口不另立站:串測 PS 探測只認主控台 · Step1 等既有入口)",
  "ts": "2026-11-30T12:20:00Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0368.json",
  "req": "VDF-REQ068",
@@ -10391,20 +10391,6 @@
    ],
    "version": "v0109",
    "updated_at": "2026-11-30T12:20:00Z"
-  },
-  {
-   "id": "P-hostall",
-   "name": "主機一支 PS(Start-VIA-HostAll):語法(pwsh Parser)+ 章在(CELERITAS-TEMPLATE-JOIN · PS-ACCEL · --set host5)",
-   "kind": "ps",
-   "quick": false,
-   "must": [
-    "CELERITAS-TEMPLATE-JOIN",
-    "VIA:PS-ACCEL",
-    "--set\", \"host5"
-   ],
-   "deps": [
-    "Start-VIA-HostAll-v*.ps1"
-   ]
   }
  ],
  "coverage": {
@@ -13587,9 +13573,6 @@
    },
    "step1_sync_lkgc": {
     "station": "P-step1"
-   },
-   "host_all": {
-    "station": "P-hostall"
    }
   },
   "engine": {
