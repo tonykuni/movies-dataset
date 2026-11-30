@@ -81,16 +81,15 @@ def _view_name(rel: str) -> str:
 
 
 def _files(home: Path) -> tuple:
-    pq, db = [], []
+    """→ (parquet 檔, duckdb 檔, 是否被上限截斷)。超過 MAX_FILES 不默默略過:回 truncated=True(PR #816 Codex P2)。"""
+    pq, db, truncated = [], [], False
     for p in sorted(home.rglob("*")):
-        if len(pq) + len(db) >= MAX_FILES:
-            break
-        if p.is_file() and not p.is_symlink():
-            if p.suffix.lower() == ".parquet":
-                pq.append(p)
-            elif p.suffix.lower() == ".duckdb":
-                db.append(p)
-    return pq, db
+        if p.is_file() and not p.is_symlink() and p.suffix.lower() in (".parquet", ".duckdb"):
+            if len(pq) + len(db) >= MAX_FILES:
+                truncated = True
+                break
+            (pq if p.suffix.lower() == ".parquet" else db).append(p)
+    return pq, db, truncated
 
 
 def context(data_home: Path, out_dir: Path | None = None, write: bool = True) -> dict:
@@ -99,7 +98,7 @@ def context(data_home: Path, out_dir: Path | None = None, write: bool = True) ->
     now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     if home is None or not home.is_dir():
         return {"version": VERSION, "ts": now, "status": "VDF_ABSENT", "lamp": "GRAY", "data_home": str(home), "datasets": []}
-    pq, db = _files(home)
+    pq, db, truncated = _files(home)
     if not pq and not db:
         return {"version": VERSION, "ts": now, "status": "VDF_ABSENT", "lamp": "GRAY", "data_home": str(home), "datasets": [], "why": "沒有 parquet / duckdb"}
     duck = importlib.util.find_spec("duckdb") and __import__("duckdb")
@@ -142,8 +141,11 @@ def context(data_home: Path, out_dir: Path | None = None, write: bool = True) ->
                          "tables": tables, "bytes": p.stat().st_size, "sha256": _sha(p)})
         except Exception as e:  # noqa: BLE001
             errors.append({"file": rel, "error": type(e).__name__})
-    rep = {"version": VERSION, "ts": now, "status": "READY" if sets else "UNREADABLE", "lamp": "GREEN" if sets and not errors else ("YELLOW" if sets else "RED"),
+    status = ("PARTIAL" if truncated else "READY") if sets else "UNREADABLE"
+    rep = {"version": VERSION, "ts": now, "status": status,
+           "lamp": "GREEN" if sets and not errors and not truncated else ("YELLOW" if sets else "RED"),
            "data_home": str(home), "parquet": len(pq), "duckdb": len(db), "datasets": sets, "errors": errors,
+           "truncated": truncated, "file_limit": MAX_FILES,
            "boundary": "只有結構與 schema(欄名 · 型別 · 列數 · sha256);不含資料內容"}
     if write:
         out = Path(out_dir) if out_dir else HERE.parents[2] / "VIA_Reports" / "vrn2" / "vdf_bridge"
@@ -155,10 +157,12 @@ def context(data_home: Path, out_dir: Path | None = None, write: bool = True) ->
     return rep
 
 
-def open_readonly(data_home: Path, ctx: dict | None = None):
-    """VRN 引擎用:記憶體 DuckDB · 每個 parquet 一個視圖 · 每個 .duckdb READ_ONLY 掛上。VDF 不在 → None(由呼叫端走退路)。"""
+def open_readonly(data_home: Path, ctx: dict | None = None, allow_partial: bool = False):
+    """VRN 引擎用:記憶體 DuckDB · 每個 parquet 一個視圖 · 每個 .duckdb READ_ONLY 掛上。VDF 不在 → None(由呼叫端走退路)。
+    掃描被上限截斷(PARTIAL)→ 預設也回 None,呼叫端明說 allow_partial=True 才給不完整的集合。"""
     ctx = ctx or context(data_home, write=False)
-    if ctx["status"] != "READY" or not importlib.util.find_spec("duckdb"):
+    ok = ctx["status"] == "READY" or (allow_partial and ctx["status"] == "PARTIAL")
+    if not ok or not importlib.util.find_spec("duckdb"):
         return None
     import duckdb  # noqa: PLC0415
     con = duckdb.connect()
@@ -247,6 +251,26 @@ def selftest() -> int:
             after = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in home.rglob("*") if p.is_file()}
             chk("⑤ open_readonly:parquet 視圖與 duckdb 視圖讀得到 · 寫入被擋(READ_ONLY)· VDF 檔前後 sha256 一字不變",
                 got == 2 and got2 == 2 and not wrote and before == after, (got, got2, wrote))
+    if importlib.util.find_spec("polars"):
+        import polars as pl
+        global MAX_FILES
+        keep = MAX_FILES
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            for k in range(3):
+                pl.DataFrame({"a": [k]}).write_parquet(home / ("p%d.parquet" % k))
+            MAX_FILES = 2
+            try:
+                part = context(home, write=False)
+                con_none = open_readonly(home, part)
+                con_ok = open_readonly(home, part, allow_partial=True)
+            finally:
+                MAX_FILES = keep
+            chk("⑦ 檔數超過上限 → PARTIAL 黃 · truncated=True(不冒稱 READY 綠)· open_readonly 預設拒給、allow_partial 才給(PR #816 Codex P2)",
+                part["status"] == "PARTIAL" and part["lamp"] == "YELLOW" and part["truncated"] and len(part["datasets"]) == 2
+                and con_none is None and con_ok is not None, {k: part[k] for k in ("status", "lamp", "truncated")})
+            if con_ok is not None:
+                con_ok.close()
     env = dict(os.environ, PYTHONUTF8="1")
     rr = subprocess.run([sys.executable, str(PRIOR_PATH), "--selftest"], capture_output=True, text=True, encoding="utf-8",
                         errors="replace", env=env, timeout=600)
