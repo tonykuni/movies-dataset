@@ -21,6 +21,7 @@
   收據:VIA_Reports/fastrun/<UTC>_precheck/ 每道 .log.txt + PRECHECK.txt;VIA_Reports/fastrun/PRECHECK_latest.txt;Windows 複製到剪貼簿。
   速度監控:載入時掛 VIA_Telemetry_ActionHook 尾版(同 CGC_SystemManager v0126):三道的子行程自動記 耗時 · CPU · RSS · 結束碼
        (不存參數與輸出;fail-open;VIA_TELEMETRY_OFF=1 關),之後 `CGC_SystemManager telemetry` 看哪一道最慢,好排道數。
+  --timeout N 套到三道(PR #809 Codex P2);已追蹤檔比對帶內容指紋(原本就改過的檔再被改也抓得到;Codex P2)。
   rc:0 綠 · 2 黃 / 灰 · 1 紅(任一道紅或防九頭龍紅)。
 用法:python VIA_FastRun_v0106.py --set precheck [--timeout 秒] | 其餘照前版 | --selftest
 """
@@ -113,7 +114,7 @@ def _token_tool(via: Path = VIA):
         return None
 
 
-def precheck_jobs(via: Path = VIA, py: str = sys.executable) -> tuple:
+def precheck_jobs(via: Path = VIA, py: str = sys.executable, cap: int = LANE_CAP) -> tuple:
     """三道:doctor(零安裝)· envgov run(只有這道帶網路同意閘)· delta。回 (jobs, skipped)。"""
     jobs, skipped = [], []
     quiet = {"base": "vcgc", "set": dict(THREAD_CAPS), "drop": NET_FLAGS}
@@ -122,19 +123,19 @@ def precheck_jobs(via: Path = VIA, py: str = sys.executable) -> tuple:
         skipped.append("precheck:doctor(VCGC_CommandHub 尾版不在)")
     else:
         jobs.append({"name": "precheck:doctor", "argv": [py, str(hub), "doctor", "--only", *DOCTOR_READONLY], "env": quiet,
-                     "timeout": LANE_CAP})
+                     "timeout": cap})
         skipped += ["precheck:doctor:%s(%s → 不在只讀檢查裡跑)" % (k, why) for k, why in DOCTOR_WRITES.items()]
     eg = BASE.tail(via / "supportive modules" / "registry", "CGC_MDL135_EnvGovernance")
     if eg is None:
         skipped.append("precheck:envgov(CGC_MDL135 尾版不在)")
     else:
         net = {"base": "vcgc", "set": dict(THREAD_CAPS, VIA_NET_CONSENT="YES"), "drop": ("VIA_SCRAPE_CONSENT",)}
-        jobs.append({"name": "precheck:envgov", "argv": [py, str(eg), "run"], "env": net, "timeout": LANE_CAP})
+        jobs.append({"name": "precheck:envgov", "argv": [py, str(eg), "run"], "env": net, "timeout": cap})
     tk = _token_tool(via)
     if tk is None:
         skipped.append("precheck:delta(省 Token 卡鎖冊路徑不在)")
     else:
-        jobs.append({"name": "precheck:delta", "argv": [py, str(tk), "delta"], "env": quiet, "timeout": LANE_CAP})
+        jobs.append({"name": "precheck:delta", "argv": [py, str(tk), "delta"], "env": quiet, "timeout": cap})
     return jobs, skipped
 
 
@@ -144,12 +145,25 @@ def _git(repo: Path, *args, timeout: int = 120):
                           errors="replace", timeout=timeout)
 
 
+def _content_sha(path: Path) -> str:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    except OSError:
+        return "<讀不到>"
+
+
 def tracked_state(repo: Path = REPO) -> dict:
-    """git HEAD + 已追蹤檔的改動清單(未追蹤的執行產物不算)。"""
+    """git HEAD + 已追蹤檔的改動清單,每列帶檔案內容指紋(PR #809 Codex P2:原本就改過的檔再被改,狀態列不變也量得到);
+    未追蹤的執行產物不算。"""
     head = _git(repo, "rev-parse", "HEAD")
-    st = _git(repo, "status", "--porcelain", "--untracked-files=no")
-    return {"head": head.stdout.strip() if head.returncode == 0 else "",
-            "tracked": sorted(ln for ln in st.stdout.splitlines() if ln.strip()) if st.returncode == 0 else ["<git status 失敗>"]}
+    st = _git(repo, "status", "--porcelain", "--untracked-files=no", "-z")
+    if st.returncode != 0:
+        return {"head": head.stdout.strip() if head.returncode == 0 else "", "tracked": ["<git status 失敗>"]}
+    rows = []
+    for ent in (e for e in st.stdout.split("\0") if e.strip()):
+        rel = ent[3:]
+        rows.append("%s %s" % (ent, _content_sha(repo / rel)))
+    return {"head": head.stdout.strip() if head.returncode == 0 else "", "tracked": sorted(rows)}
 
 
 def dist_fingerprint() -> str:
@@ -231,7 +245,7 @@ def precheck(cap: int = LANE_CAP, repo: Path = REPO, jobs: list | None = None, o
     out.mkdir(parents=True, exist_ok=True)
     skipped = []
     if jobs is None:
-        jobs, skipped = precheck_jobs()
+        jobs, skipped = precheck_jobs(cap=cap)
     before, fp0 = tracked_state(repo), dist_fingerprint()
     say("%s · precheck · %d 道並行 · 零安裝 · 全文 %s" % (TAG, len(jobs), out))
     for s in skipped:
@@ -373,6 +387,10 @@ def selftest() -> int:
         (repo / "a.txt").write_text("2\n", encoding="utf-8")
         s2 = tracked_state(repo)
         chk("⑥ 防九頭龍量法:未追蹤的執行產物不算 · 已追蹤檔一改就量得到", s0 == s1 and s2 != s0 and s0["head"], (s0, s2))
+        (repo / "a.txt").write_text("3\n", encoding="utf-8")
+        s3 = tracked_state(repo)
+        chk("⑥b 已改過的已追蹤檔再被改成別的內容:狀態列一樣(M a.txt)但內容指紋不同 → 量得到(Codex P2)",
+            s3 != s2 and [r.split()[0:2] for r in s3["tracked"]] == [r.split()[0:2] for r in s2["tracked"]], (s2, s3))
         g("checkout", "-q", "--", "a.txt")
         lamp, why = git_sync(repo)
         chk("⑦ 步驟 0:沒有 origin → 黃、不動倉(不崩)", lamp == "YELLOW" and "origin" in why and tracked_state(repo) == s0, (lamp, why))
@@ -405,6 +423,9 @@ def selftest() -> int:
     chk("⑫b 速度監控:遙測掛鉤掛上(三道走的 v0102 run_job 那一層也換成記錄版)或掛鉤不在時照常(不崩)",
         (TELEMETRY.get("state") == "ON" and TELEMETRY.get("patched", 0) >= 1) or (HOOK is None and TELEMETRY.get("state") == "ABSENT")
         or TELEMETRY.get("state") == "OFF", TELEMETRY)
+    j10, _sk = precheck_jobs(cap=10)
+    chk("⑫c --timeout 套到三道(每道 timeout = 要求的上限,不被固定 1800 蓋掉;Codex P2)",
+        len(j10) == 3 and all(j["timeout"] == 10 for j in j10) and all(j["timeout"] == LANE_CAP for j in jobs), [j["timeout"] for j in j10])
     chk("⑫ 只認 --set precheck;其餘照前版", _is_precheck(["--set", "precheck"]) and _is_precheck(["--set=precheck"])
         and not _is_precheck(["--set", "env"]) and not _is_precheck([]))
     env = dict(os.environ, PYTHONUTF8="1")
