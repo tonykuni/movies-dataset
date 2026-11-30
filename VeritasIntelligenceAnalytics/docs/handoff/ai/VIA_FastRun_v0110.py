@@ -9,7 +9,8 @@
 本版(不另做一支:沿用 VCGC 自己的 CGC_MDL134_ParallelLanes 尾版的降壓 / 道數 / 監工零件):
   ① 先降壓:本行程降優先權(子行程繼承)→ wait_calm 等系統靜下來(上限 --calm-wait,預設 120 秒)。
   ② 3~6 道:auto_slots 依核數與可用記憶體取道數(夾 3~6,步數少就用步數);沒靜下來 → 從下限起。
-  ③ 監工:每 2 秒取樣,過熱(MDL134 HOT)減一道並暫停最新起跑的那道子行程(至少留一道在跑),冷卻(COOL)恢復一道 / 加回一道;
+  ③ 監工:每 2 秒取樣,過熱(MDL134 HOT)減一道並暫停最新起跑、且內層逾時扣得掉暫停的那道(host5 只有 boots;其餘道的引擎用牆鐘逾時,
+     只減道不暫停 · 至少留一道在跑 · 只剩暫停道就立刻恢復一道),冷卻(COOL)恢復一道 / 加回一道;各道逾時都扣掉被暫停的時間;
      20 秒內必有一行心跳。沒有 psutil → 只減道不暫停,總燈記黃(照實)。MDL134 載不到 → 退回 v0109 並行,記黃。
   ④ 錯誤行不取心跳行;boots 紅段把「哪一家 · rc · 最後一行」寫進總結;外層進度列清行改用顯示寬度(中文兩格)。
 其餘(步驟 0 同步 · 經 VCGC 重入 · 五道內容 · 環境閘 · 防九頭龍 · 逐段備份 · 剪貼簿)全照 v0109。
@@ -211,6 +212,7 @@ def supervised(jobs: list, out: Path, cap: int, say, sampler=None, ctl=None, run
     pending, threads, results, lock = list(jobs), {}, {}, threading.Lock()
     paused0, reduced, peak, t0 = [], 0, 0, time.time()
     clock, keep_time, pid_job = _LaneClock(time), P2.time, {}
+    jobs_by = {j["name"]: j for j in jobs}
     P2.time = clock                                           # 前版 run_job 的逾時改用「扣掉暫停」的時鐘
     last = t0
 
@@ -248,12 +250,19 @@ def supervised(jobs: list, out: Path, cap: int, say, sampler=None, ctl=None, run
                 if s["cpu"] >= L.HOT["cpu"] or s["mem"] >= L.HOT["mem"]:
                     slots = max(1, slots - 1)
                     active = _lane_pids(ctl.paused)
-                    if len(active) > 1 and ctl.pause(active[-1]):         # 至少留一道在跑
-                        paused0.append(active[-1])
-                        pid_job[active[-1]] = _job_of(active[-1], jobs) or next(       # 剛 fork 還沒 exec 時命令列比不到 → 依起跑先後
-                            (n for n in reversed(list(threads)) if n not in clock.since and n not in pid_job.values()), None)
-                        clock.paused(pid_job[active[-1]])
-                        say("監工 · 過熱(CPU %s%% · DRAM %s%%)→ 道數 %d · 暫停最新一道 pid %s" % (s["cpu"], s["mem"], slots, active[-1]))
+                    names = {pid: _job_of(pid, jobs) for pid in active}
+                    # 只暫停「命令列已是該道」的子行程:剛 vfork 還沒 exec 的子行程還握著別道 Popen 的錯誤管道,
+                    # 暫停它會把別道一起卡住(自測實錄:兩道都停、監工等不到)→ 認不出是哪一道就不暫停
+                    safe = [pid for pid in active if names[pid] and (jobs_by.get(names[pid]) or {}).get("pause_safe", True)]
+                    if len(active) > 1 and safe and ctl.pause(safe[-1]):          # 至少留一道在跑;只暫停內層逾時扣得掉暫停的道
+                        paused0.append(safe[-1])
+                        pid_job[safe[-1]] = names[safe[-1]]
+                        clock.paused(names[safe[-1]])
+                        say("監工 · 過熱(CPU %s%% · DRAM %s%%)→ 道數 %d · 暫停最新可暫停的一道 %s(pid %s)"
+                            % (s["cpu"], s["mem"], slots, names[safe[-1]], safe[-1]))
+                    elif len(active) > 1:
+                        say("監工 · 過熱(CPU %s%% · DRAM %s%%)→ 道數 %d · 不起新道;在跑的道內層逾時是牆鐘,不暫停"
+                            % (s["cpu"], s["mem"], slots))
                     reduced += 1
                 elif s["cpu"] <= L.COOL["cpu"] and s["mem"] <= L.COOL["mem"]:
                     pid = ctl.resume_one()
@@ -281,6 +290,8 @@ def supervised(jobs: list, out: Path, cap: int, say, sampler=None, ctl=None, run
 def _host5_parallel(jobs, out, cap, say):
     """給 v0109 host5 的 parallel:監工版結果 + 一列「監工」(燈照實:沒量測工具 = 黃,寫進 HOST5.txt)。"""
     INFO.clear()
+    for j in jobs:                                            # 只有 boots 的內層逾時扣得掉暫停(pause_aware_run);其餘道的引擎用牆鐘逾時
+        j["pause_safe"] = j["name"] == "host:boots"          # → 過熱時不暫停,只減道(PR #815 Codex P2 第 3 輪)
     rows = supervised(jobs, out, cap, say)
     return rows + [{"name": SUPERVISOR, "rc": 0 if INFO.get("lamp") == "GREEN" else 2, "secs": 0.0,
                     "lamp": INFO.get("lamp", "YELLOW"), "bits": INFO.get("bits", [])}]
@@ -399,15 +410,16 @@ def selftest() -> int:
         return {"name": j["name"], "rc": 0, "secs": 0.15, "lamp": "GREEN", "bits": []}
     said = []
     jobs = [{"name": "j%d" % i} for i in range(8)]
-    keep = globals()["_lane_pids"]
+    keep, keep_jo = globals()["_lane_pids"], globals()["_job_of"]
     globals()["_lane_pids"] = lambda paused: [111, 222, 333]
+    globals()["_job_of"] = lambda pid, jobs: {111: "j0", 222: "j1", 333: "j2"}.get(pid)
     try:
         with tempfile.TemporaryDirectory() as td:
             INFO.clear()
             rows = supervised(jobs, Path(td), 30, said.append, sampler=lambda: next(seq), ctl=(c := Ctl()), runner=fake_run,
                               sleep=lambda s: time.sleep(0.01), interval=0.01, beat=0.05, calm_wait=5, L=L)
     finally:
-        globals()["_lane_pids"] = keep
+        globals()["_lane_pids"], globals()["_job_of"] = keep, keep_jo
     text = "\n".join(said)
     chk("③ 先降壓(等靜)→ 道數依能力取 3~6(8 步取 6)· 同時跑的不超過道數 · 結果順序照工作順序 · 全綠",
         "降壓 · 優先權" in text and "道數 6" in text and maxlive[0] <= 6 and [r["name"] for r in rows] == [j["name"] for j in jobs]
@@ -505,7 +517,7 @@ def selftest() -> int:
         said3 = []
         INFO.clear()
         rows3 = supervised(jj, Path(td), 2, said3.append, sampler=lambda: next(samples), interval=0.1, beat=99, calm_wait=1, L=L)
-    paused_ok = any("暫停最新一道" in x for x in said3)
+    paused_ok = any("暫停最新可暫停的一道" in x for x in said3)
     chk("⑪ 被監工暫停的時間不吃逾時預算:2 秒上限的 0.8 秒道被暫停約 3.5 秒仍 rc 0(前版時鐘會 rc 124)· 收尾還原時鐘",
         paused_ok and [r["rc"] for r in rows3] == [0, 0] and P2.time is time, ([r["rc"] for r in rows3], said3[-6:]))
     import itertools
@@ -519,7 +531,7 @@ def selftest() -> int:
         rows4 = supervised(jj, Path(td), 30, said4.append, sampler=lambda: next(smp), interval=0.1, beat=99, calm_wait=1, L=L)
         took = time.time() - t_s
     chk("⑫ 暫停中、其餘道都跑完、負載卡在 COOL 與 HOT 之間 → 不會卡死:立刻恢復一道跑完(PR #815 Codex P2)",
-        any("暫停最新一道" in x for x in said4) and any("沒有一道在跑 → 恢復" in x for x in said4)
+        any("暫停最新可暫停的一道" in x for x in said4) and any("沒有一道在跑 → 恢復" in x for x in said4)
         and [r["rc"] for r in rows4] == [0, 0] and took < 20, ([r["rc"] for r in rows4], round(took, 1), said4[-5:]))
     jump = {"off": 0.0, "n": 0}
 
@@ -537,6 +549,25 @@ def selftest() -> int:
         killed = True
     chk("⑬ boots 各段內層逾時也扣暫停:醒來時鐘跳 10 秒、真跑 1 秒的段(上限 3 秒)照樣 rc 0 並收得到輸出 · 真的跑太久照樣逾時收掉(PR #815 Codex P2)",
         r13.returncode == 0 and r13.stdout.strip() == "ok" and r13.stderr == "e" and killed, (r13, killed))
+    with tempfile.TemporaryDirectory() as td:
+        jj = [{"name": "lane:%s" % k, "argv": [sys.executable, "-c", "import time; time.sleep(1.2)  # " + k], "env": "vcgc", "timeout": 30,
+               "pause_safe": k == "safe"} for k in ("safe", "wall")]
+        smp = itertools.chain([{"cpu": 10, "mem": 10, "cpu_n": 8, "mem_avail_gb": 16}] * 2, [{"cpu": 99, "mem": 10}] * 8,
+                              itertools.repeat({"cpu": 10, "mem": 10}))
+        said5 = []
+        INFO.clear()
+        rows5 = supervised(jj, Path(td), 30, said5.append, sampler=lambda: next(smp), interval=0.1, beat=99, calm_wait=1, L=L)
+    t5 = "\n".join(said5)
+    pj = [{"name": n, "argv": ["x"]} for n in PRIOR.LANES5]
+    keep_sup = globals()["supervised"]
+    globals()["supervised"] = lambda jobs, *a, **k: [{"name": j["name"], "rc": 0, "secs": 0, "lamp": "GREEN", "bits": []} for j in jobs]
+    try:
+        _host5_parallel(pj, Path("."), 1, lambda *_: None)
+    finally:
+        globals()["supervised"] = keep_sup
+    chk("⑭ 只暫停內層逾時扣得掉暫停的道(host5 只有 boots):牆鐘逾時的道過熱時不暫停、只減道(PR #815 Codex P2 第 3 輪)",
+        "暫停最新可暫停的一道 lane:safe" in t5 and "lane:wall(" not in t5 and [r["rc"] for r in rows5] == [0, 0]
+        and {j["name"]: j["pause_safe"] for j in pj} == {n: n == "host:boots" for n in PRIOR.LANES5}, (t5[-400:], pj))
     e2 = dict(os.environ, VIA_FROM_VCGC="YES", PYTHONUTF8="1")
     e2.pop("VIA_NET_CONSENT", None)
     rr = subprocess.run([sys.executable, str(PRIOR_PATH), "--selftest"], capture_output=True, text=True, encoding="utf-8",
