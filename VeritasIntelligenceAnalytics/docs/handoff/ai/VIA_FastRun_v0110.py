@@ -238,6 +238,11 @@ def supervised(jobs: list, out: Path, cap: int, say, sampler=None, ctl=None, run
                 say("起 · %s · 同時 %d/%d" % (j["name"], len(threads), slots))
             if not (pending or threads):
                 break
+            if ctl.paused and len(ctl.paused) >= len(threads):          # 沒有一道在跑:不等冷卻,先恢復一道(PR #815 Codex P2)
+                pid = ctl.resume_one()
+                if pid is not None:
+                    clock.resumed(pid_job.pop(pid, None))
+                    say("監工 · 沒有一道在跑 → 恢復 pid %s(至少留一道在跑)" % pid)
             s = sampler() if measured else {}
             if s.get("cpu") is not None:
                 if s["cpu"] >= L.HOT["cpu"] or s["mem"] >= L.HOT["mem"]:
@@ -245,7 +250,8 @@ def supervised(jobs: list, out: Path, cap: int, say, sampler=None, ctl=None, run
                     active = _lane_pids(ctl.paused)
                     if len(active) > 1 and ctl.pause(active[-1]):         # 至少留一道在跑
                         paused0.append(active[-1])
-                        pid_job[active[-1]] = _job_of(active[-1], jobs)
+                        pid_job[active[-1]] = _job_of(active[-1], jobs) or next(       # 剛 fork 還沒 exec 時命令列比不到 → 依起跑先後
+                            (n for n in reversed(list(threads)) if n not in clock.since and n not in pid_job.values()), None)
                         clock.paused(pid_job[active[-1]])
                         say("監工 · 過熱(CPU %s%% · DRAM %s%%)→ 道數 %d · 暫停最新一道 pid %s" % (s["cpu"], s["mem"], slots, active[-1]))
                     reduced += 1
@@ -280,9 +286,43 @@ def _host5_parallel(jobs, out, cap, say):
                     "lamp": INFO.get("lamp", "YELLOW"), "bits": INFO.get("bits", [])}]
 
 
+def pause_aware_run(argv, cwd=None, env=None, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=None,
+                    _clock=time.monotonic, _sleep=time.sleep, poll: float = 0.25, step_cap: float = 1.0):
+    """boots 各段的 subprocess.run 替身:逾時只算「真的在跑」的時間。整道被監工暫停時本行程也停,醒來時鐘一次跳很多 →
+    每次輪詢最多算 step_cap 秒,跳掉的那段(= 被暫停)不吃預算(PR #815 Codex P2:內層逾時也要扣暫停)。"""
+    import subprocess as sp  # noqa: PLC0415
+    import tempfile as tf  # noqa: PLC0415
+    with tf.TemporaryFile() as fo, tf.TemporaryFile() as fe:
+        p = sp.Popen(argv, cwd=cwd, env=env, stdout=fo if capture_output else None, stderr=fe if capture_output else None)
+        active, last = 0.0, _clock()
+        while p.poll() is None:
+            _sleep(poll)
+            now = _clock()
+            active += min(max(0.0, now - last), step_cap)
+            last = now
+            if timeout is not None and active > timeout:
+                try:
+                    import psutil  # noqa: PLC0415
+                    for c in psutil.Process(p.pid).children(recursive=True):
+                        c.kill()
+                except Exception:  # noqa: BLE001 — 沒 psutil 就只收本身
+                    pass
+                p.kill()
+                p.wait()
+                raise sp.TimeoutExpired(argv, timeout)
+        out = err = None
+        if capture_output:
+            fo.seek(0)
+            fe.seek(0)
+            out, err = fo.read(), fe.read()
+            if text:
+                out, err = out.decode(encoding or "utf-8", errors or "strict"), err.decode(encoding or "utf-8", errors or "strict")
+        return sp.CompletedProcess(argv, p.returncode, out, err)
+
+
 def boots_with_why(path: Path, cap: int = 1800, via: Path = VIA, runner=None) -> int:
     """boots 道:照 v0109 跑;紅 / 黃段把「哪一家 · rc · 最後一行」寫進 note(總結看得到為什麼)。"""
-    rc = _PRIOR_BOOTS(path, cap, via, runner) if runner else _PRIOR_BOOTS(path, cap, via)
+    rc = _PRIOR_BOOTS(path, cap, via, runner or pause_aware_run)
     try:
         d = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -468,6 +508,35 @@ def selftest() -> int:
     paused_ok = any("暫停最新一道" in x for x in said3)
     chk("⑪ 被監工暫停的時間不吃逾時預算:2 秒上限的 0.8 秒道被暫停約 3.5 秒仍 rc 0(前版時鐘會 rc 124)· 收尾還原時鐘",
         paused_ok and [r["rc"] for r in rows3] == [0, 0] and P2.time is time, ([r["rc"] for r in rows3], said3[-6:]))
+    import itertools
+    with tempfile.TemporaryDirectory() as td:
+        jj = [{"name": "lane:%s" % k, "argv": [sys.executable, "-c", "import time; time.sleep(%s)  # %s" % (d, k)], "env": "vcgc", "timeout": 30}
+              for k, d in (("a", "0.5"), ("b", "0.8"))]
+        smp = itertools.chain([{"cpu": 10, "mem": 10, "cpu_n": 8, "mem_avail_gb": 16}] * 2, [{"cpu": 99, "mem": 10}] * 6,
+                              itertools.repeat({"cpu": 80, "mem": 85}))
+        said4, t_s = [], time.time()
+        INFO.clear()
+        rows4 = supervised(jj, Path(td), 30, said4.append, sampler=lambda: next(smp), interval=0.1, beat=99, calm_wait=1, L=L)
+        took = time.time() - t_s
+    chk("⑫ 暫停中、其餘道都跑完、負載卡在 COOL 與 HOT 之間 → 不會卡死:立刻恢復一道跑完(PR #815 Codex P2)",
+        any("暫停最新一道" in x for x in said4) and any("沒有一道在跑 → 恢復" in x for x in said4)
+        and [r["rc"] for r in rows4] == [0, 0] and took < 20, ([r["rc"] for r in rows4], round(took, 1), said4[-5:]))
+    jump = {"off": 0.0, "n": 0}
+
+    def j_sleep(x):
+        time.sleep(x)
+        jump["n"] += 1
+        if jump["n"] == 2:
+            jump["off"] += 10.0                               # 模擬整道被暫停 10 秒後醒來
+    sleeper = [sys.executable, "-c", "import time, sys; time.sleep(1.0); print('ok'); sys.stderr.write('e')"]
+    r13 = pause_aware_run(sleeper, timeout=3, _clock=lambda: time.monotonic() + jump["off"], _sleep=j_sleep)
+    try:
+        pause_aware_run([sys.executable, "-c", "import time; time.sleep(5)"], timeout=1)
+        killed = False
+    except subprocess.TimeoutExpired:
+        killed = True
+    chk("⑬ boots 各段內層逾時也扣暫停:醒來時鐘跳 10 秒、真跑 1 秒的段(上限 3 秒)照樣 rc 0 並收得到輸出 · 真的跑太久照樣逾時收掉(PR #815 Codex P2)",
+        r13.returncode == 0 and r13.stdout.strip() == "ok" and r13.stderr == "e" and killed, (r13, killed))
     e2 = dict(os.environ, VIA_FROM_VCGC="YES", PYTHONUTF8="1")
     e2.pop("VIA_NET_CONSENT", None)
     rr = subprocess.run([sys.executable, str(PRIOR_PATH), "--selftest"], capture_output=True, text=True, encoding="utf-8",
