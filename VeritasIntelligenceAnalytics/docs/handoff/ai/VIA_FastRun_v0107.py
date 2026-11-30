@@ -81,17 +81,22 @@ def expected_python(via: Path = VIA) -> str:
 
 
 def _ask(exe_argv: list):
+    """回 (sys.executable, 版本, 是不是 venv);跑不起來 → None。"""
     try:
-        r = subprocess.run([*exe_argv, "-c", "import sys,platform;print(sys.executable);print(platform.python_version())"],
+        r = subprocess.run([*exe_argv, "-c", "import sys,platform;print(sys.executable);print(platform.python_version());"
+                            "print(int(sys.prefix != getattr(sys, 'base_prefix', sys.prefix)))"],
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     except (OSError, subprocess.SubprocessError):
         return None
     lines = [ln.strip() for ln in r.stdout.splitlines() if ln.strip()]
-    return (lines[0], lines[1]) if r.returncode == 0 and len(lines) >= 2 and Path(lines[0]).is_file() else None
+    if r.returncode != 0 or len(lines) < 3 or not Path(lines[0]).is_file():
+        return None
+    return lines[0], lines[1], lines[2] == "1"
 
 
-def resolve_base(via: Path = VIA, env: dict | None = None, which=shutil.which, ask=_ask) -> dict:
-    """envgov 道要用的 BASE:VIA_BASE_PYTHON → 基準冊 python_expected 的系統直譯器 → 本直譯器(黃)。"""
+def resolve_base(via: Path = VIA, env: dict | None = None, which=shutil.which, ask=_ask, me: tuple | None = None) -> dict:
+    """envgov 道要用的 BASE:VIA_BASE_PYTHON → 基準冊 python_expected 的系統直譯器(不收 venv;PR #810 Codex P2)
+    → 本直譯器(是 venv 就換成它背後的 base 直譯器)→ 都不合基準冊版本 → 照用並標黃。"""
     env = os.environ if env is None else env
     want = expected_python(via)
     ov = env.get("VIA_BASE_PYTHON", "")
@@ -105,14 +110,21 @@ def resolve_base(via: Path = VIA, env: dict | None = None, which=shutil.which, a
             cands.append([w])
         for c in cands:
             got = ask(c)
-            if got and got[1].startswith(want):
+            if got and got[1].startswith(want) and not got[2]:
                 return {"exe": got[0], "python": got[1], "source": "基準冊 python_expected %s(%s)" % (want, " ".join(c)),
                         "expected": want, "lamp": "GREEN"}
     import platform
-    mine = platform.python_version()
-    ok = bool(want) and mine.startswith(want)
-    return {"exe": sys.executable, "python": mine, "source": "本直譯器" + ("" if ok else "(找不到基準冊要的 %s · 量的 BASE 可能不對)" % (want or "?")),
-            "expected": want, "lamp": "GREEN" if ok else "YELLOW"}
+    if me is None:
+        is_venv = sys.prefix != getattr(sys, "base_prefix", sys.prefix)
+        me = (sys.executable, platform.python_version(), is_venv, getattr(sys, "_base_executable", "") or "")
+    exe, ver, is_venv, base_exe = me
+    if is_venv and base_exe and Path(base_exe).is_file():
+        got = ask([base_exe])
+        if got and not got[2]:
+            exe, ver, is_venv = got[0], got[1], False
+    ok = bool(want) and ver.startswith(want) and not is_venv
+    why = "" if ok else ("(本直譯器是 venv · " if is_venv else "(") + "找不到基準冊要的 %s 系統直譯器 · 量的 BASE 可能不對)" % (want or "?")
+    return {"exe": exe, "python": ver, "source": "本直譯器" + why, "expected": want, "lamp": "GREEN" if ok else "YELLOW"}
 
 
 def precheck_jobs(via: Path = VIA, py: str = sys.executable, cap: int = PRIOR.LANE_CAP, base: dict | None = None) -> tuple:
@@ -190,14 +202,24 @@ def selftest() -> int:
     with tempfile.TemporaryDirectory() as td:
         fake = Path(td) / "python_fake"
         fake.write_text("x", encoding="utf-8")
-        b1 = resolve_base(env={"VIA_BASE_PYTHON": str(fake)}, ask=lambda c: (str(fake), want + ".9"))
+        sysb = Path(td) / "python_sys"
+        sysb.write_text("x", encoding="utf-8")
+        b1 = resolve_base(env={"VIA_BASE_PYTHON": str(fake)}, ask=lambda c: (str(fake), want + ".9", False))
         b2 = resolve_base(env={}, which=lambda n: "/x/python" + want if n == "python" + want else None,
-                          ask=lambda c: (str(fake), want + ".7"))
-        b3 = resolve_base(env={}, which=lambda n: None, ask=lambda c: None)
-        b4 = resolve_base(env={"VIA_BASE_PYTHON": str(Path(td) / "missing")}, which=lambda n: None, ask=lambda c: None)
-    chk("④ BASE 取法:VIA_BASE_PYTHON 優先 · 再取基準冊版本的系統直譯器 · 都沒有才用本直譯器(版本不符 → 黃)· 指定的檔不在就不採用",
+                          ask=lambda c: (str(fake), want + ".7", False))
+        mine = (sys.executable, want + ".1", False, "")
+        b3 = resolve_base(env={}, which=lambda n: None, ask=lambda c: None, me=mine)
+        b4 = resolve_base(env={"VIA_BASE_PYTHON": str(Path(td) / "missing")}, which=lambda n: None, ask=lambda c: None, me=mine)
+        b5 = resolve_base(env={}, which=lambda n: "/venv/python" + want if n == "python" + want else None,
+                          ask=lambda c: ("/venv/python", want + ".7", True) if c[0].startswith("/venv") else (str(sysb), want + ".7", False),
+                          me=("/venv/python", want + ".7", True, str(sysb)))
+        b6 = resolve_base(env={}, which=lambda n: None, ask=lambda c: None, me=("/venv/python", want + ".7", True, ""))
+    chk("④ BASE 取法:VIA_BASE_PYTHON 優先 · 再取基準冊版本的系統直譯器 · 都沒有才用本直譯器 · 指定的檔不在就不採用 ·"
+        " 自動找到的是 venv 就不收、本直譯器是 venv 就換成它背後的 base(Codex P2)· 換不了 → 黃",
         b1["source"] == "VIA_BASE_PYTHON" and b1["lamp"] == "GREEN" and b2["source"].startswith("基準冊") and b2["python"].startswith(want)
-        and b3["source"].startswith("本直譯器") and b3["exe"] == sys.executable and b4["source"].startswith("本直譯器"), (b1, b2, b3, b4))
+        and b3["source"].startswith("本直譯器") and b3["exe"] == sys.executable and b3["lamp"] == "GREEN"
+        and b4["source"].startswith("本直譯器") and b5["exe"] == str(sysb) and b5["lamp"] == "GREEN"
+        and b6["lamp"] == "YELLOW" and "venv" in b6["source"], (b1, b2, b3, b4, b5, b6))
     jobs, skipped = precheck_jobs(base={"exe": "/sys/python3.13", "python": "3.13.7", "source": "測", "expected": want, "lamp": "GREEN"})
     eg = next((j for j in jobs if j["name"] == "precheck:envgov"), None)
     others = [j for j in jobs if j["name"] != "precheck:envgov"]
