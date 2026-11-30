@@ -40,7 +40,8 @@
   [OK] ⑤ 門檻從設定檔來(不寫死):放寬後 slow 綠 · hog 綠 · flaky 黃 · top 2 只回兩列 · 欄位缺(old 段沒有峰值 / CPU)照算不報錯
   [OK] ⑥ 四個視圖建在遙測自己的 telemetry.duckdb(不碰 VDF 庫)· 壞門檻(NaN)擋下 · module / func 全 None 的段(instrument 路徑)退回 system / action(PR #816 Codex P2)
   [OK] ⑥b 只有 instrument() 路徑的段(module / func 全 None → parquet NULL 型別)照樣出榜:退回 system / action(PR #816 Codex P2)
+  [OK] ⑧ 經 AccelRunner v0101 load_engine 載本版:subprocess / file_lock / LeaseBusy / dispatch_jobs 的換名也寫進 v0100(run_job 等委派函式吃得到)· main 不往下寫(PR #816 Codex P1)
   [OK] ⑦ CLI --config 檔 --state 夾 bottleneck --json(全域選項在動詞前,PR #816 Codex P2)空夾 rc 2 NO_TELEMETRY · 第 3 行標記 · 語法樹真匯入加速器 · 不出網 · 吃 --selftest
-[計] VIA_Telemetry_AutoTuner_Engine v0101 本版 8/8 · PASS
-  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 11, 'stale': 0, 'expected': 24719, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 30933 · 觸碰 run --family · 交接閘 RED · 落後 986 提交 · 快照 1410.6h · 未登 2440 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[計] VIA_Telemetry_AutoTuner_Engine v0101 本版 9/9 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 5, 'changed': 20, 'stale': 0, 'expected': 24724, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 5333 · 觸碰 run --family · 交接閘 RED · 落後 990 提交 · 快照 1411.2h · 未登 2440 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

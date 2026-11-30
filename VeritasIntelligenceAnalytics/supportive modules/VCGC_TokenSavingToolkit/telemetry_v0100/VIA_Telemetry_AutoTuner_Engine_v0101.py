@@ -277,6 +277,16 @@ def selftest() -> int:
                 rn, rows = {"status": type(e).__name__ + ": " + str(e)[:80]}, []
             chk("⑥b 只有 instrument() 路徑的段(module / func 全 None → parquet NULL 型別)照樣出榜:退回 system / action(PR #816 Codex P2)",
                 rn.get("status") == "BOTTLENECK_READY" and rows and rows[0]["module_name"] == "VCGC" and rows[0]["func_name"] == "inst_act", rn.get("status"))
+    runner = HERE.with_name("VIA_Telemetry_AccelRunner_v0101.py")
+    if runner.is_file():
+        code = ("import importlib.util,sys;p=%r;s=importlib.util.spec_from_file_location('ar',p);m=importlib.util.module_from_spec(s);"
+                "sys.modules['ar']=m;s.loader.exec_module(m);e=m.load_engine();"
+                "pr=e.PRIOR;print(e.__file__.endswith('v0101.py'), e.run_job.__globals__['subprocess'] is e.subprocess, "
+                "pr.dispatch_jobs is e.dispatch_jobs, pr.file_lock is e.file_lock, pr.LeaseBusy is e.LeaseBusy, pr.main is not e.main)") % str(runner)
+        ar = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                            env=dict(os.environ, PYTHONUTF8="1"), timeout=300)
+        chk("⑧ 經 AccelRunner v0101 load_engine 載本版:subprocess / file_lock / LeaseBusy / dispatch_jobs 的換名也寫進 v0100(run_job 等委派函式吃得到)· main 不往下寫(PR #816 Codex P1)",
+            ar.stdout.strip().endswith("True True True True True True"), (ar.stdout[-200:], ar.stderr[-300:]))
     env = dict(os.environ, PYTHONUTF8="1")
     rr = subprocess.run([sys.executable, str(HERE), "--config", str(Path(tempfile.mkdtemp()) / "none.json"), "--state", tempfile.mkdtemp(), "bottleneck", "--json"], capture_output=True, text=True,
                         encoding="utf-8", errors="replace", env=env, timeout=300)
@@ -290,6 +300,22 @@ def selftest() -> int:
         and "VIA_SuperAccel_Module" in names and not ({"requests", "urllib.request", "http.client", "socket"} & names), (rr.returncode, rr.stdout[-200:]))
     print("[計] %s 本版 %d/%d · %s" % (TAG, sum(ok), len(ok), "PASS" if all(ok) else "FAIL"), flush=True)
     return 0 if all(ok) else 1
+
+
+class _ForwardPatches(type(sys)):
+    """AccelRunner 等外掛會在「載入的引擎模組」上換名字(subprocess · file_lock · LeaseBusy · dispatch_jobs)。
+    本版多數函式仍住在 v0100 的命名空間 → 只換本模組換不到它們(PR #816 Codex P1)。
+    本版沒自己定義的名字(含 v0100 原本沒有的新名字),賦值時一併寫進 v0100;本版自己定義的(main · bottleneck …)只改本模組,不往下寫(避免 main 互叫成迴圈)。"""
+
+    def __setattr__(self, name, value):
+        own = self.__dict__.get("_OWN_NAMES", ())
+        if name not in own and not name.startswith("__"):               # 新名字(LeaseBusy 等)也要寫下去:換過的函式在 v0100 裡要找得到
+            setattr(PRIOR, name, value)
+        super().__setattr__(name, value)
+
+
+_OWN_NAMES = frozenset(k for k in list(globals()) if not k.startswith("__"))
+sys.modules[__name__].__class__ = _ForwardPatches
 
 
 if __name__ == "__main__":
