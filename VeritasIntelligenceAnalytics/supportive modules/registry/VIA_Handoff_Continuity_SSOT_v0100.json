@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-01T02:30:06Z",
+ "updated_at": "2026-12-01T02:55:28Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -1545,7 +1545,10 @@
     "functional modules/VDF/engine/VDF_ENG229_CNNFearGreedHistory_v0100.py",
     "functional modules/VDF/engine/VDF_ENG230_ForwardValuation_v0101.py",
     "functional modules/VDF/engine/VDF_ENG231_GlobalListings_v0102.py",
-    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0101.py"
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0101.py",
+    "functional modules/VDF/VDF_FetchSystem_SSOT_v0124.json",
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0108.py",
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0109.py"
    ],
    "timeout_seconds": 3600
   },
@@ -20746,6 +20749,17 @@
    "verified_at": "2026-12-01T02:30:37+00:00",
    "verified_why": "handoff test rc 0 · 標記見到(容器)",
    "receipt": "docs/handoff/evidence/C-mdl156-v0119.json"
+  },
+  {
+   "id": "VDF-REQ073:vdf_fetch_integration",
+   "requirement": "VDF-REQ073",
+   "case": "vdf_fetch_integration",
+   "state": "IMPLEMENTED",
+   "owner": "操作員",
+   "reason": "擷取冊 e232 改指 ENG232 v0109;整合測試要在主機(容器缺 yfinance)",
+   "next": "主機 handoff test vdf_fetch_integration",
+   "updated_at": "2026-12-01T02:55:28Z",
+   "registered_at": "2026-12-01T02:55:28Z"
   }
  ],
  "retired_files": {
