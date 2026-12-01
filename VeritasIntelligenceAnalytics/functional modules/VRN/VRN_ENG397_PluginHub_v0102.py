@@ -39,6 +39,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import weakref
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -69,7 +70,7 @@ def __getattr__(name):  # 尾版律 TAILAPI:前版公開名稱經本檔轉接
 OUT = PRIOR.OUT
 RUNTIME_ROOT = {"dir": None}                                     # 計畫積木結果落點(None = OUT/runtime;自測可指暫存夾)
 _V0101_CALL = PRIOR.call_plugin
-_READS_PAGE: dict = {}
+_READS_PAGE = weakref.WeakKeyDictionary()                       # 以函式物件當鍵:函式被回收,判定跟著消失(不會被重用的 id 撿到;PR 829 Codex P2)
 
 
 def reads_page_param(d: dict) -> bool:
@@ -77,24 +78,30 @@ def reads_page_param(d: dict) -> bool:
     if str(d.get("source", "")).startswith(PRIOR.PAGE_AWARE_SOURCES):
         return False                                          # 自己會照 config['pages'] 切頁的家族
     fn = getattr(d.get("call"), "__wrapped__", d.get("call"))
-    key = id(fn)
-    if key not in _READS_PAGE:
+    try:
+        if fn in _READS_PAGE:
+            return _READS_PAGE[fn]
+    except TypeError:                                         # 不能弱參照的可呼叫物:不快取,每次照語法樹判
+        pass
+    hit = False
+    try:
+        params = list(inspect.signature(fn).parameters)
+        cfg_name = params[3] if len(params) > 3 else "config"   # 插件契約 call(task, pdf, work, config, …) 的第 4 個參數
+        tree = ast.parse(textwrap.dedent(inspect.getsource(fn)))
+        is_cfg = lambda v: isinstance(v, ast.Name) and v.id == cfg_name  # noqa: E731
+        for n in ast.walk(tree):
+            if (isinstance(n, ast.Call) and getattr(n.func, "attr", None) == "get" and is_cfg(getattr(n.func, "value", None))
+                    and n.args and isinstance(n.args[0], ast.Constant) and n.args[0].value == "page"):
+                hit = True
+            elif isinstance(n, ast.Subscript) and is_cfg(n.value) and isinstance(n.slice, ast.Constant) and n.slice.value == "page":
+                hit = True
+    except (OSError, TypeError, ValueError, SyntaxError):
         hit = False
-        try:
-            params = list(inspect.signature(fn).parameters)
-            cfg_name = params[3] if len(params) > 3 else "config"   # 插件契約 call(task, pdf, work, config, …) 的第 4 個參數
-            tree = ast.parse(textwrap.dedent(inspect.getsource(fn)))
-            is_cfg = lambda v: isinstance(v, ast.Name) and v.id == cfg_name  # noqa: E731
-            for n in ast.walk(tree):
-                if (isinstance(n, ast.Call) and getattr(n.func, "attr", None) == "get" and is_cfg(getattr(n.func, "value", None))
-                        and n.args and isinstance(n.args[0], ast.Constant) and n.args[0].value == "page"):
-                    hit = True
-                elif isinstance(n, ast.Subscript) and is_cfg(n.value) and isinstance(n.slice, ast.Constant) and n.slice.value == "page":
-                    hit = True
-        except (OSError, TypeError, ValueError, SyntaxError):
-            hit = False
-        _READS_PAGE[key] = hit
-    return _READS_PAGE[key]
+    try:
+        _READS_PAGE[fn] = hit
+    except TypeError:
+        pass
+    return hit
 
 
 def call_plugin(pid: str, d: dict, task: str, pdf, work, config: dict | None = None) -> dict:
@@ -184,8 +191,13 @@ def selftest() -> int:
             "def get_plugins():\n    return PLUGINS\n", encoding="utf-8")
         P = PRIOR.plugins(fx)
         tbl = {"call": lambda task, pdf, work, cfg, run_cli=None: [t.get("page") for t in cfg.get("tables", [])], "source": "X"}
-        chk("② 語法樹認得「一次一頁」的插件(讀 config.get('page'))· 不讀的不算 · 讀別的物件的 page 欄(表格 dict)不算",
-            reads_page_param(P["o.page"]) and not reads_page_param(P["o.whole"]) and not reads_page_param(tbl))
+        flips = []
+        for _ in range(30):                                    # 反覆重載插件檔:判定不能被舊函式的(可能重用的)id 汙染
+            Pn = PRIOR.plugins(fx)
+            flips.append((reads_page_param(Pn["o.page"]), reads_page_param(Pn["o.whole"])))
+        chk("② 語法樹認得「一次一頁」的插件(讀 config.get('page'))· 不讀的不算 · 讀別的物件的 page 欄(表格 dict)不算 · 反覆重載 30 次判定不變(快取以函式物件為鍵)",
+            reads_page_param(P["o.page"]) and not reads_page_param(P["o.whole"]) and not reads_page_param(tbl)
+            and set(flips) == {(True, False)} and isinstance(_READS_PAGE, weakref.WeakKeyDictionary), set(flips))
         three = td / "three.pdf"
         try:
             from pypdf import PdfWriter
