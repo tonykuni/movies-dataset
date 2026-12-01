@@ -261,14 +261,27 @@ def mcp_server_tail(via: Path = None) -> str:
     return str(hits[-1].relative_to((via or VIA).parent)).replace(os.sep, "/") if hits else ""
 
 
+def vcgc_mcp_entry(via: Path = None) -> dict:
+    """VCGC MCP 伺服器怎麼啟動:照倉根 .mcp.json 的 vcgc 那一筆(同一份,不另寫一套);讀不到才自己組(--serve 必帶,否則只印用法 rc 2)。"""
+    via = via or VIA
+    try:
+        entry = json.loads((via.parent / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["vcgc"]
+        if "--serve" in entry.get("args", []):
+            return {"command": entry.get("command", "python"), "args": list(entry["args"]), "env": dict(entry.get("env", {}))}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return {"command": "python", "args": [mcp_server_tail(via), "--serve", "--root", "VeritasIntelligenceAnalytics"],
+            "env": {"PYTHONUTF8": "1", "VIA_FROM_VCGC": "YES"}}
+
+
 def emit_config(out: Path = None, via: Path = None) -> dict:
     """Cline 用的兩個檔(寫到 out,預設 TEMP):MCP 指 VCGC 自己的 MCP 伺服器;.clinerules 收 REQ304 規則。
     路徑都是倉根相對 + 執行時解析,不寫死任何本機路徑;OmniRoute 位址只寫在說明給 AI 工具層用。"""
     out = Path(out) if out else temp_root() / "cline_config"
     out.mkdir(parents=True, exist_ok=True)
     server = mcp_server_tail(via)
-    settings = {"mcpServers": {"vcgc": {"command": "python", "args": [server], "env": {"PYTHONUTF8": "1"},
-                                        "disabled": False, "autoApprove": ["vcgc_read_card"]}},
+    entry = vcgc_mcp_entry(via)
+    settings = {"mcpServers": {"vcgc": dict(entry, disabled=False, autoApprove=["vcgc_read_card"])},
                 "_note": {"cwd": "倉根(movies-dataset)", "omniroute": "AI 工具層才用:Cline 的 OpenAI Compatible Base URL 設 " + OMNIROUTE_URL
                           + "(裁定 11:不進任何引擎或 VCGC 動詞)", "memsearch": "未接:採用待操作員重裁 VCGC-REQ185",
                           "graphify": "Graphify CLI 沒有 mcp 指令;社群查詢用 " + FAMILY + " communities / next"}}
@@ -289,7 +302,7 @@ def emit_config(out: Path = None, via: Path = None) -> dict:
         tmp = out / (name + ".sdd_tmp")
         tmp.write_text(text, encoding="utf-8", newline="\n")
         os.replace(tmp, out / name)
-    return {"out": str(out), "files": sorted(files), "mcp_server": server}
+    return {"out": str(out), "files": sorted(files), "mcp_server": server, "mcp_args": entry["args"]}
 
 
 def status(via: Path = None) -> dict:
@@ -392,10 +405,15 @@ def selftest() -> int:
         res = emit_config(Path(td) / "cfg", via)
         settings = (Path(td) / "cfg" / "cline_mcp_settings.json").read_text(encoding="utf-8")
         rules = (Path(td) / "cfg" / ".clinerules").read_text(encoding="utf-8")
-        chk("⑥ emit-config:MCP 指 VCGC 自己的 MCP 尾版 · 沒有 graphify mcp / memsearch 伺服器 · 不寫死本機路徑 · 規則收極簡梯",
-            res["mcp_server"].endswith("CGC_MDL279_MCPServer_v0108.py") and "\"memsearch\"" not in settings.split("_note")[0]
+        chk("⑥ emit-config:MCP 指 VCGC 自己的 MCP 尾版且帶 --serve(沒 .mcp.json 時自己組)· 沒有 graphify mcp / memsearch 伺服器 · 不寫死本機路徑 · 規則收極簡梯",
+            res["mcp_server"].endswith("CGC_MDL279_MCPServer_v0108.py") and "--serve" in res["mcp_args"]
+            and res["mcp_args"][0].endswith("CGC_MDL279_MCPServer_v0108.py") and "\"memsearch\"" not in settings.split("_note")[0]
             and "graphify\": {" not in settings and not re.search(r"[A-Za-z]:\\\\|/home/|/Users/", settings + rules)
             and all(step in rules for step in LADDER), res)
+        (via.parent / ".mcp.json").write_text(json.dumps({"mcpServers": {"vcgc": {"command": "python", "args": ["X/CGC_MDL279_MCPServer_v0108.py", "--serve", "--root", "VeritasIntelligenceAnalytics"],
+                                                                  "env": {"PYTHONUTF8": "1", "VIA_FROM_VCGC": "YES"}}}}), encoding="utf-8")
+        res2 = emit_config(Path(td) / "cfg2", via)
+        chk("⑥b 倉根有 .mcp.json → 照它的 vcgc 那一筆(同一份)", res2["mcp_args"] == ["X/CGC_MDL279_MCPServer_v0108.py", "--serve", "--root", "VeritasIntelligenceAnalytics"], res2["mcp_args"])
         try:
             build_index("VDF", via)
             absent = False
