@@ -125,12 +125,14 @@ def scan_same_name(d: Path, root: Path) -> tuple:
         groups.setdefault(q.name, []).append((q, hashlib.sha256(q.read_bytes()).hexdigest()))
     dup, adapters = [], []
     for name, items in groups.items():
-        first, h0 = items[0]
-        for q, h in items[1:]:
-            if h == h0:
-                continue
-            pair = f"{name}:{first.relative_to(root)} ≠ {q.relative_to(root)}"
-            (adapters if (is_adapter_of(q, name) or is_adapter_of(first, name)) else dup).append(pair)
+        if len({h for _, h in items}) == 1:
+            continue
+        shells = [q for q, _ in items if is_adapter_of(q, name)]      # 轉接殼先拿出來照實列;其餘(非轉接殼)彼此照樣比
+        real = [(q, h) for q, h in items if q not in shells]
+        adapters += [f"{name}:{q.relative_to(root)}(轉接殼)" for q in shells]
+        if real:
+            first, h0 = real[0]
+            dup += [f"{name}:{first.relative_to(root)} ≠ {q.relative_to(root)}" for q, h in real[1:] if h != h0]
     return dup, adapters, zero, quarantined
 
 
@@ -215,6 +217,14 @@ def selftest() -> int:
             [x.split(":")[0] for x in adapters] == ["Canon.py"] and not any(x.startswith("Canon.py") for x in dup), adapters)
         chk("④ 真的同名不同內容照樣抓到(Twin.py · Copy.py:沒載入就不是轉接殼)· 0-byte 照樣抓到",
             sorted(x.split(":")[0] for x in dup) == ["Copy.py", "Twin.py"] and len(zero) == 1, (dup, zero))
+        d3 = root / "g3"                                       # PR 828 Codex P2:排第一的是轉接殼時,其餘兩支真分身仍要抓到
+        for sub, body in (("a_adapter", "import importlib.util\nfrom pathlib import Path\nC = Path(__file__).parents[1] / 'b_canonical' / 'Canon.py'\ns = importlib.util.spec_from_file_location('c', C)\n"),
+                          ("b_canonical", "value = 1\n"), ("c_conflicting_copy", "value = 2\n")):
+            (d3 / sub).mkdir(parents=True)
+            (d3 / sub / "Canon.py").write_text(body, encoding="utf-8")
+        dup3, ad3, _, _ = scan_same_name(d3, root)
+        chk("④b 轉接殼排在第一也不豁免整組:b_canonical ≠ c_conflicting_copy 照樣抓到、轉接殼照實列",
+            len(dup3) == 1 and "b_canonical" in dup3[0] and "c_conflicting_copy" in dup3[0] and len(ad3) == 1 and "a_adapter" in ad3[0], (dup3, ad3))
 
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
