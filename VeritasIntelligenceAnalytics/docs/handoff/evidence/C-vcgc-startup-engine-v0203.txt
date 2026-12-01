@@ -32,15 +32,15 @@
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
   [via-vcgc run] [流程] 政策過 · VCGC_StartupEngine_v0203.py(家族 core)
-[PASS] v0203 T1 恰好三張卡(VCGC · VDF · VRN)· 燈與時間取各系統自報收據 · 超過 24 小時標過期 · 頁不在 = 灰並寫出去哪裡產 — {'VCGC': ('GREEN', False, True), 'VDF': ('YELLOW', True, True), 'VRN': ('GRAY', False, False)}
-[PASS] v0203 T2 頁上恰好兩個可點的入口(存在的兩系統)、連結是相對路徑且指到真的檔 · 不在的那個寫「入口頁不在」· 顏色只取模板鎖定值 · boot 總燈在頁頂 — ['../VIA/VIA_Reports/vcgc/VCGC_UI_Hub_latest.html', '../VIA/VIA_Reports/vdf/manager/VDF_UI_Hub_latest.html']
-[PASS] v0203 T2b Windows 跨磁碟(relpath 丟 ValueError)時連結改用絕對 file:// URI、頁照樣產出(PR 830 Codex P2) — ['file:///tmp/tmp2lgw_0xs/VIA/VIA_Reports/vcgc/VCGC_UI_Hub_latest.html', 'file:///tmp/tmp2lgw_0xs/VIA/VIA_Reports/vdf/manager/VDF_UI_Hub_latest.html']
-[PASS] v0203 T3 write_links 原子換檔寫出 BOOT_LINKS_latest.html(不留暫存) — ['BOOT_LINKS_latest.html']
-[PASS] v0203 T4 --no-open 或 VCGC_NO_OPEN=1 不開頁 — 
-[PASS] v0203 T5 boot 先照前版跑完三道、再寫三連結頁;rc 照前版(開頁不改 rc) — [('prior', ['boot', '--no-open']), ('links', ['--no-open'])]
-[PASS] v0203 T6 讀得到 VIA_UI_Template_SSOT 尾版的鎖定 tokens 與 VCGC / VDF / VRN 系統色 — ['VAP', 'VCGC', 'VDF', 'VRN']
-[PASS] v0203 T7 尾版保有前版公開名稱(TAILAPI)· 前版靠 glob(不釘檔名) — 14 支
-[PASS] v0203 T8 第 3 行標記 · 加速器真匯入且載到(VIA_ACCEL is not None)· 零網路匯入 · 不用 TA-Lib · 不設同意閘 · 不替別的系統設入口旗標 — 
-[計] VCGC_StartupEngine v0203 本版 9/9 · 前版 VCGC_StartupEngine_v0202 100/100
-109/109
-[監控] 背景全景監控中 pid 10084 · 觸碰 run --family · 交接閘 RED · 落後 1058 提交 · 快照 1429.2h · 未推 7 · 未登 2438 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[links] 三系統入口頁沒產出:portal rc 3 · boom
+
+[PASS] v0203 T1 叫 VCGC 自己的 portal(子行程)產出入口頁 · 讀回三系統燈 · --no-open → VIA_NO_OPEN=1 · 帶 VCGC 自己的入口旗標 — ({'ok': True, 'html': '/tmp/tmp9bxqdroj/VIA_UI_latest.html', 'subs': {'VCGC': 'GREEN', 'VDF': 'YELLOW', 'VRN': 'GRAY'}, 'missing': [], 'opened': False, 'tail': 'CGC_MDL274_HealthMatrix_v0999.py'}, '1|YES|portal')
+[PASS] v0203 T2 沒說不開就交 portal 自己開(不設 VIA_NO_OPEN)· 還沒跑 ui 的系統照實點名 — ({'ok': True, 'html': '/tmp/tmp9bxqdroj/VIA_UI_latest.html', 'subs': {'VCGC': 'GREEN', 'VDF': 'YELLOW', 'VRN': 'GRAY'}, 'missing': ['VDF', 'VRN'], 'opened': False, 'tail': 'CGC_MDL274_HealthMatrix_v0999.py'}, '|YES|portal')
+[PASS] v0203 T3 portal 壞掉(rc ≠ 0 或沒有 [計] 行)= 照實回報沒產出、rc 2,不假造頁 — {'ok': False, 'why': 'portal rc 3 · boom\n'}
+[PASS] v0203 T4 boot 先照前版跑完三道、再叫入口頁;rc 照前版 — [('prior', ['boot', '--no-open']), ('links', ['--no-open'])]
+[PASS] v0203 T5 真的 HealthMatrix 尾版在、鏈上有 portal 動詞、印的 [計] 行格式本檔讀得懂(不另畫頁) — /home/user/movies-dataset/VeritasIntelligenceAnalytics/supportive modules/registry/CGC_MDL274_HealthMatrix_v0116.py
+[PASS] v0203 T6 尾版保有前版公開名稱(TAILAPI)· 前版與 portal 都靠 glob(不釘檔名)· 本檔不自繪頁(沒有 <style> / <body> / doctype) — 14 支
+[PASS] v0203 T7 第 3 行標記 · 加速器真匯入且載到(VIA_ACCEL is not None)· 零網路匯入 · 不用 TA-Lib · 不設同意閘 · 不替別的系統設入口旗標 — 
+[計] VCGC_StartupEngine v0203 本版 7/7 · 前版 VCGC_StartupEngine_v0202 100/100
+107/107
+[監控] 背景全景監控中 pid 10084 · 觸碰 run --family · 交接閘 RED · 落後 1060 提交 · 快照 1429.4h · 未推 11 · 未登 2438 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
