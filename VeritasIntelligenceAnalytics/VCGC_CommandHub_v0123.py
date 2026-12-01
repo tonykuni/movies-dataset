@@ -430,8 +430,10 @@ def hub_route(argv: list | None = None) -> int:
 def install() -> None:
     CMD_HOME.main = hub_route
     CMD_HOME.cmd_sys = cmd_sys_accel
-    for k, v in NEW_CMDS.items():
-        CMD_HOME.CMD.setdefault(k, dict(v))
+    for k, v in NEW_CMDS.items():           # 指令冊 COMMANDS(names --ps · help · 選單都列它)與 CMD 指同一列(照 v0104 via-migrate 前例;Codex P2)
+        if k not in CMD_HOME.CMD:
+            CMD_HOME.COMMANDS.append(dict(v))
+            CMD_HOME.CMD[k] = CMD_HOME.COMMANDS[-1]
 
 
 def _restore() -> None:
@@ -439,6 +441,7 @@ def _restore() -> None:
     CMD_HOME.cmd_sys = _SYS_PREV
     for k in NEW_CMDS:
         CMD_HOME.CMD.pop(k, None)
+    CMD_HOME.COMMANDS[:] = [c for c in CMD_HOME.COMMANDS if c.get("name") not in NEW_CMDS]
 
 
 install()
@@ -565,6 +568,13 @@ def selftest() -> int:
         with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             rc_d = main(["py", str(probe), str(outj), "4"])
             rc_v = main(["via-py", str(probe), str(outj), "6"])
+        with contextlib.redirect_stdout(io.StringIO()) as nps:
+            CMD_HOME.cmd_names(True)
+        with contextlib.redirect_stdout(io.StringIO()) as hp:
+            CMD_HOME.cmd_help()
+        chk("⑧b 新短令也在指令冊 COMMANDS:names --ps(PS 設定檔照它生函式)· help 都列得到;CMD 與 COMMANDS 是同一列(Codex P2)",
+            all(k in nps.getvalue() and k in hp.getvalue() for k in NEW_CMDS)
+            and all(any(c is CMD_HOME.CMD[k] for c in CMD_HOME.COMMANDS) for k in NEW_CMDS), nps.getvalue()[-200:])
         chk("⑧ 短令 via-py / via-start / via-cover 登進 CMD · x via-py · 直打 py · 直打 via-py 都走到本版(真起子行程 rc 5 / 4 / 6)",
             all(k in CMD_HOME.CMD for k in NEW_CMDS) and (rc_x, rc_d, rc_v) == (5, 4, 6) and verb_of(["x", "via-start"]) == "start",
             (rc_x, rc_d, rc_v))
