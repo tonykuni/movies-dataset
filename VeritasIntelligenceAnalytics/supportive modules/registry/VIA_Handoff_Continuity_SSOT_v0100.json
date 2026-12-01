@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-01T14:31:15Z",
+ "updated_at": "2026-12-01T17:40:33Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -10882,6 +10882,23 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-01T14:25:00Z",
    "registered_at": "2026-12-01T14:25:00Z"
+  },
+  "C-mdl280-v0103": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v0103.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL280_VCGCAgentOSHub v0103 自測 15/15 PASS",
+   "scope": "CGC_MDL280 v0103 graphify atlas(VCGC-REQ316)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v0103.py"
+   ],
+   "version": "v0103",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-01T17:34:00Z",
+   "registered_at": "2026-12-01T17:34:00Z"
   }
  },
  "work_items": [
@@ -21089,6 +21106,20 @@
    "verified_at": "2026-12-01T14:31:15Z",
    "verified_why": "handoff test rc 0 · 標記見到 · 自測 8/8 ×3(含 PR 832 Codex P1 / P2 修正) · handoff rc 0 · 實樹 VCGC 紅 3 → 0 · 容器",
    "receipt": "docs/handoff/evidence/C-vcgc-healthmatrix-v0117.json"
+  },
+  {
+   "id": "VCGC-REQ316:C-mdl280-v0103",
+   "requirement": "VCGC-REQ316",
+   "case": "C-mdl280-v0103",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 GRAPHIFY 跨模組相依圖 · 高耦合熱點",
+   "next": "handoff test C-mdl280-v0103;主機實看(未在主機實跑)",
+   "updated_at": "2026-12-01T17:40:33Z",
+   "registered_at": "2026-12-01T17:34:00Z",
+   "verified_at": "2026-12-01T17:40:33Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 11/11 ×3 · 實圖三系統 atlas 產出 · Chromium 0 錯(容器)",
+   "receipt": "docs/handoff/evidence/C-mdl280-v0103.json"
   }
  ],
  "retired_files": {
