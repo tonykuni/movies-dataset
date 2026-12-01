@@ -13,7 +13,7 @@
   ② 系統入口(via-vdf / via-vrn / via-vcgc / via-vqg / via-vap / via-nlp,即 v0102 的 cmd_sys)改走同一條預載路;入口 · 預設動詞
      · 環境變數 · 工作夾都照 v0102。
   ③ 動詞 start(短令 via-start)[動詞…]:VCGC_StartupEngine 尾版(預設 boot)經同一條預載路起 —— Invoke-VCGC-Boot-v0100.ps1 的事併進來。
-  ④ 動詞 cover(短令 via-cover)[--cached] [--report <json>]:覆蓋率三面:本行程載到 · 子行程預載真的載到 · 語法樹帶橋(CGC_MDL183 尾版 scan;
+  ④ 動詞 cover(短令 via-cover)[--cached] [--report <json>] [--out-dir <夾>]:覆蓋率三面:本行程載到 · 子行程預載真的載到 · 語法樹帶橋(CGC_MDL183 尾版 scan;
      --cached 讀 CGC_MDL230 上一輪的 TOOLPROBE_latest.json)。PY 缺 0 而且兩個執行時都載到 才綠;PS 模板章既有債另列一行;
      另列「PS 只啟動 PY」普查(PS 尾版逐支分薄殼 / 帶邏輯,清單落 PS_LOGIC_latest.json;此燈另計,不改加速器判決)。
   ⑤ 每個動詞第一步先確認本行程加速器載到(stderr 一行;stdout 留給工具)。載不到時只放行修環境 / 看狀態的動詞。
@@ -393,7 +393,8 @@ def cmd_cover(args: list, run=None, roots: list | None = None) -> int:
     out = {"tag": TAG, "lamp": lamp, "rc": rc, "why": why, "hub": hub, "child": child, "static": st,
            "ps": {k: v for k, v in ps.items() if k != "rows"}}
     try:
-        d = TAIL_HOME.tool_root(THIS) / "VIA_Reports" / "vcgc_hub" / "cover"
+        d = (Path(args[args.index("--out-dir") + 1]) if "--out-dir" in args
+             else TAIL_HOME.tool_root(THIS) / "VIA_Reports" / "vcgc_hub" / "cover")
         d.mkdir(parents=True, exist_ok=True)
         (d / "COVER_latest.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
         if ps.get("rows"):
@@ -592,8 +593,13 @@ def selftest() -> int:
                 encoding="utf-8")
         mk(0, 0)
         st = static_from_report(rep)
+        real_dir = TAIL_HOME.tool_root(THIS) / "VIA_Reports" / "vcgc_hub" / "cover"
+        snap = {n: (real_dir / n).stat().st_mtime_ns if (real_dir / n).exists() else None for n in ("COVER_latest.json", "PS_LOGIC_latest.json")}
         with contextlib.redirect_stdout(io.StringIO()) as so, contextlib.redirect_stderr(io.StringIO()):
-            rc_cov = cmd_cover(["--report", str(rep)])
+            rc_cov = cmd_cover(["--report", str(rep), "--out-dir", str(td / "cover_out")])
+        after = {n: (real_dir / n).stat().st_mtime_ns if (real_dir / n).exists() else None for n in snap}
+        chk("⑩b 自測的覆蓋報告只寫進暫存夾(--out-dir),真的 COVER_latest / PS_LOGIC_latest 不被夾具改寫(Codex P2)",
+            after == snap and (td / "cover_out" / "COVER_latest.json").is_file(), (snap, after))
         mk(2, 0)
         v_red = cover_verdict(ident, ident, static_from_report(rep))
         mk(0, 1)
