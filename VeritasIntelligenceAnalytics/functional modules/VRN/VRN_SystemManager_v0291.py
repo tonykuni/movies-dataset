@@ -235,6 +235,9 @@ def selftest() -> int:
         and not ({"requests", "urllib.request", "http.client", "socket", "talib"} & imps)
         and not re.search(r"environ\[[\"']VIA_(NET|SCRAPE)_CONSENT[\"']\]\s*=", src)
         and not any(re.search(r"_v\d{4}\.py", c) for c in consts))
+    body = src.split("def selftest", 1)[0]
+    peer = [k for k in ("VIA_FROM_VCGC", "VIA_FROM_VDFSM") if re.search(r"environ(?:\[[\"']%s[\"']\]\s*=|\.setdefault\([\"']%s)" % (k, k), body)]
+    chk("⑧ 系統獨立:不替別的系統設入口旗標(同 v0290 ⑩)", not peer, peer)
     print(f"  [計] {TAG} 本版 {sum(ok)}/{len(ok)} · {'PASS' if all(ok) else 'FAIL'}", flush=True)
     return 0 if all(ok) else 1
 
