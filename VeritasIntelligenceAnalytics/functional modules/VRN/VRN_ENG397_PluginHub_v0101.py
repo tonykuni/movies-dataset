@@ -207,16 +207,47 @@ def bounded_runner(argv, wd, cfg, accepted=(0,)):
     return r.stdout or ""
 
 
-def single(pid: str, pdf, task: str | None = None, config: dict | None = None, work=None, folder: Path = HERE) -> dict:
+#: 自己會照 config['pages'] 切頁的插件家族;其餘(Lib / New / OCR 舊插件)由中樞在邊界先切頁(PR 828 Codex P2)
+PAGE_AWARE_SOURCES = ("VRN_PyLibPlugins",)
+
+
+def page_subset(pdf, pages: list, wd: Path) -> Path:
+    """只含 pages(1 起算)的暫存 PDF(切法同 PyLibPlugins.subset_pdf;pypdf)。"""
+    from pypdf import PdfReader, PdfWriter
+    r, w = PdfReader(str(pdf)), PdfWriter()
+    for p in pages:
+        if 1 <= int(p) <= len(r.pages):
+            w.add_page(r.pages[int(p) - 1])
+    Path(wd).mkdir(parents=True, exist_ok=True)
+    out = Path(wd) / "hub_pages_subset.pdf"
+    with out.open("wb") as fh:
+        w.write(fh)
+    return out
+
+
+def single(pid: str, pdf, task: str | None = None, config: dict | None = None, work=None, folder: Path = HERE, out_root: Path | None = None) -> dict:
+    """一庫單跑。沒給 work = 落在 OUT/single/<插件>_<時戳>(不刪,產物路徑回來還在;PR 828 Codex P2)。"""
     P = plugins(folder)
     if pid not in P or pid == "_errors":
         return {"plugin_id": pid, "state": "UNKNOWN", "light": "RED", "error": "沒有這支插件"}
     d = P[pid]
     task = task or d["tasks"][0]
     if work is None:
-        with tempfile.TemporaryDirectory() as td:
-            return d["call"](task, pdf, td, config, bounded_runner)
-    return d["call"](task, pdf, work, config, bounded_runner)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        work = Path(out_root or OUT) / "single" / f"{pid.replace('.', '_')}_{stamp}"
+    Path(work).mkdir(parents=True, exist_ok=True)
+    cfg = dict(config or {})
+    src = pdf
+    if cfg.get("pages") and not str(d.get("source", "")).startswith(PAGE_AWARE_SOURCES) and Path(pdf).suffix.lower() == ".pdf":
+        try:
+            src = page_subset(pdf, cfg["pages"], Path(work) / "_hub")
+        except ImportError:
+            return {"plugin_id": pid, "task": task, "state": "UNAVAILABLE", "light": "YELLOW", "error": "指定頁碼要 pypdf 切頁(本機缺)"}
+        cfg.pop("pages")
+    r = d["call"](task, src, work, cfg or None, bounded_runner)
+    if src is not pdf:
+        r["page_subset"] = list(config["pages"])
+    return r
 
 
 def _summary(r: dict) -> dict:
@@ -562,6 +593,31 @@ def selftest() -> int:
             r_both = PRIOR.RUNTIME["plugin.a.one"]["fn"](pdf, {"plan": "both"})
         finally:
             PRIOR._BOOK = real_book
+        two = td / "two.pdf"
+        try:
+            from pypdf import PdfWriter
+            w2 = PdfWriter()
+            w2.add_blank_page(width=200, height=200)
+            w2.add_blank_page(width=200, height=300)
+            with two.open("wb") as fh:
+                w2.write(fh)
+            (fx / "VRN_GammaPlugins_v0100.py").write_text(
+                "from pathlib import Path\nPLUGINS = {}\n"
+                "def call(task, pdf, work, config=None, run_cli=None):\n"
+                "    from pypdf import PdfReader\n"
+                "    art = Path(work) / 'img.bin'\n"
+                "    art.write_bytes(b'x')\n"
+                "    return {'plugin_id': 'g.legacy', 'state': 'EXTRACTED_UNVERIFIED', 'text': 'x', 'artifacts': [str(art)],\n"
+                "            'metadata': {'pages_seen': len(PdfReader(str(pdf)).pages), 'cfg': config}}\n"
+                "PLUGINS['g.legacy'] = {'plugin_id': 'g.legacy', 'tasks': ('text',), 'categories': ('TEXT',), 'call': call, 'description': 'g'}\n"
+                "def get_plugins():\n    return PLUGINS\n", encoding="utf-8")
+            rg = single("g.legacy", two, "text", {"pages": [2]}, folder=fx, out_root=td / "out")
+            ok_g = rg["metadata"]["pages_seen"] == 1 and rg["metadata"]["cfg"] is None and rg.get("page_subset") == [2] \
+                and all(Path(a).is_file() for a in rg["artifacts"]) and str(td / "out" / "single") in rg["artifacts"][0]
+        except ImportError:
+            ok_g, rg = False, {"error": "pypdf 缺"}
+        chk("⑥e 舊插件(不讀 config['pages'])由中樞在邊界先切頁 · single 預設落在 OUT/single(產物路徑回來還在)(PR 828 Codex P2 ×2)",
+            ok_g, rg.get("metadata") or rg.get("error"))
         cfgs = []
         rb = run_brick("plugin.x", {"tasks": ("text",), "call": lambda t, p, w, c, r: cfgs.append(c) or {"state": "EXTRACTED_UNVERIFIED"}},
                        pdf, {"plan": "none", "pages": [2]})
@@ -591,7 +647,7 @@ def selftest() -> int:
         finally:
             PRIOR.main, globals()["ensure_registered"] = real_main, real_ens
         chk("⑥c 正式路徑會自動註冊:run 動詞先掛積木 · ensure_registered 只掛一次 · 前版 run 的 --pages all / 1-2 原樣交前版 · single / dual 的頁碼支援 1,3 · 2-4(PR 828 Codex P2)",
-            seen == ["reg"] and n1 == 4 and n2 == 0 and "plugin.b.ocr" in PRIOR.RUNTIME and rc_all == 0 and rc_rng == 0
+            seen == ["reg"] and n1 == len(plugins(fx)) - 1 and n2 == 0 and "plugin.b.ocr" in PRIOR.RUNTIME and rc_all == 0 and rc_rng == 0
             and got[0][-1] == "all" and got[1][-1] == "1-2" and parse_pages("1,3-4") == [1, 3, 4] and parse_pages("all") is None,
             (seen, n1, n2, got))
         PRIOR.RUNTIME.clear()
