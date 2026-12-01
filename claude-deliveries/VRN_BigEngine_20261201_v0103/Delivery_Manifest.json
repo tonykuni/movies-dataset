@@ -624,8 +624,8 @@
  },
  "source_zip": {
   "path": "VRN_BigEngine_20261201_v0103_source.zip",
-  "sha256": "28fcc33ff7a679ecb18dc420638c8e64bfb9bd40338e8db49bc71bc3b84f1ea3",
-  "files": 148
+  "sha256": "0c84bcfa007181d415b46f765e6ec005e27018bfe1a4bf68042b6cadc56f8281",
+  "files": 149
  },
  "files": [
   {
@@ -725,8 +725,8 @@
   },
   {
    "path": "VRN_Integration/VRN_MDL263_ProcessLoop.py",
-   "sha256": "f4d90d80ae3136ea3a4b5848fc092b9a14ffaf7f79d32e0ca052fce71d9d1e0f",
-   "bytes": 4753
+   "sha256": "ff967751646e6646692b6c413a97c096d8155846a2d503821b5d880b9c7f6f0a",
+   "bytes": 5032
   },
   {
    "path": "VRN_Integration/VRN_MDL264_Control.py",
@@ -750,7 +750,7 @@
   },
   {
    "path": "VRN_Integration/VRN_Module_Inventory.csv",
-   "sha256": "fea825ea5708b0120470058c9dbd0a3a7ad1cf04c1b6c076ba5b0b00c8023ef3",
+   "sha256": "ef34f23c2f75e20a2048a529e446cbfe09d497954f583b7a01e8e2fa776662ff",
    "bytes": 13337
   },
   {
@@ -785,12 +785,12 @@
   },
   {
    "path": "VRN_Integration/VRN_Runtime_History.jsonl",
-   "sha256": "7d311753facab3697c3415b707b901cea0fa859e26d6448b22fe92a95bf02845",
-   "bytes": 6937
+   "sha256": "8f058e588b206640339fd0c3def321c88da31548de1583c48475804b45f1c248",
+   "bytes": 7115
   },
   {
    "path": "VRN_Integration/VRN_Runtime_Register.json",
-   "sha256": "b15f59e9946607494c28bb60f60f82340685ea4c4fa5d9870fd48041117b5d72",
+   "sha256": "d9c613d26e0b1d539ed7f196920a2a813eac9a49b30f2637dfd421f3da26673b",
    "bytes": 385713
   },
   {
@@ -934,14 +934,19 @@
    "bytes": 2114
   },
   {
+   "path": "VRN_Integration/manager_tests/test_input_identity.py",
+   "sha256": "4262b76545663eb07d2e44782851b85e4463a05c3d6d398b069801fdfc257d83",
+   "bytes": 2428
+  },
+  {
    "path": "VRN_Integration/manager_tests/test_extraction_hub.py",
    "sha256": "68b23eec1f99a7089c7336f568805e613ba89bef56f7228d0ca4900597355c31",
    "bytes": 10785
   },
   {
    "path": "VRN_Integration/manager_tests/test_manager.py",
-   "sha256": "65093b6e27994bc36a096cccc436ba03396b1d453149d91d8ea760070e51b820",
-   "bytes": 6677
+   "sha256": "925adb263d80420ebafbc0c2af59231b08e4c02eb7768a4a3a7e19538c2a7366",
+   "bytes": 6926
   },
   {
    "path": "VRN_Integration/manager_tests/test_native_restore.py",
@@ -2503,5 +2508,20 @@
   "bigeng_regression": [
    "FAILED (failures=1, skipped=3)"
   ]
+ },
+ "fix_p1_inputs": {
+  "by": "VCGC session, operator request 2026-12-01 (Fix all)",
+  "codex_comment": 4747594444,
+  "change": "VRN_MDL263_ProcessLoop.inputs() merges only same bytes AND same filename; same bytes under a different report filename stays its own job (ticker / date / FileID come from the filename)",
+  "files": [
+   "VRN_Integration/VRN_MDL263_ProcessLoop.py",
+   "VRN_Integration/VRN_Module_Inventory.csv",
+   "VRN_Integration/VRN_Runtime_History.jsonl",
+   "VRN_Integration/VRN_Runtime_Register.json",
+   "VRN_Integration/manager_tests/test_input_identity.py",
+   "VRN_Integration/manager_tests/test_manager.py"
+  ],
+  "container_tests": "manager_tests.test_input_identity 3/3 + test_cache_identity 1/1 x3; manager_tests failing set identical to the unchanged v0103 package (all from missing PyMuPDF, container); register 54/54 PASS, function ids unchanged (Python 3.13 run with ast.dump show_empty=True = 3.12 format); audit PASS",
+  "host": "not run on the host yet: manager_tests / recovery_tests / loop need PyMuPDF (via_vrn_312)"
  }
 }
