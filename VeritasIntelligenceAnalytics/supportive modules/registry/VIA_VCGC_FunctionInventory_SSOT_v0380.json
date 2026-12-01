@@ -1,10 +1,10 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0380",
- "batch": "VRN_SystemManager v0291 一站",
+ "batch": "VRN_SystemManager v0291 · VRN_PyLibPlugins v0100 · VRN_ENG397_PluginHub v0101 三站",
  "ts": "2026-12-01T07:20:00Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0379.json",
- "req": "VRN-REQ032",
+ "req": "VRN-REQ032 · VRN-REQ033",
  "why": "操作員 2026-11-20:簡單工具可驗證就不往重型;CPU/DRAM 承受範圍 3~6 道同步;不傷電腦;自動最佳化;通用 VDF。go 的 A 道原本叫管理器 launch --run,繞過了 VDF_MDL022 / VRN_MDL260 的監工;v0106 改走它們。",
  "measured": "2026-09-30 容器乾淨工作樹逐支經 VCGC 實跑 64 支:rc 0 55 · rc 2(黃,待裁或無資料)8 · workflow 單獨跑 rc 1;寫已追蹤檔 0",
  "rules": [
@@ -10666,6 +10666,36 @@
    ],
    "version": "v0291",
    "updated_at": "2026-12-01T07:20:00Z"
+  },
+  {
+   "id": "C-vrn-pylibplugins-v0100",
+   "name": "VRN 擷取函式庫一庫一插件 v0100 自測",
+   "argv": [
+    "run",
+    "functional modules/VRN/VRN_PyLibPlugins_v0100.py",
+    "--selftest"
+   ],
+   "timeout": 1800,
+   "deps": [
+    "functional modules/VRN/VRN_PyLibPlugins_v0100.py"
+   ],
+   "version": "v0100",
+   "updated_at": "2026-12-01T09:00:00Z"
+  },
+  {
+   "id": "C-vrn-pluginhub-v0101",
+   "name": "VRN 外掛中樞 v0101 自測(自動註冊 · single · dual · libs · registry)",
+   "argv": [
+    "run",
+    "functional modules/VRN/VRN_ENG397_PluginHub_v0101.py",
+    "--selftest"
+   ],
+   "timeout": 1800,
+   "deps": [
+    "functional modules/VRN/VRN_ENG397_PluginHub_v0101.py"
+   ],
+   "version": "v0101",
+   "updated_at": "2026-12-01T09:00:00Z"
   }
  ],
  "coverage": {
@@ -13087,6 +13117,14 @@
    "C-vrn-manager-v0291": {
     "state": "COVERED",
     "by": "C-vrn-manager-v0291"
+   },
+   "C-vrn-pylibplugins-v0100": {
+    "state": "COVERED",
+    "by": "C-vrn-pylibplugins-v0100"
+   },
+   "C-vrn-pluginhub-v0101": {
+    "state": "COVERED",
+    "by": "C-vrn-pluginhub-v0101"
    }
   },
   "workflow": {

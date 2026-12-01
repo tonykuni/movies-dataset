@@ -10733,6 +10733,40 @@
    "timeout_seconds": 1800,
    "updated_at": "2026-12-01T07:20:00Z",
    "registered_at": "2026-12-01T07:20:00Z"
+  },
+  "C-vrn-pylibplugins-v0100": {
+   "argv": [
+    "functional modules/VRN/VRN_PyLibPlugins_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VRN_PyLibPlugins v0100 本版 9/9 · PASS",
+   "scope": "VRN_PyLibPlugins_v0100.py(VRN-REQ033 · 一庫一插件)",
+   "dependencies": [
+    "functional modules/VRN/VRN_*Plugins_v*.py",
+    "functional modules/VRN/VRN_ENG397_PluginHub_v*.py",
+    "supportive modules/registry/VIA_LayoutPlugins_Registry_v*.json"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-01T09:00:00Z",
+   "registered_at": "2026-12-01T09:00:00Z"
+  },
+  "C-vrn-pluginhub-v0101": {
+   "argv": [
+    "functional modules/VRN/VRN_ENG397_PluginHub_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VRN_ENG397_PluginHub v0101 本版 PASS",
+   "scope": "VRN_ENG397_PluginHub_v0101.py(VRN-REQ033 · 自動註冊 · single · dual · libs · registry)",
+   "dependencies": [
+    "functional modules/VRN/VRN_*Plugins_v*.py",
+    "functional modules/VRN/VRN_ENG397_PluginHub_v*.py",
+    "supportive modules/registry/VIA_LayoutPlugins_Registry_v*.json"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-01T09:00:00Z",
+   "registered_at": "2026-12-01T09:00:00Z"
   }
  },
  "work_items": [
@@ -20813,7 +20847,32 @@
    "reason": "衝突哨兵誤判(收容夾 3 · 轉接殼 1)",
    "next": "handoff test C-vrn-manager-v0291;主機 closeout / launch --run(未在主機實跑)",
    "updated_at": "2026-12-01T07:20:00Z",
-   "registered_at": "2026-12-01T07:20:00Z", "verified_at": "2026-12-01T07:05:48+00:00", "verified_why": "handoff test rc 0 · 標記見到 · 自測 8/8 ×3(容器)", "receipt": "docs/handoff/evidence/C-vrn-manager-v0291.json"
+   "registered_at": "2026-12-01T07:20:00Z",
+   "verified_at": "2026-12-01T07:05:48+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 8/8 ×3(容器)",
+   "receipt": "docs/handoff/evidence/C-vrn-manager-v0291.json"
+  },
+  {
+   "id": "VRN-REQ033:C-vrn-pylibplugins-v0100",
+   "requirement": "VRN-REQ033",
+   "case": "C-vrn-pylibplugins-v0100",
+   "state": "IMPLEMENTED",
+   "owner": "AI",
+   "reason": "擷取函式庫一庫一插件 · 互核 · 自動註冊",
+   "next": "handoff test C-vrn-pylibplugins-v0100;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T09:00:00Z",
+   "registered_at": "2026-12-01T09:00:00Z"
+  },
+  {
+   "id": "VRN-REQ033:C-vrn-pluginhub-v0101",
+   "requirement": "VRN-REQ033",
+   "case": "C-vrn-pluginhub-v0101",
+   "state": "IMPLEMENTED",
+   "owner": "AI",
+   "reason": "擷取函式庫一庫一插件 · 互核 · 自動註冊",
+   "next": "handoff test C-vrn-pluginhub-v0101;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T09:00:00Z",
+   "registered_at": "2026-12-01T09:00:00Z"
   }
  ],
  "retired_files": {

@@ -3,7 +3,7 @@
  "version": "v0123",
  "subsystem": "VRN",
  "zh": "研報引擎工作流",
- "batch": "+VRN-WKF022(衝突哨兵 · v0291)",
+ "batch": "+VRN-WKF022(衝突哨兵 · v0291)+VRN-WKF023(擷取函式庫插件 · 互核 · 自動註冊)",
  "ts": "2026-12-01T07:20:00Z",
  "source": "操作員 R33(2026-09-28):「Implement SDD structures and build up workflow SSOT and register them and keep them a code VCGC-WKF001 … apply this logic to build up workflow SSOT VRN and VDF … integrate and consolidate … SSOT without conflict … self testing, cross testing, output validating SSOT」",
  "sdd": {
@@ -1439,6 +1439,95 @@
      "expect": "rc 0 · 8/8"
     }
    ]
+  },
+  {
+   "code": "VRN-WKF023",
+   "alias": "extractor_plugins",
+   "name": "擷取函式庫一庫一插件 · 任兩支互核 · 自動註冊",
+   "kind": "procedure",
+   "version": "v0100",
+   "updated_at": "2026-12-01T09:00:00Z",
+   "spec": {
+    "goal": "OCR / 非 OCR 每支擷取函式庫都能單獨叫、任兩支同 task 能互核;插件檔新增就自動收、名冊自動出版",
+    "requirements": [
+     "VRN-REQ033"
+    ],
+    "acceptance": [
+     "libs 全景:缺單跑 0 · 沒夥伴 0 · 三數 應掃 = 已掃 + 略過",
+     "single:有裝的庫真的抽到;缺件 UNAVAILABLE(不假造)",
+     "dual:文字走 ENG082 xcheck · 一邊缺件 = SINGLE",
+     "registry --apply 出下一版;內容沒變不再出版",
+     "兩支自測過(前版自測缺件 = SKIP 黃,主機複驗)"
+    ],
+    "entry": "python \"functional modules/VRN/VRN_ENG397_PluginHub_v0101.py\" libs · single <id> --in <pdf> · dual <a> <b> --in <pdf> · registry --apply",
+    "evidence": "docs/handoff/evidence/C-vrn-pluginhub-v0101.json",
+    "books": [
+     "supportive modules/registry/VIA_LayoutPlugins_Registry_v0103.json"
+    ]
+   },
+   "plan": {
+    "enter": "VRN",
+    "exit": "VRN",
+    "order": "全景(read / slice / chain + 語法樹匯入)→ 插件檔(轉接既有車道)→ 中樞薄尾(自動註冊 · single · dual · libs · registry)→ 實跑樣本 → 名冊出版"
+   },
+   "steps": [
+    {
+     "code": "VRN-WKF023-STP001",
+     "alias": "extractor_libs",
+     "name": "擷取函式庫全景(庫 × 插件 × 引擎 × OCR / 非 OCR × 互核夥伴)",
+     "engine": "functional modules/VRN/VRN_ENG397_PluginHub_*.py",
+     "verb": "libs",
+     "inside": "VRN_ENG397_PluginHub",
+     "evidence": "self:VRN_ENG397_PluginHub",
+     "what": "唯讀全景"
+    },
+    {
+     "code": "VRN-WKF023-STP002",
+     "alias": "extractor_single",
+     "name": "一庫單跑",
+     "engine": "functional modules/VRN/VRN_ENG397_PluginHub_*.py",
+     "verb": "single",
+     "inside": "VRN_ENG397_PluginHub",
+     "evidence": "self:VRN_ENG397_PluginHub",
+     "what": "本機擷取(不出網)"
+    },
+    {
+     "code": "VRN-WKF023-STP003",
+     "alias": "extractor_dual",
+     "name": "任兩庫互核",
+     "engine": "functional modules/VRN/VRN_ENG397_PluginHub_*.py",
+     "verb": "dual",
+     "inside": "VRN_ENG397_PluginHub",
+     "evidence": "self:VRN_ENG397_PluginHub",
+     "what": "本機擷取 + 互核"
+    },
+    {
+     "code": "VRN-WKF023-STP004",
+     "alias": "plugin_registry",
+     "name": "插件名冊自動出版",
+     "engine": "functional modules/VRN/VRN_ENG397_PluginHub_*.py",
+     "verb": "registry",
+     "inside": "VRN_ENG397_PluginHub",
+     "evidence": "self:VRN_ENG397_PluginHub",
+     "what": "寫 VRN 插件名冊新版(冪等)"
+    }
+   ],
+   "tests": [
+    {
+     "code": "VRN-WKF023-TST001",
+     "case": "C-vrn-pylibplugins-v0100",
+     "engine": "functional modules/VRN/VRN_PyLibPlugins_v0100.py",
+     "verb": "--selftest",
+     "expect": "rc 0 · 9/9"
+    },
+    {
+     "code": "VRN-WKF023-TST002",
+     "case": "C-vrn-pluginhub-v0101",
+     "engine": "functional modules/VRN/VRN_ENG397_PluginHub_v0101.py",
+     "verb": "--selftest",
+     "expect": "rc 0 · PASS(容器 SKIP 1:前版要 fitz)"
+    }
+   ]
   }
  ],
  "prior": "VIA_Workflow_VRN_SSOT_v0122.json",
@@ -1463,5 +1552,5 @@
  "why_v0120": "VRN-REQ030:全域工作流 alias 去撞名(三條)。safe_parallel_launch / system_monitor / bare_except_fix 原與 VDF 同名,SDD X-CODE 全域 alias 唯一性紅。改為 vrn_ 前綴;工作流代碼 VRN-WKF013/016/018 不變、0 支程式以舊 alias 字串呼叫(已驗)。",
  "why_v0121": "新增 VRN-WKF020(回指 VRN-REQ030)。前版一字不動。",
  "why_v0122": "v0121 已在 main → 出新版。新增 VRN-WKF021(回指 VRN-REQ031 · 關聯 VRN-WKF009 STP004–006)。前版一字不動。",
- "why_v0123": "v0122 已在 main → 出新版。新增 VRN-WKF022(回指 VRN-REQ032)。前版一字不動。"
+ "why_v0123": "v0122 已在 main → 出新版。新增 VRN-WKF022(回指 VRN-REQ032)· VRN-WKF023(回指 VRN-REQ033)。前版一字不動。"
 }

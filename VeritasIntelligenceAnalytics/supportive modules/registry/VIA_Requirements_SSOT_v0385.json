@@ -1,7 +1,7 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0385",
- "batch": "v0385 VRN-REQ032:VRN 衝突哨兵誤判(收容夾 · 轉接殼)· VRN_SystemManager v0291",
+ "batch": "v0385 VRN-REQ032 衝突哨兵 · VRN-REQ033 擷取函式庫一庫一插件 / 互核 / 自動註冊",
  "ts": "2026-12-01T07:20:00Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
@@ -140,7 +140,7 @@
  "tally": {
   "RECORDED": 38,
   "COVERED": 141,
-  "PARTIAL": 244,
+  "PARTIAL": 245,
   "MISSING": 1
  },
  "requirements": [
@@ -10227,6 +10227,27 @@
    "hand": "AI + 操作員(主機實跑)",
    "workflow": "VRN-WKF022",
    "updated_at": "2026-12-01T07:20:00Z"
+  },
+  {
+   "code": "VRN-REQ033",
+   "subsystem": "VRN",
+   "topic": "擷取函式庫全景:OCR / 非 OCR 每支函式庫都有單跑插件 · 任兩支同 task 能互核 · 插件自動註冊與名冊自動出版",
+   "requirement": "操作員 2026-12-01「Use vcgc token-saving tools, especially panorama scanning and analysis to check out all the libraries like extractor are implemented to OCR and non-OCR engines without missing. And all libraries can be used individually and can be used as dual extractors. Ensure to apply all of their functions and then auto registered in modulized」。全景(CGC_MDL158 read / slice / chain · 語法樹匯入掃 VRN 87 支現役尾版):擷取庫散在 ENG058 表格 9 道 · ENG060 文字 10 道 · SUP_MDL747 OCR 9 支轉接器 · ENG398 兩條隔離車道;插件名冊 VIA_LayoutPlugins_Registry v0102 手寫 17 支、全 SINGLE;外掛中樞 ENG397 v0100 的 13 支外部積木只有 3 支接得上(其餘只偵測)。→ ① VRN_PyLibPlugins v0100:一庫一插件(py 21 · lane 9 自動照 SUP_MDL747 ADAPTER_REQ · praddle 2 · seat 6),全轉接既有車道不重寫,缺件誠實 UNAVAILABLE、要下載模型的車道沿用 ENG058 同意閘判準、Tika 只收本機 jar;② VRN_ENG397_PluginHub v0101 薄尾:VRN_*Plugins 家族尾版自動收 · 自動註冊成積木 · single 單跑 · dual 任兩支互核(文字 = ENG082 xcheck · 表格 = 表數 + 格值 · objects = 物件數)· libs 全景(三數 · 缺單跑紅 · 沒夥伴黃)· registry --apply 名冊自動出版(冪等)。",
+   "status": "PARTIAL",
+   "homes": [
+    "VIA_Workflow_VRN_SSOT_v0123.json",
+    "VIA_Handoff_Continuity_SSOT_v0100.json"
+   ],
+   "modules": [
+    "functional modules/VRN/VRN_PyLibPlugins_v0100.py",
+    "functional modules/VRN/VRN_ENG397_PluginHub_v0101.py",
+    "supportive modules/registry/VIA_LayoutPlugins_Registry_v0103.json"
+   ],
+   "evidence": "容器:libs GREEN · 函式庫 43 · 插件 53(非 OCR 34 · OCR 基礎 7 · OCR 重型 12)· 應掃 88 已掃 88 略過 0 · 缺單跑 0 · 沒夥伴 0(插件層沒配對 3 支列資訊);可配對數 text 595 · tables 45 · metadata 28 · objects 1;實跑樣本 PDF:pdfplumber · pdfminer · pypdf · pypdfium2 · new.pdfium · markitdown 單跑都抽到字、pdfplumber 表 1;dual pdfplumber×pypdfium2 AGREE · pdfminer×pypdf ORDER_ONLY;缺件(camelot · easyocr · marker …)照實 UNAVAILABLE;自測 PyLibPlugins 9/9 ×3 · PluginHub PASS 8/8 · SKIP 1(前版自測要 fitz,容器缺)×3;名冊 v0103 自動出版(53 支 · 新 36)、再跑不再出版",
+   "next": "主機(fitz · camelot · paddle 等有裝)跑 PluginHub libs / single / dual 與 --selftest(前版自測不再 SKIP)(未在主機實跑)",
+   "hand": "AI + 操作員(主機實跑)",
+   "workflow": "VRN-WKF023",
+   "updated_at": "2026-12-01T09:00:00Z"
   }
  ],
  "non_requirements": [
