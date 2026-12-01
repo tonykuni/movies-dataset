@@ -3,7 +3,7 @@
 # [VIA:ACCEL-BRIDGE:v0111]
 """VRN_PyLibPlugins v0100 — 擷取函式庫「一庫一插件」:每支函式庫都能單獨叫、也能兩兩互核(VRN-REQ033)
 
-全景(2026-12-01 容器 · CGC_MDL158 read/slice + 語法樹匯入掃描 VRN 87 支現役尾版):VRN 已經在用的擷取函式庫,
+全景(2026-12-01 容器 · VCGC 省 Token 工具 read / slice + 語法樹匯入掃描 VRN 87 支現役尾版):VRN 已經在用的擷取函式庫,
 大多只活在某一支引擎的車道裡(ENG058 表格 9 道 · ENG060 文字 10 道 · SUP_MDL747 OCR 9 支轉接器 · ENG398 兩條隔離車道),
 插件名冊(VIA_LayoutPlugins_Registry v0102)只收了 17 支 CLI / 基礎 OCR 插件、全是 SINGLE;外掛中樞(ENG397)的外部積木
 13 支裡只有 3 支(pdfplumber · Camelot · Tabula)真的接得上,其餘只偵測。→ 函式庫不能「單獨叫」,也沒有「任兩支互核」的入口。

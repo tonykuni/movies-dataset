@@ -6,7 +6,7 @@
 操作員 2026-12-01:「use vcgc token-saving tools … panorama scanning and analysis to check all the libraries like extractor are implemented
 to OCR and non-OCR engines without missing · all libraries can be used individually and as dual extractors · apply all of their functions ·
 auto registered in modularized」。
-全景(CGC_MDL158 read / slice / chain + 語法樹匯入):擷取函式庫散在 ENG058 / ENG060 / SUP_MDL747 / ENG398 的車道裡;插件名冊 v0102 是手寫的
+全景(VCGC 省 Token 工具 read / slice / chain + 語法樹匯入):擷取函式庫散在 ENG058 / ENG060 / SUP_MDL747 / ENG398 的車道裡;插件名冊 v0102 是手寫的
 17 支、全 SINGLE;本中樞 v0100 的 13 支外部積木只有 3 支接得上。本版(其餘動詞照 v0100):
   ① 自動註冊:同夾每個 VRN_*Plugins 家族取尾版(LibPlugins · NewPlugins · OCRPlugins · PyLibPlugins …,以後新增的插件檔也自動收),
      一支插件 = 一塊執行期積木(register;categories → 階段);計畫有點名才跑,預設計畫行為不變。
