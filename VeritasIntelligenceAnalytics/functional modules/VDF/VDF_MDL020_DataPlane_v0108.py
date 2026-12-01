@@ -379,16 +379,20 @@ def status(home, pq_dir=None, today=None, dups=True) -> dict:
                 continue
             skeys = [k for k in x["key"] if k in cols] or cols
             mk = V1._mk(dc, "s.")
-            ins = con.execute("SELECT COUNT(*) FROM (SELECT DISTINCT %s FROM %s s WHERE NOT (length(%s) = 6 AND %s < ?))"
-                              % (", ".join("s." + P._q(k) for k in skeys), src, mk, mk), [sm]).fetchone()[0]
+            scope = "NOT COALESCE(length(%s) = 6 AND %s < ?, FALSE)" % (mk, mk)        # 起始日內 + 無日期(NULL / 非日期)
+            kcols = ", ".join("s." + P._q(k) for k in skeys)
+            ins = con.execute("SELECT COUNT(*) FROM (SELECT DISTINCT %s FROM %s s WHERE %s)" % (kcols, src, scope), [sm]).fetchone()[0]
             out = x["src"]["keys"] - ins
             if out <= 0:
                 continue
-            have = x["pq"]["rows"] - (x["pq"].get("dups") or 0)
+            pq = Path(r.get("pq_dir") or home) / x["file"]
+            miss = con.execute("SELECT COUNT(*) FROM (SELECT DISTINCT %s FROM %s s WHERE %s AND NOT EXISTS (SELECT 1 FROM read_parquet(%s) d WHERE %s))"
+                               % (kcols, src, scope, P._lit(pq), _keys_cond(skeys)), [sm]).fetchone()[0]
             notes = [n for n in x["notes"] if not n.startswith("正典庫比 parquet 多")]
-            if ins > have:
-                notes.insert(0, "正典庫比 parquet 多 %d 個鍵(起始日 %s 內)→ parquet sync" % (ins - have, start))
+            if miss:
+                notes.insert(0, "正典庫比 parquet 多 %d 個鍵(起始日 %s 內)→ parquet sync" % (miss, start))
             notes.append("起始日前 %d 個鍵(範圍外,不進 parquet)" % out)
+            x["missing_in_scope_keys"] = miss
             x["notes"], x["lamp"], x["out_of_range_keys"] = notes, _relamp(notes), out
     finally:
         con.close()
@@ -487,6 +491,21 @@ def selftest() -> int:
         chk("⑦ status:起始日前的鍵記「起始日前 N 個鍵(範圍外)」,不再算成「正典庫比 parquet 多」",
             any(n.startswith("起始日前 1 個鍵") for n in row["notes"]) and not any(n.startswith("正典庫比 parquet 多") for n in row["notes"]),
             row["notes"])
+        c = P._duck().connect()                                                      # PR 831 Codex P2 ×2:parquet 也有起始日前的鍵 · 無日期的缺鍵
+        c.execute("COPY (SELECT * FROM read_parquet(%s) WHERE ticker = 'A' AND date = ?::DATE + 1 UNION ALL SELECT * FROM "
+                  "(SELECT * FROM (SELECT ?::DATE - 3 AS date, 'A' AS ticker, 1.0 AS close))) TO %s (FORMAT PARQUET)"
+                  % (P._lit(f_px), P._lit(tmp / "px.parquet")), [start, start])
+        c.execute("COPY (SELECT * FROM read_parquet(%s) WHERE date IS NOT NULL) TO %s (FORMAT PARQUET)" % (P._lit(f_mix), P._lit(tmp / "mx.parquet")))
+        c.close()
+        os.replace(tmp / "px.parquet", f_px)
+        os.replace(tmp / "mx.parquet", f_mix)
+        st2 = status(h1)
+        px2 = next(x for x in st2["rows"] if x["table"] == "fx_prices")
+        mx2 = next(x for x in st2["rows"] if x["table"] == "fx_mixed")
+        chk("⑦b status:parquet 也有起始日前的鍵時照樣點名起始日內的缺鍵(4)· 無日期的缺鍵(2)不算範圍外",
+            px2.get("missing_in_scope_keys") == 4 and any(n.startswith("正典庫比 parquet 多 4 個鍵") for n in px2["notes"])
+            and any(n.startswith("正典庫比 parquet 多 2 個鍵") for n in mx2["notes"]) and not any(n.startswith("起始日前") for n in mx2["notes"])
+            and px2["lamp"] != "GREEN" and mx2["lamp"] != "GREEN", (px2["notes"], mx2["notes"]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
