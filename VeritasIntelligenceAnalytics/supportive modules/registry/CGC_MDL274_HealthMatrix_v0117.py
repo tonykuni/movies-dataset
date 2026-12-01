@@ -13,6 +13,9 @@ r"""CGC_MDL274_HealthMatrix v0117 — 薄尾(v0116 以前一字不動):清冊鎖
   ② 同夾有 runner 尾版:文字裡點名那本清冊、有 [VIA:NET-BRIDGE:v####],而且真的接得上(PR 832 Codex P1:只比字串不算):
      語法樹裡有 VIA_NET_TOOL_PATH 指派 · load_net 定義 · run 裡呼叫 load_net;另開子行程把 runner 載起來呼叫 load_net(),
      網路工具與加速器都真的載到(不是 None)才算。runner 載不起來(例:import 時就拋例外)或 load_net() 回 None → 照前版紅。
+     runner 還要真的跑這個檔(PR 832 Codex P2):語法樹裡有 .py 檔名 / glob 字串常數對得上;同清冊但不經它跑的檔不放行。
+  ③ 不經 runner 的清冊鎖原件:檔裡每個 http(s):// 字串都指本機(127.0.0.1 · localhost · ::1)或保留網域(.invalid · .test · .example)
+     → 不算出網(備註「只連本機」);一個外部主機都不行。
   兩條都過 → net_ok,備註「清冊鎖原件 · 經 <runner> 網橋」,燈照前版同一套規則重算(沒號 / 沒登 / 版號洞照樣黃);
   任一條不過 → 照前版紅(原件被改過、runner 沒橋、沒進清冊都不放行)。子系統燈與 HEALTH_latest.json 照新列重算重寫。
 其餘動詞(ui · portal · matrix · …)原樣轉交 v0116。不碰 TA-Lib · 不出網 · 不改別的系統的檔。
@@ -135,8 +138,38 @@ def bridge_live(runner: Path) -> bool:
     return _PROBED[key]
 
 
-def governing_runner(d: Path, manifest: str) -> str | None:
-    """同夾 runner 尾版:點名這本清冊 · 有標準網路工具橋 · 語法樹接得上 · 子行程真的載到 → runner 檔名;否則 None。"""
+def runs_file(txt: str, name: str) -> bool:
+    """runner 語法樹裡有一個 .py 字串常數(檔名或 glob,例 VIA_PanoramaFusion_SuperEngine_v*.py)對得上這個檔名(PR 832 Codex P2:同清冊不等於經它跑)。"""
+    import ast as _ast
+    import fnmatch as _fn
+    try:
+        tree = _ast.parse(txt)
+    except SyntaxError:
+        return False
+    pats = {n.value for n in _ast.walk(tree) if isinstance(n, _ast.Constant) and isinstance(n.value, str) and n.value.endswith(".py")
+            and "/" not in n.value and "\\" not in n.value}
+    return any(_fn.fnmatchcase(name, pat) for pat in pats)
+
+
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1", "[::1]", "0.0.0.0"}
+RESERVED_TLDS = (".invalid", ".test", ".example", ".localhost")
+
+
+def loopback_only(txt: str) -> bool:
+    """檔裡每個 http(s):// 字串(含 f-string 的常數段)都指本機或保留網域 → True;一個都沒有、或有任何外部主機 → False。"""
+    import ast as _ast
+    try:
+        tree = _ast.parse(txt)
+    except SyntaxError:
+        return False
+    urls = [m.group(1) for n in _ast.walk(tree) if isinstance(n, _ast.Constant) and isinstance(n.value, str)
+            for m in re.finditer(r"https?://([^/\s:'\"]*\]?|\[[^\]]*\])", n.value)]
+    hosts = [u.lower().rstrip(".") for u in urls]
+    return bool(hosts) and all(h in LOOPBACK_HOSTS or h.endswith(RESERVED_TLDS) for h in hosts)
+
+
+def governing_runner(d: Path, manifest: str, name: str) -> str | None:
+    """同夾 runner 尾版:點名這本清冊 · 經它跑的就是這個檔(語法樹裡的檔名 / glob)· 有標準網路工具橋 · 語法樹接得上 · 子行程真的載到 → runner 檔名;否則 None。"""
     fams = {}
     for p in d.glob("*.py"):
         fam = re.sub(r"_v\d{2,4}[A-Za-z0-9]*$", "", p.stem)
@@ -150,7 +183,7 @@ def governing_runner(d: Path, manifest: str) -> str | None:
         except OSError as exc:                                     # runner 讀不到:照實記,不放行
             SKIPPED.append("%s: %s" % (p.name, type(exc).__name__))
             txt = ""
-        if manifest in txt and NET_BRIDGE_RX.search(txt) and bridge_static(txt) and bridge_live(p):
+        if manifest in txt and runs_file(txt, name) and NET_BRIDGE_RX.search(txt) and bridge_static(txt) and bridge_live(p):
             return p.name
     return None
 
@@ -170,10 +203,13 @@ def sm_health(sub, home, root, out_dir, now, required_libs=(), net_required=Fals
             continue
         tail = Path(home) / str(r.get("dir") or "") / str(r.get("tail") or "")
         mf = locked_by(tail)
-        runner = governing_runner(tail.parent, mf) if mf else None
-        if not runner:
+        runner = governing_runner(tail.parent, mf, tail.name) if mf else None
+        if runner:
+            r.update(net_ok=True, net_note="清冊鎖原件 · 經 %s 網橋(%s)" % (runner, mf))
+        elif mf and loopback_only(tail.read_text(encoding="utf-8", errors="replace")):
+            r.update(net_ok=True, net_note="清冊鎖原件 · 只連本機 / 保留網域(不出網;%s)" % mf)
+        else:
             continue
-        r.update(net_ok=True, net_note="清冊鎖原件 · 經 %s 網橋(%s)" % (runner, mf))
         r["lamp"] = _relamp(r)
         changed += 1
     if not changed:
@@ -241,6 +277,7 @@ def selftest() -> int:
         and _ORIG_HEALTH is not sm_health, PATCHED)
     eng = "# [VIA:ACCEL-BRIDGE:v0111]\nimport urllib.request\n\n\ndef go():\n    return urllib.request.urlopen\n"
     good_runner = ("# [VIA:ACCEL-BRIDGE:v0111]\n# ===== [VIA:NET-BRIDGE:v0100] =====\nimport importlib.util\nfrom pathlib import Path\n"
+                   "ENGINE_GLOB = 'Vendor_Engine_v*.py'\n"
                    "VIA_ACCEL = object()\nMANIFEST = 'VIA_Release_Manifest_v0100.json'\n"
                    "VIA_NET_TOOL_PATH = str(sorted((Path(__file__).resolve().parents[1] / 'network').glob('via_net_unified_v*.py'))[-1])\n\n\n"
                    "def _via_net():\n    s = importlib.util.spec_from_file_location('n', VIA_NET_TOOL_PATH)\n    m = importlib.util.module_from_spec(s)\n"
@@ -259,18 +296,23 @@ def selftest() -> int:
         _pkg(home, "raising", eng, raising_runner)
         _pkg(home, "none_net", eng, none_runner)
         _pkg(home, "no_call", eng, static_bad)
+        _pkg(home, "other_file", eng, good_runner.replace("ENGINE_GLOB = 'Vendor_Engine_v*.py'", "ENGINE_GLOB = 'Other_Engine_v*.py'"))
+        _pkg(home, "loop_only", eng.replace("return urllib.request.urlopen", "return urllib.request.urlopen('http://127.0.0.1:8765/x'), 'https://evil.invalid'"), None)
+        _pkg(home, "loop_mixed", eng.replace("return urllib.request.urlopen", "return urllib.request.urlopen('http://127.0.0.1:1'), 'https://github.com/x'"), None)
         (home / "network").mkdir()
         (home / "network" / "via_net_unified_v9999.py").write_text("OK = True\n", encoding="utf-8")
         h = sm_health("VCGC", home, root, root / "out", "2026-12-01T00:00:00")
         by = {r["dir"]: r for r in h["files"] if r["family"] == "Vendor_Engine"}
         chk("③ 清冊鎖 SHA + runner 有網橋 → 不再紅(net_ok · 備註寫 runner 與清冊)", by["ok_pkg"]["lamp"] != "RED" and by["ok_pkg"]["net_ok"]
             and "Vendor_AccelRunner_v0100.py" in by["ok_pkg"]["net_note"], by["ok_pkg"])
-        bad = ("tampered", "no_bridge", "no_runner", "raising", "none_net", "no_call")
+        bad = ("tampered", "no_bridge", "no_runner", "raising", "none_net", "no_call", "other_file", "loop_mixed")
         chk("④ 原件被改過 · runner 沒網橋 · 沒有 runner · runner 載入就拋例外(PR 832 Codex P1 重現)· load_net() 回 None · run 沒呼叫 load_net"
-            " → 照前版紅", all(by[k]["lamp"] == "RED" and by[k]["net_note"] == "無網橋" for k in bad), {k: (by[k]["lamp"], by[k]["net_note"]) for k in by})
+            " · runner 跑的不是這個檔(Codex P2)· 本機 + 外部網址混用 → 照前版紅", all(by[k]["lamp"] == "RED" and by[k]["net_note"] == "無網橋" for k in bad), {k: (by[k]["lamp"], by[k]["net_note"]) for k in by})
+        chk("③b 不經 runner、只連本機 / 保留網域的清冊鎖原件 → 不算出網(備註寫只連本機)", by["loop_only"]["net_ok"] and "只連本機" in by["loop_only"]["net_note"]
+            and by["loop_only"]["lamp"] != "RED", by["loop_only"])
         disk = json.loads((root / "out" / "HEALTH_latest.json").read_text(encoding="utf-8"))
-        chk("⑤ 子系統燈與計數照新列重算,HEALTH_latest.json 同步重寫", disk["summary"]["red"] == 6 == h["summary"]["red"]
-            and disk["summary"].get("vendored_ok") == 1 and disk["lamp"] == h["lamp"] == "RED", (h["summary"], h["lamp"]))
+        chk("⑤ 子系統燈與計數照新列重算,HEALTH_latest.json 同步重寫", disk["summary"]["red"] == 8 == h["summary"]["red"]
+            and disk["summary"].get("vendored_ok") == 2 and disk["lamp"] == h["lamp"] == "RED", (h["summary"], h["lamp"]))
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me = sys.modules.get(__name__)
     chk("⑥ 前版 v0116 的公開名稱從本版都拿得到(TAILAPI)", bool(pub) and all(hasattr(me, k) for k in pub), len(pub))

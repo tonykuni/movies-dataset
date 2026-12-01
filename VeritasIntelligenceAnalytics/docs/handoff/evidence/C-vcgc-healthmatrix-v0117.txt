@@ -36,10 +36,11 @@
   [OK] ① 加速器橋在且執行時載到 · 零 TA-Lib · 不設同意閘 · 不含本機路徑
   [OK] ② 前版鏈上指到 sm_health 的地方都換成本版(TAILAPI 取到的也是)· 本檔留著原函式
   [OK] ③ 清冊鎖 SHA + runner 有網橋 → 不再紅(net_ok · 備註寫 runner 與清冊)
-  [OK] ④ 原件被改過 · runner 沒網橋 · 沒有 runner · runner 載入就拋例外(PR 832 Codex P1 重現)· load_net() 回 None · run 沒呼叫 load_net → 照前版紅
+  [OK] ④ 原件被改過 · runner 沒網橋 · 沒有 runner · runner 載入就拋例外(PR 832 Codex P1 重現)· load_net() 回 None · run 沒呼叫 load_net · runner 跑的不是這個檔(Codex P2)· 本機 + 外部網址混用 → 照前版紅
+  [OK] ③b 不經 runner、只連本機 / 保留網域的清冊鎖原件 → 不算出網(備註寫只連本機)
   [OK] ⑤ 子系統燈與計數照新列重算,HEALTH_latest.json 同步重寫
   [OK] ⑥ 前版 v0116 的公開名稱從本版都拿得到(TAILAPI)
   [OK] ⑦ 直接前版 CGC_MDL274_HealthMatrix_v0116.py 自測單獨跑過(裁定甲)
-[計] CGC_MDL274_HealthMatrix v0117 本版 7/7 · PASS
-  [同步] 樹有變 · 註冊冊待同步 {'new': 2, 'changed': 12, 'stale': 0, 'expected': 24873, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 7147 · 觸碰 run --family · 交接閘 RED · 落後 1070 提交 · 快照 1433.5h · 未登 2436 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[計] CGC_MDL274_HealthMatrix v0117 本版 8/8 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 2, 'changed': 14, 'stale': 0, 'expected': 24875, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 7147 · 觸碰 run --family · 交接閘 RED · 落後 1073 提交 · 快照 1434.2h · 未登 2436 支(3a2e975b-3512-437f-9a17-f5b359958e7b · 8bd5bc08-9d82-4fb1-98d0-1763f5210a27 · 9df6891b-d309-4af6-bc58-a21b2907308e …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
