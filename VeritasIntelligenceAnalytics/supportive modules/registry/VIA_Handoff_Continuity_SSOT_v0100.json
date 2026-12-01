@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-11-30T17:52:20Z",
+ "updated_at": "2026-12-01T01:14:16Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -10649,6 +10649,23 @@
    "timeout_seconds": 1500,
    "updated_at": "2026-11-30T17:52:20Z",
    "registered_at": "2026-11-30T17:52:20Z"
+  },
+  "C-ctxorch-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/VCGC_AgentContextOrchestrator_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_AgentContextOrchestrator v0100 本版 9/9 · PASS",
+   "scope": "AI 分批閱讀閘道(VCGC-REQ311)",
+   "dependencies": [
+    "supportive modules/registry/VCGC_AgentContextOrchestrator_v*.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-01T01:14:16Z",
+   "registered_at": "2026-12-01T01:14:16Z"
   }
  },
  "work_items": [
@@ -20663,6 +20680,20 @@
    "verified_at": "2026-11-30T17:53:07+00:00",
    "verified_why": "handoff test rc 0 · 標記見到(容器)",
    "receipt": "docs/handoff/evidence/C-vdf-eng241-v0102.json"
+  },
+  {
+   "id": "VCGC-REQ311:C-ctxorch-v0100",
+   "requirement": "VCGC-REQ311",
+   "case": "C-ctxorch-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "AI 分批閱讀閘道",
+   "next": "主機 Cline 載入 emit-config 兩檔後跑一批",
+   "updated_at": "2026-12-01T01:14:54+00:00",
+   "registered_at": "2026-12-01T01:14:16Z",
+   "verified_at": "2026-12-01T01:14:54+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-ctxorch-v0100.json"
   }
  ],
  "retired_files": {
