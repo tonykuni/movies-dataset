@@ -55,7 +55,7 @@ EDGE_REL = {"imports", "imports_from", "calls", "references", "indirect_call", "
 SKIP_PARTS = {"references", "intake", "_quarantine", "_superseded", "VIA_RetiredEngines", "__pycache__"}
 VER_RX = re.compile(r"_v\d{2,4}[A-Za-z0-9]*$")
 TOKENS_USED = ("bg", "panel", "line", "txt", "dim", "acc", "hair", "chip", "seal", "sys-bg", "lamp-red", "lamp-green", "lamp-yellow",
-               "lamp-gray", "font", "mono", "fs", "fs-title", "fs-h", "fs-note", "radius")
+               "lamp-gray", "font", "mono", "fs", "fs-title", "fs-h", "fs-note", "w-bold", "lh", "radius")
 
 
 def _vnum(p) -> int:
@@ -206,7 +206,7 @@ PAGE = r"""<!DOCTYPE html>
 <style>
 :root{%(root)s}
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:var(--bg);color:var(--txt);font-family:var(--font);font-size:var(--fs);line-height:1.5}
+body{margin:0;padding:16px;background:var(--bg);color:var(--txt);font-family:var(--font);font-size:var(--fs);line-height:var(--lh)}
 .wrap{max-width:1360px;margin:0 auto}
 h1{font-size:var(--fs-title);margin:0 0 4px}
 .meta{color:var(--dim);font-family:var(--mono);font-size:var(--fs-note)}
@@ -228,9 +228,9 @@ svg{width:100%%;height:auto;display:block;user-select:none}
 .n circle.core{fill:var(--panel);stroke:var(--txt);stroke-width:2}
 .n circle.halo{fill:var(--sys-bg);stroke:var(--lamp-red);stroke-width:1.5;stroke-dasharray:3 2}
 .n.hot circle.core{stroke:var(--lamp-red)}
-.n text{font-family:var(--mono);font-size:10px;fill:var(--txt)} .n text.deg{font-weight:700}
+.n text{font-family:var(--mono);font-size:var(--fs-note);fill:var(--txt)} .n text.deg{font-weight:var(--w-bold)}
 .n.hot text{fill:var(--lamp-red)} .n.dim{opacity:.18} .n.sel circle.core{stroke-width:3.5}
-.guide{stroke:var(--hair);stroke-dasharray:4 4} .glbl{fill:var(--dim);font-family:var(--mono);font-size:10px}
+.guide{stroke:var(--hair);stroke-dasharray:4 4} .glbl{fill:var(--dim);font-family:var(--mono);font-size:var(--fs-note)}
 .legend{color:var(--dim);font-size:var(--fs-note);margin-top:6px}
 @media (max-width:640px){body{padding:8px}}
 </style></head><body><div class="wrap">
@@ -395,6 +395,10 @@ def selftest() -> int:
         "<svg" in page and "<script src" not in page and "<link" not in page
         and not re.search(r"https?://(?!www\.w3\.org/2000/svg)", page) and not re.search(r"#[0-9a-fA-F]{3,6}\b", after_root)
         and 'data-id="Alpha"' in page and '"cycle": true' in page and book is not None, book)
+    chk("⑥b 字型只用鎖定 token:font-size / font-weight / line-height 一律 var(--token)、沒有字面值(Codex P1)· 用到的 token 都在 TOKENS_USED",
+        not re.search(r"(font-size|font-weight|line-height)\s*:\s*[0-9]", page)
+        and all(t in TOKENS_USED for t in re.findall(r"var\(--([a-z0-9-]+)\)", page)),
+        sorted(set(re.findall(r"var\(--([a-z0-9-]+)\)", page)) - set(TOKENS_USED)))
     r2 = analyse(fg, top=2)
     chk("⑦ 前 N 名:--top 2 只畫兩個節點、數字照全量算", r2["shown"] == 2 and r2["families"] == 4, (r2["shown"], r2["families"]))
     with tempfile.TemporaryDirectory(prefix="mdl280_103_") as td:
