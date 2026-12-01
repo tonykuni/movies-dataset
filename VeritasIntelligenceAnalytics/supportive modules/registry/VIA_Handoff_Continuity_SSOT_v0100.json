@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-01T03:40:01Z",
+ "updated_at": "2026-12-01T13:53:00Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -10801,6 +10801,36 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-01T10:10:00Z",
    "registered_at": "2026-12-01T10:10:00Z"
+  },
+  "C-vdf-dataplane-v0108": {
+   "argv": [
+    "functional modules/VDF/VDF_MDL020_DataPlane_v0108.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_MDL020_DataPlane v0108 自測 9/9 PASS",
+   "scope": "VDF_MDL020_DataPlane_v0108.py(VDF-REQ074 · 無日期列 · 範圍外 · 快批)",
+   "dependencies": [
+    "functional modules/VDF/VDF_MDL020_DataPlane_v*.py"
+   ],
+   "version": "v0108",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-01T13:53:00Z",
+   "registered_at": "2026-12-01T13:53:00Z"
+  },
+  "C-vdf-manager-v0214": {
+   "argv": [
+    "functional modules/VDF/VDF_SystemManager_v0214.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_SystemManager v0214 自測 10/10 PASS",
+   "scope": "VDF_SystemManager_v0214.py(VDF-REQ075 · 橋覆蓋掃描內容雜湊快取)",
+   "dependencies": [
+    "functional modules/VDF/VDF_SystemManager_v*.py"
+   ],
+   "version": "v0214",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-01T13:53:00Z",
+   "registered_at": "2026-12-01T13:53:00Z"
   }
  },
  "work_items": [
@@ -20938,6 +20968,28 @@
    "verified_at": "2026-12-01T10:15:00+00:00",
    "verified_why": "handoff test rc 0 · 標記見到 · 自測 7/7 + 前版 100/100 ×3(容器;PR 830 Codex P1 後改用既有入口頁 HealthMatrix portal)",
    "receipt": "docs/handoff/evidence/C-vcgc-startup-engine-v0203.json"
+  },
+  {
+   "id": "VDF-REQ074:C-vdf-dataplane-v0108",
+   "requirement": "VDF-REQ074",
+   "case": "C-vdf-dataplane-v0108",
+   "state": "IMPLEMENTED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 全景掃描 · 速度最佳化 · 相關問題修復",
+   "next": "handoff test C-vdf-dataplane-v0108;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T13:53:00Z",
+   "registered_at": "2026-12-01T13:53:00Z"
+  },
+  {
+   "id": "VDF-REQ075:C-vdf-manager-v0214",
+   "requirement": "VDF-REQ075",
+   "case": "C-vdf-manager-v0214",
+   "state": "IMPLEMENTED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 全景掃描 · 速度最佳化 · 相關問題修復",
+   "next": "handoff test C-vdf-manager-v0214;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T13:53:00Z",
+   "registered_at": "2026-12-01T13:53:00Z"
   }
  ],
  "retired_files": {
