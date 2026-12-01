@@ -63,6 +63,8 @@ INVENTORY_REL = Path("VIA_Reports") / "vcgc" / "startup_v0200" / "tool_inventory
 SYSTEMS = ("VCGC", "VDF", "VRN", "VRN_Shared", "VQG", "AOS")
 MAX_FILES = 5                                               # 一批最多 5 個檔片段(REQ304 全景分批)
 MAX_NEIGHBORS = 15                                          # Graphify 只查局部:鄰居最多 15(REQ304)
+MAX_NOTES = 5                                               # next 帶回最近 5 條結論(每條 ≤600 字),新視窗不靠對話記憶
+NOTE_CHARS = 600
 OMNIROUTE_URL = "http://localhost:20128/v1"                 # 只寫進 Cline 設定給 AI 工具層用(裁定 11);本支不連
 LADDER = ("刪掉或不做能不能解決", "倉內現成功能(先查 Graphify / token 卡 tools 清單)", "標準函式庫",
           "該境已裝的套件(鎖冊上的)", "一行表達", "最小實作 + 自測")
@@ -120,8 +122,9 @@ def build_index(system: str, via: Path = None) -> Path:
     if target.is_file():
         return target
     graph = json.loads(src.read_text(encoding="utf-8"))
-    staging = target.with_suffix(".sdd_tmp")
-    staging.unlink(missing_ok=True)
+    fd, staging_name = tempfile.mkstemp(dir=target.parent, prefix=target.stem + ".", suffix=".sdd_tmp")   # 每個建索引的人一個暫存檔
+    os.close(fd)
+    staging = Path(staging_name)
     con = sqlite3.connect(staging)
     try:
         con.executescript("CREATE TABLE node(id TEXT PRIMARY KEY, label TEXT, community INTEGER, file TEXT, loc TEXT);"
@@ -136,7 +139,10 @@ def build_index(system: str, via: Path = None) -> Path:
     finally:
         con.close()
     del graph                                                   # 整張圖只在建索引時讀一次,建完就放掉
-    os.replace(staging, target)
+    if target.is_file():                                        # 別人已先建好同一張圖(同 sha)→ 用它,丟掉自己的
+        staging.unlink(missing_ok=True)
+        return target
+    os.replace(staging, target)                                 # 關檔後才原子發布
     return target
 
 
@@ -166,19 +172,39 @@ def ledger_path(via: Path = None) -> Path:
     return (via or VIA) / LEDGER_REL
 
 
-def done_set(system: str, via: Path = None) -> set:
+def graph_rev(system: str, via: Path = None) -> str:
+    """圖的版本 = graph.json 的 sha256 前 12 碼(索引檔名同一個);沒有圖 = ""(沒有任何完成記號套得上)。"""
+    path = graph_path(system, via)
+    return _sha12(path) if path.is_file() else ""
+
+
+def ledger_rows(system: str, via: Path = None) -> list:
     path = ledger_path(via)
     if not path.is_file():
-        return set()
-    seen = set()
+        return []
+    rows = []
     for line in path.read_text(encoding="utf-8").splitlines():
         try:
             row = json.loads(line)
         except ValueError:
             continue
         if row.get("system") == system:
-            seen.add(row.get("community"))
-    return seen
+            rows.append(row)
+    return rows
+
+
+def done_set(system: str, via: Path = None) -> set:
+    """只算「同一版圖」做過的社群:圖重建後社群可能重組,舊的完成記號不套到新圖(新圖要重新排批)。"""
+    rev = graph_rev(system, via)
+    return {row.get("community") for row in ledger_rows(system, via) if rev and row.get("graph") == rev}
+
+
+def recent_notes(system: str, limit: int = MAX_NOTES, via: Path = None) -> list:
+    """下一批先讀的筆記:這個系統最近的結論(最多 limit 條 · 每條截短);舊版圖的也給,但標明是哪一版。"""
+    rev = graph_rev(system, via)
+    rows = ledger_rows(system, via)[-limit:]
+    return [{"community": r.get("community"), "at": r.get("at"), "same_graph": r.get("graph") == rev,
+             "note": str(r.get("note", ""))[:NOTE_CHARS]} for r in reversed(rows)]
 
 
 def next_batch(system: str, max_files: int = MAX_FILES, via: Path = None) -> dict:
@@ -208,9 +234,10 @@ def next_batch(system: str, max_files: int = MAX_FILES, via: Path = None) -> dic
             paths = ["VeritasIntelligenceAnalytics/" + base.rstrip("/") + "/" + f.lstrip("/") for f in files]
             token_tool = "python3 \"$E\""                     # $E = 鎖冊 token 工具(CLAUDE.md 第一步;在倉根跑)
             return {"system": system, "community": cid, "nodes": count, "files": paths, "neighbors": neighbors,
+                    "notes": recent_notes(system, via=via),
                     "read_cmds": [token_tool + " read \"" + f + "\"" for f in paths],
                     "remaining": sum(1 for c, _ in readable if c not in done) - 1,
-                    "rule": "一批只做這一個社群;先 read 骨架卡,要看內文再 slice 一個定義;做完 done 寫結論,再開新視窗跑下一批"}
+                    "rule": "先讀 notes(前幾批的結論)· 一批只做這一個社群;先 read 骨架卡,要看內文再 slice 一個定義;做完 done 寫結論,再開新視窗跑下一批"}
         return {"system": system, "community": None, "remaining": 0, "rule": "全部社群都做完了"}
     finally:
         con.close()
@@ -220,7 +247,7 @@ def record_done(system: str, community: int, note: str, via: Path = None) -> dic
     """落地筆記:只增帳一列(作業系統層 O_APPEND;不改舊列)。"""
     if not note.strip():
         raise ValueError("NOTE_EMPTY:每批要寫結論(輸入/輸出契約 · 上下游 · 風險 · 下一批建議)")
-    row = {"at": _utc(), "system": system, "community": int(community), "note": note.strip()[:4000], "by": TAG}
+    row = {"at": _utc(), "system": system, "community": int(community), "graph": graph_rev(system, via), "note": note.strip()[:4000], "by": TAG}
     path = ledger_path(via)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a", encoding="utf-8", newline="\n") as stream:
@@ -250,7 +277,8 @@ def emit_config(out: Path = None, via: Path = None) -> dict:
                        "", "## Token 與視窗",
                        "- 不把整份 GRAPH_REPORT.md 或 graph.json 讀進對話;一次只查一個社群、鄰居最多 15。",
                        "- 一批最多 5 個檔片段:先 token 工具 read 骨架卡,要看內文才 slice 一個定義。",
-                       "- 每批做完用 `" + FAMILY + " done` 寫結論;下一批先跑 `next`(它會跳過做過的)。",
+                       "- 每批做完用 `" + FAMILY + " done` 寫結論;下一批先跑 `next`(它會跳過同一版圖做過的社群),",
+                       "  先讀它回的 `notes`(前幾批的結論 · 上下游 · 風險 · 下一批建議)再動手,不靠對話記憶。",
                        "- 回覆只寫結論與證據,不寫客套話與沒被要求的重構。",
                        "", "## VCGC 邊界",
                        "- 能離開本機的只有程式碼結構與 schema;市場資料 / 研報 / 庫內容不送任何外部模型。",
@@ -308,6 +336,25 @@ def selftest() -> int:
         idx = build_index("VCGC", via)
         chk("① 索引建在 TEMP(VIA_CTXORCH_TEMP)· 檔名帶圖 sha · 同一張圖再叫不重建",
             idx.parent == Path(td) / "tmp" and idx.name.startswith("VCGC_") and build_index("VCGC", via) == idx and idx.is_file())
+        import threading
+        idx.unlink()
+        results, errors = [], []
+        barrier = threading.Barrier(4)
+
+        def builder():
+            try:
+                barrier.wait()
+                results.append(build_index("VCGC", via))
+            except Exception as e:  # noqa: BLE001
+                errors.append(repr(e))
+        threads = [threading.Thread(target=builder) for _ in range(4)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        con = sqlite3.connect(idx)
+        n_nodes = con.execute("SELECT COUNT(*) FROM node").fetchone()[0]
+        con.close()
+        chk("①b 四個同時第一次建同一張圖:都成功 · 同一個索引 · 內容完整 · 不留暫存檔",
+            not errors and len(set(results)) == 1 and n_nodes == len(nodes) and not list(idx.parent.glob("*.sdd_tmp")), errors[:1])
         cs = communities("VCGC", via=via)
         chk("② 社群大到小:社群 0 在前 · 代表檔 ≤3 · 只有外部套件的社群(9:json)不列", [c["community"] for c in cs] == [0, 1] and cs[0]["nodes"] == 21
             and len(cs[0]["files"]) <= 3 and "" not in cs[0]["files"], cs)
@@ -328,6 +375,17 @@ def selftest() -> int:
         record_done("VCGC", 1, "社群 1 完", via)
         chk("⑤ 全部做完 → community None · 帳只增(兩列)",
             next_batch("VCGC", via=via)["community"] is None and len(ledger_path(via).read_text(encoding="utf-8").splitlines()) == 2)
+        chk("⑤b done 之後的 next 批次卡帶回前一批結論(新視窗先讀它)",
+            b2.get("notes") and b2["notes"][0]["community"] == 0 and b2["notes"][0]["note"].startswith("社群 0") and b2["notes"][0]["same_graph"] is True,
+            b2.get("notes"))
+        record_done("VCGC", 0, "x" * 2000, via)
+        notes = recent_notes("VCGC", via=via)
+        chk("⑤c 筆記上限與截短", len(notes) <= MAX_NOTES and notes[0]["community"] == 0 and len(notes[0]["note"]) == NOTE_CHARS
+            and notes[0]["same_graph"] is True, notes[:1])
+        g.write_text(json.dumps({"nodes": nodes + [{"id": "new", "label": "New", "community": 0, "source_file": "new.py"}], "links": links}), encoding="utf-8")
+        b4 = next_batch("VCGC", via=via)
+        chk("⑤d 圖重建(sha 變)→ 舊的完成記號不套到新圖:社群 0 重新排批 · notes 標 same_graph=False",
+            b4["community"] == 0 and done_set("VCGC", via) == set() and b4["notes"] and b4["notes"][0]["same_graph"] is False, b4.get("community"))
         reg = via / "supportive modules" / "registry"
         reg.mkdir(parents=True)
         (reg / "CGC_MDL279_MCPServer_v0108.py").write_text("#", encoding="utf-8")
