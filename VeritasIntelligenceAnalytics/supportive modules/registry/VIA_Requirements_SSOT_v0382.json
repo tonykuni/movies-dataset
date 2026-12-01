@@ -10176,6 +10176,7 @@
    "requirement": "操作員 2026-12-01 主機 diag --host-env:ENG232 v0103–v0108 自測紅在 ②③ —— 主機 duckdb 把整欄空值推成 INTEGER,寫 12.5 悄悄四捨五入成 13,v0103 的 ensure_schema 只修 NULL 型。v0108 已修判法(數字欄任何整數型改 DOUBLE),v0109 自測只驗本版與直接前版(裁定甲),主機 v0109 rc 0。擷取冊 v0123 仍把 e232 釘在 v0107 → vdf_fetch_integration 跑 v0107 鏈自測 → 主機 rc 1。VDF_FetchSystem_SSOT v0124:只改 e232 一列 file → engine/VDF_ENG232_TWIndexOfficial_v0109.py(doc 補一句),其餘列一字不動;e078(v0114 → 尾版 v0117)與 004(v0123 註明待查)不在範圍。",
    "status": "PARTIAL",
    "homes": [
+    "VIA_Workflow_VDF_SSOT_v0129.json",
     "VIA_Handoff_Continuity_SSOT_v0100.json"
    ],
    "modules": [
@@ -10183,7 +10184,8 @@
     "VDF_ENG232_TWIndexOfficial_v0109.py"
    ],
    "evidence": "容器:MDL008 尾版 block 模式跑 e232(v0109)rc 0 · 零出網;MDL008 v0115 自測 8/8;整合測試容器缺 yfinance(安裝閘分流到 via_vdf_312,由操作員)= 未在容器全跑",
-   "next": "主機 handoff test vdf_fetch_integration → 收據"
+   "next": "主機 handoff test vdf_fetch_integration → 收據",
+   "workflow": "VDF-WKF031-STP005"
   }
  ],
  "non_requirements": [
