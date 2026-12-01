@@ -10271,8 +10271,8 @@
   {
    "code": "VCGC-REQ314",
    "subsystem": "VCGC",
-   "topic": "啟動後跳出三個連結的 U/I:VCGC · VDF · VRN 三系統入口頁(燈與時間取各系統自報收據)",
-   "requirement": "操作員 2026-12-01「主動協助GitHub解決問題啟動後跳出三個連結的u/i」。唯讀清點:三系統各自的同步台已產出自己的入口頁(VCGC_UI_Hub · VDF_UI_Hub · VRN_UI_Hub)與 SYNC_latest.json,但沒有一頁把三個入口擺在一起,boot 跑完也不開頁。→ VCGC_StartupEngine v0203 薄尾:links 動詞寫 BOOT_LINKS_latest.html(恰好三張卡:入口連結 · 自報燈 / 時間 / 摘要 · 超過 24 小時標過期 · 頁不在 = 灰並寫出去哪裡產);boot 照 v0202 跑完三道後自動寫並打開(Windows / 有桌面才開;--no-open · VCGC_NO_OPEN=1 不開;rc 照前版)。顏色字體只取 VIA_UI_Template_SSOT 尾版鎖定值。VCGC 只連到 VDF / VRN 自己的頁、只讀它們的收據,不替它們重產。",
+   "topic": "啟動後跳出三個連結的 U/I = VCGC 既有三系統入口頁(HealthMatrix portal · 鎖定模板)",
+   "requirement": "操作員 2026-12-01「主動協助GitHub解決問題啟動後跳出三個連結的u/i」。唯讀清點:VCGC 早就有這一頁 —— CGC_MDL274_HealthMatrix 的 portal 動詞(v0107 起「一個 U/I 連三個 SystemManager」,讀 VCGC · VDF · VRN 自報的 <SUB>_UI_MANIFEST.json → VIA_Reports/VIA_UI_latest.html;v0115 / v0116 起照 VIA_UI_Template_SSOT 鎖定尾版補套頁首 · 字型 · 版面),缺的只是 boot 跑完自動叫它。→ VCGC_StartupEngine v0203 薄尾:links 動詞用 VCGC 自己的 portal(子行程)產出 / 更新入口頁、讀回三系統燈與「還沒跑自己 ui」的系統;boot 照 v0202 跑完三道後自動做(portal 在 Windows 自己開頁;--no-open / VCGC_NO_OPEN=1 → VIA_NO_OPEN=1)。本檔不自繪頁、不另訂版面(PR 830 Codex P1:原本自繪的版面違反 AGENTS.md「顏色字體版面只取鎖定尾版」,改用既有入口頁);VDF / VRN 的頁與清單由它們自己的 manager 產,portal 只讀。",
    "status": "PARTIAL",
    "homes": [
     "VIA_Workflow_VCGC_SSOT_v0195.json",
@@ -10281,7 +10281,7 @@
    "modules": [
     "VCGC_StartupEngine_v0203.py"
    ],
-   "evidence": "容器:自測 本版 9/9 · 前版 v0202 100/100 ×3(含 PR 830 Codex P2:Windows 跨磁碟改用絕對 file:// URI);links 實跑:VCGC 黃(過期)· VDF 綠(過期)· VRN 綠 · 三個連結都開得到真頁 · 手機寬 390 無橫向捲動 · 只用模板鎖定色",
+   "evidence": "容器:自測 本版 7/7 · 前版 v0202 100/100 ×3;links 實跑:HealthMatrix v0116 portal 產出 VIA_UI_latest.html(印章頁首 · 鎖定模板 · 三系統按鈕),容器三系統都還沒跑自己的 ui → 三燈灰、照實點名",
    "next": "主機跑 VCGC_StartupEngine 尾版 boot:三道跑完後瀏覽器自動跳出三連結頁(未在主機實跑)",
    "hand": "AI + 操作員(主機實跑)",
    "workflow": "VCGC-WKF057",
