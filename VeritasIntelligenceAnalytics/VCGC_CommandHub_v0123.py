@@ -14,7 +14,8 @@
      · 環境變數 · 工作夾都照 v0102。
   ③ 動詞 start(短令 via-start)[動詞…]:VCGC_StartupEngine 尾版(預設 boot)經同一條預載路起 —— Invoke-VCGC-Boot-v0100.ps1 的事併進來。
   ④ 動詞 cover(短令 via-cover)[--cached] [--report <json>]:覆蓋率三面:本行程載到 · 子行程預載真的載到 · 語法樹帶橋(CGC_MDL183 尾版 scan;
-     --cached 讀 CGC_MDL230 上一輪的 TOOLPROBE_latest.json)。PY 缺 0 而且兩個執行時都載到 才綠;PS 模板章既有債另列一行。
+     --cached 讀 CGC_MDL230 上一輪的 TOOLPROBE_latest.json)。PY 缺 0 而且兩個執行時都載到 才綠;PS 模板章既有債另列一行;
+     另列「PS 只啟動 PY」普查(PS 尾版逐支分薄殼 / 帶邏輯,清單落 PS_LOGIC_latest.json;此燈另計,不改加速器判決)。
   ⑤ 每個動詞第一步先確認本行程加速器載到(stderr 一行;stdout 留給工具)。載不到時只放行修環境 / 看狀態的動詞。
 限制照實:runpy 預載只蓋被起的那一個行程;目標自己再用 multiprocessing spawn 出去的孫行程,靠它自己的橋。
 不改任何系統的檔 · 只叫各系統自己的入口 · 零 TA-Lib · 不設同意閘 · 零網路(cover 只讀本機)。
@@ -288,6 +289,55 @@ def child_probe(run=None) -> dict:
         return {"loaded": False, "error": type(e).__name__}
 
 
+FULLCHECK_FAMILY = "CGC_MDL248_FullCheck"
+PS_STD_BLOCK = re.compile(r"# ===== \[VIA:PS-(?:TEMPLATE|ACCEL)[^\]]*\].*?# ===== \[VIA:PS-(?:TEMPLATE|ACCEL):END\] =====", re.S)
+PS_LOGIC = re.compile(r"^\s*(?:if|elseif|else|foreach|for|while|do|switch|function|try|catch|filter)\b"
+                      r"|\|\s*(?:Where-Object|ForEach-Object|Sort-Object|Select-Object|Group-Object)"
+                      r"|Invoke-WebRequest|Invoke-RestMethod|Remove-Item|Copy-Item|Move-Item|Set-Content|Out-File|ConvertFrom-Json|ConvertTo-Json",
+                      re.I | re.M)
+PS_CALLS_PY = re.compile(r"\bpython(?:3|\.exe)?\b|\$env:VIA_PY|\.py\b", re.I)
+PS_THIN_MAX_LINES, PS_THIN_MAX_LOGIC = 12, 5
+
+
+def ps_profile(text: str) -> dict:
+    """一支 PS 去掉模板章 / PS-ACCEL 兩塊標準區與註解後:程式行數 · 邏輯構件數 · 有沒有叫 Python · 分類(粗分,只計數不判死)。"""
+    body = re.sub(r"<#.*?#>", "", PS_STD_BLOCK.sub("", text), flags=re.S)
+    code = [ln for ln in body.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+    logic = len(PS_LOGIC.findall("\n".join(code)))
+    py = bool(PS_CALLS_PY.search("\n".join(code)))
+    kind = "THIN" if py and len(code) <= PS_THIN_MAX_LINES and logic <= PS_THIN_MAX_LOGIC else ("PY+LOGIC" if py else "PS-ONLY")
+    return {"lines": len(code), "logic": logic, "calls_py": py, "kind": kind}
+
+
+def ps_census(paths: list | None = None, via: Path | None = None) -> dict:
+    """「PS 只啟動 PY」普查:PS 尾版(CGC_MDL248 FullCheck 尾版的 _ps_tails,與 pslint 同一份)逐支分類。"""
+    via = TAIL_HOME.tool_root(THIS) if via is None else Path(via)
+    if paths is None:
+        t = TAIL_HOME.find_tail(FULLCHECK_FAMILY)
+        if not t:
+            return {"lamp": "GRAY", "why": "%s 不在" % FULLCHECK_FAMILY, "rows": []}
+        spec = importlib.util.spec_from_file_location(t.stem, t)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[t.stem] = mod
+        spec.loader.exec_module(mod)
+        paths = mod._ps_tails(via)
+    rows = []
+    for p in paths:
+        try:
+            prof = ps_profile(Path(p).read_text(encoding="utf-8", errors="replace"))
+        except OSError as e:
+            prof = {"lines": -1, "logic": -1, "calls_py": False, "kind": "UNREADABLE:" + type(e).__name__}
+        try:
+            rel = Path(p).resolve().relative_to(via.resolve()).as_posix()
+        except ValueError:
+            rel = str(p)
+        rows.append({"file": rel, **prof})
+    n = {k: sum(r["kind"] == k for r in rows) for k in ("THIN", "PY+LOGIC", "PS-ONLY")}
+    heavy = len(rows) - n["THIN"]
+    return {"lamp": "GREEN" if rows and not heavy else ("YELLOW" if rows else "GRAY"), "tails": len(rows), "kinds": n,
+            "with_logic": heavy, "rows": sorted(rows, key=lambda r: (-r["logic"], r["file"]))}
+
+
 def cover_verdict(hub: dict, child: dict, st: dict | None) -> tuple:
     """回 (燈, rc, 理由清單)。PY 缺 > 0 或任一執行時沒載到 = 紅;PS 基線外新缺 > 0 = 黃;語法樹結果拿不到 = 黃。"""
     why = []
@@ -318,6 +368,7 @@ def cmd_cover(args: list, run=None, roots: list | None = None) -> int:
         print("[cover] 語法樹掃描中(CGC_MDL183 尾版,約 1 分鐘;--cached 讀上一輪)…", file=sys.stderr, flush=True)
         st = static_from_scan(roots)
     lamp, rc, why = cover_verdict(hub, child, st)
+    ps = ps_census() if "--no-ps" not in args else {"lamp": "GRAY", "why": "--no-ps", "rows": []}
     print("=== %s · 加速器覆蓋率 ===" % TAG)
     print("  執行時 · 本行程   %s" % _accel_line(hub))
     print("  執行時 · 子行程   %s(via-py / via-start / via-vdf… 都走這條預載路)" % _accel_line(child))
@@ -332,11 +383,21 @@ def cmd_cover(args: list, run=None, roots: list | None = None) -> int:
             print("  語法樹 · PS 模板章(新產出)缺 %s" % st["ps_new"]["missing"])
         if st.get("ps_debt"):
             print("  資訊 · PS 模板章既有債 %s 支(L70 操作員的手;不算進 PY 覆蓋)" % st["ps_debt"])
-    out = {"tag": TAG, "lamp": lamp, "rc": rc, "why": why, "hub": hub, "child": child, "static": st}
+    if ps.get("rows"):
+        print("  PS 只啟動 PY     %s · PS 尾版 %s · 薄殼 %s · 帶邏輯 %s(PS 邏輯 + 叫 PY %s · 純 PS %s)· 清單 VIA_Reports/vcgc_hub/cover/PS_LOGIC_latest.json"
+              % ({"GREEN": "綠", "YELLOW": "黃"}.get(ps["lamp"], "灰"), ps["tails"], ps["kinds"]["THIN"], ps["with_logic"],
+                 ps["kinds"]["PY+LOGIC"], ps["kinds"]["PS-ONLY"]))
+        print("    此燈另計,不改上面加速器的判決;帶邏輯的舊 PS 逐批把功能移進 Python 動詞,舊檔照 L70 不改、退役照三條證明")
+    else:
+        print("  PS 只啟動 PY     灰 · %s" % ps.get("why", "沒有 PS 尾版"))
+    out = {"tag": TAG, "lamp": lamp, "rc": rc, "why": why, "hub": hub, "child": child, "static": st,
+           "ps": {k: v for k, v in ps.items() if k != "rows"}}
     try:
         d = TAIL_HOME.tool_root(THIS) / "VIA_Reports" / "vcgc_hub" / "cover"
         d.mkdir(parents=True, exist_ok=True)
         (d / "COVER_latest.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+        if ps.get("rows"):
+            (d / "PS_LOGIC_latest.json").write_text(json.dumps(ps, ensure_ascii=False, indent=1), encoding="utf-8")
     except OSError as e:
         print("[cover] 報告寫不進(%s),結果照印" % type(e).__name__, file=sys.stderr)
     print("[計] %s cover %s · rc %s%s" % (TAG, lamp, rc, (" · " + " · ".join(why)) if why else ""))
@@ -531,6 +592,21 @@ def selftest() -> int:
             st and st["py"] == {"n": 3094, "bridged": 3022, "exempt": "凍結豁免 4 · 正典唯讀 18", "missing": 0} and st["ps_debt"] == 28
             and rc_cov == 0 and "應掃 3094 · 已掃 3094 · 略過 0" in so.getvalue() and v_red[:2] == ("RED", 1) and v_yel[:2] == ("YELLOW", 2),
             (st, rc_cov, v_red, v_yel, so.getvalue()[-300:]))
+    with tempfile.TemporaryDirectory(prefix="hub123ps_") as td2:
+        td2 = Path(td2)
+        thin = td2 / "Thin-v0100.ps1"
+        thin.write_text("#requires -Version 7.0\nparam([string[]]$Rest = @())\n# ===== [VIA:PS-ACCEL:v0100] x =====\nif ($a) { foreach ($b in $c) { } }\n"
+                        "# ===== [VIA:PS-ACCEL:END] =====\n$h = Get-ChildItem . | Sort-Object Name | Select-Object -Last 1\n"
+                        "& python -X utf8 $h.FullName @Rest\nexit $LASTEXITCODE\n", encoding="utf-8")
+        fat = td2 / "Fat-v0100.ps1"
+        fat.write_text("\n".join(["function F%d { if ($x) { Remove-Item $y } }" % i for i in range(8)]) + "\n& python run.py\n", encoding="utf-8")
+        pure = td2 / "Pure-v0100.ps1"
+        pure.write_text("foreach ($f in Get-ChildItem) { Copy-Item $f d }\n", encoding="utf-8")
+        cen = ps_census([thin, fat, pure], via=td2)
+        me_ps = ps_profile((HERE / "Invoke-VIA-One-v0114.ps1").read_text(encoding="utf-8")) if (HERE / "Invoke-VIA-One-v0114.ps1").is_file() else {"kind": "THIN"}
+        chk("⑭ PS 普查:標準兩塊不算 · 薄殼 / PS 邏輯 + 叫 PY / 純 PS 三類 · 有帶邏輯的 = 黃 · 本家族 Invoke-VIA-One v0114 是薄殼",
+            cen["kinds"] == {"THIN": 1, "PY+LOGIC": 1, "PS-ONLY": 1} and cen["lamp"] == "YELLOW" and cen["with_logic"] == 2
+            and me_ps["kind"] == "THIN" and ps_census([thin], via=td2)["lamp"] == "GREEN", (cen["kinds"], me_ps))
     chk("⑪ 真入口在倉:StartupEngine · CGC_MDL183 尾版找得到", TAIL_HOME.find_tail(STARTUP_FAMILY) is not None
         and TAIL_HOME.find_tail(GUARD_FAMILY) is not None)
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
