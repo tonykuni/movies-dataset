@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-11-29T11:57:53+00:00",
+ "updated_at": "2026-12-01T02:55:28Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -1545,7 +1545,10 @@
     "functional modules/VDF/engine/VDF_ENG229_CNNFearGreedHistory_v0100.py",
     "functional modules/VDF/engine/VDF_ENG230_ForwardValuation_v0101.py",
     "functional modules/VDF/engine/VDF_ENG231_GlobalListings_v0102.py",
-    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0101.py"
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0101.py",
+    "functional modules/VDF/VDF_FetchSystem_SSOT_v0124.json",
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0108.py",
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0109.py"
    ],
    "timeout_seconds": 3600
   },
@@ -10034,6 +10037,673 @@
    "timeout_seconds": 900,
    "updated_at": "2026-11-29T11:57:13Z",
    "registered_at": "2026-11-29T11:57:13Z"
+  },
+  "C-vdf-sm-solo-wins-v0212": {
+   "argv": [
+    "--family",
+    "vdf",
+    "functional modules/VDF/VDF_SystemManager_v0212.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_SystemManager v0212 自測 11/11 PASS",
+   "scope": "VDF_SystemManager v0212(VDF-REQ069):引擎單獨啟動成功帳 · ETF 步驟帶到同意閘",
+   "dependencies": [
+    "functional modules/VDF/VDF_SystemManager_v*.py"
+   ],
+   "version": "v0212",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-11-29T13:10:00Z",
+   "registered_at": "2026-11-29T13:10:00Z"
+  },
+  "C-vcgc-toolmatrix-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/matrix_v0100/VCGC_ToolMatrix_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_ToolMatrix v0100 本版 7/7 · PASS",
+   "scope": "VCGC_ToolMatrix v0100:全景工具 / 指令矩陣(7 區)(VCGC-REQ298)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/matrix_v0100/VCGC_ToolMatrix_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/toolkit.index.json"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T14:20:00Z",
+   "registered_at": "2026-11-29T14:20:00Z"
+  },
+  "C-vcgc-pf-accelrunner-v0312": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusionV0312_AccelRunner_v0100.py",
+    "--runner-selftest"
+   ],
+   "success_marker": "[計] VIA_PanoramaFusionV0312_AccelRunner v0100 本版 5/5 · PASS",
+   "scope": "PanoramaFusion v0312 加速器入口(原件 SHA 不動)(VCGC-REQ298)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusion_*_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_Release_Manifest_v0312.json"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T14:20:00Z",
+   "registered_at": "2026-11-29T14:20:00Z"
+  },
+  "C-vcgc-pf-accelrunner-v0311": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusionV0311_AccelRunner_v0100.py",
+    "--runner-selftest"
+   ],
+   "success_marker": "[計] VIA_PanoramaFusionV0311_AccelRunner v0100 本版 5/5 · PASS",
+   "scope": "PanoramaFusion v0311 加速器入口(原件 SHA 不動)(VCGC-REQ298)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusion_*_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_Release_Manifest_v0311.json"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T14:20:00Z",
+   "registered_at": "2026-11-29T14:20:00Z"
+  },
+  "C-vcgc-telemetry-accelrunner-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_AccelRunner_v0100.py",
+    "--runner-selftest"
+   ],
+   "success_marker": "[計] VIA_Telemetry_AccelRunner v0100 本版 5/5 · PASS",
+   "scope": "Telemetry AutoTuner v0100 加速器入口(原件 SHA 不動)(VCGC-REQ298)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_*_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_Release_Manifest_v0100.json"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T14:20:00Z",
+   "registered_at": "2026-11-29T14:20:00Z"
+  },
+  "C-vcgc-desktopvalidate-v0101": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_DesktopValidate_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_DesktopValidate v0101 本版 3/3 · PASS",
+   "scope": "VIA_DesktopValidate v0101:補真的加速器橋(v0100 只有標記)(VCGC-REQ298)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_DesktopValidate_v*.py"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T14:20:00Z",
+   "registered_at": "2026-11-29T14:20:00Z"
+  },
+  "C-vcgc-nearcompletelock-v0102": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_NearCompleteLock_v0102.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_NearCompleteLock v0102 本版 3/3 · PASS",
+   "scope": "VIA_NearCompleteLock v0102:補真的加速器橋(v0101 只有標記)(VCGC-REQ298)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_NearCompleteLock_v*.py"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T14:20:00Z",
+   "registered_at": "2026-11-29T14:20:00Z"
+  },
+  "C-vcgc-pf-accelrunner-v0312-r0101": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusionV0312_AccelRunner_v0101.py",
+    "--runner-selftest"
+   ],
+   "success_marker": "[計] VIA_PanoramaFusionV0312_AccelRunner v0101 本版 9/9 · PASS",
+   "scope": "PanoramaFusion v0312 加速器入口 v0101:頁面改用 VIA_UI_Template_SSOT 鎖定 token(原件 SHA 不動)(VCGC-REQ298 ⑤ · PR #803 Codex P1)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusion_*_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_Release_Manifest_v0312.json",
+    "supportive modules/registry/VIA_UI_Template_SSOT_v*.json"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T15:05:00Z",
+   "registered_at": "2026-11-29T15:05:00Z"
+  },
+  "C-vcgc-toolmatrix-v0101": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/matrix_v0100/VCGC_ToolMatrix_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_ToolMatrix v0101 本版 6/6 · PASS",
+   "scope": "VCGC_ToolMatrix v0101:同夾多版加速器入口一律指最新版(VCGC-REQ298 ⑤)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/matrix_v0100/VCGC_ToolMatrix_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/toolkit.index.json"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T15:05:00Z",
+   "registered_at": "2026-11-29T15:05:00Z"
+  },
+  "C-vcgc-telemetry-accelrunner-v0101": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_AccelRunner_v0101.py",
+    "--runner-selftest"
+   ],
+   "success_marker": "[計] VIA_Telemetry_AccelRunner v0101 本版 11/11 · PASS",
+   "scope": "telemetry 加速器入口 v0101:逾時收整個程序群組才放租約 · 共用資源排程避開並退避重排(原件 SHA 不動)(VCGC-REQ298 ⑥ · PR #803 Codex P2)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_*_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_Release_Manifest_v0100.json",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/test_telemetry_autotuner_v0100.py"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T15:40:00Z",
+   "registered_at": "2026-11-29T15:40:00Z"
+  },
+  "C-vcgc-telemetry-actionhook-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_ActionHook_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_Telemetry_ActionHook v0100 本版 11/11 · PASS",
+   "scope": "遙測動作掛鉤 v0100(VCGC-REQ299)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_*_v*.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T16:30:00Z",
+   "registered_at": "2026-11-29T16:30:00Z"
+  },
+  "C-vcgc-sm-telemetry-v0126": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_SystemManager_v0126.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_SystemManager v0126 selftest 9/9",
+   "scope": "VCGC 管理器 v0126:動作自動掛上遙測(VCGC-REQ299)",
+   "dependencies": [
+    "supportive modules/registry/CGC_SystemManager_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_ActionHook_v*.py"
+   ],
+   "version": "v0126",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T16:30:00Z",
+   "registered_at": "2026-11-29T16:30:00Z"
+  },
+  "C-vdf-sm-telemetry-v0213": {
+   "argv": [
+    "--family",
+    "core",
+    "functional modules/VDF/VDF_SystemManager_v0213.py",
+    "--selftest"
+   ],
+   "success_marker": "VDF_SystemManager v0213 selftest 9/9",
+   "scope": "VDF 管理器 v0213:動作自動掛上遙測(VDF-REQ070)",
+   "dependencies": [
+    "functional modules/VDF/VDF_SystemManager_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_ActionHook_v*.py"
+   ],
+   "version": "v0213",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T17:50:00Z",
+   "registered_at": "2026-11-29T16:30:00Z"
+  },
+  "C-vcgc-mdl140-speed-v0114": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL140_HandoverConsole_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL140_HandoverConsole_v0114 本版 7/7 · PASS",
+   "scope": "CGC_MDL140 v0114:交接檢查加速、結果不變(VCGC-REQ299 ⑧)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL140_HandoverConsole_v*.py"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-11-29T17:20:00Z",
+   "registered_at": "2026-11-29T17:20:00Z"
+  },
+  "C-vdf-eng078-prefetch-v0116": {
+   "argv": [
+    "--family",
+    "vdf",
+    "functional modules/VDF/engine/VDF_ENG078_ActiveETFHoldingsHistory_v0116.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_ENG078_ActiveETFHoldingsHistory v0116 本版 11/11 · PASS",
+   "scope": "ENG078 v0116:回補依投信並行預抓、結果與循序相同(VDF-REQ071)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG078_ActiveETFHoldingsHistory_v*.py"
+   ],
+   "version": "v0116",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T18:40:00Z",
+   "registered_at": "2026-11-29T18:20:00Z"
+  },
+  "C-vdf-eng078-retry-v0117": {
+   "argv": [
+    "--family",
+    "vdf",
+    "functional modules/VDF/engine/VDF_ENG078_ActiveETFHoldingsHistory_v0117.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_ENG078_ActiveETFHoldingsHistory v0117 本版 16/16 · PASS",
+   "scope": "ENG078 v0117:暫時性錯誤重試 · 回補心跳(VDF-REQ072)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG078_ActiveETFHoldingsHistory_v*.py"
+   ],
+   "version": "v0117",
+   "timeout_seconds": 1200,
+   "updated_at": "2026-11-29T19:10:00Z",
+   "registered_at": "2026-11-29T19:10:00Z"
+  },
+  "C-vcgc-installgate-baseline-v0108": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL056_InstallGate_v0108.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL056_InstallGate v0108 本版 7/7 · PASS",
+   "scope": "CGC_MDL056 v0108:安裝閘分流與三鏡像改讀最新環境基準冊(VCGC-REQ300)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL056_InstallGate_v*.py",
+    "supportive modules/registry/VIA_EnvGovernance_Baseline_v*.json"
+   ],
+   "version": "v0108",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-29T19:45:00Z",
+   "registered_at": "2026-11-29T19:45:00Z"
+  },
+  "C-vcgc-fastrun-precheck-v0106": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_FastRun_v0106.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_FastRun v0106 本版 17/17 · PASS",
+   "scope": "VIA_FastRun v0106:precheck 三道並行唯讀檢查 · 防九頭龍 · 速度監控(VCGC-REQ301)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_FastRun_v*.py"
+   ],
+   "version": "v0106",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-11-30T05:25:00Z",
+   "registered_at": "2026-11-30T04:50:00Z"
+  },
+  "C-vcgc-fastrun-precheck-v0107": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_FastRun_v0107.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_FastRun v0107 本版 9/9 · PASS",
+   "scope": "VIA_FastRun v0107:precheck envgov 道用基準冊 BASE(VCGC-REQ301)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_FastRun_v*.py",
+    "supportive modules/registry/VIA_EnvGovernance_Baseline_v*.json"
+   ],
+   "version": "v0107",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-11-30T06:40:00Z",
+   "registered_at": "2026-11-30T06:40:00Z"
+  },
+  "C-vcgc-fastrun-closure-v0108": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_FastRun_v0108.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_FastRun v0108 本版 9/9 · PASS",
+   "scope": "VIA_FastRun v0108:closure 逐段單獨啟動 · 綠一段備份一段(VCGC-REQ302)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_FastRun_v*.py",
+    "supportive modules/registry/VCGC_StartupEngine_v*.py"
+   ],
+   "version": "v0108",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-11-30T07:40:00Z",
+   "registered_at": "2026-11-30T07:40:00Z"
+  },
+  "C-vcgc-mdl114-healthscope-v0101": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL114_CommandCenterBridge_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL114_CommandCenterBridge v0101 本版 4/4 · PASS",
+   "scope": "CGC_MDL114 v0101:via-health 不掃資料區與執行產物(VCGC-REQ303)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL114_CommandCenterBridge_v*.py"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-30T08:30:00Z",
+   "registered_at": "2026-11-30T08:30:00Z"
+  },
+  "C-vcgc-operatorrules-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_OperatorRules_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_OperatorRules v0100 本版 8/8 · PASS",
+   "scope": "VIA_OperatorRules v0100:CLAUDE.md 四條規則動詞(VCGC-REQ304)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_OperatorRules_v*.py",
+    "supportive modules/registry/VCGC_StartupEngine_v*.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-30T11:40:00Z",
+   "registered_at": "2026-11-30T11:40:00Z"
+  },
+  "C-vcgc-toolboard-map-v0102": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_VCGCToolBoard_v0102.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_VCGCToolBoard v0102 本版 9/9 · PASS",
+   "scope": "VIA_VCGCToolBoard v0102:map 工具串接地圖(VCGC-REQ305)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_VCGCToolBoard_v*.py"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 1200,
+   "updated_at": "2026-11-30T12:10:00Z",
+   "registered_at": "2026-11-30T12:10:00Z"
+  },
+  "C-vcgc-fastrun-host5-v0109": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_FastRun_v0109.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_FastRun v0109 本版 7/7 · PASS",
+   "scope": "VIA_FastRun v0109:host5 五道並行(VCGC-REQ306)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_FastRun_v*.py",
+    "docs/handoff/ai/VIA_VCGCToolBoard_v*.py"
+   ],
+   "version": "v0109",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-11-30T12:20:00Z",
+   "registered_at": "2026-11-30T12:20:00Z"
+  },
+  "C-vcgc-operatorrules-v0101": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_OperatorRules_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_OperatorRules v0101 本版 5/5 · PASS",
+   "scope": "VIA_OperatorRules v0101:install-record 找 DailyBackup full 的 MANIFEST(VCGC-REQ304 · PR #812 Codex P2)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_OperatorRules_v*.py",
+    "docs/handoff/ai/VIA_DailyBackup_v*.py"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-11-30T12:22:00Z",
+   "registered_at": "2026-11-30T12:22:00Z"
+  },
+  "C-vcgc-toolboard-map-v0103": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_VCGCToolBoard_v0103.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_VCGCToolBoard v0103 本版 5/5 · PASS",
+   "scope": "VIA_VCGCToolBoard v0103:map 逐引擎判 MISSING(VCGC-REQ305 · PR #812 Codex P2)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_VCGCToolBoard_v*.py"
+   ],
+   "version": "v0103",
+   "timeout_seconds": 1200,
+   "updated_at": "2026-11-30T12:22:00Z",
+   "registered_at": "2026-11-30T12:22:00Z"
+  },
+  "C-vcgc-fastrun-host5-v0110": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_FastRun_v0110.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_FastRun v0110 本版 14/14 · PASS",
+   "scope": "VIA_FastRun v0110:host5 先降壓 → 3~6 道 → 監工(VCGC-REQ306)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_FastRun_v*.py",
+    "supportive modules/registry/CGC_MDL134_ParallelLanes_v*.py"
+   ],
+   "version": "v0110",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-11-30T13:31:53Z",
+   "registered_at": "2026-11-30T13:31:53Z"
+  },
+  "C-vcgc-telemetry-bottleneck-v0101": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_AutoTuner_Engine_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_Telemetry_AutoTuner_Engine v0101 本版 9/9 · PASS",
+   "scope": "遙測瓶頸三榜 v0101(VCGC-REQ307)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_AutoTuner_Engine_v*.py"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 1200,
+   "updated_at": "2026-11-30T15:20:55Z",
+   "registered_at": "2026-11-30T15:20:55Z"
+  },
+  "C-vrn2-vdfbridge-context-v0101": {
+   "argv": [
+    "--family",
+    "vrn",
+    "functional modules/VRN/VRN2_VDFBridge_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VRN2_VDFBridge v0101 本版 9/9 · PASS",
+   "scope": "VRN2_VDFBridge v0101 唯讀上下文(操作員 2026-11-30 同意跨系統唯讀交接橋;VRN 自己的需求冊待 VRN 登)",
+   "dependencies": [
+    "functional modules/VRN/VRN2_VDFBridge_v*.py"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 1200,
+   "updated_at": "2026-11-30T15:20:55Z",
+   "registered_at": "2026-11-30T15:20:55Z"
+  },
+  "C-mdl279-v0108": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL279_MCPServer_v0108.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL279_MCPServer v0108 本版 7/7 · PASS",
+   "scope": "MCP v0108 vrn_v0104_status(VCGC-REQ308)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL279_MCPServer_v*.py"
+   ],
+   "version": "v0108",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-11-30T15:34:39Z",
+   "registered_at": "2026-11-30T15:34:39Z"
+  },
+  "C-telemetry-accelrunner-v0102": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_AccelRunner_v0102.py",
+    "--runner-selftest"
+   ],
+   "success_marker": "[計] VIA_Telemetry_AccelRunner v0102 本版 3/3 · PASS",
+   "scope": "遙測 AccelRunner v0102 原件照清冊 SHA(VCGC-REQ307 · PR #816 Codex P1)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_*_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_Telemetry_Release_Manifest_v0100.json"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-11-30T16:21:57Z",
+   "registered_at": "2026-11-30T16:21:57Z"
+  },
+  "C-mdl280-v0102": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v0102.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] CGC_MDL280_VCGCAgentOSHub v0102 selftest · 7/7",
+   "scope": "MDL280 v0102 VRN 圖來源夾(VCGC-REQ309)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v*.py"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-11-30T17:34:55Z",
+   "registered_at": "2026-11-30T17:34:55Z"
+  },
+  "C-mdl156-v0118": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL156_VIAAcceleratorControl_v0118.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_MDL156_VIAAcceleratorControl v0118 本版 8/8 · PASS",
+   "scope": "CGC_MDL156 v0118(VCGC-REQ310 · 發布包 14 支具名豁免)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL156_VIAAcceleratorControl_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0300/VIA_PanoramaFusion_SuperEngine_v0300.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0300/test_panorama_fusion_v0300.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0300/test_v0300_workflow.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/test_guarded_v0311.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/test_panorama_fusion_v0311.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/test_resilience_v0311.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/test_v0311_workflow.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_desktop_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_guarded_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_panorama_fusion_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_resilience_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_ui_dom_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_v0312_workflow.py",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/test_telemetry_autotuner_v0100.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0300/VIA_*Release_Manifest_*.json",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_*Release_Manifest_*.json",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_*Release_Manifest_*.json",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_*Release_Manifest_*.json"
+   ],
+   "version": "v0118",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-11-30T18:12:33Z",
+   "registered_at": "2026-11-30T17:52:20Z"
+  },
+  "C-vdf-eng241-v0102": {
+   "argv": [
+    "--family",
+    "vdf",
+    "functional modules/VDF/engine/VDF_ENG241_DailyAsOf_v0102.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_ENG241_DailyAsOf v0102 本版 5/5 · PASS",
+   "scope": "VDF_ENG241 v0102 補回統包網路工具橋(VDF-REQ051 · 批115)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG241_DailyAsOf_v*.py"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-11-30T17:52:20Z",
+   "registered_at": "2026-11-30T17:52:20Z"
+  },
+  "C-ctxorch-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/VCGC_AgentContextOrchestrator_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_AgentContextOrchestrator v0100 本版 14/14 · PASS",
+   "scope": "AI 分批閱讀閘道(VCGC-REQ311)",
+   "dependencies": [
+    "supportive modules/registry/VCGC_AgentContextOrchestrator_v*.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-01T01:39:30Z",
+   "registered_at": "2026-12-01T01:14:16Z"
+  },
+  "C-mdl156-v0119": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL156_VIAAcceleratorControl_v0119.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_MDL156_VIAAcceleratorControl v0119 本版 11/11 · PASS",
+   "scope": "CGC_MDL156 v0119(VCGC-REQ312 · 活樹走訪不進資料根 via_database)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL156_VIAAcceleratorControl_v*.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0300/VIA_PanoramaFusion_SuperEngine_v0300.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0300/test_panorama_fusion_v0300.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0300/test_v0300_workflow.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/test_guarded_v0311.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/test_panorama_fusion_v0311.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/test_resilience_v0311.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/test_v0311_workflow.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_desktop_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_guarded_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_panorama_fusion_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_resilience_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_ui_dom_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/test_v0312_workflow.py",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/test_telemetry_autotuner_v0100.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0300/VIA_*Release_Manifest_*.json",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_*Release_Manifest_*.json",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_*Release_Manifest_*.json",
+    "supportive modules/VCGC_TokenSavingToolkit/telemetry_v0100/VIA_*Release_Manifest_*.json"
+   ],
+   "version": "v0118",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-11-30T18:12:33Z",
+   "registered_at": "2026-11-30T17:52:20Z"
   }
  },
  "work_items": [
@@ -19339,7 +20009,7 @@
    "id": "VCGC-REQ287:C-viaunified-v0100",
    "requirement": "VCGC-REQ287",
    "case": "C-viaunified-v0100",
-   "state": "PENDING",
+   "state": "VERIFIED",
    "owner": "operator",
    "reason": "CHANGED_CODE_WITHOUT_TEST:沒有案涵蓋 CGC_MDL264。容器沒有 pwsh(SKIP rc 2);主機 2026-11-28 直接跑 --selftest = 15/15 PASS · rc 0(操作員貼回,倉 OneDrive\\Documents\\movies-dataset)。貼回不是收據,不轉 VERIFIED",
    "host_paste": {
@@ -19347,9 +20017,12 @@
     "line": "[計] CGC_MDL264_ViaUnified_v0100 自測 15/15 · PASS",
     "rc": 0
    },
-   "next": "主機在已同步 main 的倉跑 via-vcgc handoff test C-viaunified-v0100 產生收據",
-   "updated_at": "2026-11-28T05:36:20Z",
-   "registered_at": "2026-11-28T05:36:20Z"
+   "next": "—",
+   "updated_at": "2026-12-01T01:52:30+00:00",
+   "registered_at": "2026-11-28T05:36:20Z",
+   "verified_at": "2026-12-01T01:52:30+00:00",
+   "verified_why": "主機收據 rc 0 · 標記見到 · win32 · 15/15(2026-12-01T01:02:08Z;PR #822 合併)",
+   "receipt": "docs/handoff/evidence/C-viaunified-v0100.json"
   },
   {
    "id": "VCGC-REQ287:C-sourcelane-v0103",
@@ -19572,6 +20245,521 @@
    "verified_at": "2026-11-29T11:57:53+00:00",
    "verified_why": "handoff test C-vdf-eng244-asof-v0102 rc 0 · 標記見到(容器)",
    "receipt": "docs/handoff/evidence/C-vdf-eng244-asof-v0102.json"
+  },
+  {
+   "id": "VDF-REQ069:C-vdf-sm-solo-wins-v0212",
+   "requirement": "VDF-REQ069",
+   "case": "C-vdf-sm-solo-wins-v0212",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF_SystemManager v0212;容器自測",
+   "next": "主機:git merge origin/main → 開閘 → 一鍵 -Full -EtfDays 5",
+   "updated_at": "2026-11-29T13:15:00+00:00",
+   "registered_at": "2026-11-29T13:10:00Z",
+   "verified_at": "2026-11-29T13:15:00+00:00",
+   "verified_why": "handoff test C-vdf-sm-solo-wins-v0212 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vdf-sm-solo-wins-v0212.json"
+  },
+  {
+   "id": "VCGC-REQ298:C-vcgc-toolmatrix-v0100",
+   "requirement": "VCGC-REQ298",
+   "case": "C-vcgc-toolmatrix-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VCGC_ToolMatrix v0100:全景工具 / 指令矩陣(7 區);容器自測",
+   "next": "主機實跑(v0312 tkinter 測試 · Downloads 五支上傳)",
+   "updated_at": "2026-11-29T14:30:00+00:00",
+   "registered_at": "2026-11-29T14:20:00Z",
+   "verified_at": "2026-11-29T14:30:00+00:00",
+   "verified_why": "handoff test C-vcgc-toolmatrix-v0100 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-toolmatrix-v0100.json"
+  },
+  {
+   "id": "VCGC-REQ298:C-vcgc-pf-accelrunner-v0312",
+   "requirement": "VCGC-REQ298",
+   "case": "C-vcgc-pf-accelrunner-v0312",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "PanoramaFusion v0312 加速器入口(原件 SHA 不動);容器自測",
+   "next": "主機實跑(v0312 tkinter 測試 · Downloads 五支上傳)",
+   "updated_at": "2026-11-29T14:30:00+00:00",
+   "registered_at": "2026-11-29T14:20:00Z",
+   "verified_at": "2026-11-29T14:30:00+00:00",
+   "verified_why": "handoff test C-vcgc-pf-accelrunner-v0312 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-pf-accelrunner-v0312.json"
+  },
+  {
+   "id": "VCGC-REQ298:C-vcgc-pf-accelrunner-v0311",
+   "requirement": "VCGC-REQ298",
+   "case": "C-vcgc-pf-accelrunner-v0311",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "PanoramaFusion v0311 加速器入口(原件 SHA 不動);容器自測",
+   "next": "主機實跑(v0312 tkinter 測試 · Downloads 五支上傳)",
+   "updated_at": "2026-11-29T14:30:00+00:00",
+   "registered_at": "2026-11-29T14:20:00Z",
+   "verified_at": "2026-11-29T14:30:00+00:00",
+   "verified_why": "handoff test C-vcgc-pf-accelrunner-v0311 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-pf-accelrunner-v0311.json"
+  },
+  {
+   "id": "VCGC-REQ298:C-vcgc-telemetry-accelrunner-v0100",
+   "requirement": "VCGC-REQ298",
+   "case": "C-vcgc-telemetry-accelrunner-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "Telemetry AutoTuner v0100 加速器入口(原件 SHA 不動);容器自測",
+   "next": "主機實跑(v0312 tkinter 測試 · Downloads 五支上傳)",
+   "updated_at": "2026-11-29T14:30:00+00:00",
+   "registered_at": "2026-11-29T14:20:00Z",
+   "verified_at": "2026-11-29T14:30:00+00:00",
+   "verified_why": "handoff test C-vcgc-telemetry-accelrunner-v0100 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-telemetry-accelrunner-v0100.json"
+  },
+  {
+   "id": "VCGC-REQ298:C-vcgc-desktopvalidate-v0101",
+   "requirement": "VCGC-REQ298",
+   "case": "C-vcgc-desktopvalidate-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_DesktopValidate v0101:補真的加速器橋(v0100 只有標記);容器自測",
+   "next": "主機實跑(v0312 tkinter 測試 · Downloads 五支上傳)",
+   "updated_at": "2026-11-29T14:30:00+00:00",
+   "registered_at": "2026-11-29T14:20:00Z",
+   "verified_at": "2026-11-29T14:30:00+00:00",
+   "verified_why": "handoff test C-vcgc-desktopvalidate-v0101 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-desktopvalidate-v0101.json"
+  },
+  {
+   "id": "VCGC-REQ298:C-vcgc-nearcompletelock-v0102",
+   "requirement": "VCGC-REQ298",
+   "case": "C-vcgc-nearcompletelock-v0102",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_NearCompleteLock v0102:補真的加速器橋(v0101 只有標記);容器自測",
+   "next": "主機實跑(v0312 tkinter 測試 · Downloads 五支上傳)",
+   "updated_at": "2026-11-29T14:30:00+00:00",
+   "registered_at": "2026-11-29T14:20:00Z",
+   "verified_at": "2026-11-29T14:30:00+00:00",
+   "verified_why": "handoff test C-vcgc-nearcompletelock-v0102 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-nearcompletelock-v0102.json"
+  },
+  {
+   "id": "VCGC-REQ298:C-vcgc-pf-accelrunner-v0312-r0101",
+   "requirement": "VCGC-REQ298",
+   "case": "C-vcgc-pf-accelrunner-v0312-r0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "PanoramaFusion v0312 加速器入口 v0101:頁面改用 VIA_UI_Template_SSOT 鎖定 token(原件 SHA 不動)(VCGC-REQ298 ⑤ · PR #803 Codex P1)",
+   "next": "主機實跑(v0312 桌面頁用鎖定視覺開一次)",
+   "updated_at": "2026-11-29T15:10:00+00:00",
+   "registered_at": "2026-11-29T15:05:00Z",
+   "verified_at": "2026-11-29T15:10:00+00:00",
+   "verified_why": "handoff test C-vcgc-pf-accelrunner-v0312-r0101 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-pf-accelrunner-v0312-r0101.json"
+  },
+  {
+   "id": "VCGC-REQ298:C-vcgc-toolmatrix-v0101",
+   "requirement": "VCGC-REQ298",
+   "case": "C-vcgc-toolmatrix-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VCGC_ToolMatrix v0101:同夾多版加速器入口一律指最新版(VCGC-REQ298 ⑤)",
+   "next": "主機實跑(v0312 桌面頁用鎖定視覺開一次)",
+   "updated_at": "2026-11-29T17:30:00+00:00",
+   "registered_at": "2026-11-29T15:05:00Z",
+   "verified_at": "2026-11-29T17:30:00+00:00",
+   "verified_why": "handoff test C-vcgc-toolmatrix-v0101 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-toolmatrix-v0101.json"
+  },
+  {
+   "id": "VCGC-REQ298:C-vcgc-telemetry-accelrunner-v0101",
+   "requirement": "VCGC-REQ298",
+   "case": "C-vcgc-telemetry-accelrunner-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "telemetry 加速器入口 v0101:逾時收整個程序群組才放租約 · 共用資源排程避開並退避重排(原件 SHA 不動)(VCGC-REQ298 ⑥ · PR #803 Codex P2)",
+   "next": "主機實跑(Windows Job Object 路徑)",
+   "updated_at": "2026-11-29T17:30:00+00:00",
+   "registered_at": "2026-11-29T15:40:00Z",
+   "verified_at": "2026-11-29T17:30:00+00:00",
+   "verified_why": "handoff test C-vcgc-telemetry-accelrunner-v0101 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-telemetry-accelrunner-v0101.json"
+  },
+  {
+   "id": "VCGC-REQ299:C-vcgc-telemetry-actionhook-v0100",
+   "requirement": "VCGC-REQ299",
+   "case": "C-vcgc-telemetry-actionhook-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "遙測動作掛鉤 v0100(VCGC-REQ299)",
+   "next": "主機實跑(launch / 一鍵後跑 telemetry)",
+   "updated_at": "2026-11-29T16:50:00+00:00",
+   "registered_at": "2026-11-29T16:30:00Z",
+   "verified_at": "2026-11-29T16:50:00+00:00",
+   "verified_why": "handoff test C-vcgc-telemetry-actionhook-v0100 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-telemetry-actionhook-v0100.json"
+  },
+  {
+   "id": "VCGC-REQ299:C-vcgc-sm-telemetry-v0126",
+   "requirement": "VCGC-REQ299",
+   "case": "C-vcgc-sm-telemetry-v0126",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VCGC 管理器 v0126:動作自動掛上遙測(VCGC-REQ299)",
+   "next": "主機實跑(launch / 一鍵後跑 telemetry)",
+   "updated_at": "2026-11-29T16:50:00+00:00",
+   "registered_at": "2026-11-29T16:30:00Z",
+   "verified_at": "2026-11-29T16:50:00+00:00",
+   "verified_why": "handoff test C-vcgc-sm-telemetry-v0126 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-sm-telemetry-v0126.json"
+  },
+  {
+   "id": "VDF-REQ070:C-vdf-sm-telemetry-v0213",
+   "requirement": "VDF-REQ070",
+   "case": "C-vdf-sm-telemetry-v0213",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF 管理器 v0213:動作自動掛上遙測(VDF-REQ070)",
+   "next": "主機實跑(launch / 一鍵後跑 telemetry)",
+   "updated_at": "2026-11-29T16:50:00+00:00",
+   "registered_at": "2026-11-29T16:30:00Z",
+   "verified_at": "2026-11-29T16:50:00+00:00",
+   "verified_why": "handoff test C-vdf-sm-telemetry-v0213 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vdf-sm-telemetry-v0213.json"
+  },
+  {
+   "id": "VCGC-REQ299:C-vcgc-mdl140-speed-v0114",
+   "requirement": "VCGC-REQ299",
+   "case": "C-vcgc-mdl140-speed-v0114",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "CGC_MDL140 v0114:交接檢查加速、結果不變(VCGC-REQ299 ⑧)",
+   "next": "handoff test C-vcgc-mdl140-speed-v0114",
+   "updated_at": "2026-11-29T17:30:00+00:00",
+   "registered_at": "2026-11-29T17:20:00Z",
+   "verified_at": "2026-11-29T17:30:00+00:00",
+   "verified_why": "handoff test C-vcgc-mdl140-speed-v0114 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-mdl140-speed-v0114.json"
+  },
+  {
+   "id": "VDF-REQ071:C-vdf-eng078-prefetch-v0116",
+   "requirement": "VDF-REQ071",
+   "case": "C-vdf-eng078-prefetch-v0116",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "ENG078 v0116:回補依投信並行預抓、結果與循序相同(VDF-REQ071)",
+   "next": "主機一鍵後看 telemetry",
+   "updated_at": "2026-11-29T18:25:00+00:00",
+   "registered_at": "2026-11-29T18:20:00Z",
+   "verified_at": "2026-11-29T18:25:00+00:00",
+   "verified_why": "handoff test C-vdf-eng078-prefetch-v0116 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vdf-eng078-prefetch-v0116.json"
+  },
+  {
+   "id": "VDF-REQ072:C-vdf-eng078-retry-v0117",
+   "requirement": "VDF-REQ072",
+   "case": "C-vdf-eng078-retry-v0117",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "ENG078 v0117:暫時性錯誤重試 · 回補心跳(VDF-REQ072)",
+   "next": "主機一鍵後看 ⑤ 中信 · ⑥ 心跳",
+   "updated_at": "2026-11-29T19:15:00+00:00",
+   "registered_at": "2026-11-29T19:10:00Z",
+   "verified_at": "2026-11-29T19:15:00+00:00",
+   "verified_why": "handoff test C-vdf-eng078-retry-v0117 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vdf-eng078-retry-v0117.json"
+  },
+  {
+   "id": "VCGC-REQ300:C-vcgc-installgate-baseline-v0108",
+   "requirement": "VCGC-REQ300",
+   "case": "C-vcgc-installgate-baseline-v0108",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "CGC_MDL056 v0108:分流改讀最新環境基準冊(VCGC-REQ300)",
+   "next": "主機 via-health 後看 base 段不再有家族件",
+   "updated_at": "2026-11-29T19:50:00+00:00",
+   "registered_at": "2026-11-29T19:45:00Z",
+   "verified_at": "2026-11-29T19:50:00+00:00",
+   "verified_why": "handoff test C-vcgc-installgate-baseline-v0108 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-installgate-baseline-v0108.json"
+  },
+  {
+   "id": "VCGC-REQ301:C-vcgc-fastrun-precheck-v0106",
+   "requirement": "VCGC-REQ301",
+   "case": "C-vcgc-fastrun-precheck-v0106",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_FastRun v0106 precheck(VCGC-REQ301)",
+   "next": "主機 --set precheck 貼回",
+   "updated_at": "2026-11-30T04:55:00+00:00",
+   "registered_at": "2026-11-30T04:50:00Z",
+   "verified_at": "2026-11-30T04:55:00+00:00",
+   "verified_why": "handoff test C-vcgc-fastrun-precheck-v0106 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-fastrun-precheck-v0106.json"
+  },
+  {
+   "id": "VCGC-REQ301:C-vcgc-fastrun-precheck-v0107",
+   "requirement": "VCGC-REQ301",
+   "case": "C-vcgc-fastrun-precheck-v0107",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_FastRun v0107 precheck BASE(VCGC-REQ301)",
+   "next": "主機 precheck 印 BASE = C:\\Python313 → via-envgov plan 乾跑",
+   "updated_at": "2026-11-30T06:45:00+00:00",
+   "registered_at": "2026-11-30T06:40:00Z",
+   "verified_at": "2026-11-30T06:45:00+00:00",
+   "verified_why": "handoff test C-vcgc-fastrun-precheck-v0107 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-fastrun-precheck-v0107.json"
+  },
+  {
+   "id": "VCGC-REQ302:C-vcgc-fastrun-closure-v0108",
+   "requirement": "VCGC-REQ302",
+   "case": "C-vcgc-fastrun-closure-v0108",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_FastRun v0108 closure(VCGC-REQ302)",
+   "next": "主機一行 --set closure,貼回 CLOSURE_latest.txt",
+   "updated_at": "2026-11-30T08:05:00+00:00",
+   "registered_at": "2026-11-30T07:40:00Z",
+   "verified_at": "2026-11-30T08:05:00+00:00",
+   "verified_why": "handoff test C-vcgc-fastrun-closure-v0108 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-fastrun-closure-v0108.json"
+  },
+  {
+   "id": "VCGC-REQ303:C-vcgc-mdl114-healthscope-v0101",
+   "requirement": "VCGC-REQ303",
+   "case": "C-vcgc-mdl114-healthscope-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "CGC_MDL114 v0101 via-health 掃描範圍(VCGC-REQ303)",
+   "next": "主機 via-health 掃描支數下降、不再出現 via_database 路徑",
+   "updated_at": "2026-11-30T08:35:00+00:00",
+   "registered_at": "2026-11-30T08:30:00Z",
+   "verified_at": "2026-11-30T08:35:00+00:00",
+   "verified_why": "handoff test C-vcgc-mdl114-healthscope-v0101 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-mdl114-healthscope-v0101.json"
+  },
+  {
+   "id": "VCGC-REQ304:C-vcgc-operatorrules-v0100",
+   "requirement": "VCGC-REQ304",
+   "case": "C-vcgc-operatorrules-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_OperatorRules v0100(VCGC-REQ304)",
+   "next": "主機安裝成功後跑 install-record",
+   "updated_at": "2026-11-30T11:45:00+00:00",
+   "registered_at": "2026-11-30T11:40:00Z",
+   "verified_at": "2026-11-30T11:45:00+00:00",
+   "verified_why": "handoff test C-vcgc-operatorrules-v0100 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-operatorrules-v0100.json"
+  },
+  {
+   "id": "VCGC-REQ305:C-vcgc-toolboard-map-v0102",
+   "requirement": "VCGC-REQ305",
+   "case": "C-vcgc-toolboard-map-v0102",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_VCGCToolBoard v0102 map(VCGC-REQ305)",
+   "next": "主機 map --open / --watch",
+   "updated_at": "2026-11-30T12:15:00+00:00",
+   "registered_at": "2026-11-30T12:10:00Z",
+   "verified_at": "2026-11-30T12:15:00+00:00",
+   "verified_why": "handoff test C-vcgc-toolboard-map-v0102 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-toolboard-map-v0102.json"
+  },
+  {
+   "id": "VCGC-REQ306:C-vcgc-fastrun-host5-v0109",
+   "requirement": "VCGC-REQ306",
+   "case": "C-vcgc-fastrun-host5-v0109",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_FastRun v0109 host5(VCGC-REQ306)",
+   "next": "主機 pwsh -File Start-VIA-HostAll-v0100.ps1",
+   "updated_at": "2026-11-30T12:25:00+00:00",
+   "registered_at": "2026-11-30T12:20:00Z",
+   "verified_at": "2026-11-30T12:25:00+00:00",
+   "verified_why": "handoff test C-vcgc-fastrun-host5-v0109 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-fastrun-host5-v0109.json"
+  },
+  {
+   "id": "VCGC-REQ304:C-vcgc-operatorrules-v0101",
+   "requirement": "VCGC-REQ304",
+   "case": "C-vcgc-operatorrules-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_OperatorRules v0101:install-record 找 DailyBackup full 的 MANIFEST(VCGC-REQ304 · PR #812 Codex P2)",
+   "next": "主機:install-record 帶 --backup-dir 或預設備份根",
+   "updated_at": "2026-11-30T12:26:00+00:00",
+   "registered_at": "2026-11-30T12:22:00Z",
+   "verified_at": "2026-11-30T12:26:00+00:00",
+   "verified_why": "handoff test C-vcgc-operatorrules-v0101 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-operatorrules-v0101.json"
+  },
+  {
+   "id": "VCGC-REQ305:C-vcgc-toolboard-map-v0103",
+   "requirement": "VCGC-REQ305",
+   "case": "C-vcgc-toolboard-map-v0103",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_VCGCToolBoard v0103:map 逐引擎判 MISSING(VCGC-REQ305 · PR #812 Codex P2)",
+   "next": "主機 map --open",
+   "updated_at": "2026-11-30T12:26:00+00:00",
+   "registered_at": "2026-11-30T12:22:00Z",
+   "verified_at": "2026-11-30T12:26:00+00:00",
+   "verified_why": "handoff test C-vcgc-toolboard-map-v0103 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-toolboard-map-v0103.json"
+  },
+  {
+   "id": "VCGC-REQ306:C-vcgc-fastrun-host5-v0110",
+   "requirement": "VCGC-REQ306",
+   "case": "C-vcgc-fastrun-host5-v0110",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VIA_FastRun v0110 host5 先降壓 → 3~6 道 → 監工",
+   "next": "主機:pwsh -File Start-VIA-HostAll-v0100.ps1(自動挑 v0110),貼回 HOST5_latest.txt",
+   "updated_at": "2026-11-30T13:32:44+00:00",
+   "registered_at": "2026-11-30T13:31:53Z",
+   "verified_at": "2026-11-30T13:32:44+00:00",
+   "verified_why": "handoff test C-vcgc-fastrun-host5-v0110 rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-fastrun-host5-v0110.json"
+  },
+  {
+   "id": "VCGC-REQ307:C-vcgc-telemetry-bottleneck-v0101",
+   "requirement": "VCGC-REQ307",
+   "case": "C-vcgc-telemetry-bottleneck-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "遙測瓶頸三榜 v0101",
+   "next": "主機:bottleneck(要先有遙測 parquet)",
+   "updated_at": "2026-11-30T15:21:48+00:00",
+   "registered_at": "2026-11-30T15:20:55Z",
+   "verified_at": "2026-11-30T15:21:48+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vcgc-telemetry-bottleneck-v0101.json"
+  },
+  {
+   "id": "VRN-PENDING-REQ:C-vrn2-vdfbridge-context-v0101",
+   "requirement": null,
+   "case": "C-vrn2-vdfbridge-context-v0101",
+   "state": "VERIFIED",
+   "owner": "VRN",
+   "reason": "VRN2_VDFBridge v0101 唯讀上下文(操作員 2026-11-30 同意);需求號由 VRN 自己的冊登(VCGC 不代發)",
+   "next": "VRN_SystemManager 登 VRN-REQ 後回填 requirement",
+   "updated_at": "2026-11-30T15:24:03+00:00",
+   "registered_at": "2026-11-30T15:24:03+00:00",
+   "verified_at": "2026-11-30T15:24:03+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vrn2-vdfbridge-context-v0101.json"
+  },
+  {
+   "id": "VCGC-REQ308:C-mdl279-v0108",
+   "requirement": "VCGC-REQ308",
+   "case": "C-mdl279-v0108",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "MCP 唯讀狀態卡接 v0104",
+   "next": "#814 合併後 MCP 呼叫轉 YELLOW",
+   "updated_at": "2026-11-30T15:35:13+00:00",
+   "registered_at": "2026-11-30T15:34:39Z",
+   "verified_at": "2026-11-30T15:35:13+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-mdl279-v0108.json"
+  },
+  {
+   "id": "VCGC-REQ307:C-telemetry-accelrunner-v0102",
+   "requirement": "VCGC-REQ307",
+   "case": "C-telemetry-accelrunner-v0102",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "AccelRunner v0102 原件照清冊 SHA",
+   "next": "主機:runner 走 v0102",
+   "updated_at": "2026-11-30T16:23:02+00:00",
+   "registered_at": "2026-11-30T16:21:57Z",
+   "verified_at": "2026-11-30T16:23:02+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-telemetry-accelrunner-v0102.json"
+  },
+  {
+   "id": "VCGC-REQ309:C-mdl280-v0102",
+   "requirement": "VCGC-REQ309",
+   "case": "C-mdl280-v0102",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VRN 圖來源夾跟著 VRN 管理器走",
+   "next": "主機 via-graph build --sys VRN 實跑",
+   "updated_at": "2026-11-30T17:35:34+00:00",
+   "registered_at": "2026-11-30T17:34:55Z",
+   "verified_at": "2026-11-30T17:35:34+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-mdl280-v0102.json"
+  },
+  {
+   "id": "VCGC-REQ310:C-mdl156-v0118",
+   "requirement": "VCGC-REQ310",
+   "case": "C-mdl156-v0118",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "工具包發布清冊 SHA 釘住的檔具名豁免",
+   "next": "主機 doctor / 每日備份 G2",
+   "updated_at": "2026-11-30T17:53:07+00:00",
+   "registered_at": "2026-11-30T17:52:20Z",
+   "verified_at": "2026-11-30T17:53:07+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-mdl156-v0118.json"
+  },
+  {
+   "id": "VDF-REQ051:C-vdf-eng241-v0102",
+   "requirement": "VDF-REQ051",
+   "case": "C-vdf-eng241-v0102",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "v0101 漏抄網路橋",
+   "next": "主機 doctor / 每日備份 G2",
+   "updated_at": "2026-11-30T17:53:07+00:00",
+   "registered_at": "2026-11-30T17:52:20Z",
+   "verified_at": "2026-11-30T17:53:07+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-vdf-eng241-v0102.json"
+  },
+  {
+   "id": "VCGC-REQ311:C-ctxorch-v0100",
+   "requirement": "VCGC-REQ311",
+   "case": "C-ctxorch-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "AI 分批閱讀閘道",
+   "next": "主機 Cline 載入 emit-config 兩檔後跑一批",
+   "updated_at": "2026-12-01T01:14:54+00:00",
+   "registered_at": "2026-12-01T01:14:16Z",
+   "verified_at": "2026-12-01T01:14:54+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-ctxorch-v0100.json"
+  },
+  {
+   "id": "VCGC-REQ312:C-mdl156-v0119",
+   "requirement": "VCGC-REQ312",
+   "case": "C-mdl156-v0119",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "主機加速器紅:資料根暫存副本被當活件",
+   "next": "主機 doctor / 每日備份 G2",
+   "updated_at": "2026-12-01T02:30:37+00:00",
+   "registered_at": "2026-12-01T02:30:06Z",
+   "verified_at": "2026-12-01T02:30:37+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器)",
+   "receipt": "docs/handoff/evidence/C-mdl156-v0119.json"
+  },
+  {
+   "id": "VDF-REQ073:vdf_fetch_integration",
+   "requirement": "VDF-REQ073",
+   "case": "vdf_fetch_integration",
+   "state": "IMPLEMENTED",
+   "owner": "操作員",
+   "reason": "擷取冊 e232 改指 ENG232 v0109;整合測試要在主機(容器缺 yfinance)",
+   "next": "主機 handoff test vdf_fetch_integration",
+   "updated_at": "2026-12-01T02:55:28Z",
+   "registered_at": "2026-12-01T02:55:28Z"
   }
  ],
  "retired_files": {

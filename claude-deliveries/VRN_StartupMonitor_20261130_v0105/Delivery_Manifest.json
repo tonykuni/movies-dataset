@@ -1,0 +1,64 @@
+{
+  "schema": "VRN.GitHubDelivery.v1",
+  "state": "DRAFT_CANDIDATE",
+  "version": "v0105",
+  "supersedes": {
+    "version": "v0104",
+    "pr": "tonykuni/movies-dataset#814",
+    "public_sha256": "77a120c0a4a1bdae07529ef78c7713dca3c683ef18c9829473b03a10e0c3c28e"
+  },
+  "source_archive": "VRN_StartupMonitor_20261130_v0105_source.zip",
+  "sha256": "1f21dc8573904a6dd59f127da8982cd8310d391f964216b0e2263cacaceacebc",
+  "bytes": 1876615,
+  "input_archive_sha256": "cd6042fb91d21e0e25a966d401c5f865a7112c7549067e3aba51dba6c37f2cb8",
+  "code_files_changed": [
+    "VRN_Governed/VRN_ENV046_StartupMonitor.py",
+    "VRN_Governed/VRN_ENV003_Governance.py"
+  ],
+  "files_added": [
+    "VRN_Governed/authority_snapshot/VIA_UI_Template_SSOT_v0104.json",
+    "VRN_Governed/startup_tests/test_v0105_fixes.py",
+    "Evidence/v0105_patch.json"
+  ],
+  "records_regenerated": [
+    "VRN_Governed/VRN_Runtime_Register.json (describe() for the 2 modules; function ids kept; audit PASS)",
+    "VRN_Governed/VRN_Runtime_History.jsonl (+1 event)",
+    "Module_Inventory.csv (2 rows)",
+    "SHA256SUMS.json (222 files)",
+    "README.md (v0105 section)"
+  ],
+  "pages_restyled_from_locked_tokens": {
+    "files": [
+      "VRN_Startup_Monitor.html",
+      "VRN_Governance_Matrix.html",
+      "Startup_Benchmark.svg"
+    ],
+    "css_source": "VIA_UI_Template_SSOT_v0104.json",
+    "chart_color_map": {
+      "#000000": "--txt #1e1d1a",
+      "#b0b0b0": "--line #dbd9d3",
+      "#cccccc": "--line #dbd9d3",
+      "#ffffff": "--panel #ffffff",
+      "#1f77b4": "--blue #4c78a8",
+      "#ff7f0e": "--am #c4943a",
+      "#2ca02c": "--down #5a9e6f",
+      "#347b80": "--teal #439a9a",
+      "#8a667e": "--vi #8a6bb0"
+    },
+    "content_changed": false
+  },
+  "original_report_contents_uploaded": false,
+  "active_system_files_changed": 0,
+  "main_modified": false,
+  "tests": "container: startup_tests 28 x3 OK (15 original + 13 new); governance render() style == locked_css(); register audit PASS; SHA256SUMS 222/222",
+  "remaining": [
+    "governance_tests 16 · manager_tests 45 · recovery_tests 11 need pymupdf (fitz) → host VRN environment",
+    "7 extraction REVIEW regions (unchanged from v0104)",
+    "benchmark numbers are the v0104 run (not re-run; longest lane 21.8 s < 300 s budget, so the new stop rule was not exercised there)",
+    "Windows and production managers not tested",
+    "MDL001–007 package-local labels collide with live module codes — VRN must renumber before wiring as the live entry"
+  ],
+  "review_fixes": [
+    "PR #819 Codex P2: progress baseline advances only when progress is accepted, so sub-threshold CPU gains accumulate"
+  ]
+}
