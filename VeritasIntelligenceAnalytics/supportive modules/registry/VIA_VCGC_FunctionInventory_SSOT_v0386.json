@@ -1,7 +1,7 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0386",
- "batch": "VCGC_CommandHub v0123 一站",
+ "batch": "VCGC_CommandHub v0123 一站 + CGC_MDL124 v0114 一站",
  "ts": "2026-12-01T19:20:00Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0385.json",
  "req": "VCGC-REQ317",
@@ -10842,6 +10842,23 @@
    ],
    "version": "v0123",
    "updated_at": "2026-12-01T19:20:00Z"
+  },
+  {
+   "id": "C-mdl124-v0114",
+   "name": "CGC_MDL124 v0114 自測(PS 加速器橋掃描承認既有債帳 · pslint 與模板閘同一把尺)",
+   "argv": [
+    "run",
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0114.py",
+    "--selftest"
+   ],
+   "timeout": 1800,
+   "deps": [
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0114.py"
+   ],
+   "version": "v0114",
+   "updated_at": "2026-12-01T20:05:00Z"
   }
  ],
  "coverage": {
@@ -13307,6 +13324,10 @@
    "C-hub-v0123": {
     "state": "COVERED",
     "by": "C-hub-v0123"
+   },
+   "C-mdl124-v0114": {
+    "state": "COVERED",
+    "by": "C-mdl124-v0114"
    }
   },
   "workflow": {

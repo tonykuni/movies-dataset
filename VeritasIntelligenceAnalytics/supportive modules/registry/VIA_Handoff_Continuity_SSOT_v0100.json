@@ -10917,6 +10917,24 @@
    "timeout_seconds": 1200,
    "updated_at": "2026-12-01T19:20:00Z",
    "registered_at": "2026-12-01T19:20:00Z"
+  },
+  "C-mdl124-v0114": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL124_BridgeSweeper v0114 自測 9/9 · PASS",
+   "scope": "CGC_MDL124 v0114 PS 加速器橋掃描承認既有債帳(VCGC-REQ317 連帶)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0114.py",
+    "supportive modules/registry/VIA_CeleritasPolicy_AckDebt_v0102.json"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-01T20:05:00Z",
+   "registered_at": "2026-12-01T20:05:00Z"
   }
  },
  "work_items": [
@@ -21152,6 +21170,17 @@
    "verified_at": "2026-12-01T19:45:00Z",
    "verified_why": "handoff test rc 0 · 標記見到 · 自測 13/13 ×3 · via-cover GREEN(本行程 + 子行程載到 · PY 缺 0)· 經預載起 VDF / VRN / StartupEngine 實跑(容器)",
    "receipt": "docs/handoff/evidence/C-hub-v0123.json"
+  },
+  {
+   "id": "VCGC-REQ317:C-mdl124-v0114",
+   "requirement": "VCGC-REQ317",
+   "case": "C-mdl124-v0114",
+   "state": "OPEN",
+   "owner": "AI",
+   "reason": "新 PS 讓 ps_ownpage 重跑,露出 pslint 不認既有債帳",
+   "next": "handoff test C-mdl124-v0114 → ps_ownpage",
+   "updated_at": "2026-12-01T20:05:00Z",
+   "registered_at": "2026-12-01T20:05:00Z"
   }
  ],
  "retired_files": {

@@ -10369,7 +10369,7 @@
    "code": "VCGC-REQ317",
    "subsystem": "VCGC",
    "topic": "一支 PS 起全部:Invoke-VIA-One v0114 → VCGC_CommandHub v0123;每支被起的 .py 子行程先載加速器(fail-closed)· 覆蓋率執行時 × 語法樹",
-   "requirement": "操作員 2026-12-01「INTEGRATE ALL INTO ONE PS TO LAUNCH PY CODES WITH ACCELERATOR MODULE WITH 100% COVERAGE」。→ Invoke-VIA-One 家族新版 v0114(v0113 以前是 PS 內寫死十四階段,留檔回退):只找倉內 VCGC_CommandHub 尾版、設 VIA_FROM_VCGC / PYTHONUTF8(本行程,結束還原)、參數原樣交給它;PS 模板章與 PS-ACCEL 橋逐字取自 Invoke-VCGC-Boot-v0100。VCGC_CommandHub v0123 薄尾:① via-py <檔.py | 家族名 | 系統短名> 經本檔 --accel-boot 起子行程,先驗 VIA_ACCEL 不是 None 才以 runpy 照 __main__ 跑目標(argv / __file__ / rc 照原樣),載不到 = 紅 rc 3 不跑(VIA_ACCEL_REQUIRED=0 才照跑並標黃);② 系統入口 via-vdf / via-vrn / via-vcgc / via-vqg / via-vap / via-nlp 改走同一條預載路(入口 · 預設動詞 · 環境照 v0102);③ via-start = VCGC_StartupEngine 尾版(預設 boot,取代 Invoke-VCGC-Boot-v0100);④ via-cover:本行程 × 子行程 × 語法樹(CGC_MDL183 尾版 scan)覆蓋率,PY 缺 0 且兩個執行時都載到才綠;⑤ 每個動詞第一步確認本行程加速器載到,載不到只放行修環境 / 看狀態的動詞。限制照實:runpy 預載只蓋被起的那一個行程。",
+   "requirement": "操作員 2026-12-01「INTEGRATE ALL INTO ONE PS TO LAUNCH PY CODES WITH ACCELERATOR MODULE WITH 100% COVERAGE」。→ Invoke-VIA-One 家族新版 v0114(v0113 以前是 PS 內寫死十四階段,留檔回退):只找倉內 VCGC_CommandHub 尾版、設 VIA_FROM_VCGC / PYTHONUTF8(本行程,結束還原)、參數原樣交給它;PS 模板章與 PS-ACCEL 橋逐字取自 Invoke-VCGC-Boot-v0100。VCGC_CommandHub v0123 薄尾:① via-py <檔.py | 家族名 | 系統短名> 經本檔 --accel-boot 起子行程,先驗 VIA_ACCEL 不是 None 才以 runpy 照 __main__ 跑目標(argv / __file__ / rc 照原樣),載不到 = 紅 rc 3 不跑(VIA_ACCEL_REQUIRED=0 才照跑並標黃);② 系統入口 via-vdf / via-vrn / via-vcgc / via-vqg / via-vap / via-nlp 改走同一條預載路(入口 · 預設動詞 · 環境照 v0102);③ via-start = VCGC_StartupEngine 尾版(預設 boot,取代 Invoke-VCGC-Boot-v0100);④ via-cover:本行程 × 子行程 × 語法樹(CGC_MDL183 尾版 scan)覆蓋率,PY 缺 0 且兩個執行時都載到才綠;⑤ 每個動詞第一步確認本行程加速器載到,載不到只放行修環境 / 看狀態的動詞。限制照實:runpy 預載只蓋被起的那一個行程。 連帶:新 PS 讓交接案 ps_ownpage 重跑,pslint 把兩支已在既有債帳上的工具包啟動器(v0300/…_v0310 · v0311/…_v0311)判缺 PS-ACCEL,與 CGC_MDL183 照帳承認的判法不一 → CGC_MDL124_BridgeSweeper v0114 薄尾:scan_ps 的 PS 排除加「既有債帳上的檔」(帳 = VIA_CeleritasPolicy_AckDebt 尾版),不注橋不改檔、帳外照紅。",
    "status": "PARTIAL",
    "homes": [
     "VIA_Workflow_VCGC_SSOT_v0198.json",
@@ -10377,9 +10377,10 @@
    ],
    "modules": [
     "VCGC_CommandHub_v0123.py",
-    "Invoke-VIA-One-v0114.ps1"
+    "Invoke-VIA-One-v0114.ps1",
+    "CGC_MDL124_BridgeSweeper_v0114.py"
    ],
-   "evidence": "容器:自測 13/13 ×3;via-cover GREEN(本行程 + 子行程 SUP_MDL737_SuperAccelModule_v0110 → VeritasCeleritas_v1141 · PY 應掃 3095 · 帶橋 3023 · 缺 0 · PS 新缺 0);via-vdf help / via-vrn help / py CGC_MDL183 / start status 經預載起跑;VRN_MDL260 經 via-py 整輪 YELLOW 紅 0;沒有 pwsh,PS 語法只做文字剖析(問題 0)",
+   "evidence": "容器:自測 13/13 ×3;via-cover GREEN(本行程 + 子行程 SUP_MDL737_SuperAccelModule_v0110 → VeritasCeleritas_v1141 · PY 應掃 3095 · 帶橋 3023 · 缺 0 · PS 新缺 0);via-vdf help / via-vrn help / py CGC_MDL183 / start status 經預載起跑;VRN_MDL260 經 via-py 整輪 YELLOW 紅 0;沒有 pwsh,PS 語法只做文字剖析(問題 0);CGC_MDL124 v0114 自測 9/9 ×3(含前版 v0113 鏈自測)· ps_ownpage 重跑",
    "next": "主機:pwsh 跑 Invoke-VIA-One-v0114.ps1 cover --cached 與 start(未在主機實跑)",
    "workflow": "VCGC-WKF057-STP011"
   }
