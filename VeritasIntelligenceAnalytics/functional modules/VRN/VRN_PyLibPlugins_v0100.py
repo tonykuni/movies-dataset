@@ -168,10 +168,15 @@ def subset_pdf(pdf: Path, wd: Path, cfg) -> Path:
     for i in _pages0(cfg):
         if 0 <= i < len(r.pages):
             w.add_page(r.pages[i])
+    Path(wd).mkdir(parents=True, exist_ok=True)
     out = Path(wd) / "pages_subset.pdf"
     with out.open("wb") as fh:
         w.write(fh)
     return out
+
+
+#: ENG058 v0105 裡真的吃 pages 參數的車道;其餘(Docling · Unstructured · PP-Structure)讀整份 → 先切頁(PR 828 Codex P2)
+PAGE_AWARE_LANES = {"_lane_pymupdf", "_lane_pdfplumber", "_lane_camelot", "_lane_tabula", "_lane_img2table"}
 
 
 def _tables(lane: str):
@@ -179,7 +184,14 @@ def _tables(lane: str):
         eng = table_engine()
         if eng is None or not hasattr(eng, lane):
             raise Unavailable(f"VRN_ENG058_TableOmni 尾版沒有 {lane}")
-        return {"tables": list(getattr(eng, lane)(pdf, _pages0(cfg)) or [])}
+        if lane in PAGE_AWARE_LANES or not cfg.get("pages"):
+            return {"tables": list(getattr(eng, lane)(pdf, _pages0(cfg)) or [])}
+        sel = [int(p) for p in cfg["pages"]]
+        tabs = list(getattr(eng, lane)(subset_pdf(pdf, wd, cfg), None) or [])
+        for t in tabs:                                         # 切頁後的頁碼對回原文件頁碼
+            if isinstance(t, dict) and isinstance(t.get("page"), int) and 1 <= t["page"] <= len(sel):
+                t["page"] = sel[t["page"] - 1]
+        return {"tables": tabs}
     return run
 
 
@@ -491,6 +503,24 @@ def selftest() -> int:
         ok_m = rm.get("state") == "UNAVAILABLE" or ("BETA222" in rm.get("text", "") and "ALPHA111" not in rm.get("text", ""))
         chk("⑥b 指定頁碼也套到吃整份文件的車道(ENG060 全文 · OCR · 座位先切頁)· 跟 pdfplumber 同範圍(PR 828 Codex P2)",
             made and ok_m and "BETA222" in rp.get("text", "") and "ALPHA111" not in rp.get("text", ""), (rm.get("state"), rm.get("text", "")[:60], rp.get("text", "")[:60]))
+        key = str(HERE / "VRN_ENG058_TableOmni")
+        real_eng = _MODS.get(key, "__absent__")
+
+        class _FakeEng:                                        # 不吃 pages 的車道:收到幾頁就回幾頁的表
+            @staticmethod
+            def _lane_docling(p, pages):
+                from pypdf import PdfReader
+                return [{"page": i + 1, "rows": [["p", str(i + 1)]]} for i in range(len(PdfReader(str(p)).pages))]
+        _MODS[key] = _FakeEng
+        try:
+            rt = _tables("_lane_docling")("tables", two, td / "w2", {"pages": [2]}, None) if made else {}
+        finally:
+            if real_eng == "__absent__":
+                _MODS.pop(key, None)
+            else:
+                _MODS[key] = real_eng
+        chk("⑥c 不吃 pages 的表格車道(Docling · Unstructured · PP-Structure)先切頁、頁碼對回原文件(PR 828 Codex P2)",
+            made and [t["page"] for t in rt.get("tables", [])] == [2], rt)
         os.environ.pop("TIKA_SERVER_JAR", None)
         r = PLUGINS["py.tika"]["call"]("text", pdf, td / "w", None, None)
         chk("⑦ Tika 沒有本機 jar 就 UNAVAILABLE(不讓它自己下載)", r.get("state") == "UNAVAILABLE" and "jar" in r.get("error", ""), r.get("error"))

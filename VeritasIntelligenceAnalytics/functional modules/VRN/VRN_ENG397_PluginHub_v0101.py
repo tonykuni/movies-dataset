@@ -77,6 +77,9 @@ VIA, REG, OUT = PRIOR.VIA, PRIOR.REG, PRIOR.OUT
 PLUGIN_FILE_RE = re.compile(r"^(VRN_\w*Plugins)_v(\d{4})\.py$")
 REGISTRY_GLOB = "VIA_LayoutPlugins_Registry_v*.json"
 STAGE_OF = {"TEXT": "text", "TABLE": "table", "LAYOUT": "layout", "GRAPH": "render", "OCR": "ocr", "OTHERS": "render"}
+#: 插件 task → 中樞階段(計畫在哪個階段點名這塊積木,就跑對應的 task;PR 828 Codex P2)
+TASK_STAGE = {"text": "text", "tables": "table", "layout": "layout", "ocr_text": "ocr", "metadata": "render", "objects": "render",
+              "images": "render", "image": "render", "chart_basic": "render", "extract": "render"}
 #: 既有插件(Lib / New / OCR)沒宣告函式庫名 → 照 key 對(只補對照,不改那幾支插件檔)
 LIB_OF_KEY = {"new.pdfium": "pypdfium2", "new.pdfrw": "pdfrw", "new.pikepdf": "pikepdf", "new.xpdf": "xpdf", "new.qpdf": "qpdf",
               "new.pdfcpu": "pdfcpu", "new.exiftool": "exiftool", "new.ghostscript": "ghostscript", "new.pdf2json": "pdf2json",
@@ -143,14 +146,32 @@ def auto_register(folder: Path = HERE) -> int:
     for k, d in plugins(folder).items():
         if k == "_errors":
             continue
-        stages = sorted({STAGE_OF.get(c, "render") for c in d.get("categories", ())})
+        stages = sorted({TASK_STAGE.get(t, "render") for t in d.get("tasks", ())})
 
         def fn(path, ko, _k=k, _d=d):
-            with tempfile.TemporaryDirectory() as td:
-                return _summary(_d["call"](_d["tasks"][0], path, td, None, bounded_runner))
+            return run_brick("plugin." + _k, _d, path, ko)
         PRIOR.register("plugin." + k, stages, fn, d.get("description", ""))
         n += 1
     return n
+
+
+def stage_tasks(pid: str, d: dict, ko: dict) -> list:
+    """計畫在哪幾個階段點名這塊積木 → 對應的 task(沒點名階段 = 第一個 task)。"""
+    try:
+        plan = (PRIOR.book().get("plans") or {}).get((ko or {}).get("plan") or "default") or {}
+    except Exception:  # noqa: BLE001  規則冊讀不到:退回第一個 task(照實,不擋)
+        plan = {}
+    named = {s for s, v in plan.items() if v == pid or (isinstance(v, list) and pid in v)}
+    tasks = [t for t in d.get("tasks", ()) if TASK_STAGE.get(t, "render") in named]
+    return tasks or list(d.get("tasks", ())[:1])
+
+
+def run_brick(pid: str, d: dict, path, ko: dict) -> dict:
+    out = {}
+    for t in stage_tasks(pid, d, ko):
+        with tempfile.TemporaryDirectory() as td:
+            out[t] = _summary(d["call"](t, path, td, None, bounded_runner))
+    return out
 
 
 _REG = {"done": False}
@@ -403,6 +424,17 @@ def write_panorama(rep: dict, out: Path = OUT) -> Path:
     return p
 
 
+def parse_pages(spec: str) -> list | None:
+    """single / dual 的 --pages:1,3 · 2-4 · all(= 全部)。"""
+    if not spec or spec == "all":
+        return None
+    out = []
+    for part in spec.split(","):
+        a, _, b = part.strip().partition("-")
+        out += list(range(int(a), int(b or a) + 1))
+    return out
+
+
 def main(argv=None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if args[:1] in (["--selftest"], ["selftest"]):
@@ -410,7 +442,7 @@ def main(argv=None) -> int:
     verb = args[0] if args else ""
     given = [args[i + 1] for i, a in enumerate(args) if a == "--in" and i + 1 < len(args)]
     task = args[args.index("--task") + 1] if "--task" in args else None
-    pages = [int(x) for x in args[args.index("--pages") + 1].split(",")] if "--pages" in args else None
+    pages = parse_pages(args[args.index("--pages") + 1]) if verb in ("single", "dual") and "--pages" in args else None   # 前版 run 的 --pages 1|all|1-2 原樣交前版
     if verb == "plugins":
         P = plugins()
         err = P.pop("_errors")
@@ -521,8 +553,16 @@ def selftest() -> int:
             and r2["new"] == ["a.two", "b.ocr", "b.solo"] and new["dual"]["text"]["pairs"] == 3, (r1, r2, r3))
         PRIOR.RUNTIME.clear()
         n = auto_register(fx)
-        chk("⑥ 自動註冊成中樞積木(categories → 階段;預設計畫不點名就不跑)", n == 4 and "plugin.a.one" in PRIOR.RUNTIME
-            and PRIOR.RUNTIME["plugin.a.one"]["stages"] == ["text"], sorted(PRIOR.RUNTIME))
+        real_book = PRIOR._BOOK
+        PRIOR._BOOK = {"plans": {"tab": {"table": "plugin.a.one"}, "both": {"table": "plugin.a.one", "text": "plugin.a.one"}}, "providers": []}
+        try:
+            r_tab = PRIOR.RUNTIME["plugin.a.one"]["fn"](pdf, {"plan": "tab"})
+            r_both = PRIOR.RUNTIME["plugin.a.one"]["fn"](pdf, {"plan": "both"})
+        finally:
+            PRIOR._BOOK = real_book
+        chk("⑥ 自動註冊成中樞積木(task → 階段;預設計畫不點名就不跑)· 計畫在 table 階段點名就跑 tables、兩階段都點名就兩個都跑(PR 828 Codex P2)",
+            n == 4 and PRIOR.RUNTIME["plugin.a.one"]["stages"] == ["table", "text"] and list(r_tab) == ["tables"]
+            and r_tab["tables"]["tables"] == 1 and sorted(r_both) == ["tables", "text"], (PRIOR.RUNTIME["plugin.a.one"]["stages"], r_tab, r_both))
         PRIOR.RUNTIME.clear()
         seen, real_main, real_ens = [], PRIOR.main, globals()["ensure_registered"]
         try:
@@ -533,8 +573,18 @@ def selftest() -> int:
             PRIOR.main, globals()["ensure_registered"] = real_main, real_ens
         _REG["done"] = False
         n1, n2 = ensure_registered(fx), ensure_registered(fx)
-        chk("⑥c 正式路徑會自動註冊:run 動詞先掛積木 · ensure_registered 只掛一次(PR 828 Codex P2)",
-            seen == ["reg"] and n1 == 4 and n2 == 0 and "plugin.b.ocr" in PRIOR.RUNTIME, (seen, n1, n2))
+        got = []
+        try:
+            PRIOR.main = lambda a: got.append(a) or 0
+            globals()["ensure_registered"] = lambda folder=HERE: 0
+            rc_all = main(["run", "--in", str(pdf), "--pages", "all"])
+            rc_rng = main(["run", "--in", str(pdf), "--pages", "1-2"])
+        finally:
+            PRIOR.main, globals()["ensure_registered"] = real_main, real_ens
+        chk("⑥c 正式路徑會自動註冊:run 動詞先掛積木 · ensure_registered 只掛一次 · 前版 run 的 --pages all / 1-2 原樣交前版 · single / dual 的頁碼支援 1,3 · 2-4(PR 828 Codex P2)",
+            seen == ["reg"] and n1 == 4 and n2 == 0 and "plugin.b.ocr" in PRIOR.RUNTIME and rc_all == 0 and rc_rng == 0
+            and got[0][-1] == "all" and got[1][-1] == "1-2" and parse_pages("1,3-4") == [1, 3, 4] and parse_pages("all") is None,
+            (seen, n1, n2, got))
         PRIOR.RUNTIME.clear()
         _REG["done"] = False
         out = bounded_runner([sys.executable, "-c", "print('hub-ok')"], td, {"timeout_seconds": 60})
