@@ -55,7 +55,7 @@ EDGE_REL = {"imports", "imports_from", "calls", "references", "indirect_call", "
 SKIP_PARTS = {"references", "intake", "_quarantine", "_superseded", "VIA_RetiredEngines", "__pycache__"}
 VER_RX = re.compile(r"_v\d{2,4}[A-Za-z0-9]*$")
 TOKENS_USED = ("bg", "panel", "line", "txt", "dim", "acc", "hair", "chip", "seal", "sys-bg", "lamp-red", "lamp-green", "lamp-yellow",
-               "lamp-gray", "font", "mono", "fs", "fs-title", "fs-h", "fs-note", "w-bold", "lh", "radius")
+               "lamp-gray", "font", "mono", "fs", "fs-title", "fs-h", "fs-note", "w-bold", "lh", "radius", "pad")
 
 
 def _vnum(p) -> int:
@@ -103,6 +103,8 @@ def build_family_graph(graph: dict) -> dict:
         if not sf:
             continue
         tfile = nfile.get(e.get("target"))
+        if tfile and set(Path(str(tfile).replace("\\", "/")).parts[:-1]) & SKIP_PARTS:
+            continue                                     # 目標在排除夾(references / intake …):整條不算,也不算外部(Codex P2)
         tf = family_of(tfile) if tfile else None
         if tf and tf != sf:
             w[(sf, tf)] += 1
@@ -206,20 +208,20 @@ PAGE = r"""<!DOCTYPE html>
 <style>
 :root{%(root)s}
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:var(--bg);color:var(--txt);font-family:var(--font);font-size:var(--fs);line-height:var(--lh)}
-.wrap{max-width:1360px;margin:0 auto}
-h1{font-size:var(--fs-title);margin:0 0 4px}
+body{margin:0;padding:calc(var(--pad)*2);background:var(--bg);color:var(--txt);font-family:var(--font);font-size:var(--fs);line-height:var(--lh)}
+.wrap{margin:0 auto}
+h1{font-size:var(--fs-title);margin:0 0 var(--pad)}
 .meta{color:var(--dim);font-family:var(--mono);font-size:var(--fs-note)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--pad)*25),1fr));gap:var(--pad);margin:calc(var(--pad)*2) 0}
+.kpi{background:var(--panel);border:thin solid var(--line);border-radius:var(--radius);padding:var(--pad) calc(var(--pad)*1.5)}
 .kpi b{display:block;font-size:var(--fs-h)} .kpi span{color:var(--dim);font-size:var(--fs-note)}
 .red{color:var(--lamp-red)} .green{color:var(--lamp-green)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin-bottom:12px}
-.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
-button{font:inherit;border:1px solid var(--line);background:var(--chip);color:var(--txt);border-radius:var(--radius);padding:4px 10px;cursor:pointer}
+.panel{background:var(--panel);border:thin solid var(--line);border-radius:var(--radius);padding:calc(var(--pad)*1.5);margin-bottom:calc(var(--pad)*2)}
+.bar{display:flex;flex-wrap:wrap;gap:var(--pad);align-items:center;margin-bottom:var(--pad)}
+button{font:inherit;border:thin solid var(--line);background:var(--chip);color:var(--txt);border-radius:var(--radius);padding:calc(var(--pad)/1.5) calc(var(--pad)*1.5);cursor:pointer}
 button.on{background:var(--acc);color:var(--panel)}
-.pill{border:1px solid var(--lamp-red);color:var(--lamp-red);background:var(--sys-bg);border-radius:var(--radius);padding:2px 8px;cursor:pointer;font-family:var(--mono)}
-.stage{border:1px solid var(--line);border-radius:var(--radius);background:var(--chip);overflow:hidden}
+.pill{border:thin solid var(--lamp-red);color:var(--lamp-red);background:var(--sys-bg);border-radius:var(--radius);padding:calc(var(--pad)/3) var(--pad);cursor:pointer;font-family:var(--mono)}
+.stage{border:thin solid var(--line);border-radius:var(--radius);background:var(--chip);overflow:hidden}
 svg{width:100%%;height:auto;display:block;user-select:none}
 .e{fill:none;stroke:var(--dim);stroke-width:1.1;opacity:.5}
 .e.cyc{stroke:var(--lamp-red);stroke-dasharray:5 3;opacity:.9}
@@ -231,8 +233,7 @@ svg{width:100%%;height:auto;display:block;user-select:none}
 .n text{font-family:var(--mono);font-size:var(--fs-note);fill:var(--txt)} .n text.deg{font-weight:var(--w-bold)}
 .n.hot text{fill:var(--lamp-red)} .n.dim{opacity:.18} .n.sel circle.core{stroke-width:3.5}
 .guide{stroke:var(--hair);stroke-dasharray:4 4} .glbl{fill:var(--dim);font-family:var(--mono);font-size:var(--fs-note)}
-.legend{color:var(--dim);font-size:var(--fs-note);margin-top:6px}
-@media (max-width:640px){body{padding:8px}}
+.legend{color:var(--dim);font-size:var(--fs-note);margin-top:var(--pad)}
 </style></head><body><div class="wrap">
 <h1>%(title)s</h1>
 <div class="meta">%(meta)s</div>
@@ -270,6 +271,7 @@ const lb=n.id.length>28?n.id.slice(0,26)+"…":n.id;el("text",{y:r+14,"text-anch
 el("title",{},g).textContent=n.id+" ["+n.lang+"]\n入度 "+n.in_deg+" · 出度 "+n.out_deg+" · 外部 "+n.ext_deg+" · 耦合分 "+n.score;
 g.addEventListener("mousedown",ev=>{ev.stopPropagation();drag=n;});g.addEventListener("click",ev=>{ev.stopPropagation();sel=sel===n.id?null:n.id;draw();});});}
 function force(){document.getElementById("bF").classList.add("on");document.getElementById("bL").classList.remove("on");guides(false);
+N.forEach((n,i)=>{n.x+=((i*53)%%13)-6;n.y+=(((i*29)%%17)-8)*3;});
 for(let k=0;k<160;k++){N.forEach(n=>{n.vx=0;n.vy=0;});
 for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];const dx=a.x-b.x,dy=a.y-b.y;const q=dx*dx+dy*dy+1,d=Math.sqrt(q),f=9000/q;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f;}
 E.forEach(e=>{const s=M[e.source],t=M[e.target];if(!s||!t)return;const dx=t.x-s.x,dy=t.y-s.y,d=Math.sqrt(dx*dx+dy*dy)+.1,f=.03*(d-140);s.vx+=dx/d*f;s.vy+=dy/d*f;t.vx-=dx/d*f;t.vy-=dy/d*f;});
@@ -399,6 +401,16 @@ def selftest() -> int:
         not re.search(r"(font-size|font-weight|line-height)\s*:\s*[0-9]", page)
         and all(t in TOKENS_USED for t in re.findall(r"var\(--([a-z0-9-]+)\)", page)),
         sorted(set(re.findall(r"var\(--([a-z0-9-]+)\)", page)) - set(TOKENS_USED)))
+    css = page.split("<style>", 1)[-1].split("</style>", 1)[0]
+    css = re.sub(r":root\s*\{[^}]*\}", "", css)          # :root 裡是模板 token 本身的值,不算頁面字面值
+    chk("⑥c 版面只用鎖定 token:CSS 沒有任何 px 字面值(間距 / 寬度 / 斷點都由 var(--pad) 推)· pad 在 TOKENS_USED(Codex P1)",
+        not re.search(r"\d\s*px", css) and "@media" not in css and "pad" in TOKENS_USED, re.findall(r"[^;{]*\d\s*px[^;}]*", css)[:3])
+    fx = _fixture()
+    fx["links"] += [{"source": "c", "target": "x", "relation": "imports", "source_file": "pkg/Gamma.py"} for _ in range(6)]
+    chk("⑥d 目標在排除夾(references / intake)的邊整條不算,也不灌進外部記數(Codex P2)",
+        build_family_graph(fx)["ext"] == fg["ext"], (build_family_graph(fx)["ext"], fg["ext"]))
+    chk("⑥e 力導向開跑前先給確定性的錯位(打破全部同一條水平線的對稱;Codex P2)",
+        re.search(r"guides\(false\);\s*N\.forEach\(\(n,i\)=>\{n\.x\+=[^}]*n\.y\+=", page) is not None)
     r2 = analyse(fg, top=2)
     chk("⑦ 前 N 名:--top 2 只畫兩個節點、數字照全量算", r2["shown"] == 2 and r2["families"] == 4, (r2["shown"], r2["families"]))
     with tempfile.TemporaryDirectory(prefix="mdl280_103_") as td:
