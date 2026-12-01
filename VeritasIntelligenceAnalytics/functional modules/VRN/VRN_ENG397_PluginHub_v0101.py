@@ -257,6 +257,18 @@ def call_plugin(pid: str, d: dict, task: str, pdf, work, config: dict | None = N
     return r
 
 
+def save_result(r: dict, out_root: Path | None = None) -> Path | None:
+    """single 的完整結果(全文 · 表 · 中繼資料 · 產物路徑)落成 result.json(本機,不進倉;PR 828 Codex P2)。"""
+    wd = Path(r.get("work_dir") or Path(out_root or OUT) / "single")
+    try:
+        wd.mkdir(parents=True, exist_ok=True)
+        p = wd / "result.json"
+        p.write_text(json.dumps(r, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+        return p
+    except OSError:
+        return None
+
+
 def _summary(r: dict) -> dict:
     return {k: r.get(k) for k in ("plugin_id", "task", "state", "light", "error")} | {
         "chars": len(r.get("text") or ""), "tables": len(r.get("tables") or []), "metadata_keys": len(r.get("metadata") or {})}
@@ -513,7 +525,8 @@ def main(argv=None) -> int:
         return {"GREEN": 0, "YELLOW": 2}.get(rep["lamp"], 1)
     if verb == "single" and len(args) > 1 and given:
         r = single(args[1], given[0], task, {"pages": pages} if pages else None)
-        print(json.dumps(_summary(r), ensure_ascii=False))
+        res = save_result(r)
+        print(json.dumps(_summary(r) | {"result": str(res) if res else None, "artifacts": r.get("artifacts") or []}, ensure_ascii=False))
         return 0 if r.get("state") == "EXTRACTED_UNVERIFIED" else 2 if r.get("state") in ("UNAVAILABLE", "EMPTY") else 1
     if verb == "dual" and len(args) > 2 and given:
         r = dual(args[1], args[2], given[0], task or "text", {"pages": pages} if pages else None)
@@ -649,6 +662,19 @@ def selftest() -> int:
             (ok_rb, got_pages, m1, m2))
         chk("⑥e 舊插件(不讀 config['pages'])由中樞在邊界先切頁 · single 預設落在 OUT/single(產物路徑回來還在)(PR 828 Codex P2 ×2)",
             ok_g, rg.get("metadata") or rg.get("error"))
+        real_single = globals()["single"]
+        try:
+            globals()["single"] = lambda *a, **k: {"plugin_id": "x", "state": "EXTRACTED_UNVERIFIED", "text": "full text 42",
+                                                   "tables": [{"rows": [["a"]]}], "artifacts": [str(td / "img.bin")], "work_dir": str(td / "sw")}
+            buf2 = io.StringIO()
+            with contextlib.redirect_stdout(buf2):
+                rc_s = main(["single", "x", "--in", str(pdf)])
+        finally:
+            globals()["single"] = real_single
+        line = json.loads(buf2.getvalue().strip().splitlines()[-1])
+        saved = json.loads(Path(line["result"]).read_text(encoding="utf-8")) if line.get("result") else {}
+        chk("⑥g single 指令把完整結果落成 result.json 並印出路徑與產物路徑(不只印計數;PR 828 Codex P2)",
+            rc_s == 0 and saved.get("text") == "full text 42" and saved.get("tables") and line["artifacts"] == [str(td / "img.bin")], line)
         cfgs = []
         aware = {"tasks": ("text",), "source": "VRN_PyLibPlugins_v0100.py", "call": lambda t, p, w, c, r: cfgs.append(c) or {"state": "EXTRACTED_UNVERIFIED"}}
         rb = run_brick("plugin.x", aware, pdf, {"plan": "none", "pages": [2]})

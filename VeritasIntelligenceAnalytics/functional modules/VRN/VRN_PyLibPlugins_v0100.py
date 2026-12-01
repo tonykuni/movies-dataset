@@ -367,9 +367,19 @@ def _praddle(k: str):
         ln = (m.lanes() or {}).get(k) or {}
         if ln.get("state") != "READY":
             raise Unavailable(f"{k} 車道 {ln.get('state') or 'ABSENT'}({ln.get('env') or m.lanes().get('_why', '')})")
-        pages = ",".join(str(p) for p in cfg["pages"]) if cfg.get("pages") else None
-        rep = m.run_pdf(Path(pdf), ocr="force", pages=pages, out_root=wd, lane_map={k: ln})
-        return {"tables": rep.get("tables") or [], "metadata": {x: rep.get(x) for x in ("verdict", "ocr_lines", "native_lines", "sec", "out")},
+        sel = [int(p) for p in cfg["pages"]] if cfg.get("pages") else None
+        src = subset_pdf(pdf, wd, cfg)                         # run_pdf 的原生表分支讀整份 → 先切頁(PR 828 Codex P2)
+        rep = m.run_pdf(Path(src), ocr="force", pages=None, out_root=wd, lane_map={k: ln})
+        tabs = rep.get("tables") or []
+        if sel:                                                # 切頁後的頁碼對回原文件
+            back = lambda n: sel[n - 1] if isinstance(n, int) and 1 <= n <= len(sel) else n  # noqa: E731
+            for t in tabs:
+                if isinstance(t, dict):
+                    if "page" in t:
+                        t["page"] = back(t["page"])
+                    if isinstance(t.get("pages"), list):
+                        t["pages"] = [back(n) for n in t["pages"]]
+        return {"tables": tabs, "metadata": {x: rep.get(x) for x in ("verdict", "ocr_lines", "native_lines", "sec", "out")},
                 "artifacts": [str(Path(rep.get("out", wd)) / "PRADDLE.json")]}
     return run
 
@@ -521,6 +531,29 @@ def selftest() -> int:
                 _MODS[key] = real_eng
         chk("⑥c 不吃 pages 的表格車道(Docling · Unstructured · PP-Structure)先切頁、頁碼對回原文件(PR 828 Codex P2)",
             made and [t["page"] for t in rt.get("tables", [])] == [2], rt)
+        pkey = str(VIA / "VTK" / "praddle" / "VRN_ENG398_PraddleExtractor")
+        real_pr = _MODS.get(pkey, "__absent__")
+
+        class _FakePraddle:                                    # run_pdf 讀到幾頁就回幾頁的原生表
+            @staticmethod
+            def lanes():
+                return {"rapidocr": {"state": "READY", "env": "x"}}
+
+            @staticmethod
+            def run_pdf(p, ocr="auto", pages=None, out_root=None, lane_map=None):
+                from pypdf import PdfReader
+                n = len(PdfReader(str(p)).pages)
+                return {"tables": [{"page": i + 1, "pages": [i + 1]} for i in range(n)], "out": str(out_root), "pages_arg": pages}
+        _MODS[pkey] = _FakePraddle
+        try:
+            rq = PLUGINS["praddle.rapidocr"]["call"]("tables", two, td / "w3", {"pages": [2]}, None) if made else {}
+        finally:
+            if real_pr == "__absent__":
+                _MODS.pop(pkey, None)
+            else:
+                _MODS[pkey] = real_pr
+        chk("⑥d praddle 車道先切頁再交 run_pdf(原生表分支不讀整份)· 頁碼對回原文件(PR 828 Codex P2)",
+            made and [(t["page"], t["pages"]) for t in rq.get("tables", [])] == [(2, [2])], rq.get("tables") or rq.get("error"))
         os.environ.pop("TIKA_SERVER_JAR", None)
         r = PLUGINS["py.tika"]["call"]("text", pdf, td / "w", None, None)
         chk("⑦ Tika 沒有本機 jar 就 UNAVAILABLE(不讓它自己下載)", r.get("state") == "UNAVAILABLE" and "jar" in r.get("error", ""), r.get("error"))
