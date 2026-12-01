@@ -10,7 +10,9 @@ r"""CGC_MDL274_HealthMatrix v0117 — 薄尾(v0116 以前一字不動):清冊鎖
   鎖冊網路工具、執行時載到才交原件(各自自測 5/5)。
 本版只換 sm_health 一個名字(前版鏈上指到它的地方一起換):前版算完後,對「紅 · 出網無網橋 · AST 好」的列再看一次 ——
   ① 同夾有 VIA_Release_Manifest_v*.json 列了這個檔名,且 SHA-256(原樣或 LF)跟現在的檔一模一樣(原件沒被動過);
-  ② 同夾有 runner 尾版:文字裡點名那本清冊,而且有 [VIA:NET-BRIDGE:v####] 標準網路工具橋。
+  ② 同夾有 runner 尾版:文字裡點名那本清冊、有 [VIA:NET-BRIDGE:v####],而且真的接得上(PR 832 Codex P1:只比字串不算):
+     語法樹裡有 VIA_NET_TOOL_PATH 指派 · load_net 定義 · run 裡呼叫 load_net;另開子行程把 runner 載起來呼叫 load_net(),
+     網路工具與加速器都真的載到(不是 None)才算。runner 載不起來(例:import 時就拋例外)或 load_net() 回 None → 照前版紅。
   兩條都過 → net_ok,備註「清冊鎖原件 · 經 <runner> 網橋」,燈照前版同一套規則重算(沒號 / 沒登 / 版號洞照樣黃);
   任一條不過 → 照前版紅(原件被改過、runner 沒橋、沒進清冊都不放行)。子系統燈與 HEALTH_latest.json 照新列重算重寫。
 其餘動詞(ui · portal · matrix · …)原樣轉交 v0116。不碰 TA-Lib · 不出網 · 不改別的系統的檔。
@@ -84,16 +86,57 @@ def locked_by(tail: Path) -> str | None:
     for mf in sorted(tail.parent.glob("VIA_Release_Manifest_v*.json")):
         try:
             files = json.loads(mf.read_text(encoding="utf-8")).get("files") or []
-        except (OSError, ValueError):
-            continue
+        except (OSError, ValueError) as exc:                      # 清冊讀不到 / 壞檔:照實記,這本不算
+            SKIPPED.append("%s: %s" % (mf.name, type(exc).__name__))
+            files = []
         for f in files:
             if isinstance(f, dict) and f.get("name") == tail.name and str(f.get("sha256") or "").lower() in now:
                 return mf.name
     return None
 
 
+_PROBE = ("import importlib.util, sys\n"
+          "p = sys.argv[1]\n"
+          "s = importlib.util.spec_from_file_location('vcgc_hm117_runner_probe', p)\n"
+          "m = importlib.util.module_from_spec(s)\n"
+          "sys.modules[s.name] = m\n"
+          "s.loader.exec_module(m)\n"
+          "n = m.load_net()\n"
+          "print('HM117_NET_OK' if n is not None and getattr(m, 'VIA_ACCEL', None) is not None else 'HM117_NET_ABSENT')\n")
+_PROBED = {}
+SKIPPED = []                                                         # 讀不到的清冊 / runner(照實記,不放行)
+
+
+def bridge_static(txt: str) -> bool:
+    """語法樹:VIA_NET_TOOL_PATH 有指派 · 有 load_net 定義 · run 裡呼叫 load_net。"""
+    import ast as _ast
+    try:
+        tree = _ast.parse(txt)
+    except SyntaxError:
+        return False
+    assign = any(isinstance(n, (_ast.Assign, _ast.AnnAssign)) and any(isinstance(t, _ast.Name) and t.id == "VIA_NET_TOOL_PATH"
+                 for t in (n.targets if isinstance(n, _ast.Assign) else [n.target])) for n in _ast.walk(tree))
+    defs = {n.name: n for n in tree.body if isinstance(n, _ast.FunctionDef)}
+    calls = "run" in defs and any(isinstance(c, _ast.Call) and isinstance(c.func, _ast.Name) and c.func.id == "load_net" for c in _ast.walk(defs["run"]))
+    return assign and "load_net" in defs and calls
+
+
+def bridge_live(runner: Path) -> bool:
+    """子行程把 runner 載起來呼叫 load_net():網路工具與加速器都真的載到才 True(同一輪同一支只探一次)。"""
+    import subprocess
+    key = str(runner.resolve())
+    if key not in _PROBED:
+        try:
+            pr = subprocess.run([sys.executable, "-c", _PROBE, key], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                timeout=180, cwd=str(runner.parent))
+            _PROBED[key] = pr.returncode == 0 and "HM117_NET_OK" in pr.stdout.splitlines()
+        except (OSError, subprocess.SubprocessError):
+            _PROBED[key] = False
+    return _PROBED[key]
+
+
 def governing_runner(d: Path, manifest: str) -> str | None:
-    """同夾 runner 尾版:點名這本清冊而且有標準網路工具橋 → runner 檔名;否則 None。"""
+    """同夾 runner 尾版:點名這本清冊 · 有標準網路工具橋 · 語法樹接得上 · 子行程真的載到 → runner 檔名;否則 None。"""
     fams = {}
     for p in d.glob("*.py"):
         fam = re.sub(r"_v\d{2,4}[A-Za-z0-9]*$", "", p.stem)
@@ -104,9 +147,10 @@ def governing_runner(d: Path, manifest: str) -> str | None:
             continue
         try:
             txt = p.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
-        if manifest in txt and NET_BRIDGE_RX.search(txt):
+        except OSError as exc:                                     # runner 讀不到:照實記,不放行
+            SKIPPED.append("%s: %s" % (p.name, type(exc).__name__))
+            txt = ""
+        if manifest in txt and NET_BRIDGE_RX.search(txt) and bridge_static(txt) and bridge_live(p):
             return p.name
     return None
 
@@ -171,14 +215,14 @@ def main(argv=None) -> int:
 def _pkg(base: Path, name: str, orig_src: str, runner_src: str | None, tamper: bool = False) -> None:
     d = base / name
     d.mkdir(parents=True)
-    o = d / "Vendor_Engine_v0100.py"
+    o = d / ("Vendor_Engine_v%04d.py" % 100)
     o.write_text(orig_src, encoding="utf-8")
     sha = hashlib.sha256(o.read_bytes()).hexdigest()
     (d / "VIA_Release_Manifest_v0100.json").write_text(json.dumps({"files": [{"name": o.name, "sha256": sha}]}), encoding="utf-8")
     if tamper:
         o.write_text(orig_src + "\n# changed\n", encoding="utf-8")
     if runner_src is not None:
-        (d / "Vendor_AccelRunner_v0100.py").write_text(runner_src, encoding="utf-8")
+        (d / ("Vendor_AccelRunner_v%04d.py" % 100)).write_text(runner_src, encoding="utf-8")
 
 
 def selftest() -> int:
@@ -196,7 +240,15 @@ def selftest() -> int:
     chk("② 前版鏈上指到 sm_health 的地方都換成本版(TAILAPI 取到的也是)· 本檔留著原函式", PATCHED >= 1 and PRIOR.sm_health is sm_health
         and _ORIG_HEALTH is not sm_health, PATCHED)
     eng = "# [VIA:ACCEL-BRIDGE:v0111]\nimport urllib.request\n\n\ndef go():\n    return urllib.request.urlopen\n"
-    good_runner = "# [VIA:ACCEL-BRIDGE:v0111]\n# ===== [VIA:NET-BRIDGE:v0100] =====\nMANIFEST = 'VIA_Release_Manifest_v0100.json'\n"
+    good_runner = ("# [VIA:ACCEL-BRIDGE:v0111]\n# ===== [VIA:NET-BRIDGE:v0100] =====\nimport importlib.util\nfrom pathlib import Path\n"
+                   "VIA_ACCEL = object()\nMANIFEST = 'VIA_Release_Manifest_v0100.json'\n"
+                   "VIA_NET_TOOL_PATH = str(sorted((Path(__file__).resolve().parents[1] / 'network').glob('via_net_unified_v*.py'))[-1])\n\n\n"
+                   "def _via_net():\n    s = importlib.util.spec_from_file_location('n', VIA_NET_TOOL_PATH)\n    m = importlib.util.module_from_spec(s)\n"
+                   "    s.loader.exec_module(m)\n    return m\n\n\ndef load_net():\n    return _via_net()\n\n\n"
+                   "def run(argv, engine=None):\n    load_net()\n    return 0\n")
+    raising_runner = good_runner.replace("import importlib.util\n", "import importlib.util\nraise ImportError('bridge missing')\n", 1)
+    none_runner = good_runner.replace("def load_net():\n    return _via_net()", "def load_net():\n    return None")
+    static_bad = good_runner.replace("def run(argv, engine=None):\n    load_net()\n", "def run(argv, engine=None):\n")
     with tempfile.TemporaryDirectory(prefix="hm117_") as td:
         root = Path(td)
         home = root / "supportive modules"
@@ -204,14 +256,20 @@ def selftest() -> int:
         _pkg(home, "tampered", eng, good_runner, tamper=True)
         _pkg(home, "no_bridge", eng, good_runner.replace("[VIA:NET-BRIDGE:v0100]", "no bridge"))
         _pkg(home, "no_runner", eng, None)
+        _pkg(home, "raising", eng, raising_runner)
+        _pkg(home, "none_net", eng, none_runner)
+        _pkg(home, "no_call", eng, static_bad)
+        (home / "network").mkdir()
+        (home / "network" / "via_net_unified_v9999.py").write_text("OK = True\n", encoding="utf-8")
         h = sm_health("VCGC", home, root, root / "out", "2026-12-01T00:00:00")
         by = {r["dir"]: r for r in h["files"] if r["family"] == "Vendor_Engine"}
         chk("③ 清冊鎖 SHA + runner 有網橋 → 不再紅(net_ok · 備註寫 runner 與清冊)", by["ok_pkg"]["lamp"] != "RED" and by["ok_pkg"]["net_ok"]
             and "Vendor_AccelRunner_v0100.py" in by["ok_pkg"]["net_note"], by["ok_pkg"])
-        chk("④ 原件被改過(SHA 對不上)· runner 沒網橋 · 沒有 runner → 照前版紅", all(by[k]["lamp"] == "RED" and by[k]["net_note"] == "無網橋"
-            for k in ("tampered", "no_bridge", "no_runner")), {k: (by[k]["lamp"], by[k]["net_note"]) for k in by})
+        bad = ("tampered", "no_bridge", "no_runner", "raising", "none_net", "no_call")
+        chk("④ 原件被改過 · runner 沒網橋 · 沒有 runner · runner 載入就拋例外(PR 832 Codex P1 重現)· load_net() 回 None · run 沒呼叫 load_net"
+            " → 照前版紅", all(by[k]["lamp"] == "RED" and by[k]["net_note"] == "無網橋" for k in bad), {k: (by[k]["lamp"], by[k]["net_note"]) for k in by})
         disk = json.loads((root / "out" / "HEALTH_latest.json").read_text(encoding="utf-8"))
-        chk("⑤ 子系統燈與計數照新列重算,HEALTH_latest.json 同步重寫", disk["summary"]["red"] == 3 == h["summary"]["red"]
+        chk("⑤ 子系統燈與計數照新列重算,HEALTH_latest.json 同步重寫", disk["summary"]["red"] == 6 == h["summary"]["red"]
             and disk["summary"].get("vendored_ok") == 1 and disk["lamp"] == h["lamp"] == "RED", (h["summary"], h["lamp"]))
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me = sys.modules.get(__name__)
