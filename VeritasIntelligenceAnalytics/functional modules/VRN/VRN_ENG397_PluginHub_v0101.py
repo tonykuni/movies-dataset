@@ -172,7 +172,7 @@ def run_brick(pid: str, d: dict, path, ko: dict) -> dict:
     out = {}
     for t in stage_tasks(pid, d, ko):
         with tempfile.TemporaryDirectory() as td:
-            out[t] = _summary(d["call"](t, path, td, cfg, bounded_runner))
+            out[t] = _summary(call_plugin(pid, d, t, path, td, cfg))   # 舊插件也在邊界先切頁(同 single;PR 828 Codex P2)
     return out
 
 
@@ -235,6 +235,11 @@ def single(pid: str, pdf, task: str | None = None, config: dict | None = None, w
     if work is None:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         work = Path(out_root or OUT) / "single" / f"{pid.replace('.', '_')}_{stamp}"
+    return call_plugin(pid, d, task, pdf, work, config)
+
+
+def call_plugin(pid: str, d: dict, task: str, pdf, work, config: dict | None = None) -> dict:
+    """叫一支插件(single 與計畫積木共用):舊插件(不讀 config['pages'])由中樞在邊界先切頁。"""
     Path(work).mkdir(parents=True, exist_ok=True)
     cfg = dict(config or {})
     src = pdf
@@ -243,6 +248,8 @@ def single(pid: str, pdf, task: str | None = None, config: dict | None = None, w
             src = page_subset(pdf, cfg["pages"], Path(work) / "_hub")
         except ImportError:
             return {"plugin_id": pid, "task": task, "state": "UNAVAILABLE", "light": "YELLOW", "error": "指定頁碼要 pypdf 切頁(本機缺)"}
+        except Exception as exc:  # noqa: BLE001  切頁失敗(壞檔)= 這支插件照實 ERROR,不拖垮中樞
+            return {"plugin_id": pid, "task": task, "state": "ERROR", "light": "RED", "error": f"切頁失敗:{type(exc).__name__}: {str(exc)[:160]}"}
         cfg.pop("pages")
     r = d["call"](task, src, work, cfg or None, bounded_runner)
     if src is not pdf:
@@ -298,10 +305,17 @@ def compare(task: str, ra: dict, rb: dict) -> dict:
         if na is None or nb is None:
             return {"state": "SINGLE", "objects": [na, nb], "why": "有一邊的物件清單讀不出數量"}
         return {"state": "AGREE" if na == nb else "PARTIAL" if abs(na - nb) <= max(1, 0.1 * max(na, nb)) else "DISAGREE", "objects": [na, nb]}
-    if task == "metadata":
-        ka, kb = set(ra.get("metadata") or {}), set(rb.get("metadata") or {})
-        j = len(ka & kb) / len(ka | kb) if (ka | kb) else 0.0
-        return {"state": "AGREE" if j >= 0.5 else "PARTIAL" if j else "DISAGREE", "key_jaccard": round(j, 3)}
+    if task == "metadata":                                  # 欄名重疊不算一致:共有欄的值要對得上(PR 828 Codex P2)
+        ma, mb = ra.get("metadata") or {}, rb.get("metadata") or {}
+        ka, kb = set(ma), set(mb)
+        shared = ka & kb
+        norm = lambda v: (re.sub(r"\s+", " ", v).strip().lower() if isinstance(v, str)  # noqa: E731
+                          else json.dumps(v, sort_keys=True, ensure_ascii=False, default=str))
+        same = [k for k in shared if norm(ma[k]) == norm(mb[k])]
+        conflicts = sorted(shared - set(same))
+        j = len(shared) / len(ka | kb) if (ka | kb) else 0.0
+        state = ("AGREE" if shared and not conflicts and j >= 0.5 else "PARTIAL" if same else "DISAGREE")
+        return {"state": state, "key_jaccard": round(j, 3), "shared": len(shared), "same_values": len(same), "conflict_keys": conflicts}
     return _xcheck_text(ra.get("text") or "", rb.get("text") or "")
 
 
@@ -616,13 +630,29 @@ def selftest() -> int:
                 and all(Path(a).is_file() for a in rg["artifacts"]) and str(td / "out" / "single") in rg["artifacts"][0]
         except ImportError:
             ok_g, rg = False, {"error": "pypdf 缺"}
+        try:
+            PRIOR.RUNTIME.clear()
+            auto_register(fx)
+            rb2 = PRIOR.RUNTIME["plugin.g.legacy"]["fn"](two, {"plan": "none", "pages": [2]})
+            ok_rb = rb2["text"]["metadata_keys"] == 2
+            got_pages = call_plugin("g.legacy", plugins(fx)["g.legacy"], "text", two, td / "cp", {"pages": [2]})["metadata"]["pages_seen"]
+            PRIOR.RUNTIME.clear()
+            auto_register(fx)                                  # 還原給後面的 ⑥ 用
+        except Exception as exc:  # noqa: BLE001  自測照實記
+            ok_rb, got_pages = False, repr(exc)
+        m1 = compare("metadata", {"state": "EXTRACTED_UNVERIFIED", "metadata": {"pages": 1, "info": "A"}},
+                     {"state": "EXTRACTED_UNVERIFIED", "metadata": {"pages": 999, "info": "B"}})
+        m2 = compare("metadata", {"state": "EXTRACTED_UNVERIFIED", "metadata": {"pages": 2, "info": "A "}},
+                     {"state": "EXTRACTED_UNVERIFIED", "metadata": {"pages": 2, "info": "a"}})
+        chk("⑥f 計畫積木叫舊插件也先切頁(共用 call_plugin)· metadata 互核比共有欄的值:值衝突 = DISAGREE、值一致 = AGREE(PR 828 Codex P2 ×2)",
+            ok_rb and got_pages == 1 and m1["state"] == "DISAGREE" and m1["conflict_keys"] == ["info", "pages"] and m2["state"] == "AGREE",
+            (ok_rb, got_pages, m1, m2))
         chk("⑥e 舊插件(不讀 config['pages'])由中樞在邊界先切頁 · single 預設落在 OUT/single(產物路徑回來還在)(PR 828 Codex P2 ×2)",
             ok_g, rg.get("metadata") or rg.get("error"))
         cfgs = []
-        rb = run_brick("plugin.x", {"tasks": ("text",), "call": lambda t, p, w, c, r: cfgs.append(c) or {"state": "EXTRACTED_UNVERIFIED"}},
-                       pdf, {"plan": "none", "pages": [2]})
-        rb0 = run_brick("plugin.x", {"tasks": ("text",), "call": lambda t, p, w, c, r: cfgs.append(c) or {"state": "EXTRACTED_UNVERIFIED"}},
-                        pdf, {"plan": "none"})
+        aware = {"tasks": ("text",), "source": "VRN_PyLibPlugins_v0100.py", "call": lambda t, p, w, c, r: cfgs.append(c) or {"state": "EXTRACTED_UNVERIFIED"}}
+        rb = run_brick("plugin.x", aware, pdf, {"plan": "none", "pages": [2]})
+        rb0 = run_brick("plugin.x", aware, pdf, {"plan": "none"})
         chk("⑥d 正式計畫選的頁(ko['pages'])照樣交給插件;沒選頁 = 不帶設定(整份)(PR 828 Codex P2)",
             cfgs == [{"pages": [2]}, None] and list(rb) == ["text"] and list(rb0) == ["text"], cfgs)
         chk("⑥ 自動註冊成中樞積木(task → 階段;預設計畫不點名就不跑)· 計畫在 table 階段點名就跑 tables、兩階段都點名就兩個都跑(PR 828 Codex P2)",
