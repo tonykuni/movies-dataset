@@ -7,13 +7,13 @@
 現況:PS 入口兩支(Invoke-VCGC-Boot-v0100 → StartupEngine · VIA_ProfileLoader → 本中樞),系統入口 via-vdf / via-vrn / via-vcgc
   以 `python <尾版>` 直接起子行程:目標檔自己帶橋才有加速器;凍結 / 正典唯讀 / 收件夾的檔帶不了橋,執行時就沒有。
 本版(新指令 3 個,其餘照舊):
-  ① via-py <檔.py | 家族名 | VDF|VRN|VCGC|VQG|VAP|NLP> [參數…]:子行程先由本檔 `--accel-boot` 載加速器並驗 VIA_ACCEL
+  ① 動詞 py(短令 via-py)<檔.py | 家族名 | VDF|VRN|VCGC|VQG|VAP|NLP> [參數…]:子行程先由本檔 `--accel-boot` 載加速器並驗 VIA_ACCEL
      不是 None,才以 runpy 照 __main__ 跑目標(sys.argv / __file__ / rc 照原樣)。載不到 = 紅 rc 3、目標不跑;
      操作員明設 VIA_ACCEL_REQUIRED=0 才照跑並標黃(假加速 = 黃)。
   ② 系統入口(via-vdf / via-vrn / via-vcgc / via-vqg / via-vap / via-nlp,即 v0102 的 cmd_sys)改走同一條預載路;入口 · 預設動詞
      · 環境變數 · 工作夾都照 v0102。
-  ③ via-start [動詞…]:VCGC_StartupEngine 尾版(預設 boot)經同一條預載路起 —— Invoke-VCGC-Boot-v0100.ps1 的事併進來。
-  ④ via-cover [--cached] [--report <json>]:覆蓋率三面:本行程載到 · 子行程預載真的載到 · 語法樹帶橋(CGC_MDL183 尾版 scan;
+  ③ 動詞 start(短令 via-start)[動詞…]:VCGC_StartupEngine 尾版(預設 boot)經同一條預載路起 —— Invoke-VCGC-Boot-v0100.ps1 的事併進來。
+  ④ 動詞 cover(短令 via-cover)[--cached] [--report <json>]:覆蓋率三面:本行程載到 · 子行程預載真的載到 · 語法樹帶橋(CGC_MDL183 尾版 scan;
      --cached 讀 CGC_MDL230 上一輪的 TOOLPROBE_latest.json)。PY 缺 0 而且兩個執行時都載到 才綠;PS 模板章既有債另列一行。
   ⑤ 每個動詞第一步先確認本行程加速器載到(stderr 一行;stdout 留給工具)。載不到時只放行修環境 / 看狀態的動詞。
 限制照實:runpy 預載只蓋被起的那一個行程;目標自己再用 multiprocessing spawn 出去的孫行程,靠它自己的橋。
