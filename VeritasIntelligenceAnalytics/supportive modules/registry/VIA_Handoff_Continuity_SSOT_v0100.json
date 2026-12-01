@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-01T14:06:07Z",
+ "updated_at": "2026-12-01T14:31:15Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -2679,7 +2679,7 @@
     "CGC_MDL274_HealthMatrix",
     "--selftest"
    ],
-   "success_marker": "[計] CGC_MDL274_HealthMatrix_v0112 自測 17/17 · PASS",
+   "success_marker": "[計] CGC_MDL274_HealthMatrix v0117 本版 8/8 · PASS",
    "scope": "CGC_MDL274 健康矩陣 v0100–v0112(R59 元件矩陣的底) · 交接覆蓋補測(PR #518,2026-10-10):main 894779cb 前後新增 / 變動的家族沒有交接測試案 → CHANGED_CODE_WITHOUT_TEST;尾版自測在容器實跑 PASS(鏈前版)才登案",
    "dependencies": [
     "supportive modules/registry/CGC_MDL274_HealthMatrix_v*.py"
@@ -3954,7 +3954,7 @@
     "CGC_MDL274_HealthMatrix",
     "--selftest"
    ],
-   "success_marker": "[計] CGC_MDL274_HealthMatrix v0116 本版 12/12 · PASS",
+   "success_marker": "[計] CGC_MDL274_HealthMatrix v0117 本版 8/8 · PASS",
    "scope": "CGC_MDL274_HealthMatrix v0115 設計稿 1a 母系統視覺:冊尾版 tokens + systems.VCGC(燈四色鎖)· 字級套件 v2 本體換成本版(VCGC 頁 · 健康矩陣頁)· portal 後入口頁補套 · v0112 via-theme 讀冊尾版 + systems.VCGC · theme preview 三系統頁首預覽頁(1a / 1b / 1c 各一區,只攤開冊值)· 誠實退路;前版鏈全跑(VCGC-REQ182)",
    "dependencies": [
     "supportive modules/registry/CGC_MDL274_HealthMatrix_v0115.py",
@@ -10831,6 +10831,57 @@
    "timeout_seconds": 1800,
    "updated_at": "2026-12-01T13:53:00Z",
    "registered_at": "2026-12-01T13:53:00Z"
+  },
+  "C-vcgc-pf-runner-v0311-r0101": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusionV0311_AccelRunner_v0101.py",
+    "--runner-selftest"
+   ],
+   "success_marker": "[計] VIA_PanoramaFusionV0311_AccelRunner v0101 自測 5/5 PASS",
+   "scope": "PanoramaFusion v0311 runner v0101:經語法樹導入鎖冊網路工具、執行時載到才交原件(原件 SHA 不動)(VCGC-REQ315)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusionV0311_AccelRunner_v0101.py"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-01T14:25:00Z",
+   "registered_at": "2026-12-01T14:25:00Z"
+  },
+  "C-vcgc-pf-runner-v0312-r0102": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusionV0312_AccelRunner_v0102.py",
+    "--runner-selftest"
+   ],
+   "success_marker": "[計] VIA_PanoramaFusionV0312_AccelRunner v0102 自測 5/5 PASS",
+   "scope": "PanoramaFusion v0312 runner v0102:經語法樹導入鎖冊網路工具、執行時載到才交原件(原件 SHA 不動)(VCGC-REQ315)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusionV0312_AccelRunner_v0102.py"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-01T14:25:00Z",
+   "registered_at": "2026-12-01T14:25:00Z"
+  },
+  "C-vcgc-healthmatrix-v0117": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL274_HealthMatrix v0117 本版 8/8 · PASS",
+   "scope": "HealthMatrix v0117:清冊鎖 SHA 的原件,出網橋看治理它的 runner(原件被改 / runner 沒橋 / 沒 runner 照紅)(VCGC-REQ315)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py"
+   ],
+   "version": "v0117",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-01T14:25:00Z",
+   "registered_at": "2026-12-01T14:25:00Z"
   }
  },
  "work_items": [
@@ -20996,6 +21047,48 @@
    "verified_at": "2026-12-01T14:06:07Z",
    "verified_why": "handoff test rc 0 · 標記見到 · 自測 10/10 ×3(容器;管理器 parquet status 5.5s → 1.4–1.6s · 輸出逐行相同 · stderr 0 行)",
    "receipt": "docs/handoff/evidence/C-vdf-manager-v0214.json"
+  },
+  {
+   "id": "VCGC-REQ315:C-vcgc-pf-runner-v0311-r0101",
+   "requirement": "VCGC-REQ315",
+   "case": "C-vcgc-pf-runner-v0311-r0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 三系統成功啟動 · VCGC 燈紅三列",
+   "next": "handoff test C-vcgc-pf-runner-v0311-r0101;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T14:31:15Z",
+   "registered_at": "2026-12-01T14:25:00Z",
+   "verified_at": "2026-12-01T14:31:15Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 5/5 ×3 · handoff rc 0 · 容器",
+   "receipt": "docs/handoff/evidence/C-vcgc-pf-runner-v0311-r0101.json"
+  },
+  {
+   "id": "VCGC-REQ315:C-vcgc-pf-runner-v0312-r0102",
+   "requirement": "VCGC-REQ315",
+   "case": "C-vcgc-pf-runner-v0312-r0102",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 三系統成功啟動 · VCGC 燈紅三列",
+   "next": "handoff test C-vcgc-pf-runner-v0312-r0102;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T14:31:15Z",
+   "registered_at": "2026-12-01T14:25:00Z",
+   "verified_at": "2026-12-01T14:31:15Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 5/5 ×3 · handoff rc 0 · 容器",
+   "receipt": "docs/handoff/evidence/C-vcgc-pf-runner-v0312-r0102.json"
+  },
+  {
+   "id": "VCGC-REQ315:C-vcgc-healthmatrix-v0117",
+   "requirement": "VCGC-REQ315",
+   "case": "C-vcgc-healthmatrix-v0117",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 三系統成功啟動 · VCGC 燈紅三列",
+   "next": "handoff test C-vcgc-healthmatrix-v0117;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T14:31:15Z",
+   "registered_at": "2026-12-01T14:25:00Z",
+   "verified_at": "2026-12-01T14:31:15Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 8/8 ×3(含 PR 832 Codex P1 / P2 修正) · handoff rc 0 · 實樹 VCGC 紅 3 → 0 · 容器",
+   "receipt": "docs/handoff/evidence/C-vcgc-healthmatrix-v0117.json"
   }
  ],
  "retired_files": {
