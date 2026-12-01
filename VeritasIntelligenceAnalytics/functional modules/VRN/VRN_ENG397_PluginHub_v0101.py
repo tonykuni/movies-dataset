@@ -153,6 +153,24 @@ def auto_register(folder: Path = HERE) -> int:
     return n
 
 
+_REG = {"done": False}
+
+
+def ensure_registered(folder: Path = HERE) -> int:
+    """正式路徑(run / 計畫)用之前先自動註冊一次;重複呼叫不重掛。"""
+    if _REG["done"]:
+        return 0
+    n = auto_register(folder)
+    _REG["done"] = True
+    return n
+
+
+def run(path, plan: str = "default", pages: str = "1") -> dict:
+    """前版 run 的轉接:先確定插件都掛成積木,計畫點名 plugin.* 才跑得到(PR 828 Codex P2)。"""
+    ensure_registered()
+    return PRIOR.run(path, plan, pages)
+
+
 # ── ② 單跑 ──
 def bounded_runner(argv, wd, cfg, accepted=(0,)):
     """宿主有界 runner(插件契約 run_cli(argv, work, config, accepted) -> stdout 字串):shell=False · 逾時 · stdout / stderr 落檔 · 不下載依賴。"""
@@ -426,6 +444,8 @@ def main(argv=None) -> int:
         r = registry(apply="--apply" in args)
         print(json.dumps(r, ensure_ascii=False))
         return 0
+    if verb == "run":
+        ensure_registered()                                    # 前版 run 從 RUNTIME 取積木:先掛上
     return PRIOR.main(args)
 
 
@@ -504,6 +524,19 @@ def selftest() -> int:
         chk("⑥ 自動註冊成中樞積木(categories → 階段;預設計畫不點名就不跑)", n == 4 and "plugin.a.one" in PRIOR.RUNTIME
             and PRIOR.RUNTIME["plugin.a.one"]["stages"] == ["text"], sorted(PRIOR.RUNTIME))
         PRIOR.RUNTIME.clear()
+        seen, real_main, real_ens = [], PRIOR.main, globals()["ensure_registered"]
+        try:
+            PRIOR.main = lambda a: 0
+            globals()["ensure_registered"] = lambda folder=HERE: seen.append("reg") or 0
+            main(["run", "--in", str(pdf)])
+        finally:
+            PRIOR.main, globals()["ensure_registered"] = real_main, real_ens
+        _REG["done"] = False
+        n1, n2 = ensure_registered(fx), ensure_registered(fx)
+        chk("⑥c 正式路徑會自動註冊:run 動詞先掛積木 · ensure_registered 只掛一次(PR 828 Codex P2)",
+            seen == ["reg"] and n1 == 4 and n2 == 0 and "plugin.b.ocr" in PRIOR.RUNTIME, (seen, n1, n2))
+        PRIOR.RUNTIME.clear()
+        _REG["done"] = False
         out = bounded_runner([sys.executable, "-c", "print('hub-ok')"], td, {"timeout_seconds": 60})
         oc = compare("objects", {"state": "EXTRACTED_UNVERIFIED", "metadata": {"objects": 12}},
                      {"state": "EXTRACTED_UNVERIFIED", "metadata": {"objects_raw": json.dumps([{"id": i} for i in range(12)])}})

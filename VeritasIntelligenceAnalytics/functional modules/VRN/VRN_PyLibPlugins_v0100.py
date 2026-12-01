@@ -156,6 +156,24 @@ def _pages0(cfg) -> list | None:
     return [int(p) - 1 for p in pg] if pg else None
 
 
+def subset_pdf(pdf: Path, wd: Path, cfg) -> Path:
+    """宿主給了 pages:先切一份只含那幾頁的暫存 PDF,再交給吃整份文件的車道(全文 / OCR / 座位),互核才比同一個範圍。"""
+    if not cfg.get("pages") or Path(pdf).suffix.lower() != ".pdf":
+        return Path(pdf)
+    try:
+        from pypdf import PdfReader, PdfWriter
+    except ImportError as exc:
+        raise Unavailable("指定頁碼要 pypdf 切頁(本機缺)") from exc
+    r, w = PdfReader(str(pdf)), PdfWriter()
+    for i in _pages0(cfg):
+        if 0 <= i < len(r.pages):
+            w.add_page(r.pages[i])
+    out = Path(wd) / "pages_subset.pdf"
+    with out.open("wb") as fh:
+        w.write(fh)
+    return out
+
+
 def _tables(lane: str):
     def run(task, pdf, wd, cfg, run_cli):
         eng = table_engine()
@@ -170,7 +188,7 @@ def _text(fn: str):
         eng = text_engine()
         if eng is None or not hasattr(eng, fn):
             raise Unavailable(f"VRN_ENG060_TextOmni 尾版沒有 {fn}")
-        return {"text": getattr(eng, fn)(pdf) or ""}
+        return {"text": getattr(eng, fn)(subset_pdf(pdf, wd, cfg)) or ""}
     return run
 
 
@@ -302,7 +320,7 @@ def _lane(name: str):
         ok, why = m.adapter_ready(name)
         if ok is False:
             raise Unavailable(f"{name} 本境不就緒:{why}")
-        r = m.run(str(pdf), [name], [])
+        r = m.run(str(subset_pdf(pdf, wd, cfg)), [name], [])
         if r.get("err") and not r.get("text"):
             raise Unavailable(r["err"][:300])
         return {"text": r.get("text", ""), "metadata": {k: r.get(k) for k in ("route", "adapters", "secs", "python", "pages")}}
@@ -367,10 +385,11 @@ def _seat(name: str):
         binary = bp.get(name) or (shutil.which(exe) if exe else None)
         if not binary:
             raise Unavailable(f"沒有本機 {exe or name + ' 自備接頭'}(binary_paths['{name}'])")
-        argv = [x.format(pdf=str(pdf), work=str(wd), bridge=binary) for x in argv_t]
+        src = subset_pdf(pdf, wd, cfg)
+        argv = [x.format(pdf=str(src), work=str(wd), bridge=binary) for x in argv_t]
         argv[0] = binary
         run_cli(argv, wd, cfg)
-        texts = [p for p in sorted(wd.rglob("*")) if p.suffix.lower() in (".md", ".mmd", ".txt")]
+        texts = [p for p in sorted(wd.rglob("*")) if p.suffix.lower() in (".md", ".mmd", ".txt") and p.name not in ("stdout.log", "stderr.log")]
         jsons = [p for p in sorted(wd.rglob("*.json"))]
         return {"text": "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in texts)[:cfg["max_output_bytes"]],
                 "artifacts": [str(p) for p in texts + jsons]}
@@ -459,6 +478,19 @@ def selftest() -> int:
             (Path(wd) / "out.md").write_text("seat text 42", encoding="utf-8")
         r = PLUGINS["seat.nougat"]["call"]("text", pdf, td / "w", {"binary_paths": {"nougat": str(fake)}}, runner)
         chk("⑥ 座位制注入 runner 會照 argv 範本跑、讀回輸出", calls and calls[0][0] == str(fake) and str(pdf) in calls[0] and "seat text 42" in r.get("text", ""), (calls, r.get("state")))
+        two = td / "two.pdf"
+        if made:
+            c = canvas.Canvas(str(two))
+            c.drawString(72, 760, "ALPHA111")
+            c.showPage()
+            c.drawString(72, 760, "BETA222")
+            c.showPage()
+            c.save()
+        rm = PLUGINS["py.markitdown"]["call"]("text", two, td / "w", {"pages": [2]}, None) if made else {}
+        rp = PLUGINS["py.pdfplumber"]["call"]("text", two, td / "w", {"pages": [2]}, None) if made else {}
+        ok_m = rm.get("state") == "UNAVAILABLE" or ("BETA222" in rm.get("text", "") and "ALPHA111" not in rm.get("text", ""))
+        chk("⑥b 指定頁碼也套到吃整份文件的車道(ENG060 全文 · OCR · 座位先切頁)· 跟 pdfplumber 同範圍(PR 828 Codex P2)",
+            made and ok_m and "BETA222" in rp.get("text", "") and "ALPHA111" not in rp.get("text", ""), (rm.get("state"), rm.get("text", "")[:60], rp.get("text", "")[:60]))
         os.environ.pop("TIKA_SERVER_JAR", None)
         r = PLUGINS["py.tika"]["call"]("text", pdf, td / "w", None, None)
         chk("⑦ Tika 沒有本機 jar 就 UNAVAILABLE(不讓它自己下載)", r.get("state") == "UNAVAILABLE" and "jar" in r.get("error", ""), r.get("error"))
