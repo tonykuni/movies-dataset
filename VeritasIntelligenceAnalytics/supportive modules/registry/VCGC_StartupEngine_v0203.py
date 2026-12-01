@@ -126,7 +126,11 @@ def system_cards(via: Path = VIA, now: datetime | None = None) -> list:
 
 
 def _rel(target: Path, page_dir: Path) -> str:
-    return quote(os.path.relpath(target, page_dir).replace(os.sep, "/"))
+    """同一顆磁碟 = 相對路徑;Windows 跨磁碟(VCGC_STARTUP_WORK 指到別的槽)relpath 會丟 ValueError → 改用絕對 file:// URI(PR 830 Codex P2)。"""
+    try:
+        return quote(os.path.relpath(target, page_dir).replace(os.sep, "/"))
+    except ValueError:
+        return Path(target).resolve().as_uri()
 
 
 def render(cards: list, page_dir: Path, boot: dict | None = None, tokens: tuple | None = None) -> str:
@@ -270,6 +274,17 @@ def selftest() -> list:
             and "#16a34a" in page_html and "#f59e0b" in page_html and "DEGRADED" in page_html
             and not (set(re.findall(r"#[0-9a-fA-F]{6}", page_html)) - {v for v in tk[0].values()}),
             hrefs)
+        real_relpath = os.path.relpath
+        try:
+            def _cross_drive(*a, **k):
+                raise ValueError("path is on mount 'D:', start on mount 'C:'")
+            os.path.relpath = _cross_drive
+            cross = render(list(cards.values()), out, None, tk)
+        finally:
+            os.path.relpath = real_relpath
+        xh = re.findall(r'href="([^"]+)"', cross)
+        row("T2b Windows 跨磁碟(relpath 丟 ValueError)時連結改用絕對 file:// URI、頁照樣產出(PR 830 Codex P2)",
+            len(xh) == 2 and all(h.startswith("file://") for h in xh), xh)
         p = write_links({"status": "ONLINE", "summary": "x"}, out, via)
         row("T3 write_links 原子換檔寫出 BOOT_LINKS_latest.html(不留暫存)", p.name == PAGE_NAME and p.is_file()
             and not list(out.glob("*.tmp")), [x.name for x in out.iterdir()])
