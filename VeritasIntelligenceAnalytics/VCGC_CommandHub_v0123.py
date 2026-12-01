@@ -417,8 +417,21 @@ def verb_of(a: list) -> str:
     return a[0]
 
 
+def accel_gate(a: list, ident: dict | None = None) -> int | None:
+    """共用閘(直打 main 與選單 / x 短令經 dispatch 進來的 hub_route 都過這裡):本行程加速器沒載到 → 只放行修環境 / 看狀態的動詞,其餘回 3。"""
+    ident = accel_identity() if ident is None else ident
+    v = verb_of(a)
+    if not ident.get("loaded") and v not in GATE_FREE and os.environ.get("VIA_ACCEL_REQUIRED", "1") != "0":
+        print("[accel] 先停:%s 要加速器(修:via-health / via-doctor;明知照跑:VIA_ACCEL_REQUIRED=0)" % v, file=sys.stderr)
+        return 3
+    return None
+
+
 def hub_route(argv: list | None = None) -> int:
     a = list(sys.argv[1:] if argv is None else argv)
+    rc = accel_gate(a)                      # 選單 / x 短令走 dispatch → 這裡,不經 main(Codex P2)
+    if rc is not None:
+        return rc
     if a[:1] == ["py"]:
         return cmd_py(a[1:])
     if a[:1] == ["start"]:
@@ -461,10 +474,9 @@ def main(argv: list | None = None) -> int:
         a = ["x", *a]                    # 一支 PS 直接打短名:Invoke-VIA-One via-vdf health
     ident = accel_identity()
     print(_accel_line(ident), file=sys.stderr, flush=True)
-    v = verb_of(a)
-    if not ident.get("loaded") and v not in GATE_FREE and os.environ.get("VIA_ACCEL_REQUIRED", "1") != "0":
-        print("[accel] 先停:%s 要加速器(修:via-health / via-doctor;明知照跑:VIA_ACCEL_REQUIRED=0)" % v, file=sys.stderr)
-        return 3
+    rc = accel_gate(a, ident)
+    if rc is not None:
+        return rc
     if a[:1] and a[0] in NEW_VERBS:
         return hub_route(a)              # 直打(Invoke-VIA-One py …):前版鏈有一層 argparse 抓著舊 main,不經 CMD_HOME.main
     return PRIOR.main(a)
@@ -579,6 +591,21 @@ def selftest() -> int:
         chk("⑧ 短令 via-py / via-start / via-cover 登進 CMD · x via-py · 直打 py · 直打 via-py 都走到本版(真起子行程 rc 5 / 4 / 6)",
             all(k in CMD_HOME.CMD for k in NEW_CMDS) and (rc_x, rc_d, rc_v) == (5, 4, 6) and verb_of(["x", "via-start"]) == "start",
             (rc_x, rc_d, rc_v))
+        G = globals()
+        saved = G["VIA_ACCEL"]
+        G["VIA_ACCEL"] = None                                             # 模擬加速器載不到(accel_identity 讀模組全域)
+        old_req = os.environ.pop("VIA_ACCEL_REQUIRED", None)
+        try:
+            with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                rc_menu_run = CMD_HOME.dispatch("via-run", ["--plan"])        # 選單 / x 短令的路
+                rc_menu_py = CMD_HOME.dispatch("via-py", [str(probe), str(outj), "9"])
+                rc_menu_help = CMD_HOME.dispatch("via-help", [])
+        finally:
+            G["VIA_ACCEL"] = saved
+            if old_req is not None:
+                os.environ["VIA_ACCEL_REQUIRED"] = old_req
+        chk("⑨b 閘在共用路上:加速器載不到時,選單 / x 短令經 dispatch 進來的 via-run / via-py 也回 3;via-help 照放行(Codex P2)",
+            rc_menu_run == 3 and rc_menu_py == 3 and rc_menu_help == 0 and G["VIA_ACCEL"] is not None, (rc_menu_run, rc_menu_py, rc_menu_help))
         bad_hub = {"loaded": False}
         chk("⑨ 閘:載不到時 py / start / sys 先停,cover / doctor / health / install 放行",
             all(v not in GATE_FREE for v in ("py", "start", "sys", "run")) and {"cover", "doctor", "health", "install"} <= GATE_FREE
