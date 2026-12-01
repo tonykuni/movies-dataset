@@ -167,10 +167,12 @@ def stage_tasks(pid: str, d: dict, ko: dict) -> list:
 
 
 def run_brick(pid: str, d: dict, path, ko: dict) -> dict:
+    """計畫選的頁(ko['pages'],1 起算)照樣交給插件,範圍跟 single / dual 一致(PR 828 Codex P2)。"""
+    cfg = {"pages": list((ko or {}).get("pages") or [])} if (ko or {}).get("pages") else None
     out = {}
     for t in stage_tasks(pid, d, ko):
         with tempfile.TemporaryDirectory() as td:
-            out[t] = _summary(d["call"](t, path, td, None, bounded_runner))
+            out[t] = _summary(d["call"](t, path, td, cfg, bounded_runner))
     return out
 
 
@@ -560,6 +562,13 @@ def selftest() -> int:
             r_both = PRIOR.RUNTIME["plugin.a.one"]["fn"](pdf, {"plan": "both"})
         finally:
             PRIOR._BOOK = real_book
+        cfgs = []
+        rb = run_brick("plugin.x", {"tasks": ("text",), "call": lambda t, p, w, c, r: cfgs.append(c) or {"state": "EXTRACTED_UNVERIFIED"}},
+                       pdf, {"plan": "none", "pages": [2]})
+        rb0 = run_brick("plugin.x", {"tasks": ("text",), "call": lambda t, p, w, c, r: cfgs.append(c) or {"state": "EXTRACTED_UNVERIFIED"}},
+                        pdf, {"plan": "none"})
+        chk("⑥d 正式計畫選的頁(ko['pages'])照樣交給插件;沒選頁 = 不帶設定(整份)(PR 828 Codex P2)",
+            cfgs == [{"pages": [2]}, None] and list(rb) == ["text"] and list(rb0) == ["text"], cfgs)
         chk("⑥ 自動註冊成中樞積木(task → 階段;預設計畫不點名就不跑)· 計畫在 table 階段點名就跑 tables、兩階段都點名就兩個都跑(PR 828 Codex P2)",
             n == 4 and PRIOR.RUNTIME["plugin.a.one"]["stages"] == ["table", "text"] and list(r_tab) == ["tables"]
             and r_tab["tables"]["tables"] == 1 and sorted(r_both) == ["tables", "text"], (PRIOR.RUNTIME["plugin.a.one"]["stages"], r_tab, r_both))
