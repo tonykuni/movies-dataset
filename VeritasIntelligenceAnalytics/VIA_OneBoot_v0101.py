@@ -205,6 +205,7 @@ def _net_or_none():
     if not hits:
         return None
     try:
+        hits = [max(hits, key=_vn_tool)]                 # 數字版號最大(不靠字串排序)
         spec = _il.spec_from_file_location("via_net_dyn_oneboot101", hits[-1])
         mod = _il.module_from_spec(spec)
         sys.modules["via_net_dyn_oneboot101"] = mod
@@ -215,19 +216,73 @@ def _net_or_none():
 # ===== [VIA:NET-BRIDGE:END] =====
 
 
+def _vn_tool(p) -> int:
+    m = re.search(r"_v(\d+)$", Path(str(p)).stem)
+    return int(m.group(1)) if m else -1
+
+
+def _newest_tool(folder, pattern):
+    """夾內數字版號最大的那支(不用字串排序;嚴禁寫死版號)。"""
+    c = [p for p in Path(folder).glob(pattern) if _vn_tool(p) >= 0] if folder and Path(folder).is_dir() else []
+    return max(c, key=_vn_tool) if c else None
+
+
+def tool_versions(sm, accel, net) -> list:
+    """加速器 / 網路工具各兩層(本體 → 核心):[(層, 載到的檔, 夾內最新檔)]。載到 ≠ 最新照實報,不自己換版(換版走 via-vcgc tools activate)。"""
+    rows = []
+    sm = Path(sm) if sm else None
+    if accel is not None:
+        canon = sys.modules.get("SUP_MDL737_SuperAccelModule")
+        rows.append(("加速器本體", getattr(canon, "__file__", None), _newest_tool(sm, "SUP_MDL737_SuperAccelModule_v*.py")))
+        try:
+            import VeritasCeleritas as _cel  # 加速器本體把這個名字指到鎖冊的加速器核心
+            cel = getattr(_cel, "__file__", None)
+        except Exception:  # noqa: BLE001
+            cel = None
+        rows.append(("加速器核心", cel, _newest_tool(sm, "VeritasCeleritas_v*.py")))
+    if net is not None:
+        rows.append(("網路工具本體", getattr(net, "__file__", None), _newest_tool(sm / "network" if sm else None, "SUP_MDL740_NetUnified_v*.py")))
+        aeg = getattr(net, "VIA_AEGIS_PATH", None)
+        if not aeg and callable(getattr(net, "_resolve_aegis_path", None)):
+            try:
+                aeg = net._resolve_aegis_path()
+            except Exception:  # noqa: BLE001
+                aeg = None
+        rows.append(("網路核心", aeg, _newest_tool(sm / "network" if sm else None, "VeritasAegisNexus_v*.py")))
+    return rows
+
+
+def _ver_text(rows, kinds) -> tuple:
+    """回 (全是最新?, '本體 vNNNN → 核心 vNNNN' 字串, 不是最新的說明)。"""
+    parts, lag = [], []
+    for k, got, new in rows:
+        if k not in kinds:
+            continue
+        gn = Path(str(got)).stem if got else "沒載到"
+        parts.append(gn)
+        if not got or (new is not None and _vn_tool(got) < _vn_tool(new)):
+            lag.append("%s 載到 %s、夾內最新 %s" % (k, gn, Path(new).stem if new else "—"))
+    return (not lag and bool(parts)), " → ".join(parts), ";".join(lag)
+
+
 def net_line() -> str:
     net = _net_or_none()
     if net is None:
         return "[網路工具] 黃 · SUP_MDL740_NetUnified 載不到(從倉外跑、還找不到倉時正常;拉齊由 git 做)"
-    return "[網路工具] 綠 · 載得到 %s · 本行程不出網(拉齊由 git;擷取在中樞的子行程、經同意閘)" % Path(getattr(net, "__file__", "") or "SUP_MDL740").name
+    ok, txt, lag = _ver_text(tool_versions(globals().get("_sa_hit"), None, net), ("網路工具本體", "網路核心"))
+    if not ok:
+        return "[網路工具] 黃 · 不是最新:%s" % lag
+    return "[網路工具] 綠 · 最新 %s · 本行程不出網(拉齊由 git;擷取在中樞的子行程、經同意閘)" % txt
 
 
 def accel_line() -> str:
     """加速器狀態一行(執行時真的載到才算綠;載不到照實黃,不擋拉齊)。"""
     if VIA_ACCEL is None:
         return "[加速器] 黃 · 沒載到(這支從倉外跑、還找不到倉時正常;拉齊完由中樞驗)"
-    name = getattr(VIA_ACCEL, "__file__", "") or "VIA_SuperAccel_Module"
-    return "[加速器] 綠 · 執行時載到 %s" % Path(name).name
+    ok, txt, lag = _ver_text(tool_versions(globals().get("_sa_hit"), VIA_ACCEL, None), ("加速器本體", "加速器核心"))
+    if not ok:
+        return "[加速器] 黃 · 不是最新:%s(換版走 via-vcgc tools activate)" % lag
+    return "[加速器] 綠 · 最新 %s(執行時載到)" % txt
 
 
 def boot(args: list, **kw) -> int:
@@ -315,7 +370,7 @@ def selftest() -> int:
         rc3 == 0 and [k for k, _ in seen] == ["prog", "base"] and "CGC_MDL143_MergeMedic_v0105.py" in seen[0][1][3]
         and seen[1][1][-2:] == ["all", "--plan"], seen)
     chk("⑤b 一開始印加速器與網路工具狀態(本行程載到 = 綠)· 網路橋區塊在 · 本行程不出網",
-        accel_line().startswith("[加速器] 綠") and net_line().startswith("[網路工具] 綠") and "[VIA:NET-BRIDGE:v0100]" in src
+        accel_line().startswith("[加速器] 綠 · 最新") and net_line().startswith("[網路工具] 綠 · 最新") and "[VIA:NET-BRIDGE:v0100]" in src
         and not re.search(r"^\s*(import|from)\s+(requests|urllib|httpx|aiohttp)", body, re.M), (accel_line(), net_line()))
     with tempfile.TemporaryDirectory(prefix="oneboot101_alone_") as td:
         alone = Path(td) / "Downloads"

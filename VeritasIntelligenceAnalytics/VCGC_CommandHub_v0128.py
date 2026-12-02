@@ -93,6 +93,7 @@ def _net_or_none():
     if not hits:
         return None
     try:
+        hits = [max(hits, key=_vn_tool)]                 # 數字版號最大(不靠字串排序)
         spec = _il.spec_from_file_location("via_net_dyn_hub128", hits[-1])
         mod = _il.module_from_spec(spec)
         sys.modules["via_net_dyn_hub128"] = mod
@@ -103,13 +104,66 @@ def _net_or_none():
 # ===== [VIA:NET-BRIDGE:END] =====
 
 
+def _vn_tool(p) -> int:
+    m = re.search(r"_v(\d+)$", Path(str(p)).stem)
+    return int(m.group(1)) if m else -1
+
+
+def _newest_tool(folder, pattern):
+    """夾內數字版號最大的那支(不用字串排序;嚴禁寫死版號)。"""
+    c = [p for p in Path(folder).glob(pattern) if _vn_tool(p) >= 0] if folder and Path(folder).is_dir() else []
+    return max(c, key=_vn_tool) if c else None
+
+
+def tool_versions(sm, accel, net) -> list:
+    """加速器 / 網路工具各兩層(本體 → 核心):[(層, 載到的檔, 夾內最新檔)]。載到 ≠ 最新照實報,不自己換版(換版走 via-vcgc tools activate)。"""
+    rows = []
+    sm = Path(sm) if sm else None
+    if accel is not None:
+        canon = sys.modules.get("SUP_MDL737_SuperAccelModule")
+        rows.append(("加速器本體", getattr(canon, "__file__", None), _newest_tool(sm, "SUP_MDL737_SuperAccelModule_v*.py")))
+        try:
+            import VeritasCeleritas as _cel  # 加速器本體把這個名字指到鎖冊的加速器核心
+            cel = getattr(_cel, "__file__", None)
+        except Exception:  # noqa: BLE001
+            cel = None
+        rows.append(("加速器核心", cel, _newest_tool(sm, "VeritasCeleritas_v*.py")))
+    if net is not None:
+        rows.append(("網路工具本體", getattr(net, "__file__", None), _newest_tool(sm / "network" if sm else None, "SUP_MDL740_NetUnified_v*.py")))
+        aeg = getattr(net, "VIA_AEGIS_PATH", None)
+        if not aeg and callable(getattr(net, "_resolve_aegis_path", None)):
+            try:
+                aeg = net._resolve_aegis_path()
+            except Exception:  # noqa: BLE001
+                aeg = None
+        rows.append(("網路核心", aeg, _newest_tool(sm / "network" if sm else None, "VeritasAegisNexus_v*.py")))
+    return rows
+
+
+def _ver_text(rows, kinds) -> tuple:
+    """回 (全是最新?, '本體 vNNNN → 核心 vNNNN' 字串, 不是最新的說明)。"""
+    parts, lag = [], []
+    for k, got, new in rows:
+        if k not in kinds:
+            continue
+        gn = Path(str(got)).stem if got else "沒載到"
+        parts.append(gn)
+        if not got or (new is not None and _vn_tool(got) < _vn_tool(new)):
+            lag.append("%s 載到 %s、夾內最新 %s" % (k, gn, Path(new).stem if new else "—"))
+    return (not lag and bool(parts)), " → ".join(parts), ";".join(lag)
+
+
 def tool_lines() -> list:
     """進度畫面最上面兩行:加速器 · 網路工具(執行時真的載到才綠;擷取仍在子行程、經同意閘)。"""
-    acc = ("[加速器]   綠 · 執行時載到 %s" % Path(getattr(VIA_ACCEL, "__file__", "") or "VIA_SuperAccel_Module").name) if VIA_ACCEL is not None \
-        else "[加速器]   黃 · 沒載到"
     net = _net_or_none()
-    nl = ("[網路工具] 綠 · 載得到 %s · 擷取只在子行程、經同意閘(本行程不出網)" % Path(getattr(net, "__file__", "") or "SUP_MDL740").name) \
-        if net is not None else "[網路工具] 黃 · SUP_MDL740_NetUnified 載不到(擷取道會照實報)"
+    rows = tool_versions(HERE / "supportive modules", VIA_ACCEL, net)
+    a_ok, a_txt, a_lag = _ver_text(rows, ("加速器本體", "加速器核心"))
+    n_ok, n_txt, n_lag = _ver_text(rows, ("網路工具本體", "網路核心"))
+    acc = "[加速器]   黃 · 沒載到" if VIA_ACCEL is None else \
+        ("[加速器]   綠 · 最新 %s(執行時載到)" % a_txt if a_ok else "[加速器]   黃 · 不是最新:%s(換版走 via-vcgc tools activate)" % a_lag)
+    nl = "[網路工具] 黃 · SUP_MDL740_NetUnified 載不到(擷取道會照實報)" if net is None else \
+        ("[網路工具] 綠 · 最新 %s · 擷取只在子行程、經同意閘(本行程不出網)" % n_txt if n_ok else
+         "[網路工具] 黃 · 不是最新:%s" % n_lag)
     return [acc, nl]
 
 
@@ -150,6 +204,17 @@ class Lane:
                                                       int(time.time() - self.t0), (self.last or "")[:60])
 
     def run(self, popen=subprocess.Popen):
+        """執行緒本體:任何例外(日誌開不起來 · 讀管線出錯)都記成一步 rc 1,rc 一定有值,不會因 None 被當成 0。"""
+        try:
+            self._run(popen)
+        except Exception as e:  # noqa: BLE001 — 照實記成失敗,不吞
+            self.last = "[道例外] %s: %s" % (type(e).__name__, e)
+            self.rcs.append(("道例外 " + type(e).__name__, 1))
+        self.i, self.frac, self.done = len(self.steps), None, True
+        self.rc = max((r if r is not None else 1 for _, r in self.rcs), default=0)
+        return self.rc
+
+    def _run(self, popen):
         with open(self.log, "w", encoding="utf-8", errors="replace") as lf:
             for k, (label, argv, env, cwd) in enumerate(self.steps):
                 self.i, self.frac = k, None
@@ -178,9 +243,6 @@ class Lane:
                     rc = 1
                 self.rcs.append((label, rc))
                 lf.write("--- rc %s\n" % rc)
-        self.i, self.frac, self.done = len(self.steps), None, True
-        self.rc = max((r for _, r in self.rcs), default=0)
-        return self.rc
 
 
 def drive(lanes: list, out=None, tty: bool | None = None, tick: float = 0.5, beat: float = 15.0, popen=subprocess.Popen) -> dict:
@@ -210,20 +272,30 @@ def drive(lanes: list, out=None, tty: bool | None = None, tick: float = 0.5, bea
         if not alive:
             break
         time.sleep(tick)
-    return {ln.name: ln.rc for ln in lanes}
+    return {ln.name: (ln.rc if ln.rc is not None else 1) for ln in lanes}     # 沒有結果 = 失敗,不當 0
 
 
-def build_lanes(via: Path, py: str, bp: str | None, env_c: dict, env_plain: dict, logdir: Path, no_launch: bool = False) -> list:
+def gov_steps(via: Path, py: str, bp: str | None, env_c: dict, apply: bool = False) -> list:
+    """環境治理前段:能跑閘 → 治理 plan(→ apply)。apply 要 24h 內 GREEN 的能跑閘收據,所以 --apply 時這三步依序單獨先跑。"""
     reg = via / REG
     me = str(Path(__file__).resolve())
     tail = getattr(V126, "_tail")
     gate, gov = tail(reg, "CGC_MDL137_RunGate_v*.py"), tail(reg, "CGC_MDL135_EnvGovernance_v*.py")
     bpa = ["--base-python", bp] if bp else []
-    env_steps = []
+    out = []
     if gate:
-        env_steps.append(("能跑閘", [py, me, "--accel-boot", str(gate), "run", "--fast", "--family", "vdf,vrn"], env_c, str(via)))
+        out.append(("能跑閘", [py, me, "--accel-boot", str(gate), "run", "--fast", "--family", "vdf,vrn"], env_c, str(via)))
     if gov:
-        env_steps.append(("環境治理 plan", [py, me, "--accel-boot", str(gov), "plan", *bpa], env_c, str(via)))
+        out.append(("環境治理 plan", [py, me, "--accel-boot", str(gov), "plan", *bpa], env_c, str(via)))
+        if apply:
+            out.append(("環境治理 apply", [py, me, "--accel-boot", str(gov), "apply", "--approve", *bpa], env_c, str(via)))
+    return out
+
+
+def build_lanes(via: Path, py: str, bp: str | None, env_c: dict, env_plain: dict, logdir: Path, no_launch: bool = False,
+                gov_done: bool = False) -> list:
+    me = str(Path(__file__).resolve())
+    env_steps = [] if gov_done else gov_steps(via, py, bp, env_c)     # --apply 時前段已跑過,環境道只剩清單
     env_steps.append(("env-check 清單", [py, me, "env-check"], env_plain, str(via)))
     lanes = [Lane("環境", env_steps, logdir)]
     if not no_launch:
@@ -245,8 +317,9 @@ def run_parallel(via: Path | None = None, plan: bool = False, yes: bool = False,
             log("  " + ln)
         log("  ① 拉齊:git fetch → HEAD 落後 origin/main 就停")
         if apply:
-            log("  ② 先單獨跑 環境治理 apply --approve(會裝件,不跟三道同時跑)")
-        for ln in build_lanes(via, py, bp, {}, {}, Path("."), no_launch):
+            log("  ② 先單獨依序跑:%s(apply 要新鮮 GREEN 能跑閘;會裝件,不跟三道同時跑)"
+                % " → ".join(s[0] for s in gov_steps(via, py, bp, {}, apply=True)))
+        for ln in build_lanes(via, py, bp, {}, {}, Path("."), no_launch, gov_done=apply):
             log("  ③ %s 道:%s" % (ln.name, " → ".join(s[0] for s in ln.steps)))
         log("  每道一條動態進度條 · 百分比 = 已完成步數 + 本步 n/N;日誌 %s" % (logdir / "LANE_<道>_<時間>.log"))
         return 0
@@ -266,16 +339,14 @@ def run_parallel(via: Path | None = None, plan: bool = False, yes: bool = False,
     env_c = dict(env_plain, VIA_NET_CONSENT="YES", VIA_SCRAPE_CONSENT="YES")     # 只進子行程
     rc_apply = None
     if apply:
-        gov = getattr(V126, "_tail")(via / REG, "CGC_MDL135_EnvGovernance_v*.py")
-        if gov:
-            log("[all] ② 環境治理 apply --approve(先單獨跑完;重建 / 移除不跑)")
-            ap = Lane("治理", [("環境治理 apply", [py, str(Path(__file__).resolve()), "--accel-boot", str(gov), "apply", "--approve",
-                                                *(["--base-python", bp] if bp else [])], env_c, str(via))], logdir)
-            rc_apply = drive([ap], out=out, tty=tty, popen=popen)[ap.name]
-    lanes = build_lanes(via, py, bp, env_c, env_plain, logdir, no_launch)
+        pre = gov_steps(via, py, bp, env_c, apply=True)
+        log("[all] ② 先單獨依序跑:%s(重建 / 移除不跑)" % " → ".join(s[0] for s in pre))
+        ap = Lane("治理", pre, logdir)
+        rc_apply = drive([ap], out=out, tty=tty, popen=popen)[ap.name]
+    lanes = build_lanes(via, py, bp, env_c, env_plain, logdir, no_launch, gov_done=apply)
     log("[all] ③ %d 道同時起跑(畫面只留進度;完整輸出在各道日誌)" % len(lanes))
     rcs = drive(lanes, out=out, tty=tty, popen=popen)
-    final = max([r or 0 for r in rcs.values()] + [rc_apply or 0])
+    final = max([r if r is not None else 1 for r in rcs.values()] + [0 if not apply else (rc_apply if rc_apply is not None else 1)])
     for ln in lanes:
         log("[all] %s 道 rc %s · 日誌 %s · %s" % (ln.name, ln.rc, ln.log, " · ".join("%s rc %s" % x for x in ln.rcs)))
     if write_receipt:
@@ -405,6 +476,10 @@ def selftest() -> int:
         okl.run(popen=lambda argv, **kw: FakeP(["2/2"], 0))
         chk("⑧b 被訊號終止的道(rc -15)算失敗:正規化成 143,合併取最大 ≠ 0;日誌記下訊號",
             sig.rc == 143 and max(sig.rc, okl.rc) == 143 and "被訊號 15 終止" in sig.log.read_text(encoding="utf-8"), sig.rc)
+        bad = Lane("VRN", [("x", ["a"], {}, ".")], Path(td) / "沒有這個夾")
+        rcs_bad = drive([bad], out=io.StringIO(), tty=False, tick=0.01, beat=999, popen=lambda argv, **kw: FakeP(["1/1"], 0))
+        chk("⑧c 道執行緒出例外(日誌夾不在 → 開檔失敗):rc 記 1、done、drive 回 1,不會是 None 被當 0",
+            bad.rc == 1 and bad.done and rcs_bad == {"VRN": 1} and "道例外" in bad.last, (bad.rc, rcs_bad, bad.last))
 
         class CP:
             def __init__(self, rc, out=""):
@@ -422,13 +497,30 @@ def selftest() -> int:
                             log=lambda *a, **k: None, out=io.StringIO(), tty=False, write_receipt=True)
         order = [" ".join(a) for a, _ in seen_env]
         rcpt = json.loads((via / "VIA_Reports" / "vcgc" / "all" / "ALL_latest.json").read_text(encoding="utf-8"))
-        chk("⑪ --apply:apply 先單獨跑完(第一個子行程)才開三道 · 合併 rc 取最大(2)· 收據寫三道 rc",
-            "apply --approve" in order[0] and len(order) == 6 and rc_a == 2 and rcpt["rc"] == 2
+        chk("⑪ --apply:能跑閘 → 治理 plan → apply 依序單獨先跑(apply 拿得到新鮮 GREEN 收據)才開三道;環境道只剩清單"
+            "(不重跑閘)· 合併 rc 取最大(2)· 收據寫三道 rc",
+            len(order) == 6 and "RunGate" in order[0] and " plan" in order[1] and "apply --approve" in order[2]
+            and sum("RunGate" in o for o in order) == 1 and rc_a == 2 and rcpt["rc"] == 2
             and set(rcpt["lanes"]) == {"環境", "VDF", "VRN"}, (order, rcpt))
     tl = tool_lines()
     chk("⑫b 加速器與網路工具都經語法樹導入、執行時載得到(兩行都綠)· 網路橋區塊在 · 本行程不出網",
-        "[VIA:NET-BRIDGE:v0100]" in src and tl[0].startswith("[加速器]   綠") and tl[1].startswith("[網路工具] 綠")
+        "[VIA:NET-BRIDGE:v0100]" in src and tl[0].startswith("[加速器]   綠 · 最新") and tl[1].startswith("[網路工具] 綠 · 最新")
         and not re.search(r"^\s*(import|from)\s+(requests|urllib|httpx|aiohttp)", body, re.M), tl)
+    with tempfile.TemporaryDirectory(prefix="hub128v_") as td:
+        sm = Path(td)
+        (sm / "network").mkdir()
+        for f in ("SUP_MDL737_SuperAccelModule_v0099.py", "SUP_MDL737_SuperAccelModule_v0110.py", "VeritasCeleritas_v1141.py",
+                  "network/SUP_MDL740_NetUnified_v0099.py", "network/SUP_MDL740_NetUnified_v0120.py",
+                  "network/VeritasAegisNexus_v0117.py", "network/VeritasAegisNexus_v1652.py"):
+            (sm / f).write_text("", encoding="utf-8")
+        new = _newest_tool(sm / "network", "VeritasAegisNexus_v*.py")
+        rows_ok = [("網路工具本體", sm / "network/SUP_MDL740_NetUnified_v0120.py", _newest_tool(sm / "network", "SUP_MDL740_NetUnified_v*.py")),
+                   ("網路核心", sm / "network/VeritasAegisNexus_v1652.py", new)]
+        rows_old = [("網路工具本體", sm / "network/SUP_MDL740_NetUnified_v0099.py", _newest_tool(sm / "network", "SUP_MDL740_NetUnified_v*.py"))]
+        o1, t1, _ = _ver_text(rows_ok, ("網路工具本體", "網路核心"))
+        o2, _, l2 = _ver_text(rows_old, ("網路工具本體",))
+        chk("⑫c 最新版判定用數字版號(v1652 > v0117,不靠字串)· 載到最新 = 綠並寫出兩層版號 · 載到舊版 = 黃並點名夾內最新",
+            new.name == "VeritasAegisNexus_v1652.py" and o1 and "v0120" in t1 and "v1652" in t1 and not o2 and "v0120" in l2, (t1, l2))
     chk("⑫ 動詞 all 經本版 hub_route(含加速器閘)· --serial 走 v0127", CMD_HOME.main is hub_route and callable(PRIOR.cmd_all))
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me = sys.modules[__name__]
