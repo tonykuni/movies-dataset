@@ -20,6 +20,7 @@
     重建 / 移除仍不跑(裁定 8)。
   · --serial:照 v0127 一步一步跑(含 apply)、兩個系統各開視窗。
   · rc:三道都 0 → 0;任一道非 0 → 照實取最大(不冒充綠)。
+  · 最上面兩行:加速器(執行時載到)· 網路工具 SUP_MDL740(載得到;本行程不出網,擷取在子行程、經同意閘)。
 零網路(本檔不出網;擷取在子行程,經同意閘)· 零 TA-Lib。操作員的打法:Invoke-VIA-One-v0115.ps1 all。
 """
 from __future__ import annotations
@@ -82,6 +83,34 @@ CMD_HOME, TAIL_HOME = PRIOR.CMD_HOME, PRIOR.TAIL_HOME
 _HUB_ROUTE_PREV = CMD_HOME.main             # v0127 的 hub_route
 V126 = PRIOR.PRIOR                          # 定義 behind / plan_steps / base_python / LAUNCH 的那一層
 REG = "supportive modules/registry"
+
+
+# ===== [VIA:NET-BRIDGE:v0100] 統包網路工具橋(glob 最新;嚴禁寫死版號;本行程只驗載得到,不出網) =====
+def _net_or_none():
+    import glob as _g
+    import importlib.util as _il
+    hits = sorted(_g.glob(str(HERE / "supportive modules" / "network" / "SUP_MDL740_NetUnified_v*.py")))
+    if not hits:
+        return None
+    try:
+        spec = _il.spec_from_file_location("via_net_dyn_hub128", hits[-1])
+        mod = _il.module_from_spec(spec)
+        sys.modules["via_net_dyn_hub128"] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:  # noqa: BLE001 — 載不起來照實黃,不擋
+        return None
+# ===== [VIA:NET-BRIDGE:END] =====
+
+
+def tool_lines() -> list:
+    """進度畫面最上面兩行:加速器 · 網路工具(執行時真的載到才綠;擷取仍在子行程、經同意閘)。"""
+    acc = ("[加速器]   綠 · 執行時載到 %s" % Path(getattr(VIA_ACCEL, "__file__", "") or "VIA_SuperAccel_Module").name) if VIA_ACCEL is not None \
+        else "[加速器]   黃 · 沒載到"
+    net = _net_or_none()
+    nl = ("[網路工具] 綠 · 載得到 %s · 擷取只在子行程、經同意閘(本行程不出網)" % Path(getattr(net, "__file__", "") or "SUP_MDL740").name) \
+        if net is not None else "[網路工具] 黃 · SUP_MDL740_NetUnified 載不到(擷取道會照實報)"
+    return [acc, nl]
 
 
 def frac_of(line: str):
@@ -208,6 +237,8 @@ def run_parallel(via: Path | None = None, plan: bool = False, yes: bool = False,
     logdir = via / "VIA_Reports" / "vcgc" / "all"
     if plan:
         log("[all] 三道同步 · 倉 %s · base python %s" % (via.parent, bp or "(取不到,不帶)"))
+        for ln in tool_lines():
+            log("  " + ln)
         log("  ① 拉齊:git fetch → HEAD 落後 origin/main 就停")
         if apply:
             log("  ② 先單獨跑 環境治理 apply --approve(會裝件,不跟三道同時跑)")
@@ -220,6 +251,8 @@ def run_parallel(via: Path | None = None, plan: bool = False, yes: bool = False,
         log("[all] 紅 · %s → 先跑 CGC_MDL143_MergeMedic 尾版 sync --apply --branch main" % why)
         return 2
     log("[all] ① 已拉齊(%s)" % why)
+    for ln in tool_lines():
+        log(ln)
     if not TAIL_HOME._yes("要開網路同意閘(只在子行程)並三道同時跑:環境(能跑閘 · 治理 plan · 清單)· VDF · VRN?輸入 YES 繼續:", yes) \
             if ask is None else not ask():
         log("[取消] 同意閘未開,未執行。")
@@ -380,6 +413,10 @@ def selftest() -> int:
         chk("⑪ --apply:apply 先單獨跑完(第一個子行程)才開三道 · 合併 rc 取最大(2)· 收據寫三道 rc",
             "apply --approve" in order[0] and len(order) == 6 and rc_a == 2 and rcpt["rc"] == 2
             and set(rcpt["lanes"]) == {"環境", "VDF", "VRN"}, (order, rcpt))
+    tl = tool_lines()
+    chk("⑫b 加速器與網路工具都經語法樹導入、執行時載得到(兩行都綠)· 網路橋區塊在 · 本行程不出網",
+        "[VIA:NET-BRIDGE:v0100]" in src and tl[0].startswith("[加速器]   綠") and tl[1].startswith("[網路工具] 綠")
+        and not re.search(r"^\s*(import|from)\s+(requests|urllib|httpx|aiohttp)", body, re.M), tl)
     chk("⑫ 動詞 all 經本版 hub_route(含加速器閘)· --serial 走 v0127", CMD_HOME.main is hub_route and callable(PRIOR.cmd_all))
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me = sys.modules[__name__]

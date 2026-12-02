@@ -9,7 +9,7 @@ OneDrive 上 stash / 快轉 1,300 多個檔可能要好幾分鐘,中間一片空
       暫存(髒樹 stash)25% → 分歧判定 40% → 快轉 / 合併 80% → stash 還原 95% → 終態 100%(照醫生自己印的字樣推進)
   · 安靜超過 2 秒就在同一行顯示心跳:目前階段 · 已過秒數(「OneDrive 上 git 可能要幾分鐘,別按 Ctrl+C」)。
   · 不是終端機就每 15 秒印一行心跳。醫生 rc 照實回傳;其餘(找倉 · 交給中樞)照 v0100。
-  · 一開始印一行加速器狀態(執行時真的載到 = 綠;載不到照實黃,不擋拉齊)。
+  · 一開始印加速器與網路工具(SUP_MDL740)狀態各一行(執行時真的載到 = 綠;載不到照實黃,不擋拉齊;本行程不出網)。
 零網路(拉齊由 git 做)· 零 TA-Lib · 不設同意閘。
 """
 from __future__ import annotations
@@ -152,6 +152,37 @@ class _ProgressRun:
         return self.base(cmd, **kw)
 
 
+# ===== [VIA:NET-BRIDGE:v0100] 統包網路工具橋(glob 最新;嚴禁寫死版號;本行程只驗載得到,不出網) =====
+def _net_or_none():
+    import glob as _g
+    import importlib.util as _il
+    try:
+        base = _sa_hit  # 加速器橋找到的 supportive modules 夾(從倉外跑、找不到倉時是 None)
+    except NameError:
+        base = None
+    if not base:
+        return None
+    hits = sorted(_g.glob(str(Path(base) / "network" / "SUP_MDL740_NetUnified_v*.py")))
+    if not hits:
+        return None
+    try:
+        spec = _il.spec_from_file_location("via_net_dyn_oneboot101", hits[-1])
+        mod = _il.module_from_spec(spec)
+        sys.modules["via_net_dyn_oneboot101"] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:  # noqa: BLE001 — 載不起來照實黃,不擋拉齊
+        return None
+# ===== [VIA:NET-BRIDGE:END] =====
+
+
+def net_line() -> str:
+    net = _net_or_none()
+    if net is None:
+        return "[網路工具] 黃 · SUP_MDL740_NetUnified 載不到(從倉外跑、還找不到倉時正常;拉齊由 git 做)"
+    return "[網路工具] 綠 · 載得到 %s · 本行程不出網(拉齊由 git;擷取在中樞的子行程、經同意閘)" % Path(getattr(net, "__file__", "") or "SUP_MDL740").name
+
+
 def accel_line() -> str:
     """加速器狀態一行(執行時真的載到才算綠;載不到照實黃,不擋拉齊)。"""
     if VIA_ACCEL is None:
@@ -162,6 +193,7 @@ def accel_line() -> str:
 
 def boot(args: list, **kw) -> int:
     (kw.get("log") or print)(accel_line())
+    (kw.get("log") or print)(net_line())
     kw.setdefault("run", _ProgressRun())
     return PRIOR.boot(args, **kw)
 
@@ -235,7 +267,9 @@ def selftest() -> int:
     chk("⑤ all:醫生那一步走進度條版本,中樞那一步照原樣;順序 醫生 → 中樞 · rc 0",
         rc3 == 0 and [k for k, _ in seen] == ["prog", "base"] and "CGC_MDL143_MergeMedic_v0105.py" in seen[0][1][3]
         and seen[1][1][-2:] == ["all", "--plan"], seen)
-    chk("⑤b 一開始印加速器狀態(本行程載到 = 綠)", accel_line().startswith("[加速器] 綠"), accel_line())
+    chk("⑤b 一開始印加速器與網路工具狀態(本行程載到 = 綠)· 網路橋區塊在 · 本行程不出網",
+        accel_line().startswith("[加速器] 綠") and net_line().startswith("[網路工具] 綠") and "[VIA:NET-BRIDGE:v0100]" in src
+        and not re.search(r"^\s*(import|from)\s+(requests|urllib|httpx|aiohttp)", body, re.M), (accel_line(), net_line()))
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me = sys.modules[__name__]
     chk("⑥ 前版 v0100 公開名稱從本版都拿得到(TAILAPI)", bool(pub) and all(hasattr(me, k) for k in pub), len(pub))

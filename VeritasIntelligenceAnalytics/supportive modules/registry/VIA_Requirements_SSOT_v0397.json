@@ -10477,7 +10477,7 @@
    "code": "VCGC-REQ323",
    "subsystem": "VCGC",
    "topic": "一鍵 all 三道同步推進(環境 · VDF · VRN)各一條動態進度條與百分比;拉齊醫生有進度條、心跳與加速器狀態(VCGC_CommandHub v0128 · VIA_OneBoot v0101 · Invoke-VIA-One-v0116.ps1)",
-   "requirement": "操作員 2026-12-02(主機實跑拉齊醫生沒有輸出):「卡斷 · 要加入動態進度條及百分比 · 三流程同步推進」「加入動態進度條 · 加入加速器 · 動態百分比」。VCGC_CommandHub v0128 all:拉齊檢後一次 YES(同意閘只進子行程),三道同時跑、各自獨立子行程:環境道 能跑閘 → 環境治理 plan(--base-python)→ env-check;VDF 道 run --vdf-only --yes;VRN 道 run --vrn-only --yes;每道一條進度條,百分比 =(已完成步數 + 本步 n/N)÷ 步數,讀不到 n/N 顯示 —% 不編數字;終端機每 0.5 秒原地重畫,非終端機每 15 秒心跳;每道完整輸出寫 VIA_Reports/vcgc/all/LANE_<道>_<時間>.log;收據寫三道 rc 與合併 rc;--apply 先單獨跑環境治理 apply(會裝件,不跟三道同時跑);--serial 照 v0127。VIA_OneBoot v0101:拉齊醫生子行程輸出照印,同時畫進度條(暫存 25 → 分歧判定 40 → 快轉 / 合併 80 → 還原 95 → 終態 100,照醫生字樣只往前),安靜 2 秒起同一行心跳(已過秒數 · 別按 Ctrl+C),一開始印加速器狀態。Invoke-VIA-One-v0116.ps1 叫同夾最新的 VIA_OneBoot_v*.py(普查 THIN:5 行 · 邏輯 3)。倉是公開的:主機倉拉不動時可直接從 GitHub 下載這三個檔到 TEMP 跑。重建 / 移除不跑(裁定 8)。",
+   "requirement": "操作員 2026-12-02(主機實跑拉齊醫生沒有輸出):「卡斷 · 要加入動態進度條及百分比 · 三流程同步推進」「加入動態進度條 · 加入加速器 · 動態百分比」。VCGC_CommandHub v0128 all:拉齊檢後一次 YES(同意閘只進子行程),三道同時跑、各自獨立子行程:環境道 能跑閘 → 環境治理 plan(--base-python)→ env-check;VDF 道 run --vdf-only --yes;VRN 道 run --vrn-only --yes;每道一條進度條,百分比 =(已完成步數 + 本步 n/N)÷ 步數,讀不到 n/N 顯示 —% 不編數字;終端機每 0.5 秒原地重畫,非終端機每 15 秒心跳;每道完整輸出寫 VIA_Reports/vcgc/all/LANE_<道>_<時間>.log;收據寫三道 rc 與合併 rc;--apply 先單獨跑環境治理 apply(會裝件,不跟三道同時跑);--serial 照 v0127。VIA_OneBoot v0101:拉齊醫生子行程輸出照印,同時畫進度條(暫存 25 → 分歧判定 40 → 快轉 / 合併 80 → 還原 95 → 終態 100,照醫生字樣只往前),安靜 2 秒起同一行心跳(已過秒數 · 別按 Ctrl+C),一開始印加速器狀態。Invoke-VIA-One-v0116.ps1 叫同夾最新的 VIA_OneBoot_v*.py(普查 THIN:5 行 · 邏輯 3)。倉是公開的:主機倉拉不動時可直接從 GitHub 下載這三個檔到 TEMP 跑。重建 / 移除不跑(裁定 8)。 操作員 2026-12-02 追加「加入網路工具及加速器到 py 檔案用 ps 啟動 · 動態進度條 · 動態百分比」:兩支都加 [VIA:NET-BRIDGE] 網路工具橋(SUP_MDL740_NetUnified 尾版,glob 不寫死版號;本行程只驗載得到、不出網,擷取仍在子行程經同意閘),畫面最上面印加速器與網路工具狀態各一行。",
    "status": "PARTIAL",
    "homes": [
     "VIA_Workflow_VCGC_SSOT_v0204.json",
@@ -10488,7 +10488,7 @@
     "VIA_OneBoot_v0101.py",
     "Invoke-VIA-One-v0116.ps1"
    ],
-   "evidence": "容器:VCGC_CommandHub v0128 自測 14/14 ×3(n/N 讀法 · 三道同時跑 · 游標原地重畫 · 同意閘只進該進的子行程 · 每道日誌 · 落後即停 · 沒 YES 不起 · --apply 先單獨跑 · 合併 rc 與收據);VIA_OneBoot v0101 自測 8/8 ×3(階段只往前 · 心跳 · 非終端機 · 醫生走進度條版本 · 加速器狀態);PS 普查 THIN",
+   "evidence": "容器:VCGC_CommandHub v0128 自測 15/15 ×3(n/N 讀法 · 三道同時跑 · 游標原地重畫 · 同意閘只進該進的子行程 · 每道日誌 · 落後即停 · 沒 YES 不起 · --apply 先單獨跑 · 合併 rc 與收據);VIA_OneBoot v0101 自測 8/8 ×3(階段只往前 · 心跳 · 非終端機 · 醫生走進度條版本 · 加速器狀態);PS 普查 THIN;網路工具橋 + 狀態行(兩支自測各加一檢:加速器與網路工具執行時都載到)",
    "next": "主機:從 GitHub 下載 VIA_OneBoot_v0100.py · VIA_OneBoot_v0101.py · Invoke-VIA-One-v0116.ps1 到同一夾 → & <夾>\\Invoke-VIA-One-v0116.ps1 all(未在主機實跑)",
    "workflow": "VCGC-WKF057-STP017"
   }
