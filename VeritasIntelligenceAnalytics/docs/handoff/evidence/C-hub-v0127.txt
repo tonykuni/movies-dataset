@@ -40,10 +40,13 @@
   [OK] ⑤ .md:要處理的排前面 · 寫明 BASE 換人 · 重建是操作員的手
   [OK] ⑥ 沒有 RUN JSON = 灰 rc 3 · 有 = 取最新那一跑 · 有不一致 rc 2(不冒充綠)· latest 覆寫 · 帳只增(兩次 = 2 列)
   [OK] ⑦ RUN_latest.json 優先 · 全一致 rc 0
+  [OK] ⑦b BASE 換人只認 state == CHANGED(SAME / NODATA 不算換人)
+  [OK] ⑦c BASE 身分不一致(沒有衝突也算)→ 有指令 · todo 1 · env-check rc 2(不冒充綠)
   [OK] ⑧ RUN JSON 壞 = 紅 rc 1
   [OK] ⑨ all:①②③(不起跑)→ env-check → 只起跑 ④;清單黃讓 all rc 2;--skip-env 不跑清單
+  [OK] ⑨b ④ 起跑那一段失敗(再驗拉齊落後)→ all 照實回 rc 2,不吞掉
   [OK] ⑩ 動詞 env-check 已登 COMMANDS · main 經 hub_route(含加速器閘)· ④ 兩個視窗經本檔起
   [OK] ⑪ 前版 v0126 公開名稱從本版都拿得到(TAILAPI)
   [OK] ⑫ 直接前版 VCGC_CommandHub_v0126.py 自測單獨跑過(裁定甲)
-[計] VCGC_CommandHub v0127 自測 12/12 PASS
-[監控] 背景全景監控中 pid 4469 · 觸碰 run --family · 交接閘 YELLOW · 落後 14 提交 · 快照 4.9h · 未推 2 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[計] VCGC_CommandHub v0127 自測 15/15 PASS
+[監控] 背景全景監控中 pid 4469 · 觸碰 run --family · 交接閘 YELLOW · 落後 16 提交 · 快照 5.2h · 未推 4 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
