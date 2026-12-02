@@ -156,6 +156,7 @@ class Lane:
                 lf.write("=== %s · %s\n" % (label, " ".join(map(str, argv))))
                 lf.flush()
                 try:
+                    env = dict(env or os.environ, PYTHONUNBUFFERED="1")   # 管線裡 python 預設整塊緩衝 → 強制逐行,進度才即時
                     p = popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                               text=True, encoding="utf-8", errors="replace", bufsize=1)
                     for raw in iter(p.stdout.readline, ""):
@@ -382,6 +383,8 @@ def selftest() -> int:
         txt = buf.getvalue()
         chk("④ 三道同時跑完 · rc 照各道(環境 2 · VDF 0 · VRN 1)· 終端機原地重畫(游標上移)· 每道畫到 100%",
             rcs == {"環境": 2, "VDF": 0, "VRN": 1} and "\x1b[3F" in txt and txt.count("100%") >= 3 and time.time() - t0 < 10, (rcs, txt[-400:]))
+        chk("⑤b 每道子行程都帶 PYTHONUNBUFFERED=1(管線裡逐行輸出,進度條才會即時推進)",
+            seen_env and all(e.get("PYTHONUNBUFFERED") == "1" for _, e in seen_env), [e.get("PYTHONUNBUFFERED") for _, e in seen_env])
         chk("⑤ 只有治理 / 能跑閘子行程帶同意閘;VDF / VRN 道靠 --yes 自己在子行程開,清單道不帶",
             all(e.get("VIA_NET_CONSENT") == "YES" for a, e in seen_env if any("RunGate" in x or "EnvGovernance" in x for x in a))
             and all(e.get("VIA_NET_CONSENT") != "YES" for a, e in seen_env if "env-check" in a or "--vdf-only" in a or "--vrn-only" in a))

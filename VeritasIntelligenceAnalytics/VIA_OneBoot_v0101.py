@@ -5,7 +5,7 @@
 
 操作員 2026-12-02(主機實跑 CGC_MDL143_MergeMedic sync --apply):「卡斷 · 要加入動態進度條及百分比」。醫生每一步 git 做完才印一行;
 OneDrive 上 stash / 快轉 1,300 多個檔可能要好幾分鐘,中間一片空白。本版只換 v0100 的拉齊那一步:
-  · 醫生子行程的輸出照常一行一行印(不吞),同時畫一條進度條:
+  · 醫生子行程的輸出照常一行一行印(不吞;子行程帶 PYTHONUNBUFFERED=1,導進管線也逐行送出),同時畫一條進度條:
       暫存(髒樹 stash)25% → 分歧判定 40% → 快轉 / 合併 80% → stash 還原 95% → 終態 100%(照醫生自己印的字樣推進)
   · 安靜超過 2 秒就在同一行顯示心跳:目前階段 · 已過秒數(「OneDrive 上 git 可能要幾分鐘,別按 Ctrl+C」)。
   · 不是終端機就每 15 秒印一行心跳。醫生 rc 照實回傳;其餘(找倉 · 交給中樞)照 v0100。
@@ -141,7 +141,8 @@ def run_with_progress(argv: list, cwd=None, out=None, tty: bool | None = None, p
             out.write("\r\x1b[2K")
             st["bar_on"] = False
 
-    p = popen(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True,
+    env = dict(os.environ, PYTHONUNBUFFERED="1")             # 輸出導進管線時 python 預設整塊緩衝 → 強制逐行,階段才會即時推進
+    p = popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True,
               encoding="utf-8", errors="replace", bufsize=1)
 
     def reader():
@@ -290,6 +291,11 @@ def selftest() -> int:
     chk("③ 安靜時畫進度條與心跳(同一行重畫)· 醫生每一行照印 · 結束 100% 完成 · rc 照回",
         rc == 0 and "[拉齊] [" in txt and "\r\x1b[2K" in txt and "髒樹 stash" in txt and "終態 OK" in txt
         and " 100% · 完成" in txt and "別按 Ctrl+C" in txt, txt[-300:])
+    seen_kw = []
+    run_with_progress(["x"], out=io.StringIO(), tty=False, quiet=9, tick=0.01,
+                      popen=lambda *a, **k: seen_kw.append(k) or SlowP(["[醫生] 終態 OK"], 0.0, 0))
+    chk("③b 醫生子行程帶 PYTHONUNBUFFERED=1(管線裡逐行輸出,進度才會即時推進)",
+        seen_kw and seen_kw[0].get("env", {}).get("PYTHONUNBUFFERED") == "1", seen_kw[:1])
     buf2 = io.StringIO()
     rc2 = run_with_progress(["x"], out=buf2, tty=False, quiet=0.01, beat=0.05, tick=0.02,
                             popen=lambda *a, **k: SlowP(["  [OK] 髒樹 stash", "[醫生] 終態 FAIL"], 0.15, 1))
