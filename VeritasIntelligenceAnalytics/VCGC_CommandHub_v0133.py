@@ -346,11 +346,31 @@ def summarize(work: Path, env_label: str, host: bool | None = None, step_rc: dic
             "rc": _rc_of(lamp), "answers": answers, "checks": checks, "parts": parts}
 
 
-def render_html(doc: dict) -> str:
+def locked_css(via=None) -> tuple:
+    """→ (css, 冊名):顏色 · 字型 · 字級只取鎖定範本(尾版 CGC_MDL261_UIEngine 的 design_book / design_css 讀 VIA_UI_Template_SSOT 尾版);
+    載不到或冊不在 → ("", None),頁面照出但不帶色,頁首標 UI_TOKENS=灰(不自編色碼)。"""
+    via = Path(via or HERE)
+    try:
+        hits = sorted((via / "supportive modules" / "registry").glob("CGC_MDL261_UIEngine_v*.py"), key=_vnum)
+        if not hits:
+            return "", None
+        spec = importlib.util.spec_from_file_location("via_ui_engine_locked", hits[-1])
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        db = mod.design_book(root=via)
+        css = mod.design_css(db) if db.get("tokens") else ""
+        return css, (db.get("book") if css else None)
+    except Exception as ex:                            # 範本壞 / 引擎壞:照實回空,由頁首標灰
+        print("[check] 鎖定範本載不到:%s" % ex, file=sys.stderr)
+        return "", None
+
+
+def render_html(doc: dict, via=None) -> str:
     e = html.escape
-    col = {"GREEN": "#16a34a", "YELLOW": "#f59e0b", "RED": "#dc2626", "GRAY": "#9ca3af"}
     zh = {"GREEN": "綠", "YELLOW": "黃", "RED": "紅", "GRAY": "灰"}
-    dot = lambda l: '<span class="lamp" style="background:%s" title="%s"></span>' % (col.get(l, col["GRAY"]), zh.get(l, l))  # noqa: E731
+    var = {"GREEN": "--lamp-green", "YELLOW": "--lamp-yellow", "RED": "--lamp-red", "GRAY": "--lamp-gray"}
+    dot = lambda l: '<span class="lamp" style="background:var(%s)" title="%s"></span>' % (var.get(l, var["GRAY"]), zh.get(l, l))  # noqa: E731
+    css, book = locked_css(via)
     cards = "".join('<div class="card"><h3>%s %s</h3><p>%s</p></div>' % (dot(a["lamp"]), e(a["q"]), e(a["a"])) for a in doc["answers"])
     rows = "".join("<tr><td>%s</td><td>%s</td><td class=num>%s</td><td>%s</td></tr>" % (
         dot(c.get("lamp", "GRAY")), e(str(c.get("name"))), e(str(c.get("seconds", "—"))),
@@ -367,17 +387,17 @@ def render_html(doc: dict) -> str:
             "  HUB --> C[\"系統道 · 需求 → HTML 介面 → 收據\"]\n  A & B & C --> R[\"CHECK_latest.html / .json\"]")
     page = """<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VIA 全景檢查</title><style>
-:root{--bg:#f5f4f0;--panel:#fff;--line:#dbd9d3;--hair:#eceae2;--txt:#1e1d1a;--dim:#6b6a66;--seal:#b5291a}
-@media (prefers-color-scheme:dark){:root{--bg:#171614;--panel:#201f1c;--line:#3a3833;--hair:#2c2a26;--txt:#ece9e2;--dim:#9b978d;--seal:#e0604f;color-scheme:dark}}
-body{background:var(--bg);color:var(--txt);font:13px/1.55 "DM Sans","Noto Sans TC","Microsoft JhengHei UI",system-ui,sans-serif;margin:0;padding:18px max(16px,env(safe-area-inset-left))}
-h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px}.meta{color:var(--dim);font:11px ui-monospace,Consolas,monospace}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.card h3{margin:0 0 4px;font-size:13.5px}.card p{margin:0;color:var(--dim)}.lamp{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle}
-.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:12px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}td.num{text-align:right;font-variant-numeric:tabular-nums}
-pre.mermaid{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}
+@@DESIGN@@
+/* 版面(只排版;顏色 · 字型 · 字級全取鎖定範本 token) */
+body{margin:0;padding:18px max(16px,env(safe-area-inset-left));font-size:var(--fs);line-height:var(--lh)}
+h1{font-size:var(--fs-title);margin:0 0 4px}h2{font-size:var(--fs-h);margin:18px 0 8px}.meta{color:var(--dim);font-family:var(--mono);font-size:var(--fs-note)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+.card h3{margin:0 0 4px;font-size:var(--fs)}.card p{margin:0;color:var(--dim)}.lamp{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}table{border-collapse:collapse;width:100%;font-size:var(--fs)}
+th,td{padding:var(--pad) 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top;overflow-wrap:anywhere}td.num{text-align:right;font-variant-numeric:tabular-nums}
+pre.mermaid{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;overflow-x:auto}
 </style></head><body>
-<h1>@@LAMP@@ VIA 全景檢查</h1><div class="meta">@@TAG@@ · @@UTC@@ · 總燈 @@ZH@@ · rc @@RC@@ · 跑在:@@WHERE@@</div>
+<h1>@@LAMP@@ VIA 全景檢查</h1><div class="meta">@@TAG@@ · @@UTC@@ · 總燈 @@ZH@@ · rc @@RC@@ · 跑在:@@WHERE@@ · @@UITOK@@</div>
 <h2>四個答案</h2><div class="cards">@@CARDS@@</div>
 <h2>檢查清單</h2><div class="tw"><table><thead><tr><th>燈</th><th>檢查</th><th>秒</th><th>判決行</th></tr></thead><tbody>@@ROWS@@</tbody></table></div>
 <h2>流程</h2><pre class="mermaid">@@FLOW@@</pre>
@@ -385,7 +405,8 @@ pre.mermaid{background:var(--panel);border:1px solid var(--line);border-radius:8
 <h2>三系統 HTML 介面</h2><div class="tw"><table><thead><tr><th>系統</th><th>燈</th><th>頁</th></tr></thead><tbody>@@UI@@</tbody></table></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script><script>try{mermaid.initialize({startOnLoad:true})}catch(e){}</script>
 </body></html>"""
-    vals = {"LAMP": dot(doc["lamp"]), "TAG": e(doc["tag"]), "UTC": e(doc["utc"]), "ZH": zh.get(doc["lamp"], doc["lamp"]),
+    vals = {"DESIGN": css.replace("</", "<\\/"), "UITOK": e("UI_TOKENS=%s" % (book or "灰(鎖定範本載不到)")),
+            "LAMP": dot(doc["lamp"]), "TAG": e(doc["tag"]), "UTC": e(doc["utc"]), "ZH": zh.get(doc["lamp"], doc["lamp"]),
             "RC": str(doc["rc"]), "WHERE": e(doc["where"]), "CARDS": cards, "ROWS": rows, "FLOW": e(flow), "RQ": rq, "UI": uirows}
     for k, v in vals.items():                          # 用記號換值(CSS 裡有 %,不用 % 格式化)
         page = page.replace("@@%s@@" % k, v)
@@ -427,7 +448,7 @@ def cmd_check(args: list, via: Path | None = None, popen=subprocess.Popen, out=N
             step_rc[argv[argv.index("check-part") + 2] if k == "run" else k] = rc
     doc = summarize(work, where, step_rc=step_rc)
     doc["lanes"] = {ln.name: {"rc": ln.rc, "steps": ln.rcs, "log": str(ln.log)} for ln in lanes}
-    page = render_html(doc)
+    page = render_html(doc, via)
     for name in ("CHECK_latest", "CHECK_" + stamp):
         (via / CHECK_DIR / (name + ".html")).write_text(page, encoding="utf-8")
         (via / CHECK_DIR / (name + ".json")).write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -592,6 +613,15 @@ def selftest() -> int:
         rk = json.loads((via / CHECK_DIR / "CHECK_latest.json").read_text(encoding="utf-8"))
         uic = next(c for c in rk["checks"] if c.get("name") in ("ui", "三系統 HTML 介面"))
         chk("⑭b 整趟 check:ui 子行程當掉 → 那一項紅、總燈紅", uic["lamp"] == "RED" and rk["lamp"] == "RED", (uic, rk["lamp"]))
+        bare = render_html(rk, via)                        # 暫存倉沒有 UIEngine / 範本冊 → 不自編色碼,頁首標灰
+        real = render_html(rk, HERE)                       # 本倉:鎖定範本尾版
+        own = re.compile(r"#171614|#e0604f|13px/1\.55|#[0-9a-fA-F]{3,6}\b(?![^<]*\*/)")
+        css_bare = bare.split("<style>", 1)[1].split("</style>", 1)[0]
+        chk("⑮ 頁面只用鎖定範本:有冊 → [VIA:DESIGN:<冊>] + 燈色走 --lamp-* token;沒冊 → UI_TOKENS=灰、頁內零自編色碼與字級",
+            "[VIA:DESIGN:VIA_UI_Template_SSOT_v" in real and "UI_TOKENS=VIA_UI_Template_SSOT_v" in real
+            and "var(--lamp-red)" in real and "UI_TOKENS=灰" in bare and not own.search(css_bare)
+            and not re.search(r"#171614|#e0604f|13px/1\.55", real) and 'style="background:#' not in real,
+            (len(css_bare), bool(own.search(css_bare))))
     chk("⑧ 動詞 check / check-part 由本版處理;all · 進度條(v0132 Lane.pct)照舊", V128.Lane.pct.__module__ == PRIOR.__name__)
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me = sys.modules[__name__]
