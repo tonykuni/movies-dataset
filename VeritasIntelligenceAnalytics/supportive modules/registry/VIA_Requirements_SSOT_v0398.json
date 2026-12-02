@@ -10496,7 +10496,7 @@
    "code": "VCGC-REQ324",
    "subsystem": "VCGC",
    "topic": "VDF / VRN 引擎清單在 Windows CRLF 簽出下不再被鎖版雜湊誤擋;系統 × 輸入 · 參數 · 輸出 · 模組 Rich 矩陣(自動依寬度排版);all 每道計時跑完即停(CGC_MDL253_ToolingInventory v0107 · VCGC_CommandHub v0129)",
-   "requirement": "操作員 2026-12-02 主機 all 實錄:VDF 道 engine_list RED「0 支要啟動」、fetch_lanes YELLOW「鎖版全景雜湊不符(鎖 cd87415f25e0 ≠ 檔 4635dfa20e3f)」;三道畫面同時 727s。根因:鎖冊 token 席位 sha256 是 LF 位元組算的,主機 git 以 CRLF 簽出,CGC_MDL253 v0100 panorama_path 用原始位元組比 → engines() 丟例外(容器實算 LF = cd87415f25e0 = 鎖 · 同檔 CRLF = 4635dfa20e3f = 主機)。CGC_MDL253 v0107:panorama_path 換成原始或 LF 任一相符即過(內容真改仍擋,印 LF 雜湊);ENGINE_SPEC 加 VCGC(CGC_MDL*);新動詞 matrix [--sys VDF,VRN,VCGC] [--cached] [--lamp] [--grep] [--width] [--summary] [--json]:資料只取 engine prep 卡(輸入旗標 · 子令 · 環境 / 同意閘 · SSOT 冊 · 輸出表 / 檔 · 掛鎖版工具 · 啟動短令),先印系統總表(引擎數 · 四燈 · 有輸入 · 用冊 · 有輸出 · 同意閘 · 掛鎖版工具 · 應列 / 已列 / 略過),再印各系統明細;版面依終端寬度自動選 wide(≥170,九欄)/ medium(110–169,六欄)/ narrow(<110,兩欄卡片),清單超上限收 +N、長字自動摺行;燈色取 FormatLock 鎖定色;管理器 engine matrix 只印該系統。操作員令「PRINT SYSTEM INPUT PARAMETER OUTPUT MODULE SUMMARY MATRIX BY RICH WITH AUTO OPTIMIZING & ADJUSTING U/I FORMAT」。VCGC_CommandHub v0129:Lane 起跑才計時、完成(含例外)即停錶。",
+   "requirement": "操作員 2026-12-02 主機 all 實錄:VDF 道 engine_list RED「0 支要啟動」、fetch_lanes YELLOW「鎖版全景雜湊不符(鎖 cd87415f25e0 ≠ 檔 4635dfa20e3f)」;三道畫面同時 727s。根因:鎖冊 token 席位 sha256 是 LF 位元組算的,主機 git 以 CRLF 簽出,CGC_MDL253 v0100 panorama_path 用原始位元組比 → engines() 丟例外(容器實算 LF = cd87415f25e0 = 鎖 · 同檔 CRLF = 4635dfa20e3f = 主機)。CGC_MDL253 v0107:panorama_path 換成原始或 LF 任一相符即過(內容真改仍擋,印 LF 雜湊);ENGINE_SPEC 加 VCGC(CGC_MDL*);新動詞 matrix [--sys VDF,VRN,VCGC] [--cached] [--lamp] [--grep] [--width] [--summary] [--json]:資料只取 engine prep 卡(輸入旗標 · 子令 · 環境 / 同意閘 · SSOT 冊 · 輸出表 / 檔 · 掛鎖版工具 · 啟動短令),先印系統總表(引擎數 · 四燈 · 有輸入 · 用冊 · 有輸出 · 同意閘 · 掛鎖版工具 · 應列 / 已列 / 略過),再印各系統明細;版面依終端寬度自動選 wide(≥170,九欄)/ medium(110–169,六欄)/ narrow(<110,兩欄卡片),清單超上限收 +N、長字自動摺行;燈色取 FormatLock 鎖定色;入口只在本支 matrix 動詞(經 VCGC),不碰各系統管理器(VDF 的 engine matrix 是 VDF 自己的引擎矩陣);這個境沒裝 rich 時照實 rc 1 並指 --json 退路。操作員令「PRINT SYSTEM INPUT PARAMETER OUTPUT MODULE SUMMARY MATRIX BY RICH WITH AUTO OPTIMIZING & ADJUSTING U/I FORMAT」。VCGC_CommandHub v0129:Lane 起跑才計時、完成(含例外)即停錶。",
    "status": "PARTIAL",
    "homes": [
     "VIA_Workflow_VCGC_SSOT_v0205.json",
@@ -10506,7 +10506,7 @@
     "supportive modules/registry/CGC_MDL253_ToolingInventory_v0107.py",
     "VCGC_CommandHub_v0129.py"
    ],
-   "evidence": "容器:CGC_MDL253 v0107 自測 12/12 ×3 + 直接前版 v0106 PASS(LF / CRLF / 改內容三態 · 本體換鉤 · VCGC 規格 · 卡轉欄 · 三種寬度實畫不超寬 · 紅黃綠排序 · --cached / --lamp / --json · 讀不到照實 rc 1);真樹 matrix 現掃 VDF 124 · VRN 76 · VCGC 293 支(約 4 分)、--cached 秒出;VCGC_CommandHub v0129 自測 7/7 ×3(先完成的道停錶 · 起跑才計時 · 例外也停錶 · 前版 v0128 PASS)",
+   "evidence": "容器:CGC_MDL253 v0107 自測 13/13 ×3 + 直接前版 v0106 PASS(LF / CRLF / 改內容三態 · 本體換鉤 · VCGC 規格 · 卡轉欄 · 三種寬度實畫不超寬 · 紅黃綠排序 · --cached / --lamp / --json · 讀不到照實 rc 1 · 沒裝 rich 指 --json 退路 · 不覆寫管理器動詞);真樹 matrix 現掃 VDF 124 · VRN 76 · VCGC 293 支(約 4 分)、--cached 秒出;VCGC_CommandHub v0129 自測 7/7 ×3(先完成的道停錶 · 起跑才計時 · 例外也停錶 · 前版 v0128 PASS)",
    "next": "主機:git pull 後 VDF 管理器 engine list / launch --run 重跑看 engine_list 轉綠;矩陣 $env:VIA_FROM_VCGC='YES'; python <倉>\\VeritasIntelligenceAnalytics\\supportive modules\\registry\\CGC_MDL253_ToolingInventory_v0107.py matrix(未在主機實跑)",
    "workflow": "VCGC-WKF057-STP018"
   }

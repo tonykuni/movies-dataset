@@ -14,7 +14,8 @@ r"""CGC_MDL253_ToolingInventory v0107 — 薄尾:① 全景鎖版雜湊照 LF �
   版面依終端寬度自動選:寬(≥ 170 欄)九欄 · 中(110–169)六欄合併 · 窄(< 110)每支兩欄卡片;清單超過上限收成「+N」,長字自動摺行。
   先印系統總表(每系統一列:引擎數 · 燈 · 有輸入 · 用冊 · 有輸出 · 同意閘 · 掛鎖版工具 · 三數 應列 / 已列 / 略過),再印各系統明細。
   燈色取 VIA_UI_FormatLock 鎖定色(綠 #16a34a · 黃 #f59e0b · 紅 #dc2626 · 灰 #9ca3af);不改任何視覺鎖值。
-  管理器的 engine 動詞同樣有:VDF_SystemManager / VRN_SystemManager engine matrix(只印該系統)。
+  入口只在本支 matrix 動詞(經 VCGC:VIA_FROM_VCGC=YES)。VDF 管理器的 engine matrix 是 VDF 自己的引擎矩陣(另一件事),本版不碰各系統管理器。
+  rich 沒裝的境:照實印「rich 沒裝」與 --json 退路、rc 1(安裝只走 via-install,AI 不代裝)。
 只讀:不改任何被讀的檔;prep 照前版只寫 VIA_Reports/tooling/(不進 git)。零網路;不用 TA-Lib;不代設同意閘。前版 v0100 … v0106 一字不動。
 """
 from __future__ import annotations
@@ -244,6 +245,9 @@ def matrix_main(args: list, subs: list | None = None, console=None, prep=None, r
         keep = [c for c in cards if (not lamps or (c.get("lamp") or "NA") in lamps)
                 and (not grep or grep in json.dumps(c, ensure_ascii=False, default=str).lower())]
         docs[s] = {"cards": cards, "src": src, "filtered": keep}
+    if "--json" not in args and importlib.util.find_spec("rich") is None:
+        print(f"[{TAG}] 這個 python 沒裝 rich({sys.executable})· 先用 --json 看同一份資料;要表格就照 via-install 把 rich 裝進這個境")
+        return 1
     if "--json" in args:
         out = {s: {"summary": summarize(s, d["cards"], len(d["filtered"])), "src": d["src"],
                    "rows": [facts(c) for c in d["filtered"]]} for s, d in docs.items()}
@@ -251,13 +255,6 @@ def matrix_main(args: list, subs: list | None = None, console=None, prep=None, r
     else:
         render(docs, console=console, width=width, summary_only="--summary" in args)
     return 1 if any(d.get("error") for d in docs.values()) else 0
-
-
-def engine_main(sub: str, args: list, tag: str) -> int:
-    """管理器 engine 動詞:engine matrix 只印該系統;其他子令照前版。"""
-    if args[:1] == ["matrix"]:
-        return matrix_main(args[1:], subs=[sub.upper()])
-    return PRIOR.engine_main(sub, args, tag)
 
 
 def main(argv=None) -> int:
@@ -364,14 +361,18 @@ def selftest() -> int:
             rc_x = matrix_main(["--sys", "XYZ"], reports=rep)
         chk("⑨ 讀不到引擎卡 → 照實印原因、rc 1(不冒充空表是綠)· 不認得的系統 rc 2",
             rc_e == 1 and "鎖版全景雜湊不符" in so.getvalue() and rc_x == 2, (rc_e, rc_x, so.getvalue()[-200:]))
-        seen = []
-        keep_pe = PRIOR.engine_main
+        so = io.StringIO()
+        keep_fs = importlib.util.find_spec
         try:
-            PRIOR.engine_main = lambda sub, a, tag: seen.append((sub, a)) or 0
-            rc_m = engine_main("VRN", ["list"], "T")
+            importlib.util.find_spec = lambda name, *a, **k: None if name == "rich" else keep_fs(name, *a, **k)
+            with contextlib.redirect_stdout(so):
+                rc_r = matrix_main(["--sys", "VDF", "--cached"], reports=rep)
+                rc_j = matrix_main(["--sys", "VDF", "--cached", "--json"], reports=rep)
         finally:
-            PRIOR.engine_main = keep_pe
-        chk("⑩ 管理器 engine 動詞:matrix 以外的子令照前版(list 原樣轉交)", rc_m == 0 and seen == [("VRN", ["list"])], seen)
+            importlib.util.find_spec = keep_fs
+        chk("⑩ 這個境沒裝 rich:表格照實 rc 1 並指 --json 退路(不自己裝)· --json 照樣出", rc_r == 1 and rc_j == 0
+            and "沒裝 rich" in so.getvalue(), (rc_r, rc_j, so.getvalue()[:200]))
+        chk("⑩b 本版沒有覆寫管理器的 engine 動詞(VDF 的 engine matrix 是 VDF 自己的引擎矩陣)", "engine_main" not in vars(sys.modules[__name__]))
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me_mod = sys.modules.get(__name__)
     chk("⑪ 前版 v0106 的公開名稱從本版都拿得到(TAILAPI)", bool(pub) and all(hasattr(me_mod, k) for k in pub), len(pub))
