@@ -10,7 +10,7 @@ r"""CGC_MDL149_VeritasCentralGovernanceConsole v0205 — 薄尾(v0204 一字不�
   所以拿到 AttributeError,印成 VCGC 自己的紅。CLAUDE.md:互相只讀監控 = 看對方自報的燈與收據,不呼叫、不代修。
 本版(只換 v0142 那一層的 _via_vrnsys;logic() / factors() / status / onepage / page 的形狀照舊):
   ① VRN 尾版仍有可呼叫的 read() → 照 v0142 原路(一字不動)。
-  ② 沒有 → 讀 VRN 自報收據:邏輯庫 = VIA_Reports/vrn/extraction_logic/LOGIC_latest.json(VRN_ENG082 寫的摘要;件數 · 判準 ·
+  ② 沒有 → 讀 VRN 自報收據:邏輯庫 = <VIA_LOGIC_DIR 或 VIA_Reports/vrn/extraction_logic>/LOGIC_latest.json(VRN_ENG082 寫的摘要;件數 · 判準 ·
      壞後端數),收據不在 = NODATA;因子庫 VRN 沒有自報收據 = NODATA。兩者都在 why 寫明「VRN_SystemManager 尾版沒有 read()
      (v0267 起沒轉接),交 VRN」—— 是 VRN 的待辦,VCGC 不改 VRN 的檔、不 import VRN 的引擎。
 零網路 · 零 TA-Lib · 不設同意閘。
@@ -35,6 +35,7 @@ except Exception:  # noqa: BLE001
 
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -46,6 +47,7 @@ VERSION = "v0205"
 TAG = STEM + " " + VERSION
 VIA = HERE.parent.parent
 LOGIC_RECEIPT = Path("VIA_Reports") / "vrn" / "extraction_logic" / "LOGIC_latest.json"
+LOGIC_NAME = "LOGIC_latest.json"
 VRN_NOTE = "VRN_SystemManager 尾版沒有 read()(v0267 起沒轉接);改讀 VRN 自報收據 · 交 VRN"
 
 
@@ -78,12 +80,21 @@ def _has_read(m) -> bool:
         return False
 
 
-def from_receipt(domain: str, via: Path = VIA, note: str = VRN_NOTE) -> dict:
+def logic_receipt(via=None) -> Path:
+    """收據位置照產生端 VRN_ENG082 logic_dir():VIA_LOGIC_DIR 有值就用它,否則 <VIA>/VIA_Reports/vrn/extraction_logic。
+    只讀環境變數與路徑,不 import VRN。via 明給(自測暫存樹)時一律用 via 底下的預設位置。"""
+    if via is None:
+        env = os.environ.get("VIA_LOGIC_DIR", "").strip()
+        return Path(env) / LOGIC_NAME if env else VIA / LOGIC_RECEIPT
+    return Path(via) / LOGIC_RECEIPT
+
+
+def from_receipt(domain: str, via=None, note: str = VRN_NOTE) -> dict:
     """VRN 自報收據 → v0142 logic() / factors() 的回傳形狀。只讀檔,不 import VRN。"""
     if domain == "logic":
-        p = via / LOGIC_RECEIPT
+        p = logic_receipt(via)
         if not p.is_file():
-            return {"state": "NODATA", "why": "VRN 自報收據不在(%s)· %s" % (LOGIC_RECEIPT.as_posix(), note), "via": "receipt"}
+            return {"state": "NODATA", "why": "VRN 自報收據不在(%s)· %s" % (p.as_posix(), note), "via": "receipt"}
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
@@ -97,7 +108,7 @@ def from_receipt(domain: str, via: Path = VIA, note: str = VRN_NOTE) -> dict:
         broken = sorted(n for n, b in backends.items() if isinstance(b, dict) and b.get("state") == "BROKEN")
         return {"state": "GREEN" if not broken else "YELLOW", "files": len(files), "verdicts": verdicts, "broken": broken,
                 "backends": {k: (v.get("state") if isinstance(v, dict) else v) for k, v in backends.items()},
-                "why": note, "via": "receipt " + LOGIC_RECEIPT.as_posix()}
+                "why": note, "via": "receipt " + p.as_posix()}
     return {"state": "NODATA", "why": "VRN 沒有自報的%s收據 · %s" % ("因子庫" if domain == "factor" else domain, note), "via": "receipt"}
 
 
@@ -154,6 +165,19 @@ def selftest() -> int:
         and (r1["state"], r1["files"], r1["broken"], r1["verdicts"]) == ("YELLOW", 3, ["fitz"], {"SUCCESS": 2, "REVIEW": 1})
         and r2["state"] == "RED", (r0, r1, r2))
     chk("④ 因子庫沒有自報收據 = NODATA(不冒充綠、不印成 VCGC 的 BROKEN)", from_receipt("factor")["state"] == "NODATA")
+    with tempfile.TemporaryDirectory(prefix="con205_env_") as td:
+        saved_env = os.environ.get("VIA_LOGIC_DIR")
+        os.environ["VIA_LOGIC_DIR"] = td
+        try:
+            (Path(td) / LOGIC_NAME).write_text(json.dumps({"files": {"x": {"verdict": "SUCCESS"}}, "backends": {}, "stats": {"SUCCESS": 1}}), encoding="utf-8")
+            r3 = from_receipt("logic")
+        finally:
+            if saved_env is None:
+                os.environ.pop("VIA_LOGIC_DIR", None)
+            else:
+                os.environ["VIA_LOGIC_DIR"] = saved_env
+    chk("④b 收據位置照產生端:VIA_LOGIC_DIR 有值就讀那裡(同 VRN_ENG082 logic_dir())",
+        (r3["state"], r3["files"], r3["verdicts"]) == ("GREEN", 1, {"SUCCESS": 1}) and td in r3["via"], r3)
 
     class _NoRead:
         def __getattr__(self, n):
