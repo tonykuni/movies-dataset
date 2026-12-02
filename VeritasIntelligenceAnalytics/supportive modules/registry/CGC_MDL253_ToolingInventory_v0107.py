@@ -102,6 +102,23 @@ def panorama_path() -> tuple[Path | None, str]:
 ROOT.panorama_path = panorama_path                     # v0100 內所有呼叫(engines · scan · card …)都走這一支
 ROOT.ENGINE_SPEC.setdefault("VCGC", {"root": "supportive modules/registry", "rx": re.compile(r"^CGC_(ENG|MDL)\d{2,4}_"),
                                      "need_net": False, "family": "vcgc", "cmd": "via-vcgc run"})
+_V0100_GATE = ROOT.gate
+
+
+def gate(row: dict, sub: str) -> dict:
+    """VCGC 的 run 只認全名(<stem>_v*.py 解析),不認引擎號:VCGC 列的短令改用家族全名(PR #844 Codex P2)。VDF / VRN 照 v0100。"""
+    g = _V0100_GATE(row, sub)
+    if sub.upper() == "VCGC" and g.get("family"):
+        fam, eid = g["family"], g.get("eid", "")
+        ln = g.setdefault("launch", {})
+        for k in ("short", "selftest"):
+            if isinstance(ln.get(k), str) and ln[k].startswith("via-vcgc run " + eid):
+                ln[k] = "via-vcgc run " + fam + ln[k][len("via-vcgc run " + eid):]
+        ln["vcgc"] = ["run", fam]
+    return g
+
+
+ROOT.gate = gate                                       # v0100 list_gates 與 v0101 備料卡(PRIOR.gate)都走這一支
 
 # ---------------------------------------------------------------- ② matrix
 LAMP_HEX = {"GREEN": "#16a34a", "YELLOW": "#f59e0b", "RED": "#dc2626", "NA": "#9ca3af", "GRAY": "#9ca3af"}
@@ -372,6 +389,21 @@ def selftest() -> int:
             importlib.util.find_spec = keep_fs
         chk("⑩ 這個境沒裝 rich:表格照實 rc 1 並指 --json 退路(不自己裝)· --json 照樣出", rc_r == 1 and rc_j == 0
             and "沒裝 rich" in so.getvalue(), (rc_r, rc_j, so.getvalue()[:200]))
+        keep_g = _V0100_GATE
+        stub = lambda row, sub: {"sub": sub, "eid": row["eid"], "family": row["family"],
+                                 "launch": {"vcgc": ["run", "--family", "x", row["family"]], "short": f"{'via-vcgc run' if sub == 'VCGC' else 'via-vdfeng'} {row['eid']} status",
+                                            "selftest": f"{'via-vcgc run' if sub == 'VCGC' else 'via-vdfeng'} {row['eid']} --selftest"}}
+        globals()["_V0100_GATE"] = stub
+        try:
+            gv = ROOT.gate({"eid": "MDL149", "family": "CGC_MDL149_VeritasCentralGovernanceConsole"}, "VCGC")
+            gd = ROOT.gate({"eid": "ENG055", "family": "VDF_ENG055_Demo"}, "VDF")
+        finally:
+            globals()["_V0100_GATE"] = keep_g
+        chk("⑩c VCGC 列短令用家族全名(VCGC run 只解 <stem>_v*.py):via-vcgc run CGC_MDL149_… status / --selftest · VDF 列照舊用引擎號",
+            gv["launch"]["short"] == "via-vcgc run CGC_MDL149_VeritasCentralGovernanceConsole status"
+            and gv["launch"]["selftest"] == "via-vcgc run CGC_MDL149_VeritasCentralGovernanceConsole --selftest"
+            and gv["launch"]["vcgc"] == ["run", "CGC_MDL149_VeritasCentralGovernanceConsole"]
+            and gd["launch"]["short"] == "via-vdfeng ENG055 status" and ROOT.gate is gate, (gv["launch"], gd["launch"]))
         chk("⑩b 本版沒有覆寫管理器的 engine 動詞(VDF 的 engine matrix 是 VDF 自己的引擎矩陣)", "engine_main" not in vars(sys.modules[__name__]))
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me_mod = sys.modules.get(__name__)
