@@ -16,7 +16,8 @@ latest version of 加速器 · ps 只是單獨啟動它而已 · 三流程並行
   內部動詞 check-part <run|req|ui|receipts> …:只給 check 的各道子行程用(run = 跑一支外部工具並收判決行;其餘三個是系統道的只讀盤點)。
   每一步寫一份 JSON(rc · 秒數 · 判決行);跑完彙總成四個答案(裝好了嗎 · 新功能 · VDF / VRN 驗證 · 各有 HTML 介面嗎)+ 檢查清單,
   寫 VIA_Reports/vcgc/check/CHECK_latest.html / .json(+ 帶時戳的一份),終端機印一張總表;沒帶 --no-open 就開報告頁。
-  總 rc 照總燈(綠 0 · 黃 / 灰 2 · 紅 1;有一項紅就紅),不冒充綠。主機以外跑出來的結果照實標「容器」。
+  總 rc 照總燈(綠 0 · 黃 / 灰 2 · 紅 1;有一項紅就紅)。容器 / 非主機的總燈最多黃;子行程當掉沒寫結果算紅;
+  VDF / VRN 收據要有實跑證據(VDF live 有 flows · VRN run.jobs 全跑完),只有環境燈或 dry 的收據 = 灰(未驗證),不冒充綠。主機以外跑出來的結果照實標「容器」。
 零網路 · 零 TA-Lib · 本行程與子行程都不設同意閘 · 不寫任何系統的冊(只寫 VIA_Reports/vcgc/check/)。
 """
 from __future__ import annotations
@@ -199,6 +200,29 @@ def _receipt_lamp(d: dict) -> str:
     return "GRAY"
 
 
+def _executed(name: str, d: dict):
+    """收據有沒有「真的跑過」的證據(Codex P1):VDF 要 live、不是 dry、flows 有東西;VRN 要 run.jobs 有東西且都跑完、不是 dry。
+    回 (有沒有, 說明);沒有證據的收據燈最多灰,不當作「啟動並全過驗證」。"""
+    if name == "VDF 啟動":
+        flows = d.get("flows") or []
+        if d.get("dry") or str(d.get("mode", "live")) != "live":
+            return False, "dry / 非 live"
+        if not flows:
+            return False, "沒有 flows(沒跑任何流程)"
+        return True, "flows %d" % len(flows)
+    if name == "VRN 啟動":
+        jobs = (d.get("run") or {}).get("jobs") or []
+        if (d.get("args") or {}).get("dry"):
+            return False, "run --dry"
+        if not jobs:
+            return False, "沒有 run.jobs(check / dry 只寫了環境燈)"
+        undone = [j.get("id") for j in jobs if j.get("state") != "DONE"]
+        if undone:
+            return False, "還有 %d 步沒跑完:%s" % (len(undone), ",".join(map(str, undone[:4])))
+        return True, "jobs %d 全跑完" % len(jobs)
+    return True, ""
+
+
 def part_receipts(via: Path, out: Path) -> dict:
     """VDF / VRN / 環境 / all 的最新收據(只讀):燈 · 時間 · all 的各道 rc。"""
     rep = via / "VIA_Reports"
@@ -212,6 +236,11 @@ def part_receipts(via: Path, out: Path) -> dict:
                 d = json.loads(p.read_text(encoding="utf-8"))
                 row = {"file": rel, "lamp": _receipt_lamp(d), "at": d.get("utc") or d.get("at") or d.get("ts") or d.get("stamp"),
                        "tag": d.get("tag") or d.get("engine")}
+                if name in ("VDF 啟動", "VRN 啟動"):
+                    ran, why = _executed(name, d)
+                    row["executed"], row["evidence"] = ran, why
+                    if not ran and row["lamp"] != "RED":
+                        row["lamp"] = "GRAY"                   # 沒有實跑證據 = 未驗證,不給綠也不給黃
                 if name == "all 收據":
                     row["lanes"] = {k: v.get("rc") for k, v in (d.get("lanes") or {}).items()}
                     row["lamp"] = _lamp(d.get("rc"))
@@ -276,14 +305,22 @@ def check_lanes(via: Path, py: str, work: Path, logdir: Path, fresh_matrix: bool
 
 
 # ---------------------------------------------------------------- 彙總
-def summarize(work: Path, env_label: str) -> dict:
+def summarize(work: Path, env_label: str, host: bool | None = None, step_rc: dict | None = None) -> dict:
     parts = {}
     for f in sorted(work.glob("*.json")):
         try:
             parts[f.stem] = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             parts[f.stem] = {"name": f.stem, "lamp": "RED", "summary": ["JSON 讀不了"]}
-    g = lambda k: parts.get(k) or {"name": k, "lamp": "GRAY", "summary": ["這一步沒有結果"]}  # noqa: E731
+    step_rc = step_rc or {}
+
+    def g(k):
+        if k in parts:
+            return parts[k]
+        rc = step_rc.get(k)
+        if rc is not None:                                 # Codex P2:子行程起不來 / 當掉沒寫結果 = 執行失敗(紅),不是「沒資料」
+            return {"name": k, "lamp": "RED", "summary": ["這一步沒寫出結果(子行程 rc %s)" % rc]}
+        return {"name": k, "lamp": "GRAY", "summary": ["這一步沒有結果"]}
     rec = g("receipts").get("rows", {})
     vdf, vrn, allr = rec.get("VDF 啟動", {}), rec.get("VRN 啟動", {}), rec.get("all 收據", {})
     q3_lamp = _worst([vdf.get("lamp", "GRAY"), vrn.get("lamp", "GRAY")])
@@ -301,7 +338,11 @@ def summarize(work: Path, env_label: str) -> dict:
     ]
     checks = [g(k) for k in ("token", "tools", "matrix", "handoff", "test", "req", "ui", "receipts")]
     lamp = _worst(c.get("lamp") for c in checks)
-    return {"tag": TAG, "utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "where": env_label, "lamp": lamp,
+    host = (os.name == "nt") if host is None else host
+    capped = False
+    if not host and lamp == "GREEN":                       # Codex P1:容器 / 非主機的結果最多黃(AGENTS.md §6)
+        lamp, capped = "YELLOW", True
+    return {"tag": TAG, "host": host, "capped": capped, "utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "where": env_label, "lamp": lamp,
             "rc": _rc_of(lamp), "answers": answers, "checks": checks, "parts": parts}
 
 
@@ -373,8 +414,18 @@ def cmd_check(args: list, via: Path | None = None, popen=subprocess.Popen, out=N
     log("[check] 三道同時跑(只讀 · 不開同意閘 · 外部工具一律經 --accel-boot 先載加速器)· 結果 %s" % (via / CHECK_DIR))
     lanes = check_lanes(via, sys.executable, work, work, fresh_matrix="--fresh-matrix" in args)
     V128.drive(lanes, out=out, tty=tty, popen=popen)
-    where = "主機 " + platform.node() if os.name == "nt" else "容器 / 非 Windows(%s)" % platform.node()
-    doc = summarize(work, where)
+    where = "主機 " + platform.node() if os.name == "nt" else "容器 / 非 Windows(%s;總燈最多黃)" % platform.node()
+    step_rc = {}
+    for ln in lanes:                                       # ln.rcs = [(步標籤, rc)];道例外時最後一筆是 ("道例外 …", 1)
+        got = {lb: rc for lb, rc in ln.rcs}
+        crashed = next((rc for lb, rc in ln.rcs if str(lb).startswith("道例外")), None)
+        for lb, argv, _e, _c in ln.steps:
+            rc = got.get(lb, crashed)
+            if rc is None or "check-part" not in argv:
+                continue
+            k = argv[argv.index("check-part") + 1]
+            step_rc[argv[argv.index("check-part") + 2] if k == "run" else k] = rc
+    doc = summarize(work, where, step_rc=step_rc)
     doc["lanes"] = {ln.name: {"rc": ln.rc, "steps": ln.rcs, "log": str(ln.log)} for ln in lanes}
     page = render_html(doc)
     for name in ("CHECK_latest", "CHECK_" + stamp):
@@ -443,7 +494,7 @@ def selftest() -> int:
             (rep / rel).write_text("<p>ui</p>", encoding="utf-8")
         (rep / "vdf/activate").mkdir(parents=True)
         (rep / "vdf/activate/ACTIVATE_VDF_latest.json").write_text(json.dumps({"tag": "VDF_MDL013", "lamp": "RED", "ts": "x"}), encoding="utf-8")
-        (rep / "vrn/launch/VRN_Launch_latest.json").write_text(json.dumps({"lamp": "YELLOW", "at": "y"}), encoding="utf-8")
+        (rep / "vrn/launch/VRN_Launch_latest.json").write_text(json.dumps({"lamp": "YELLOW", "at": "y", "run": {"jobs": [{"id": "gate", "state": "DONE"}]}}), encoding="utf-8")
         work = t / "work"
         lanes = check_lanes(via, sys.executable, work, t)
         argvs = [s[1] for ln in lanes for s in ln.steps]
@@ -501,6 +552,46 @@ def selftest() -> int:
         opened.clear()
         cmd_check(["--no-open"], via=via, popen=bridge, out=io.StringIO(), tty=False, log=lambda *x, **k: None, opener=opened.append)
         chk("⑦ --no-open 不開頁;報告裡的四個答案照收據:第三題紅(VDF 收據紅)", not opened and rj["answers"][2]["lamp"] == "RED", rj["answers"][2])
+        # ── Codex P1 / P1 / P2
+        rx = via / "VIA_Reports"
+        (rx / "vrn/launch/VRN_Launch_latest.json").write_text(json.dumps({"lamp": "GREEN", "env": {"lamp": "GREEN"}}), encoding="utf-8")
+        (rx / "vdf/activate/ACTIVATE_VDF_latest.json").write_text(json.dumps({"lamp": "GREEN", "dry": True, "flows": [{"flow": "db"}]}),
+                                                                   encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            j1 = part_receipts(via, work / "r1.json")
+        (rx / "vrn/launch/VRN_Launch_latest.json").write_text(json.dumps({"lamp": "GREEN", "run": {"jobs": [
+            {"id": "gate", "state": "DONE"}, {"id": "roundall", "state": "DONE"}]}}), encoding="utf-8")
+        (rx / "vdf/activate/ACTIVATE_VDF_latest.json").write_text(json.dumps({"lamp": "GREEN", "mode": "live", "dry": False,
+                                                                              "flows": [{"flow": "db"}]}), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            j2 = part_receipts(via, work / "r2.json")
+        chk("⑫ 收據要有實跑證據(Codex P1):VRN 只有環境燈(check / dry)= 灰 · VDF dry = 灰;VRN jobs 全跑完 · VDF live 有 flows 才保留綠",
+            j1["rows"]["VRN 啟動"]["lamp"] == "GRAY" and j1["rows"]["VDF 啟動"]["lamp"] == "GRAY"
+            and j1["rows"]["VRN 啟動"]["executed"] is False
+            and j2["rows"]["VRN 啟動"]["lamp"] == "GREEN" and j2["rows"]["VDF 啟動"]["lamp"] == "GREEN", (j1["rows"], j2["rows"]))
+        gw = t / "allgreen"
+        gw.mkdir()
+        for k in ("token", "tools", "matrix", "handoff", "test", "req", "ui", "receipts"):
+            (gw / (k + ".json")).write_text(json.dumps({"name": k, "lamp": "GREEN"}), encoding="utf-8")
+        sc, sh = summarize(gw, "容器", host=False), summarize(gw, "主機", host=True)
+        chk("⑬ 容器結果最多黃(Codex P1):八項全綠在容器 = 黃 rc 2(capped)· 同一份在主機 = 綠 rc 0",
+            sc["lamp"] == "YELLOW" and sc["rc"] == 2 and sc["capped"] and sh["lamp"] == "GREEN" and sh["rc"] == 0, (sc["lamp"], sh["lamp"]))
+        (gw / "test.json").unlink()
+        sf, sm = summarize(gw, "主機", host=True, step_rc={"test": 1}), summarize(gw, "主機", host=True)
+        chk("⑭ 子行程當掉沒寫結果 = 紅 rc 1(Codex P2);沒跑到也沒 rc 的照舊灰",
+            sf["lamp"] == "RED" and sf["rc"] == 1 and sm["lamp"] == "GRAY", (sf["lamp"], sm["lamp"]))
+
+        def crash(argv, **kw):                          # ui 那一步子行程當掉、沒寫 JSON
+            if "ui" in argv[argv.index("check-part") + 1:argv.index("check-part") + 2]:
+                return FakeP("Traceback: boom\n", 1)
+            return bridge(argv, **kw)
+        for k in ("vrn/launch/VRN_Launch_latest.json", "vdf/activate/ACTIVATE_VDF_latest.json"):
+            (rx / k).unlink()
+        with contextlib.redirect_stdout(io.StringIO()):
+            cmd_check(["--no-open"], via=via, popen=crash, out=io.StringIO(), tty=False, log=lambda *x, **k: None)
+        rk = json.loads((via / CHECK_DIR / "CHECK_latest.json").read_text(encoding="utf-8"))
+        uic = next(c for c in rk["checks"] if c.get("name") in ("ui", "三系統 HTML 介面"))
+        chk("⑭b 整趟 check:ui 子行程當掉 → 那一項紅、總燈紅", uic["lamp"] == "RED" and rk["lamp"] == "RED", (uic, rk["lamp"]))
     chk("⑧ 動詞 check / check-part 由本版處理;all · 進度條(v0132 Lane.pct)照舊", V128.Lane.pct.__module__ == PRIOR.__name__)
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me = sys.modules[__name__]
