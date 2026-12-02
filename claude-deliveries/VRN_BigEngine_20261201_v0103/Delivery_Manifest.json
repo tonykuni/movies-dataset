@@ -624,8 +624,8 @@
  },
  "source_zip": {
   "path": "VRN_BigEngine_20261201_v0103_source.zip",
-  "sha256": "0c84bcfa007181d415b46f765e6ec005e27018bfe1a4bf68042b6cadc56f8281",
-  "files": 149
+  "sha256": "3b4057cada5f79d50d629f059efadc9a6207540a8354e82561ccb3fa44f6b4fe",
+  "files": 150
  },
  "files": [
   {
@@ -695,8 +695,8 @@
   },
   {
    "path": "VRN_Integration/VRN_ENG406_RecoveryDB.py",
-   "sha256": "d5fde66a4e2f4c6a498f6742db98ff098effe0eccc6b0bfca93409e0c3433a76",
-   "bytes": 8853
+   "sha256": "44f489346f4466940c2188e540689a2916d982c995a6cb9222cb5b2cf0b0f997",
+   "bytes": 9749
   },
   {
    "path": "VRN_Integration/VRN_ENG434_BorrowedSupport.py",
@@ -735,8 +735,8 @@
   },
   {
    "path": "VRN_Integration/VRN_MDL265_Recovery.py",
-   "sha256": "62036d6fa43fc777e7420ae08f3f59af7b39659d47b23224e76592a0f6c879f3",
-   "bytes": 18340
+   "sha256": "db5dede01218d1182e2e3092d8d7150e64ea665c05097fb7e5d941c7322b8047",
+   "bytes": 19362
   },
   {
    "path": "VRN_Integration/VRN_MDL266_Regression.py",
@@ -750,7 +750,7 @@
   },
   {
    "path": "VRN_Integration/VRN_Module_Inventory.csv",
-   "sha256": "ef34f23c2f75e20a2048a529e446cbfe09d497954f583b7a01e8e2fa776662ff",
+   "sha256": "fb3e532c03a5072ffc4f1d396f281ec1466ef57e5281f6657d63fbfc35a89129",
    "bytes": 13337
   },
   {
@@ -785,13 +785,13 @@
   },
   {
    "path": "VRN_Integration/VRN_Runtime_History.jsonl",
-   "sha256": "8f058e588b206640339fd0c3def321c88da31548de1583c48475804b45f1c248",
-   "bytes": 7115
+   "sha256": "c9a6c45177e1772297b120b1810a6161a1cffb14848843e326f419a906534fed",
+   "bytes": 7294
   },
   {
    "path": "VRN_Integration/VRN_Runtime_Register.json",
-   "sha256": "d9c613d26e0b1d539ed7f196920a2a813eac9a49b30f2637dfd421f3da26673b",
-   "bytes": 385713
+   "sha256": "00a67dd690b230b340255bb7742369c5a205ae15c82922862597da658c47b3c1",
+   "bytes": 386634
   },
   {
    "path": "VRN_Integration/VRN_Shared_SSOT.json",
@@ -952,6 +952,11 @@
    "path": "VRN_Integration/manager_tests/test_native_restore.py",
    "sha256": "12c915a787b54d9a2060e1bd84f50eae9768fbffb784994004cb0497b78b9a4e",
    "bytes": 7502
+  },
+  {
+   "path": "VRN_Integration/manager_tests/test_source_identity.py",
+   "sha256": "9d7da066fd654a3620123d11b5f90c5dd20c385cd069b0c167d818db714c8f21",
+   "bytes": 8207
   },
   {
    "path": "VRN_Integration/recovery_tests/test_ocr325.py",
@@ -2523,5 +2528,28 @@
   ],
   "container_tests": "manager_tests.test_input_identity 3/3 + test_cache_identity 1/1 x3; manager_tests failing set identical to the unchanged v0103 package (all from missing PyMuPDF, container); register 54/54 PASS, function ids unchanged (Python 3.13 run with ast.dump show_empty=True = 3.12 format); audit PASS",
   "host": "not run on the host yet: manager_tests / recovery_tests / loop need PyMuPDF (via_vrn_312)"
+ },
+ "fix_p1_source_identity": {
+  "by": "VCGC session, operator grant 2026-12-03 (fix and push PR #817 P1 threads, no merge)",
+  "codex_threads": [
+   "Separate filename-dependent output directories",
+   "Preserve distinct source identities in database primary keys"
+  ],
+  "change": "source_id = sha256('VRN-SOURCE-ID' NUL report filename NUL content sha256) (VRN_ENG406_RecoveryDB.source_identity, new). VRN_MDL265_Recovery writes rows.json / engine.json / recovery.json / 325dpi.pdf / extract/ per source under <content>/<version>/sources/<source_id[:16]>/ (document_folder, new); page checkpoints stay shared in <content>/<version>/pages and reach the worker through replay_pages (new; replay keeps its signature and function id). Reports carry source_id and checkpoints. VRN_ENG406_RecoveryDB keys every table on source_id (new last column; source_sha kept as the content-hash provenance column) and rejects a job whose source_id does not match its filename + hash; the CSV mirror is read back with the writer's quote/escape (duckdb 1.5.2 read_csv defaulted escape to empty, so every JSON column failed the round-trip and export() was BLOCKED).",
+  "register": "re-registered with via_core_312 (Py 3.12.12): PASS 54/54, audit PASS, functions 1059 -> 1062 (ENG406-FNC004 source_identity, MDL265-FNC018 document_folder, MDL265-FNC019 replay_pages), 0 ids lost, 0 signatures changed; Module_Inventory rows ENG406 + MDL265 updated (the MDL265 row was stale since the first P1 fix)",
+  "host_tests": {
+   "manager_tests": "53 passed in 400.18s (46 + test_input_identity 3 + test_source_identity 4), rc 0",
+   "recovery_tests": "11 passed in 20.43s, rc 0",
+   "test_source_identity_x3": "OK x3 after the fix; on head 866009d04 (before the fix) 1 FAIL + 3 ERROR"
+  },
+  "host": "Windows 11, via_core_312 Python 3.12.12, test data built in temp folders only",
+  "files": [
+   "VRN_Integration/VRN_ENG406_RecoveryDB.py",
+   "VRN_Integration/VRN_MDL265_Recovery.py",
+   "VRN_Integration/VRN_Module_Inventory.csv",
+   "VRN_Integration/VRN_Runtime_History.jsonl",
+   "VRN_Integration/VRN_Runtime_Register.json",
+   "VRN_Integration/manager_tests/test_source_identity.py"
+  ]
  }
 }
