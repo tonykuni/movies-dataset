@@ -14,6 +14,7 @@ r"""CGC_MDL149_VeritasCentralGovernanceConsole v0205 — 薄尾(v0204 一字不�
      壞後端數),收據不在 = NODATA;因子庫 VRN 沒有自報收據 = NODATA。兩者都在 why 寫明「VRN_SystemManager 尾版沒有 read()
      (v0267 起沒轉接),交 VRN」—— 是 VRN 的待辦,VCGC 不改 VRN 的檔、不 import VRN 的引擎。
 零網路 · 零 TA-Lib · 不設同意閘。
+用法照舊:VIA_FROM_VCGC=YES python CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py <動詞…> · --selftest
 """
 from __future__ import annotations
 
