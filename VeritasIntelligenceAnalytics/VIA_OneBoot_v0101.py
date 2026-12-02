@@ -9,6 +9,7 @@ OneDrive 上 stash / 快轉 1,300 多個檔可能要好幾分鐘,中間一片空
       暫存(髒樹 stash)25% → 分歧判定 40% → 快轉 / 合併 80% → stash 還原 95% → 終態 100%(照醫生自己印的字樣推進)
   · 安靜超過 2 秒就在同一行顯示心跳:目前階段 · 已過秒數(「OneDrive 上 git 可能要幾分鐘,別按 Ctrl+C」)。
   · 不是終端機就每 15 秒印一行心跳。醫生 rc 照實回傳;其餘(找倉 · 交給中樞)照 v0100。
+  · 一開始印一行加速器狀態(執行時真的載到 = 綠;載不到照實黃,不擋拉齊)。
 零網路(拉齊由 git 做)· 零 TA-Lib · 不設同意閘。
 """
 from __future__ import annotations
@@ -151,7 +152,16 @@ class _ProgressRun:
         return self.base(cmd, **kw)
 
 
+def accel_line() -> str:
+    """加速器狀態一行(執行時真的載到才算綠;載不到照實黃,不擋拉齊)。"""
+    if VIA_ACCEL is None:
+        return "[加速器] 黃 · 沒載到(這支從倉外跑、還找不到倉時正常;拉齊完由中樞驗)"
+    name = getattr(VIA_ACCEL, "__file__", "") or "VIA_SuperAccel_Module"
+    return "[加速器] 綠 · 執行時載到 %s" % Path(name).name
+
+
 def boot(args: list, **kw) -> int:
+    (kw.get("log") or print)(accel_line())
     kw.setdefault("run", _ProgressRun())
     return PRIOR.boot(args, **kw)
 
@@ -225,6 +235,7 @@ def selftest() -> int:
     chk("⑤ all:醫生那一步走進度條版本,中樞那一步照原樣;順序 醫生 → 中樞 · rc 0",
         rc3 == 0 and [k for k, _ in seen] == ["prog", "base"] and "CGC_MDL143_MergeMedic_v0105.py" in seen[0][1][3]
         and seen[1][1][-2:] == ["all", "--plan"], seen)
+    chk("⑤b 一開始印加速器狀態(本行程載到 = 綠)", accel_line().startswith("[加速器] 綠"), accel_line())
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me = sys.modules[__name__]
     chk("⑥ 前版 v0100 公開名稱從本版都拿得到(TAILAPI)", bool(pub) and all(hasattr(me, k) for k in pub), len(pub))
