@@ -36,7 +36,7 @@
   [OK] ① VRN 研報夾:自動找家目錄 OneDrive\Documents\VeritasIntelligenceAnalytics\private 下有 PDF 的子夾(副檔名不分大小寫;空夾不算)· 環境變數優先於自動 · 指令優先於全部
   [OK] ② 五道:環境 · VDF · VRN(每個研報夾一步 run --vrn-only --yes --vrn-source)· 矩陣(--accel-boot CGC_MDL253 尾版 matrix --summary,帶 VIA_FROM_VCGC)· 連結(links)
   [OK] ③ --no-matrix:不跑矩陣道(環境 · VDF · VRN · 連結)
-  [OK] ④ 參數:--vrn-source 可重複(路徑有空白照收)· 相對路徑照呼叫端工作目錄解成絕對(子行程在 VIA 夾跑)· --no-matrix 被本版吃掉,其餘原樣交給前版
+  [OK] ④ 新選項在共同入口剝:直接叫本檔與短令 via-all(v0128 hub_route)結果一樣 · --vrn-source 可重複、相對路徑解成絕對 · --no-matrix 生效 · 其餘原樣交給前版 · 下一次沒帶就重設
   [OK] ⑤ 資料夾連結檢:資料夾 = 綠 · 斷掉的連結 = 紅(點名目標)· 被同名檔案佔住 = 紅 · 不在 = 灰(只讀,不代刪)
   [OK] ⑤b 連結道(links):每個資料夾一行 n/N 給進度條 · 有紅 rc 2 · [計] 行點名紅幾個
   [OK] ⑥ all 經前版 run_parallel 走本版:各道跑完 → 終端機印 matrix --cached 一次 · 連結紅 = 連結道 rc 2,收據 ALL_latest.json 與「畢 · rc」都是 2(不冒充綠)· 落後即停時不印矩陣、rc 2
@@ -45,4 +45,8 @@
   [OK] ⑨ 加速器橋在第 3 行且執行時載到 · 零 TA-Lib · 不出網 · 本行程不設同意閘 · 新檔不含本機路徑
   [OK] ⑩ 直接前版 VCGC_CommandHub_v0129.py 自測單獨跑過(裁定甲)
 [計] VCGC_CommandHub v0130 自測 11/11 PASS
-[監控] 背景全景監控中 pid 1534 · 觸碰 run --family · 交接閘 RED · 落後 44 提交 · 快照 14.1h · 未推 6 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [同步] 樹有變 · 註冊冊待同步 {'new': 3, 'changed': 18, 'stale': 1, 'expected': 25032, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[accel] 綠 · SUP_MDL737_SuperAccelModule_v0110.py → VeritasCeleritas_v1141.py
+[accel] 綠 · SUP_MDL737_SuperAccelModule_v0110.py → VeritasCeleritas_v1141.py
+  [沿用] sync_check · 鑰匙 2f137782295cbaeb · 17s 前算的(--fresh 強制重算)
+[監控] 背景全景監控中 pid 1534 · 觸碰 run --family · 交接閘 RED · 落後 45 提交 · 快照 14.3h · 未推 9 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
