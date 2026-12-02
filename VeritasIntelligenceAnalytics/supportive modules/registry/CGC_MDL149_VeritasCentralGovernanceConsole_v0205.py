@@ -90,10 +90,14 @@ def from_receipt(domain: str, via: Path = VIA, note: str = VRN_NOTE) -> dict:
             return {"state": "RED", "why": "VRN 自報收據讀不了(%s)· %s" % (type(e).__name__, note), "via": "receipt"}
         files = d.get("files") or {}
         backends = d.get("backends") or {}
-        broken = sum(1 for b in backends.values() if isinstance(b, dict) and b.get("state") == "BROKEN")
-        verdicts = (d.get("stats") or {}).get("verdicts")
-        return {"state": "GREEN" if broken == 0 else "YELLOW", "files": len(files), "verdicts": verdicts, "broken": broken,
-                "backends": len(backends), "why": note, "via": "receipt " + LOGIC_RECEIPT.as_posix()}
+        verdicts = {}                                 # 同 v0100 讀法:逐件 files[*].verdict 計數(VRN_ENG082 record() 的形狀)
+        for r in files.values():
+            v = r.get("verdict") if isinstance(r, dict) else None
+            verdicts[v] = verdicts.get(v, 0) + 1
+        broken = sorted(n for n, b in backends.items() if isinstance(b, dict) and b.get("state") == "BROKEN")
+        return {"state": "GREEN" if not broken else "YELLOW", "files": len(files), "verdicts": verdicts, "broken": broken,
+                "backends": {k: (v.get("state") if isinstance(v, dict) else v) for k, v in backends.items()},
+                "why": note, "via": "receipt " + LOGIC_RECEIPT.as_posix()}
     return {"state": "NODATA", "why": "VRN 沒有自報的%s收據 · %s" % ("因子庫" if domain == "factor" else domain, note), "via": "receipt"}
 
 
@@ -138,15 +142,16 @@ def selftest() -> int:
         via = Path(td)
         r0 = from_receipt("logic", via)
         (via / LOGIC_RECEIPT).parent.mkdir(parents=True)
-        (via / LOGIC_RECEIPT).write_text(json.dumps({"files": {"a": {}, "b": {}, "c": {}},
-                                                     "backends": {"pdfplumber": {"state": "OK"}, "fitz": {"state": "BROKEN"}},
-                                                     "stats": {"verdicts": {"PASS": 2, "REVIEW": 1}}}), encoding="utf-8")
+        (via / LOGIC_RECEIPT).write_text(json.dumps({        # VRN_ENG082 record() / mark_backend() 寫出的形狀
+            "files": {"s1": {"verdict": "SUCCESS"}, "s2": {"verdict": "SUCCESS"}, "s3": {"verdict": "REVIEW"}},
+            "backends": {"pdfplumber": {"state": "OK"}, "fitz": {"state": "BROKEN"}},
+            "stats": {"SUCCESS": 2, "REVIEW": 1}}), encoding="utf-8")
         r1 = from_receipt("logic", via)
         (via / LOGIC_RECEIPT).write_text("{壞", encoding="utf-8")
         r2 = from_receipt("logic", via)
-    chk("③ 收據不在 = NODATA(寫明收據路徑與 VRN 待辦)· 收據在 = 件 3 · 判準照抄 · 壞後端 1 → 黃 · 收據壞 = 紅",
+    chk("③ 收據不在 = NODATA(寫明收據路徑與 VRN 待辦)· 收據在 = 件 3 · 判準由 files[*].verdict 計 · 壞後端 [fitz] → 黃 · 收據壞 = 紅",
         r0["state"] == "NODATA" and "LOGIC_latest.json" in r0["why"] and "交 VRN" in r0["why"]
-        and (r1["state"], r1["files"], r1["broken"], r1["verdicts"]) == ("YELLOW", 3, 1, {"PASS": 2, "REVIEW": 1})
+        and (r1["state"], r1["files"], r1["broken"], r1["verdicts"]) == ("YELLOW", 3, ["fitz"], {"SUCCESS": 2, "REVIEW": 1})
         and r2["state"] == "RED", (r0, r1, r2))
     chk("④ 因子庫沒有自報收據 = NODATA(不冒充綠、不印成 VCGC 的 BROKEN)", from_receipt("factor")["state"] == "NODATA")
 
