@@ -13,6 +13,7 @@ latest version of 加速器 · ps 只是單獨啟動它而已 · 三流程並行
     ② 交接道:handoff check → test --quick(VCGC 主控台尾版)
     ③ 系統道:需求冊與交接案(最近 15 條 VCGC 需求 · 狀態 · 交接案燈)→ 三系統 HTML 介面盤點 → VDF / VRN / 環境 / all 的最新收據
   外部那幾支一律經本中樞 --accel-boot 起(先載最新加速器 SUP_MDL737 尾版 → 鎖冊 Celeritas;載不到 = 紅,目標不跑)。
+  內部動詞 check-part <run|req|ui|receipts> …:只給 check 的各道子行程用(run = 跑一支外部工具並收判決行;其餘三個是系統道的只讀盤點)。
   每一步寫一份 JSON(rc · 秒數 · 判決行);跑完彙總成四個答案(裝好了嗎 · 新功能 · VDF / VRN 驗證 · 各有 HTML 介面嗎)+ 檢查清單,
   寫 VIA_Reports/vcgc/check/CHECK_latest.html / .json(+ 帶時戳的一份),終端機印一張總表;沒帶 --no-open 就開報告頁。
   總 rc 照總燈(綠 0 · 黃 / 灰 2 · 紅 1;有一項紅就紅),不冒充綠。主機以外跑出來的結果照實標「容器」。
@@ -430,12 +431,12 @@ def selftest() -> int:
         (reg / "VIA_ToolVersion_Lock_v0100.json").write_text(json.dumps({"token": {
             "path": "VeritasIntelligenceAnalytics/supportive modules/registry/CGC_MDL158_VIAPanoramaAuditRepair_v0125.py"}}), encoding="utf-8")
         (reg / "VIA_Requirements_SSOT_v0401.json").write_text(json.dumps({"requirements": [
-            {"code": "VCGC-REQ326", "status": "PARTIAL", "topic": "進度條只讀真進度", "modules": ["VCGC_CommandHub_v0131.py"]},
-            {"code": "VCGC-REQ327", "status": "PARTIAL", "topic": "百分比照子階段算", "modules": ["VCGC_CommandHub_v0132.py"]},
+            {"code": "VCGC-REQ326", "status": "PARTIAL", "topic": "進度條只讀真進度", "modules": ["demo_a.py"]},
+            {"code": "VCGC-REQ327", "status": "PARTIAL", "topic": "百分比照子階段算", "modules": ["demo_b.py"]},
             {"code": "VDF-REQ001", "status": "DONE", "topic": "別系統的不算"}]}), encoding="utf-8")
         (reg / "VIA_Handoff_Continuity_SSOT_v0100.json").write_text(json.dumps({"work_items": [
-            {"requirement": "VCGC-REQ326", "case": "C-hub-v0131", "state": "VERIFIED"},
-            {"requirement": "VCGC-REQ327", "case": "C-hub-v0132", "state": "OPEN"}]}), encoding="utf-8")
+            {"requirement": "VCGC-REQ326", "case": "C-demo-a", "state": "VERIFIED"},
+            {"requirement": "VCGC-REQ327", "case": "C-demo-b", "state": "OPEN"}]}), encoding="utf-8")
         rep = via / "VIA_Reports"
         for rel in ("vcgc/VCGC_UI_Hub_latest.html", "vdf/manager/VDF_UI_Hub_latest.html", "vrn/launch/VRN_Launch_latest.html"):
             (rep / rel).parent.mkdir(parents=True, exist_ok=True)
