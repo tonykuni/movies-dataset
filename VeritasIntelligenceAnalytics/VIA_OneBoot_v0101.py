@@ -9,6 +9,7 @@ OneDrive 上 stash / 快轉 1,300 多個檔可能要好幾分鐘,中間一片空
       暫存(髒樹 stash)25% → 分歧判定 40% → 快轉 / 合併 80% → stash 還原 95% → 終態 100%(照醫生自己印的字樣推進)
   · 安靜超過 2 秒就在同一行顯示心跳:目前階段 · 已過秒數(「OneDrive 上 git 可能要幾分鐘,別按 Ctrl+C」)。
   · 不是終端機就每 15 秒印一行心跳。醫生 rc 照實回傳;其餘(找倉 · 交給中樞)照 v0100。
+  · 前版 v0100 不在載入時硬找:本檔夾 → $VIA_REPO → 工作目錄往上 → 家目錄下的 movies-dataset;都沒有就 rc 3 並印下載那一行(不丟例外)。
   · 一開始印加速器與網路工具(SUP_MDL740)狀態各一行(執行時真的載到 = 綠;載不到照實黃,不擋拉齊;本行程不出網)。
 零網路(拉齊由 git 做)· 零 TA-Lib · 不設同意閘。
 """
@@ -62,15 +63,52 @@ def _vnum(p) -> int:
     return int(m.group(1)) if m else -1
 
 
-PRIOR_PATH = max((p for p in HERE.glob(_STEM + "_v*.py") if 0 <= _vnum(p) < _vnum(__file__)), key=_vnum)
-_spec = importlib.util.spec_from_file_location(_STEM + "_prior_for_" + Path(__file__).stem, PRIOR_PATH)
-PRIOR = importlib.util.module_from_spec(_spec)
-sys.modules[_spec.name] = PRIOR
-_spec.loader.exec_module(PRIOR)
+def prior_dirs(env=None, cwd=None, home=None, here=None) -> list:
+    """找前版 v0100 的地方:本檔夾 → $VIA_REPO → 工作目錄往上 → 家目錄下 OneDrive/Documents/movies-dataset · Documents/movies-dataset
+    (每個候選都看它本身與它底下的 VeritasIntelligenceAnalytics 夾)。本檔單獨被複製到 Downloads 時也找得到倉裡那支。"""
+    env = os.environ if env is None else env
+    roots = [Path(here) if here else HERE]
+    if env.get("VIA_REPO"):
+        roots.append(Path(env["VIA_REPO"]))
+    c = Path(cwd) if cwd else Path.cwd()
+    roots += [c, *c.parents]
+    h = Path(home) if home else Path.home()
+    roots += [h / "OneDrive" / "Documents" / "movies-dataset", h / "Documents" / "movies-dataset"]
+    out = []
+    for r in roots:
+        for d in (r, r / "VeritasIntelligenceAnalytics"):
+            if d not in out:
+                out.append(d)
+    return out
+
+
+def load_prior(dirs=None):
+    """(前版模組, 路徑);到處都找不到回 (None, None)——不在載入時丟例外,由 boot() 照實回 rc 3。"""
+    for d in (prior_dirs() if dirs is None else dirs):
+        try:
+            c = [p for p in Path(d).glob(_STEM + "_v*.py") if 0 <= _vnum(p) < _vnum(__file__)]
+        except OSError:
+            continue
+        if c:
+            pp = max(c, key=_vnum)
+            spec = importlib.util.spec_from_file_location(_STEM + "_prior_for_" + Path(__file__).stem, pp)
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules[spec.name] = mod
+            spec.loader.exec_module(mod)
+            return mod, pp
+    return None, None
+
+
+PRIOR, PRIOR_PATH = load_prior()
+MISSING_PRIOR = ("[one-boot] 紅 · 找不到前版 VIA_OneBoot_v0100.py(本檔夾、$VIA_REPO、工作目錄往上、家目錄下的 movies-dataset 都沒有)。"
+                 "把它下載到本檔同一夾:Invoke-WebRequest https://raw.githubusercontent.com/tonykuni/movies-dataset/main/"
+                 "VeritasIntelligenceAnalytics/VIA_OneBoot_v0100.py -OutFile <本檔所在夾>\\VIA_OneBoot_v0100.py(rc 3)")
 
 
 def __getattr__(name):
     if name.startswith("__"):
+        raise AttributeError(name)
+    if PRIOR is None:
         raise AttributeError(name)
     return getattr(PRIOR, name)
 
@@ -194,6 +232,9 @@ def accel_line() -> str:
 def boot(args: list, **kw) -> int:
     (kw.get("log") or print)(accel_line())
     (kw.get("log") or print)(net_line())
+    if PRIOR is None:
+        (kw.get("log") or print)(MISSING_PRIOR)
+        return 3
     kw.setdefault("run", _ProgressRun())
     return PRIOR.boot(args, **kw)
 
@@ -270,6 +311,20 @@ def selftest() -> int:
     chk("⑤b 一開始印加速器與網路工具狀態(本行程載到 = 綠)· 網路橋區塊在 · 本行程不出網",
         accel_line().startswith("[加速器] 綠") and net_line().startswith("[網路工具] 綠") and "[VIA:NET-BRIDGE:v0100]" in src
         and not re.search(r"^\s*(import|from)\s+(requests|urllib|httpx|aiohttp)", body, re.M), (accel_line(), net_line()))
+    with tempfile.TemporaryDirectory(prefix="oneboot101_alone_") as td:
+        alone = Path(td) / "Downloads"
+        alone.mkdir()
+        (alone / Path(__file__).name).write_text(src, encoding="utf-8")
+        cp0 = subprocess.run([sys.executable, str(alone / Path(__file__).name), "all", "--plan"], capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", timeout=300, cwd=str(alone),
+                             env=dict(os.environ, VIA_REPO=str(Path(td) / "nowhere"), HOME=str(td), USERPROFILE=str(td)))
+        fake = Path(td) / "repo" / "VeritasIntelligenceAnalytics"
+        fake.mkdir(parents=True)
+        (fake / "VIA_OneBoot_v0100.py").write_text(PRIOR_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+        mod, pp = load_prior(prior_dirs(env={"VIA_REPO": str(Path(td) / "repo")}, cwd=alone, home=Path(td) / "h", here=alone))
+    chk("⑤c 單獨被複製到別的夾、到處都沒有前版 → 不丟例外,rc 3 + 印下載前版那一行;$VIA_REPO 指到倉 → 從倉裡找到前版",
+        cp0.returncode == 3 and "Traceback" not in (cp0.stdout + cp0.stderr) and "VIA_OneBoot_v0100.py -OutFile" in cp0.stdout
+        and mod is not None and pp == fake / "VIA_OneBoot_v0100.py", (cp0.returncode, (cp0.stdout + cp0.stderr)[-300:]))
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me = sys.modules[__name__]
     chk("⑥ 前版 v0100 公開名稱從本版都拿得到(TAILAPI)", bool(pub) and all(hasattr(me, k) for k in pub), len(pub))

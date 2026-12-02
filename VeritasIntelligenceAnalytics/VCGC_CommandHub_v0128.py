@@ -169,6 +169,9 @@ class Lane:
                                     self.frac = f
                     lf.flush()
                     rc = p.wait()
+                    if rc is not None and rc < 0:            # POSIX:被訊號終止(-9 OOM · -15 SIGTERM)→ 128+N,照失敗算,不當 0
+                        lf.write("[被訊號 %d 終止]\n" % -rc)
+                        rc = 128 - rc
                 except OSError as e:
                     lf.write("[起不來] %s\n" % e)
                     rc = 1
@@ -393,6 +396,12 @@ def selftest() -> int:
         drive([Lane("VDF", [("x", ["a"], {}, ".")], Path(td))], out=buf2, tty=False, tick=0.01, beat=999,
               popen=lambda argv, **kw: FakeP(["1/2"], 0))
         chk("⑧ 不是終端機:不寫游標序列,印心跳行與結束行", "\x1b[" not in buf2.getvalue() and "完成 rc 0" in buf2.getvalue())
+        sig = Lane("VDF", [("x", ["a"], {}, ".")], Path(td))
+        sig.run(popen=lambda argv, **kw: FakeP(["1/2"], -15))
+        okl = Lane("VRN", [("x", ["a"], {}, ".")], Path(td))
+        okl.run(popen=lambda argv, **kw: FakeP(["2/2"], 0))
+        chk("⑧b 被訊號終止的道(rc -15)算失敗:正規化成 143,合併取最大 ≠ 0;日誌記下訊號",
+            sig.rc == 143 and max(sig.rc, okl.rc) == 143 and "被訊號 15 終止" in sig.log.read_text(encoding="utf-8"), sig.rc)
 
         class CP:
             def __init__(self, rc, out=""):
