@@ -117,8 +117,15 @@ def build_checklist(run: dict, src: str = "") -> dict:
         i, v = ident.get(n, {}), via_rows.get(n, {})
         st = "OK" if n == "BASE" and not base_conf else ("BASE_CONFLICTS" if n == "BASE" else (v.get("status") or "—"))
         idst = i.get("state") or "—"
-        act = ("照 via-envgov plan 的段檔修 BASE(%d 條衝突)" % base_conf) if n == "BASE" and base_conf else (
-            "" if n == "BASE" else _action(idst, st, n))
+        if n == "BASE":
+            acts = []
+            if idst in BAD_ID:
+                acts.append("BASE 身分不一致(%s):%s → 照 MDL135 說明換回或重建 BASE 直譯器(你的手)" % (idst, i.get("why", "")[:120]))
+            if base_conf:
+                acts.append("照 via-envgov plan 的段檔修 BASE(%d 條衝突)" % base_conf)
+            act = " · ".join(acts)
+        else:
+            act = _action(idst, st, n)
         rows.append({"env": n, "name_says": i.get("name_says", ""), "cfg": i.get("cfg", ""), "live": i.get("live") or v.get("python") or "",
                      "identity": idst, "status": st, "conflicts": base_conf if n == "BASE" else v.get("conflicts", ""),
                      "action": act, "why": i.get("why", "")})
@@ -128,9 +135,10 @@ def build_checklist(run: dict, src: str = "") -> dict:
             counts["%s:%s" % (k, r[k])] = counts.get("%s:%s" % (k, r[k]), 0) + 1
     todo = [r for r in rows if r["action"]]
     drift = run.get("base_identity_drift")
+    changed = isinstance(drift, dict) and drift.get("state") == "CHANGED"     # MDL135:SAME / NODATA / CHANGED
     return {"tag": TAG, "utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "src": src, "run_id": run.get("run_id"),
-            "verdict": run.get("verdict"), "base_python": run.get("base_python"), "base_drift": bool(drift),
-            "base_drift_detail": drift if isinstance(drift, (dict, str)) else None,
+            "verdict": run.get("verdict"), "base_python": run.get("base_python"), "base_drift": changed,
+            "base_drift_detail": drift if isinstance(drift, dict) else None,
             "should": len(names), "listed": len(rows), "skipped": 0, "counts": counts, "todo": len(todo), "rows": rows}
 
 
@@ -205,10 +213,13 @@ def run_all(via: Path | None = None, plan: bool = False, yes: bool = False, skip
     rc_ck = None
     if not skip_env:
         rc_ck = check(via, log=log)
+    rc_launch = 0
     if not no_launch:
-        _RUN_ALL_PREV(via, yes=True, skip_env=True, no_launch=False, bp_override=bp_override, run=run, popen=popen,
-                      is_windows=is_windows, ask=ask, log=log, write_receipt=False)
-    return max(rc, 0 if rc_ck in (None, 0) else 2)
+        rc_launch = _RUN_ALL_PREV(via, yes=True, skip_env=True, no_launch=False, bp_override=bp_override, run=run, popen=popen,
+                                  is_windows=is_windows, ask=ask, log=log, write_receipt=False)
+        if rc_launch != 0:
+            log("[all] ④ 起跑那一段 rc %s(它會再驗一次拉齊;落後就不開視窗)→ 照實回傳,不算成功" % rc_launch)
+    return max(rc, 0 if rc_ck in (None, 0) else 2, rc_launch or 0)
 
 
 def _pull_failed(via, write_receipt: bool) -> bool:
@@ -295,7 +306,7 @@ def selftest() -> int:
         src.splitlines()[2].startswith("# [VIA:ACCEL-BRIDGE") and VIA_ACCEL is not None
         and not re.search(r"^\s*(import|from)\s+(talib|requests|urllib|httpx)", body, re.M)
         and not re.search(r"os\.environ\[[\"']VIA_(NET|SCRAPE)_CONSENT", body))
-    run = {"run_id": "20261202_172414_6748", "verdict": "RED", "base_python": "3.13.7", "base_identity_drift": {"from": "venv", "to": "sys"},
+    run = {"run_id": "20261202_172414_6748", "verdict": "RED", "base_python": "3.13.7", "base_identity_drift": {"state": "CHANGED", "fields": ["python"]},
            "panorama": [{"env": {"name": n}} for n in ("BASE", "camelot_311", "via_vdf_312", "via_core", "via_ok_313", "via_dead")],
            "env_identity": [
                {"env": "BASE", "state": "OK", "live": "3.13.7", "cfg": "", "name_says": "", "why": "一致"},
@@ -340,13 +351,24 @@ def selftest() -> int:
                       panorama=[{"env": {"name": "BASE"}}, {"env": {"name": "via_ok_313"}}], base_identity_drift=None)
         (via / ENVGOV / "RUN_latest.json").write_text(json.dumps(run_ok), encoding="utf-8")
         chk("⑦ RUN_latest.json 優先 · 全一致 rc 0", env_check(via, write=False, log=lambda *a, **k: None) == 0)
+        same = build_checklist(dict(run_ok, base_identity_drift={"state": "SAME", "why": "同一支"}))
+        first = build_checklist(dict(run_ok, base_identity_drift={"state": "NODATA", "why": "首跑"}))
+        chk("⑦b BASE 換人只認 state == CHANGED(SAME / NODATA 不算換人)", not same["base_drift"] and not first["base_drift"] and ck["base_drift"])
+        run_bid = dict(run_ok, env_identity=[{"env": "BASE", "state": "HOME_DRIFT", "why": "pyvenv.cfg 漂移"}, {"env": "via_ok_313", "state": "OK"}])
+        (via / ENVGOV / "RUN_latest.json").write_text(json.dumps(run_bid), encoding="utf-8")
+        bid = build_checklist(run_bid)
+        chk("⑦c BASE 身分不一致(沒有衝突也算)→ 有指令 · todo 1 · env-check rc 2(不冒充綠)",
+            bid["todo"] == 1 and "HOME_DRIFT" in next(r for r in bid["rows"] if r["env"] == "BASE")["action"]
+            and env_check(via, write=False, log=lambda *a, **k: None) == 2, bid["rows"])
         (via / ENVGOV / "RUN_latest.json").write_text("{壞", encoding="utf-8")
         chk("⑧ RUN JSON 壞 = 紅 rc 1", env_check(via, write=False, log=lambda *a, **k: None) == 1)
     order = []
 
+    launch_rc = [0]
+
     def fake_prev(via=None, plan=False, yes=False, skip_env=False, no_launch=False, **kw):
         order.append(("plan" if plan else ("launch" if not no_launch else "steps"), skip_env))
-        return 0
+        return launch_rc[0] if not no_launch else 0
     saved = globals()["_RUN_ALL_PREV"]
     try:
         globals()["_RUN_ALL_PREV"] = fake_prev
@@ -357,11 +379,14 @@ def selftest() -> int:
         run_all(Path("/nonexistent"), yes=True, skip_env=True, write_receipt=False, check=lambda v, log=print: order.append(("check", None)) or 0,
                 log=lambda *a, **k: None)
         order_skip = list(order)
+        launch_rc[0] = 2
+        rc_lf = run_all(Path("/nonexistent"), yes=True, write_receipt=False, check=lambda v, log=print: 0, log=lambda *a, **k: None)
     finally:
         globals()["_RUN_ALL_PREV"] = saved
     chk("⑨ all:①②③(不起跑)→ env-check → 只起跑 ④;清單黃讓 all rc 2;--skip-env 不跑清單",
         order_full == [("steps", False), ("check", None), ("launch", True)] and rc_a == 2
         and order_skip == [("steps", True), ("launch", True)], (order_full, order_skip))
+    chk("⑨b ④ 起跑那一段失敗(再驗拉齊落後)→ all 照實回 rc 2,不吞掉", rc_lf == 2, rc_lf)
     chk("⑩ 動詞 env-check 已登 COMMANDS · main 經 hub_route(含加速器閘)· ④ 兩個視窗經本檔起",
         CMD_HOME.CMD.get("via-env-check") in CMD_HOME.COMMANDS and CMD_HOME.main is hub_route
         and PRIOR.launch_cmds is launch_cmds and all(c[1] == str(Path(__file__).resolve()) for _, c in PRIOR.launch_cmds("PY")))
