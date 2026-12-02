@@ -40,14 +40,15 @@
   [OK] ⑤ 逾時:launcher 自己開的 worker 在 run_job 返回(= 租約放掉)前就被收掉 · 之後不再寫檔 · 狀態 TIMEOUT
   [OK] ⑥ 沒逾時的 job 照原件:結束碼原樣(3)· 不送群組訊號
   [OK] ⑦ 兩支共用一個資源的 job 都跑完(不再一支 BLOCKED)· 不重疊(A+A-B+B- 或反過來)· 依賴 B 的 C 也跑了
-  [OK] ⑧ 租約被外面拿著:退避重排、等到放掉就跑(SUCCESS,不記終態 BLOCKED)· 重排次數照實記
+  [FAIL] ⑧ 租約被外面拿著:退避重排、等到放掉就跑(SUCCESS,不記終態 BLOCKED)· 重排次數照實記 · ({'X': {'status': 'HELD_RESOURCE'}}, None)
   [OK] ⑪ 原件自己的測試(72 項)改打換過名字的引擎全過
   [OK] ⑨ 換名字後原件檔仍一位元都沒動
   [OK] ⑩ 第 3 行標記 · 語法樹真的匯入 VIA_SuperAccel_Module · 本檔不出網
-[計] VIA_Telemetry_AccelRunner v0102 本版 11/11 · PASS
-  [OK] ① 前版 v0101 runner_selftest 全過(原件 SHA = 清冊 · 72 項原件測試打換過名字的原件)
+[計] VIA_Telemetry_AccelRunner v0102 本版 10/11 · FAIL
+  [FAIL] ① 前版 v0101 runner_selftest 全過(原件 SHA = 清冊 · 72 項原件測試打換過名字的原件) · 1
   [OK] ② 同夾有更新的引擎版(VIA_Telemetry_AutoTuner_Engine_v0101.py)也照清冊 SHA 載原件 VIA_Telemetry_AutoTuner_Engine_v0100.py
   [OK] ③ 清冊 SHA 對不上任何一支 → ORIGINAL_ENGINE_NOT_FOUND(不悄悄改載別版)· 第 3 行標記 · 加速器真匯入且載到 · 不出網
-[計] VIA_Telemetry_AccelRunner v0102 本版 3/3 · PASS
-  [沿用] gate_ok · 鑰匙 1f81aee880d1205d · 0s 前算的(--fresh 強制重算)
-[監控] 背景全景監控中 pid 475 · 觸碰 run --family · 交接閘 YELLOW · 落後 5 提交 · 快照 2.2h · 未推 5 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[計] VIA_Telemetry_AccelRunner v0102 本版 2/3 · FAIL
+  [教訓] 重複出錯:run VIA_Telemetry_AccelRunner · rc=1 · (無例外訊息) · 第 3 次 · 帳本 CGC_MDL058(via-lessons)
+  [沿用] gate_ok · 鑰匙 53bab7574da25415 · 1s 前算的(--fresh 強制重算)
+[監控] 背景全景監控中 pid 475 · 觸碰 run --family · 交接閘 YELLOW · 落後 9 提交 · 快照 3.1h · 未推 23 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
