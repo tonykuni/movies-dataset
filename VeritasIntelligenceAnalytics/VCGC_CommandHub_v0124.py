@@ -13,7 +13,7 @@
   ② 動詞 gov [plan|apply|verify|selftest]:治理一支 Python(docs/handoff/ai/VIA_GovernanceApply 尾版)經加速器預載起跑;
      不帶參數 = Python 選擇題(v0106 在 PS 裡畫的那一份)。
   ③ 中樞一進來(載前版之前)就把環境補齊:VIA_ROOT 沒設 → 使用者環境變數 VIA_ROOT(夾在才用)→ 否則中樞所在 VIA 根;
-     VIA_CODE_ROOT 沒設 → 中樞所在夾;FRED_API_KEY 沒設 → 使用者環境變數(只在記憶體)。原本是 v0106 每次呼叫前在 PS 裡搬。
+     VIA_CODE_ROOT 沒設 → 中樞所在夾;FRED_API_KEY:使用者環境變數有值就以它為準(輪替後立刻生效;只在記憶體)。原本是 v0106 每次呼叫前後在 PS 裡搬。
 不改任何系統的檔 · 零網路 · 零 TA-Lib · 不設同意閘。
 """
 from __future__ import annotations
@@ -72,11 +72,10 @@ def ensure_env(env=None, read=user_env, here: Path = HERE) -> dict:
         env["VIA_ROOT"] = done["VIA_ROOT"] = u if (u and Path(u).is_dir()) else str(here)
     if not env.get("VIA_CODE_ROOT"):
         env["VIA_CODE_ROOT"] = done["VIA_CODE_ROOT"] = str(here)
-    if not env.get("FRED_API_KEY"):
-        u = read("FRED_API_KEY")
-        if u:
-            env["FRED_API_KEY"] = u
-            done["FRED_API_KEY"] = "(使用者環境變數)"
+    u = read("FRED_API_KEY")                  # 使用者層有值就以它為準(via-auth --fred 輪替後立刻生效;v0106 每次呼叫後都刷新;Codex P2)
+    if u and env.get("FRED_API_KEY") != u:
+        env["FRED_API_KEY"] = u
+        done["FRED_API_KEY"] = "(使用者環境變數)"
     return done
 
 
@@ -248,13 +247,16 @@ def selftest() -> int:
     with tempfile.TemporaryDirectory(prefix="hub124_") as td:
         td = Path(td)
         fake = {"VIA_ROOT": str(td), "FRED_API_KEY": "k"}
-        e1, e2, e3 = {}, {"VIA_ROOT": "/keep"}, {}
+        e1, e2, e3, e4 = {}, {"VIA_ROOT": "/keep", "FRED_API_KEY": "old"}, {}, {"FRED_API_KEY": "session"}
         d1 = ensure_env(e1, read=lambda n: fake.get(n), here=Path("/hub"))
         ensure_env(e2, read=lambda n: fake.get(n), here=Path("/hub"))
         ensure_env(e3, read=lambda n: {"VIA_ROOT": str(td / "gone")}.get(n), here=Path("/hub"))
-        chk("② 環境補齊:VIA_ROOT 用使用者值(夾在)· 已設不動 · 使用者值夾不在 → 中樞根;VIA_CODE_ROOT = 中樞夾;FRED 只補沒設的",
+        ensure_env(e4, read=lambda n: None, here=Path("/hub"))
+        chk("② 環境補齊:VIA_ROOT 用使用者值(夾在)· 已設不動 · 使用者值夾不在 → 中樞根;VIA_CODE_ROOT = 中樞夾;"
+            "FRED 使用者層有值就蓋掉舊值(輪替立刻生效,Codex P2)· 使用者層沒有就留本視窗的",
             e1["VIA_ROOT"] == str(td) and e1["VIA_CODE_ROOT"] == "/hub" and e1["FRED_API_KEY"] == "k" and "FRED_API_KEY" in d1
-            and e2["VIA_ROOT"] == "/keep" and e3["VIA_ROOT"] == "/hub", (e1, e2, e3))
+            and e2["VIA_ROOT"] == "/keep" and e2["FRED_API_KEY"] == "k" and e3["VIA_ROOT"] == "/hub" and e4["FRED_API_KEY"] == "session",
+            (e1, e2, e3, e4))
     chk("②b 本行程載前版之前已補 VIA_ROOT / VIA_CODE_ROOT", bool(os.environ.get("VIA_ROOT")) and bool(os.environ.get("VIA_CODE_ROOT")))
     hub = Path("C:/VIA/it's/VCGC_CommandHub_v0124.py")
     txt = emit_profile("python", hub, "ConsoleHost", "True", "pwsh.exe -NoLogo", env={})
