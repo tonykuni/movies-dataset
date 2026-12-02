@@ -11062,6 +11062,41 @@
    "timeout_seconds": 2400,
    "updated_at": "2026-12-02T10:30:00Z",
    "registered_at": "2026-12-02T10:30:00Z"
+  },
+  "C-hub-v0128": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0128.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0128 自測 19/19 PASS",
+   "scope": "VCGC_CommandHub v0128 三道同步 + 動態進度條(VCGC-REQ323)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py"
+   ],
+   "version": "v0128",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-02T11:20:00Z",
+   "registered_at": "2026-12-02T11:20:00Z"
+  },
+  "C-oneboot-v0101": {
+   "argv": [
+    "--family",
+    "core",
+    "VIA_OneBoot_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_OneBoot v0101 自測 10/10 PASS",
+   "scope": "VIA_OneBoot v0101:拉齊醫生進度條 · 心跳 · 加速器狀態(VCGC-REQ323)",
+   "dependencies": [
+    "VIA_OneBoot_v*.py",
+    "Invoke-VIA-One-v0116.ps1"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 600,
+   "updated_at": "2026-12-02T11:20:00Z",
+   "registered_at": "2026-12-02T11:20:00Z"
   }
  },
  "work_items": [
@@ -21429,6 +21464,34 @@
    "verified_at": "2026-12-02T10:45:00Z",
    "verified_why": "handoff test rc 0 · 標記見到 · 自測 12/12 ×3 · 真 env-check 讀容器那一跑 rc 2 並登記 latest.json/.md + 帳 +1 列 · 真 all --plan 列 ③b 與 ④ 經 v0127(容器)",
    "receipt": "docs/handoff/evidence/C-hub-v0127.json"
+  },
+  {
+   "id": "VCGC-REQ323:C-hub-v0128",
+   "requirement": "VCGC-REQ323",
+   "case": "C-hub-v0128",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 卡斷 · 要加入動態進度條及百分比 · 三流程同步推進",
+   "next": "handoff test C-hub-v0128;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T11:40:00Z",
+   "registered_at": "2026-12-02T11:20:00Z",
+   "verified_at": "2026-12-02T11:40:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 14/14 ×3(三道同時跑 · 原地重畫 · 百分比照步數 + n/N · 每道日誌 · 合併 rc · --apply 先單獨跑)(容器)",
+   "receipt": "docs/handoff/evidence/C-hub-v0128.json"
+  },
+  {
+   "id": "VCGC-REQ323:C-oneboot-v0101",
+   "requirement": "VCGC-REQ323",
+   "case": "C-oneboot-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 加入動態進度條 · 加入加速器 · 動態百分比",
+   "next": "handoff test C-oneboot-v0101;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T11:40:00Z",
+   "registered_at": "2026-12-02T11:20:00Z",
+   "verified_at": "2026-12-02T11:40:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 8/8 ×3(拉齊進度條只往前 · 心跳 · 非終端機 · 加速器狀態)(容器)",
+   "receipt": "docs/handoff/evidence/C-oneboot-v0101.json"
   }
  ],
  "retired_files": {
