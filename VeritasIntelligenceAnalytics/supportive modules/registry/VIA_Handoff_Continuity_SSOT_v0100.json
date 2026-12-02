@@ -11044,6 +11044,24 @@
    "timeout_seconds": 600,
    "updated_at": "2026-12-02T09:40:00Z",
    "registered_at": "2026-12-02T09:40:00Z"
+  },
+  "C-hub-v0127": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0127.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0127 自測 17/17 PASS",
+   "scope": "VCGC_CommandHub v0127 環境名稱 × 直譯器一致性清單(env-check · VCGC-REQ322)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py",
+    "supportive modules/registry/CGC_MDL135_EnvGovernance_v*.py"
+   ],
+   "version": "v0127",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-02T10:30:00Z",
+   "registered_at": "2026-12-02T10:30:00Z"
   }
  },
  "work_items": [
@@ -21377,6 +21395,20 @@
    "verified_at": "2026-12-02T10:05:00Z",
    "verified_why": "handoff test rc 0 · 標記見到 · 自測 7/7 ×3 · 從 Downloads 找倉 → 醫生快轉 2ba6f01d3→b53b0d96a 帳本行保留 → 中樞 all(容器模擬)",
    "receipt": "docs/handoff/evidence/C-oneboot-v0100.json"
+  },
+  {
+   "id": "VCGC-REQ322:C-hub-v0127",
+   "requirement": "VCGC-REQ322",
+   "case": "C-hub-v0127",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 重新檢查環境名稱跟內部是否一致 · 更新規劃後自動註冊清單",
+   "next": "handoff test C-hub-v0127;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T10:45:00Z",
+   "registered_at": "2026-12-02T10:30:00Z",
+   "verified_at": "2026-12-02T10:45:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 12/12 ×3 · 真 env-check 讀容器那一跑 rc 2 並登記 latest.json/.md + 帳 +1 列 · 真 all --plan 列 ③b 與 ④ 經 v0127(容器)",
+   "receipt": "docs/handoff/evidence/C-hub-v0127.json"
   }
  ],
  "retired_files": {
