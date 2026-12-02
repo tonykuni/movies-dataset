@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-02T04:39:19+00:00",
+  "at": "2026-12-02T04:56:39+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1238,6 +1238,13 @@
       "owner": "AI",
       "next": "主機:開一個新的 PowerShell 視窗(設定檔自動取 v0107)→ via-help 看得到 via-py / via-start / via-cover / via-gov(未在主機實跑)",
       "topic": "PS 設定檔只啟動 Python:VIA_ProfileLoader v0107 → VCGC_CommandHub v0124(profile --emit · gov)"
+    },
+    {
+      "id": "VCGC-REQ319",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "主機:via-boot-update --plan 看 47 步與家族境 python → via-boot-update(輸入 YES)(未在主機實跑)",
+      "topic": "每天開機更新進 Python:via_boot_update.ps1 的 47 步 → VCGC_CommandHub v0125 boot-update(經加速器預載)"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -3497,7 +3504,8 @@
     "VCGC-REQ316:C-mdl280-v0103",
     "VCGC-REQ317:C-hub-v0123",
     "VCGC-REQ317:C-mdl124-v0114",
-    "VCGC-REQ318:C-hub-v0124"
+    "VCGC-REQ318:C-hub-v0124",
+    "VCGC-REQ319:C-hub-v0125"
   ],
   "receipts": {
     "VCGC-REQ087:V-vcgc-mdl278-v0101": {
@@ -3506,7 +3514,7 @@
     },
     "VRN-REQ007:numbering": {
       "path": "docs/handoff/evidence/numbering.json",
-      "sha256": "75b62a48ec0905e6d980ecea549db614a985f5196d3036f0c98eb6ec0aee8796"
+      "sha256": "70cb36b618517c5d8fd052f454e1e5a53ffd5bdfc16ef1c0849175123a36c9ce"
     },
     "VRN-REQ007:provenance": {
       "path": "docs/handoff/evidence/provenance.json",
@@ -3518,11 +3526,11 @@
     },
     "VCGC-REQ078:numbering": {
       "path": "docs/handoff/evidence/numbering.json",
-      "sha256": "75b62a48ec0905e6d980ecea549db614a985f5196d3036f0c98eb6ec0aee8796"
+      "sha256": "70cb36b618517c5d8fd052f454e1e5a53ffd5bdfc16ef1c0849175123a36c9ce"
     },
     "VCGC-REQ084:numbering": {
       "path": "docs/handoff/evidence/numbering.json",
-      "sha256": "75b62a48ec0905e6d980ecea549db614a985f5196d3036f0c98eb6ec0aee8796"
+      "sha256": "70cb36b618517c5d8fd052f454e1e5a53ffd5bdfc16ef1c0849175123a36c9ce"
     },
     "VCGC-REQ084:activation": {
       "path": "docs/handoff/evidence/activation.json",
@@ -3530,11 +3538,11 @@
     },
     "VCGC-REQ085:inventory": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "bd181375d546d203740f83bb7404c514245b03406560e6d5fb848ce6dd5e16b9"
+      "sha256": "0a89d26d8e8a47794f9142c925c3670da6097b59808af473fc69450903ce8093"
     },
     "VCGC-REQ085:ps-entry": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "bd181375d546d203740f83bb7404c514245b03406560e6d5fb848ce6dd5e16b9"
+      "sha256": "0a89d26d8e8a47794f9142c925c3670da6097b59808af473fc69450903ce8093"
     },
     "VCGC-REQ085:backup-stale": {
       "path": "docs/handoff/evidence/backup.json",
@@ -3554,7 +3562,7 @@
     },
     "VCGC-REQ084:codex378-numbering": {
       "path": "docs/handoff/evidence/numbering.json",
-      "sha256": "75b62a48ec0905e6d980ecea549db614a985f5196d3036f0c98eb6ec0aee8796"
+      "sha256": "70cb36b618517c5d8fd052f454e1e5a53ffd5bdfc16ef1c0849175123a36c9ce"
     },
     "VCGC-REQ084:codex378-activation": {
       "path": "docs/handoff/evidence/activation.json",
@@ -3658,7 +3666,7 @@
     },
     "VCGC-REQ129:parallel-test": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "bd181375d546d203740f83bb7404c514245b03406560e6d5fb848ce6dd5e16b9"
+      "sha256": "0a89d26d8e8a47794f9142c925c3670da6097b59808af473fc69450903ce8093"
     },
     "VCGC-REQ129:lessons-lock": {
       "path": "docs/handoff/evidence/lessons_lock.json",
@@ -3678,7 +3686,7 @@
     },
     "VCGC-REQ132:ps-entries": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "bd181375d546d203740f83bb7404c514245b03406560e6d5fb848ce6dd5e16b9"
+      "sha256": "0a89d26d8e8a47794f9142c925c3670da6097b59808af473fc69450903ce8093"
     },
     "VCGC-REQ132:github-panorama-case": {
       "path": "docs/handoff/evidence/github_panorama.json",
@@ -3914,19 +3922,19 @@
     },
     "VCGC-REQ180:ps_station_chain": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "bd181375d546d203740f83bb7404c514245b03406560e6d5fb848ce6dd5e16b9"
+      "sha256": "0a89d26d8e8a47794f9142c925c3670da6097b59808af473fc69450903ce8093"
     },
     "VCGC-REQ180:numbering_batch": {
       "path": "docs/handoff/evidence/numbering.json",
-      "sha256": "75b62a48ec0905e6d980ecea549db614a985f5196d3036f0c98eb6ec0aee8796"
+      "sha256": "70cb36b618517c5d8fd052f454e1e5a53ffd5bdfc16ef1c0849175123a36c9ce"
     },
     "VCGC-REQ180:vrn_xnum": {
       "path": "docs/handoff/evidence/numbering.json",
-      "sha256": "75b62a48ec0905e6d980ecea549db614a985f5196d3036f0c98eb6ec0aee8796"
+      "sha256": "70cb36b618517c5d8fd052f454e1e5a53ffd5bdfc16ef1c0849175123a36c9ce"
     },
     "VCGC-REQ180:immut_receipts": {
       "path": "docs/handoff/evidence/numbering.json",
-      "sha256": "75b62a48ec0905e6d980ecea549db614a985f5196d3036f0c98eb6ec0aee8796"
+      "sha256": "70cb36b618517c5d8fd052f454e1e5a53ffd5bdfc16ef1c0849175123a36c9ce"
     },
     "VCGC-REQ182:vcgc_1a_matrix": {
       "path": "docs/handoff/evidence/health_matrix_v0115.json",
@@ -4495,6 +4503,10 @@
     "VCGC-REQ318:C-hub-v0124": {
       "path": "docs/handoff/evidence/C-hub-v0124.json",
       "sha256": "b1256df2c024bef13134277bc383bc959c5e16602555c33faf6205e67592f223"
+    },
+    "VCGC-REQ319:C-hub-v0125": {
+      "path": "docs/handoff/evidence/C-hub-v0125.json",
+      "sha256": "97729589bc9cba2eaba8240779e5acd20f3f9b2f823801fddad0f529e3e95886"
     }
   },
   "state": {
@@ -4794,6 +4806,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0390.json": "6bf9929f0b5a2320bd2ede799ec78c24f2c3025d91d22ea2da7ea6fee1af84d4",
       "supportive modules/registry/VIA_Requirements_SSOT_v0391.json": "1430a1128b2375198a74f3adcc9c9fd207fcbd71a9660c5720a1b5d44b839024",
       "supportive modules/registry/VIA_Requirements_SSOT_v0392.json": "10cdae1c6072bf9d474f6ee14a0cc04a6f01166a6be06815744ac787a3ad6f7e",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0393.json": "d05f106f4300f724a56135ee5e426f0aa4c81fbabf109e7332537a9e61d70146",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -4899,6 +4912,7 @@
       "supportive modules/registry/VIA_Workflow_VCGC_SSOT_v0197.json": "06e9b5176fab09b7fa553cf2c92123b1fccf6e34f976f94cf1ba2bdd6cd85795",
       "supportive modules/registry/VIA_Workflow_VCGC_SSOT_v0198.json": "c1dbebe80d0c28ce372afe8de4059ec463157653358ac3b7a4f3ad4f0b444f6c",
       "supportive modules/registry/VIA_Workflow_VCGC_SSOT_v0199.json": "07059c1010800cdd4dc74e6f6cdce5d4902c9f15c9ef7dbc0b1d42a784379a74",
+      "supportive modules/registry/VIA_Workflow_VCGC_SSOT_v0200.json": "0d3e348395c53d4defa18e8b133e418114f768f53acb504d8f1ddf1cdaa67380",
       "supportive modules/registry/VIA_Workflow_VDF_SSOT_v0100.json": "0c4c5bc77a34b184a7211b4c82dff63d743eadae014d41b9d6926cb632c5039b",
       "supportive modules/registry/VIA_Workflow_VDF_SSOT_v0101.json": "190f07665844208d86f8699d03364cb138ba360d88f3208d2db5ee4fa0962366",
       "supportive modules/registry/VIA_Workflow_VDF_SSOT_v0102.json": "0b281760681c531c92d80337645f2a6af5750824cf9eda36b75c2e6fb3a1336e",
@@ -4955,7 +4969,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0122.json": "21075da3656b2ae5a7a231c4774c30c9031ce66b220f009d26e1540280a7f829",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0123.json": "02468ed06ce2537011de47be9fbd04c433e4309080c088759514f9b9a0c9c93c",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "276c3181c3f2c3aaf482d22239f157d1066daed9335f3b2f48cce6323b452448",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "71091434ed0df19d215448dc4cc9b24e67551ebe34c1a1d3bea225de937c7331",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "99ce3eeb4cffa75511334f04089918da428a6552d690882b24a8aa6975751338",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -7749,6 +7763,7 @@
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0385.json": "5fbf7a3b47c9691d396ff13fd4df1defb9b22e1302feeec115245be2f2586536",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0386.json": "366be7585cdc7091227dff7149eaafb9931bbd64e78c9b16571ed270aff68178",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0387.json": "21e7434fc4e8e4018b583110668ccf658c99b1cd90d60665767ad560da9cb0f4",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0388.json": "4d7d83bbbaf0894ce467b8d93055001721ccbaa68835b1d4232f10138b5d52be",
       "functional modules/VQG/VQG_AllInOne_v0104.py": "d2a5ca07fa4d29435584c111095a31951075ab585b51cc74b14b22ef48ca1d02",
       "functional modules/VQG/VQG_AllInOne_v0105.py": "cc050f0fe42786f7113dbf0dd920d954feaf0b020e216456f336ce0d30801619",
       "functional modules/VQG/VQG_AllInOne_v0106.py": "e3fb9d7d8dc843e51414667f002191297445026601f532caabf367257a638d6f",
@@ -12553,6 +12568,17 @@
         "topic": "PS 設定檔只啟動 Python:VIA_ProfileLoader v0107 → VCGC_CommandHub v0124(profile --emit · gov)",
         "homes": [
           "VIA_Workflow_VCGC_SSOT_v0199.json",
+          "VIA_Handoff_Continuity_SSOT_v0100.json"
+        ]
+      },
+      "VCGC-REQ319": {
+        "definition": "7c7c0e665b7851a5c196acc60b15ff8c5f57e178ccec2982151d952396d5ce70",
+        "status": "PARTIAL",
+        "next": "主機:via-boot-update --plan 看 47 步與家族境 python → via-boot-update(輸入 YES)(未在主機實跑)",
+        "owner": null,
+        "topic": "每天開機更新進 Python:via_boot_update.ps1 的 47 步 → VCGC_CommandHub v0125 boot-update(經加速器預載)",
+        "homes": [
+          "VIA_Workflow_VCGC_SSOT_v0200.json",
           "VIA_Handoff_Continuity_SSOT_v0100.json"
         ]
       }
@@ -22921,13 +22947,27 @@
       "verified_at": "2026-12-01T22:00:00Z",
       "verified_why": "handoff test rc 0 · 標記見到 · 自測 13/13 ×3 · profile --emit 真子行程 · gov plan 經預載實跑(容器)",
       "receipt": "docs/handoff/evidence/C-hub-v0124.json"
+    },
+    "VCGC-REQ319:C-hub-v0125": {
+      "id": "VCGC-REQ319:C-hub-v0125",
+      "requirement": "VCGC-REQ319",
+      "case": "C-hub-v0125",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員 2026-12-01 PS 只啟動 PY(第一批:每天開機更新)",
+      "next": "handoff test C-hub-v0125;主機實跑(未在主機實跑)",
+      "updated_at": "2026-12-02T05:20:00Z",
+      "registered_at": "2026-12-02T05:00:00Z",
+      "verified_at": "2026-12-02T05:20:00Z",
+      "verified_why": "handoff test rc 0 · 標記見到 · 自測 14/14 ×3 · 真 --plan 47 步缺件 0(容器)",
+      "receipt": "docs/handoff/evidence/C-hub-v0125.json"
     }
   },
   "summary": {
-    "requirements": 433,
-    "watched_files": 3261,
-    "pending": 379,
-    "reusable": 249,
+    "requirements": 434,
+    "watched_files": 3264,
+    "pending": 380,
+    "reusable": 250,
     "findings": 0,
     "frozen_material_exempt": 0,
     "family_registered": 3,
@@ -24378,7 +24418,7 @@
           "dependency set changed: +1 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0101,家族尾版是 v0124"
+      "why_moved": "案指名測 v0101,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24397,10 +24437,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0105",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0105,家族尾版是 v0124"
+      "why_moved": "案指名測 v0105,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24408,10 +24448,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0106",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0106,家族尾版是 v0124"
+      "why_moved": "案指名測 v0106,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24419,10 +24459,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0107",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0107,家族尾版是 v0124"
+      "why_moved": "案指名測 v0107,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24430,10 +24470,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0108",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0108,家族尾版是 v0124"
+      "why_moved": "案指名測 v0108,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24441,10 +24481,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0109",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0109,家族尾版是 v0124"
+      "why_moved": "案指名測 v0109,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24452,10 +24492,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0110",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0110,家族尾版是 v0124"
+      "why_moved": "案指名測 v0110,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24496,10 +24536,10 @@
       "detail": {
         "id": "VCGC-REQ257:C-hub-v0111",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0111,家族尾版是 v0124"
+      "why_moved": "案指名測 v0111,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24518,10 +24558,10 @@
       "detail": {
         "id": "VCGC-REQ258:C-hub-v0112",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0112,家族尾版是 v0124"
+      "why_moved": "案指名測 v0112,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24540,10 +24580,10 @@
       "detail": {
         "id": "VCGC-REQ259:C-hub-v0113",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0113,家族尾版是 v0124"
+      "why_moved": "案指名測 v0113,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24584,10 +24624,10 @@
       "detail": {
         "id": "VCGC-REQ258:C-hub-v0114",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0114,家族尾版是 v0124"
+      "why_moved": "案指名測 v0114,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24595,10 +24635,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hub-v0115",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0115,家族尾版是 v0124"
+      "why_moved": "案指名測 v0115,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24617,10 +24657,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hub-v0116",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0116,家族尾版是 v0124"
+      "why_moved": "案指名測 v0116,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24816,10 +24856,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hub-v0117",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0117,家族尾版是 v0124"
+      "why_moved": "案指名測 v0117,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24827,10 +24867,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hub-v0119",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0119,家族尾版是 v0124"
+      "why_moved": "案指名測 v0119,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
@@ -24860,10 +24900,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hub-v0122",
         "why": [
-          "dependency set changed: +2 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py"
+          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py"
         ]
       },
-      "why_moved": "案指名測 v0122,家族尾版是 v0124"
+      "why_moved": "案指名測 v0122,家族尾版是 v0125"
     },
     {
       "lamp": "RED",
