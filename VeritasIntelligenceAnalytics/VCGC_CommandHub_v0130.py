@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # [VIA:ACCEL-BRIDGE:v0111]
-"""VCGC_CommandHub v0130 — 薄尾:all 一次做完 拉齊 · 環境 · VDF · VRN(每個研報夾)· 系統矩陣 · 資料夾連結檢,四道同步各一條動態進度條
+"""VCGC_CommandHub v0130 — 薄尾:all 一次做完 拉齊 · 環境 · VDF · VRN(每個研報夾)· 系統矩陣 · 資料夾連結檢,五道同步各一條動態進度條
 
 操作員 2026-12-02:「integrate into one ps code with 動態進度條 百分比 不卡斷 加速器」。
   PS 仍是同一支 Invoke-VIA-One-v0116.ps1 all(它叫 OneBoot 尾版 → 先拉齊 → 交給本中樞尾版);判斷全在這裡。
@@ -12,8 +12,9 @@
        其下一層「裡面有 PDF」的子夾,每個一步。都沒有 = 照 v0128 那一步(VRN 自己照實報缺夾,rc 3)。
   ② 第四道「矩陣」:CGC_MDL253 尾版 matrix --summary(經本中樞 --accel-boot 先載加速器;現掃並落檔);
      四道都跑完後,在終端機原樣印 matrix --cached(Rich 依視窗寬度自動排版:系統總表 + 每支引擎一列)。--no-matrix 不跑這道。
-  ③ 資料夾連結檢(起跑前,本行程只讀):VDF output_hub · output_hub\\universe · output_hub\\mega · via_database 是不是
-     斷掉的連結 / 被同名檔案佔住(mkdir 會丟 WinError 183 的兩種情況)。紅 = 照實點名與處理方式;AI 不代刪、不代改連結。
+  ③ 第五道「連結」(本中樞 links 動詞;起跑前也先印一次,只讀):VDF output_hub · output_hub\\universe · output_hub\\mega · via_database 是不是
+     斷掉的連結 / 被同名檔案佔住(mkdir 會丟 WinError 183 的兩種情況)。紅 = 照實點名與處理方式、該道 rc 2 → 進收據 ALL_latest.json
+     與「畢 · rc」(PR #846 Codex P2);AI 不代刪、不代改連結。--vrn-source / VIA_VRN_SOURCES 的相對路徑照呼叫端工作目錄解成絕對。
 用法:Invoke-VIA-One-v0116.ps1 all [--vrn-source <夾>]… [--no-matrix] [--plan] [--yes] [--apply] [--serial] [--no-launch]
 零網路(本行程不出網;擷取在子行程、經同意閘)· 零 TA-Lib · 本行程不設同意閘。
 """
@@ -35,6 +36,7 @@ except Exception:  # noqa: BLE001
 # ===== [VIA:ACCEL-BRIDGE:END] =====
 
 import importlib.util
+import json
 import os
 import re
 import subprocess
@@ -85,14 +87,19 @@ def _has_pdf(d: Path) -> bool:
         return False
 
 
+def _abs(x) -> Path:
+    """相對路徑照呼叫端的工作目錄解成絕對路徑(子行程在 VIA 夾跑,相對路徑會指錯;PR #846 Codex P2)。"""
+    return Path(os.path.abspath(os.path.expanduser(str(x))))
+
+
 def vrn_sources(via: Path, explicit: list | None = None, env: dict | None = None, home: Path | None = None,
                 data_root: Path | None = None) -> tuple[list, str]:
     """回 (夾清單, 來源說明)。指定 > 環境變數 > 自動找(private 下一層有 PDF 的子夾)。"""
     env = os.environ if env is None else env
     if explicit:
-        return [Path(x) for x in explicit], "指令 --vrn-source"
+        return [_abs(x) for x in explicit], "指令 --vrn-source"
     if env.get("VIA_VRN_SOURCES"):
-        return [Path(x) for x in env["VIA_VRN_SOURCES"].split(os.pathsep) if x.strip()], "環境變數 VIA_VRN_SOURCES"
+        return [_abs(x) for x in env["VIA_VRN_SOURCES"].split(os.pathsep) if x.strip()], "環境變數 VIA_VRN_SOURCES"
     home = home or Path.home()
     roots = [via / "private", via.parent / "private"] + ([Path(data_root) / "private"] if data_root else []) \
         + [home / c for c in VRN_HOME_CANDS]
@@ -159,6 +166,7 @@ def build_lanes(via: Path, py: str, bp, env_c: dict, env_plain: dict, logdir: Pa
         env_m = dict(env_plain, VIA_FROM_VCGC="YES")
         lanes.append(V128.Lane("矩陣", [("系統矩陣現掃", [py, me, "--accel-boot", str(m), "matrix", "--summary", "--width", "160"], env_m, str(via))],
                                logdir))
+    lanes.append(V128.Lane("連結", [("資料夾連結檢", [py, me, "links", str(via)], env_plain, str(via))], logdir))
     STATE["built"] = True
     return lanes
 
@@ -183,12 +191,21 @@ def run_parallel(*a, **kw) -> int:
         log("[all] ④ 系統 × 輸入 · 參數 · 輸出 · 模組矩陣(上面「矩陣」道剛現掃的結果)")
         _RUN([sys.executable, str(Path(__file__).resolve()), "--accel-boot", str(m), "matrix", "--cached"],
              env=dict(os.environ, VIA_FROM_VCGC="YES"), cwd=str(via))
-    if plan or not STATE["built"]:
-        return rc                                      # --plan · 落後即停 · 沒 YES:照前版 rc
-    return max(rc or 0, 2 if bad else 0)               # 連結紅 = 擷取會撞 WinError 183,不冒充綠
+    return rc                                          # 連結檢是「連結」道:紅 rc 2 已進前版的收據 ALL_latest.json 與「畢 · rc」那一行
 
 
 V128.build_lanes, V128.run_parallel = build_lanes, run_parallel
+
+
+def links_main(a: list) -> int:
+    """「連結」道:印每個資料夾的燈;有紅 rc 2(進收據與總 rc,不冒充綠)。"""
+    via = Path(a[0]) if a else PRIOR.TAIL_HOME.tool_root(Path(__file__).resolve())
+    rows = data_links(via)
+    for i, (rel, lamp, note) in enumerate(rows, 1):
+        print("[%d/%d] %s %s · %s" % (i, len(rows), {"RED": "紅", "GRAY": "灰", "GREEN": "綠"}[lamp], rel, note), flush=True)
+    bad = sum(1 for r in rows if r[1] == "RED")
+    print("[計] 資料夾連結檢 · %s" % ("紅 %d(擷取會撞 WinError 183)" % bad if bad else "綠"), flush=True)
+    return 2 if bad else 0
 
 
 def _strip(a: list) -> list:
@@ -203,7 +220,7 @@ def _strip(a: list) -> list:
         else:
             out.append(a[i])
         i += 1
-    STATE["sources"] = srcs or None
+    STATE["sources"] = [str(_abs(x)) for x in srcs] or None
     return out
 
 
@@ -211,6 +228,8 @@ def main(argv: list | None = None) -> int:
     a = list(sys.argv[1:] if argv is None else argv)
     if a[:1] in (["--selftest"], ["selftest"]):
         return selftest()
+    if a[:1] == ["links"]:
+        return links_main(a[1:])
     if a[:1] == ["all"]:
         a = _strip(a)
     return PRIOR.main(a)
@@ -245,23 +264,25 @@ def selftest() -> int:
         chk("① VRN 研報夾:自動找家目錄 OneDrive\\Documents\\VeritasIntelligenceAnalytics\\private 下有 PDF 的子夾(副檔名不分大小寫;空夾不算)·"
             " 環境變數優先於自動 · 指令優先於全部",
             [p.name for p in s_auto] == sorted(["知識文件_非報告", "測試樣本報告"]) and "自動" in why
-            and [str(p) for p in s_env] == ["X", "Y"] and [str(p) for p in s_cli] == ["Z"], ([p.name for p in s_auto], s_env, s_cli))
+            and s_env == [Path(os.path.abspath("X")), Path(os.path.abspath("Y"))] and s_cli == [Path(os.path.abspath("Z"))]
+            and all(p.is_absolute() for p in s_env + s_cli), ([p.name for p in s_auto], s_env, s_cli))
         STATE.update({"sources": s_auto, "matrix": True})
         lanes = build_lanes(via, "PY", None, {"VIA_NET_CONSENT": "YES"}, {}, t)
         vrn = next(ln for ln in lanes if ln.name == "VRN")
         mx = next((ln for ln in lanes if ln.name == "矩陣"), None)
-        chk("② 四道:環境 · VDF · VRN(每個研報夾一步 run --vrn-only --yes --vrn-source)· 矩陣(--accel-boot CGC_MDL253 尾版 matrix --summary,帶 VIA_FROM_VCGC)",
-            [ln.name for ln in lanes] == ["環境", "VDF", "VRN", "矩陣"] and len(vrn.steps) == 2
+        chk("② 五道:環境 · VDF · VRN(每個研報夾一步 run --vrn-only --yes --vrn-source)· 矩陣(--accel-boot CGC_MDL253 尾版 matrix --summary,帶 VIA_FROM_VCGC)· 連結(links)",
+            [ln.name for ln in lanes] == ["環境", "VDF", "VRN", "矩陣", "連結"] and len(vrn.steps) == 2
+            and lanes[-1].steps[0][1][2:4] == ["links", str(via)]
             and vrn.steps[0][1][-2:] == ["--vrn-source", str(s_auto[0])] and "--yes" in vrn.steps[0][1]
             and mx and mx.steps[0][1][2:4] == ["--accel-boot", str(reg / "CGC_MDL253_ToolingInventory_v0107.py")]
             and mx.steps[0][1][4:6] == ["matrix", "--summary"] and mx.steps[0][2].get("VIA_FROM_VCGC") == "YES"
             and mx.steps[0][2].get("VIA_NET_CONSENT") != "YES", [(ln.name, [s[0] for s in ln.steps]) for ln in lanes])
         STATE["matrix"] = False
-        chk("③ --no-matrix:只剩三道", [ln.name for ln in build_lanes(via, "PY", None, {}, {}, t)] == ["環境", "VDF", "VRN"])
+        chk("③ --no-matrix:不跑矩陣道(環境 · VDF · VRN · 連結)", [ln.name for ln in build_lanes(via, "PY", None, {}, {}, t)] == ["環境", "VDF", "VRN", "連結"])
         STATE["matrix"] = True
         a = _strip(["all", "--vrn-source", "A B", "--yes", "--vrn-source", "C", "--no-matrix"])
-        chk("④ 參數:--vrn-source 可重複(路徑有空白照收)· --no-matrix 被本版吃掉,其餘原樣交給前版",
-            a == ["all", "--yes"] and STATE["sources"] == ["A B", "C"] and STATE["matrix"] is False, (a, STATE))
+        chk("④ 參數:--vrn-source 可重複(路徑有空白照收)· 相對路徑照呼叫端工作目錄解成絕對(子行程在 VIA 夾跑)· --no-matrix 被本版吃掉,其餘原樣交給前版",
+            a == ["all", "--yes"] and STATE["sources"] == [os.path.abspath("A B"), os.path.abspath("C")] and STATE["matrix"] is False, (a, STATE))
         STATE.update({"sources": None, "matrix": True})
         hub = via / "functional modules" / "VDF" / "output_hub"
         hub.mkdir(parents=True)
@@ -283,23 +304,43 @@ def selftest() -> int:
 
             def wait(self):
                 return self._rc
+
+        def fake_popen(argv, **kw):                      # 連結道照真的跑 links_main(印到緩衝、回它的 rc);其餘道 rc 0
+            if "links" in argv:
+                buf = io.StringIO()
+                import contextlib as _cl
+                with _cl.redirect_stdout(buf):
+                    rc_l = links_main([argv[argv.index("links") + 1]])
+                p = FakeP(rc_l)
+                p.stdout = io.StringIO(buf.getvalue())
+                return p
+            return FakeP(0)
+        so = io.StringIO()
+        import contextlib as _cl2
+        with _cl2.redirect_stdout(so):
+            rc_links = links_main([str(via)])
+        chk("⑤b 連結道(links):每個資料夾一行 n/N 給進度條 · 有紅 rc 2 · [計] 行點名紅幾個",
+            rc_links == 2 and "[1/4]" in so.getvalue() and "紅 2" in so.getvalue(), so.getvalue()[-300:])
         printed, logs = [], []
         global _RUN
         keep_run = _RUN
         try:
             _RUN = lambda cmd, **kw: printed.append(cmd) or CP(0)
             rc_ok = V128.run_parallel(via, yes=True, run=lambda c, **k: CP(0, "0" if "rev-list" in c else ""),
-                                      popen=lambda argv, **kw: FakeP(0), log=lambda *x, **k: logs.append(" ".join(map(str, x))),
-                                      out=io.StringIO(), tty=False, write_receipt=False)
+                                      popen=fake_popen, log=lambda *x, **k: logs.append(" ".join(map(str, x))),
+                                      out=io.StringIO(), tty=False, write_receipt=True)
             n_after_ok = len(printed)
             rc_behind = V128.run_parallel(via, yes=True, run=lambda c, **k: CP(0, "3" if "rev-list" in c else ""),
                                           popen=lambda argv, **kw: FakeP(0), log=lambda *x, **k: None, out=io.StringIO(), tty=False,
                                           write_receipt=False)
         finally:
             _RUN = keep_run
-        chk("⑥ all 經前版 run_parallel 走本版:四道跑完 → 終端機印 matrix --cached 一次 · 連結紅照實讓總 rc ≥ 2 · 落後即停時不印矩陣、rc 2",
+        rcpt = json.loads((via / "VIA_Reports" / "vcgc" / "all" / "ALL_latest.json").read_text(encoding="utf-8"))
+        chk("⑥ all 經前版 run_parallel 走本版:各道跑完 → 終端機印 matrix --cached 一次 · 連結紅 = 連結道 rc 2,收據 ALL_latest.json 與「畢 · rc」都是 2(不冒充綠)·"
+            " 落後即停時不印矩陣、rc 2",
             n_after_ok == 1 and printed[0][-2:] == ["matrix", "--cached"] and "--accel-boot" in printed[0] and rc_ok == 2
-            and any("資料夾連結檢 · 紅 2" in x for x in logs) and rc_behind == 2 and len(printed) == 1, (rc_ok, rc_behind, printed, logs[:6]))
+            and rcpt["rc"] == 2 and rcpt["lanes"]["連結"]["rc"] == 2 and any("畢 · rc 2" in x for x in logs)
+            and any("資料夾連結檢 · 紅 2" in x for x in logs) and rc_behind == 2 and len(printed) == 1, (rc_ok, rc_behind, printed, rcpt.get("rc"), logs[-3:]))
     chk("⑦ 前版 v0128 的 build_lanes / run_parallel 已換成本版(cmd_all 與 --plan 都走它)· v0129 停錶照舊",
         V128.build_lanes is build_lanes and V128.run_parallel is run_parallel and V128.Lane.run.__name__ == "_run")
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
