@@ -121,6 +121,8 @@ def build_checklist(run: dict, src: str = "") -> dict:
             acts = []
             if idst in BAD_ID:
                 acts.append("BASE 身分不一致(%s):%s → 照 MDL135 說明換回或重建 BASE 直譯器(你的手)" % (idst, i.get("why", "")[:120]))
+            if idst == "NODATA" or n not in ident:
+                acts.append("BASE 探針沒跑起來 / 沒量到(NODATA):這一跑沒驗 BASE → 先 via-envgov plan 看 BASE 直譯器,不當健康")
             if base_conf:
                 acts.append("照 via-envgov plan 的段檔修 BASE(%d 條衝突)" % base_conf)
             act = " · ".join(acts)
@@ -219,7 +221,27 @@ def run_all(via: Path | None = None, plan: bool = False, yes: bool = False, skip
                                   is_windows=is_windows, ask=ask, log=log, write_receipt=False)
         if rc_launch != 0:
             log("[all] ④ 起跑那一段 rc %s(它會再驗一次拉齊;落後就不開視窗)→ 照實回傳,不算成功" % rc_launch)
-    return max(rc, 0 if rc_ck in (None, 0) else 2, rc_launch or 0)
+    final = max(rc, 0 if rc_ck in (None, 0) else 2, rc_launch or 0)
+    _final_receipt(via, final, rc, rc_ck, None if no_launch else rc_launch, write_receipt, log)
+    return final
+
+
+def _final_receipt(via, final: int, rc_steps: int, rc_ck, rc_launch, write: bool, log=print) -> None:
+    """把 ①②③ 的收據補上 env-check 與 ④ 的結果、改成合併後的 rc,收據與指令結果一致。"""
+    if not write:
+        return
+    p = (Path(via) if via else TAIL_HOME.tool_root(Path(__file__).resolve())) / "VIA_Reports" / "vcgc" / "all" / "ALL_latest.json"
+    try:
+        res = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        res = {"tag": TAG, "steps": []}
+    res.update({"tag": TAG, "rc": final, "rc_steps": rc_steps, "rc_env_check": rc_ck, "rc_launch": rc_launch,
+                "utc_final": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError as e:
+        log("[all] 收據寫不了(%s):%s" % (type(e).__name__, p))
 
 
 def _pull_failed(via, write_receipt: bool) -> bool:
@@ -357,6 +379,9 @@ def selftest() -> int:
         run_bid = dict(run_ok, env_identity=[{"env": "BASE", "state": "HOME_DRIFT", "why": "pyvenv.cfg 漂移"}, {"env": "via_ok_313", "state": "OK"}])
         (via / ENVGOV / "RUN_latest.json").write_text(json.dumps(run_bid), encoding="utf-8")
         bid = build_checklist(run_bid)
+        nod = build_checklist(dict(run_ok, env_identity=[{"env": "BASE", "state": "NODATA", "why": "探針沒跑起來"}, {"env": "via_ok_313", "state": "OK"}]))
+        chk("⑦d BASE 探針失敗(NODATA · 沒有衝突)→ 不當健康:有指令 · todo 1",
+            nod["todo"] == 1 and "NODATA" in next(r for r in nod["rows"] if r["env"] == "BASE")["action"], nod["rows"])
         chk("⑦c BASE 身分不一致(沒有衝突也算)→ 有指令 · todo 1 · env-check rc 2(不冒充綠)",
             bid["todo"] == 1 and "HOME_DRIFT" in next(r for r in bid["rows"] if r["env"] == "BASE")["action"]
             and env_check(via, write=False, log=lambda *a, **k: None) == 2, bid["rows"])
@@ -387,6 +412,14 @@ def selftest() -> int:
         order_full == [("steps", False), ("check", None), ("launch", True)] and rc_a == 2
         and order_skip == [("steps", True), ("launch", True)], (order_full, order_skip))
     chk("⑨b ④ 起跑那一段失敗(再驗拉齊落後)→ all 照實回 rc 2,不吞掉", rc_lf == 2, rc_lf)
+    with tempfile.TemporaryDirectory(prefix="hub127r_") as td:
+        rp = Path(td) / "VIA_Reports" / "vcgc" / "all" / "ALL_latest.json"
+        rp.parent.mkdir(parents=True)
+        rp.write_text(json.dumps({"rc": 0, "steps": [{"name": "pull", "behind": 0}]}), encoding="utf-8")
+        _final_receipt(Path(td), 2, 0, 0, 2, True, log=lambda *a, **k: None)
+        rr = json.loads(rp.read_text(encoding="utf-8"))
+    chk("⑨c 收據補上合併結果:rc 2 · rc_launch 2 · 原本的步驟留著(收據與指令結果一致)",
+        rr["rc"] == 2 and rr["rc_launch"] == 2 and rr["rc_env_check"] == 0 and rr["steps"][0]["name"] == "pull", rr)
     chk("⑩ 動詞 env-check 已登 COMMANDS · main 經 hub_route(含加速器閘)· ④ 兩個視窗經本檔起",
         CMD_HOME.CMD.get("via-env-check") in CMD_HOME.COMMANDS and CMD_HOME.main is hub_route
         and PRIOR.launch_cmds is launch_cmds and all(c[1] == str(Path(__file__).resolve()) for _, c in PRIOR.launch_cmds("PY")))
