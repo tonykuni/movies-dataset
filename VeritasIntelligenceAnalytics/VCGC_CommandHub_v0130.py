@@ -195,6 +195,15 @@ def run_parallel(*a, **kw) -> int:
 
 
 V128.build_lanes, V128.run_parallel = build_lanes, run_parallel
+_V128_CMD_ALL = V128.cmd_all
+
+
+def cmd_all(args: list) -> int:
+    """all 的共同入口:v0128 的 main 與 hub_route(短令 via-all 走這條)都叫這個名字 → 新選項在這裡統一剝(PR #846 Codex P2)。"""
+    return _V128_CMD_ALL(_strip_opts(list(args)))
+
+
+V128.cmd_all = cmd_all
 
 
 def links_main(a: list) -> int:
@@ -208,7 +217,9 @@ def links_main(a: list) -> int:
     return 2 if bad else 0
 
 
-def _strip(a: list) -> list:
+def _strip_opts(a: list) -> list:
+    """剝掉本版的 --vrn-source(可重複)與 --no-matrix,其餘原樣交給 v0128 cmd_all;每次呼叫都重設狀態。"""
+    STATE["matrix"] = True
     out, srcs, i = [], [], 0
     while i < len(a):
         if a[i] == "--vrn-source" and i + 1 < len(a):
@@ -230,9 +241,7 @@ def main(argv: list | None = None) -> int:
         return selftest()
     if a[:1] == ["links"]:
         return links_main(a[1:])
-    if a[:1] == ["all"]:
-        a = _strip(a)
-    return PRIOR.main(a)
+    return PRIOR.main(a)                               # all 由 v0128 main → cmd_all(本版已換)剝選項
 
 
 def selftest() -> int:
@@ -280,9 +289,22 @@ def selftest() -> int:
         STATE["matrix"] = False
         chk("③ --no-matrix:不跑矩陣道(環境 · VDF · VRN · 連結)", [ln.name for ln in build_lanes(via, "PY", None, {}, {}, t)] == ["環境", "VDF", "VRN", "連結"])
         STATE["matrix"] = True
-        a = _strip(["all", "--vrn-source", "A B", "--yes", "--vrn-source", "C", "--no-matrix"])
-        chk("④ 參數:--vrn-source 可重複(路徑有空白照收)· 相對路徑照呼叫端工作目錄解成絕對(子行程在 VIA 夾跑)· --no-matrix 被本版吃掉,其餘原樣交給前版",
-            a == ["all", "--yes"] and STATE["sources"] == [os.path.abspath("A B"), os.path.abspath("C")] and STATE["matrix"] is False, (a, STATE))
+        seen_all = []
+        global _V128_CMD_ALL
+        keep_ca = _V128_CMD_ALL
+        try:
+            _V128_CMD_ALL = lambda args: seen_all.append((list(args), list(STATE["sources"] or []), STATE["matrix"])) or 0
+            argv = ["all", "--vrn-source", "A B", "--yes", "--vrn-source", "C", "--no-matrix", "--plan"]
+            rc_m = main(list(argv))                        # 直接叫本檔
+            rc_h = V128.CMD_HOME.main(list(argv))           # 短令 via-all 走的 v0128 hub_route
+            rc_p = main(["all", "--plan"])                 # 下一次沒帶新選項:狀態重設
+        finally:
+            _V128_CMD_ALL = keep_ca
+        want = (["--yes", "--plan"], [os.path.abspath("A B"), os.path.abspath("C")], False)
+        chk("④ 新選項在共同入口剝:直接叫本檔與短令 via-all(v0128 hub_route)結果一樣 · --vrn-source 可重複、相對路徑解成絕對 ·"
+            " --no-matrix 生效 · 其餘原樣交給前版 · 下一次沒帶就重設",
+            rc_m == rc_h == rc_p == 0 and seen_all[:2] == [want, want] and seen_all[2] == (["--plan"], [], True)
+            and V128.cmd_all is cmd_all, seen_all)
         STATE.update({"sources": None, "matrix": True})
         hub = via / "functional modules" / "VDF" / "output_hub"
         hub.mkdir(parents=True)
