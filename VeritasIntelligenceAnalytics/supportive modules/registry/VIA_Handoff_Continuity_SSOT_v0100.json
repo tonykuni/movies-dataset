@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-01T17:40:33Z",
+ "updated_at": "2026-12-03T11:30:00Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -11450,6 +11450,39 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-03T13:40:00Z",
    "registered_at": "2026-12-03T13:40:00Z"
+  },
+  "C-roster-v0102": {
+   "argv": [
+    "supportive modules/registry/CGC_MDL102_CommandRoster_v0102.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_MDL102_CommandRoster v0102 自測 PASS · 28/28",
+   "scope": "短指令整合對位 CommandRoster v0102(VCGC-REQ336:routes 分類 TODO / FORWARD 54 支 · 路由冊下一版只增)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL102_CommandRoster_v0102.py",
+    "supportive modules/registry/CGC_MDL102_CommandRoster_v0101.py",
+    "supportive modules/registry/VIA_ShortCommand_PyRoute_SSOT_v0101.json"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
+  },
+  "C-sysmgr-v0128": {
+   "argv": [
+    "supportive modules/registry/CGC_SystemManager_v0128.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_SystemManager v0128] selftest PASS · 8/8",
+   "scope": "launch --fix 一條龍:檢視後修一輪(VCGC-REQ334:hydra 一輪 · 棘輪 · 收據)",
+   "dependencies": [
+    "supportive modules/registry/CGC_SystemManager_v0128.py",
+    "supportive modules/registry/CGC_MDL158_VIAPanoramaAuditRepair_v0125.py"
+   ],
+   "version": "v0128",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
   }
  },
  "work_items": [
@@ -22068,6 +22101,28 @@
    "verified_at": "2026-12-03T06:23:28+00:00",
    "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
    "receipt": "docs/handoff/evidence/C-params-central-v0113.json"
+  },
+  {
+   "id": "VCGC-REQ336:C-roster-v0102",
+   "requirement": "VCGC-REQ336",
+   "case": "C-roster-v0102",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "新尾版立交接案",
+   "next": "handoff test C-roster-v0102;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
+  },
+  {
+   "id": "VCGC-REQ334:C-sysmgr-v0128",
+   "requirement": "VCGC-REQ334",
+   "case": "C-sysmgr-v0128",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "VCGC-REQ334 的新版進 main(#862)時沒立交接案",
+   "next": "handoff test C-sysmgr-v0128;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
   }
  ],
  "retired_files": {
