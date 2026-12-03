@@ -28,10 +28,27 @@
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
   [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 16
-[政策] L50 全景 · 尾版 746 · import 0 · 提及 176 · 已裝 False · GREEN
+[政策] L50 全景 · 尾版 746 · import 0 · 提及 175 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
   [via-vcgc run] [流程] 政策過 · VIA_Panorama_v0106.py(家族 core)
+=== VIA_Panorama_v0105 自測(薄尾;先跑前版 v0104 → v0103 → v0102 → v0101 → 本體 v0100)===
+  VIA_Panorama_v0103 selftest 13/13 PASS
+  VIA_Panorama_v0104 selftest 11/11 PASS
+  ✓ 前版 v0104(含 v0103 · v0102 · v0101 · v0100)自測
+  ✓ 尾版不少公開名稱(TAILAPI)
+  ✓ 交接閘:checkpoint 收尾提交本身不算落後 = GREEN
+  ✓ 交接閘:有落後但程式都已登記 = YELLOW
+  ✓ 交接閘:改過的程式沒被冊點名 = RED · 列出族名 · 給收尾指令
+  ✓ 同步 GitHub:沒有上游 = 沒量(None)不假綠
+  ✓ 同步 GitHub:本機領先上游 1 = 未推 1 · 收尾指令帶 git push
+  ✓ 工作流圖:networkx 無環分層 · 引擎在 = 跟需求最差(PARTIAL 黃)· 引擎清單缺一支 = 紅
+  ✓ Plotly 圖:邊一條線 + 工作流 / 步兩組節點 · hover 帶引擎與需求
+  ✓ 儀表板:交接閘卡 · 需求冊總表 · 提交表 · 工作流圖 插在 KPI 下方
+  ✓ gate_line 一行(給 VCGC [監控] 提示)
+  ✓ 只讀:跑完目標 git 工作樹沒變
+  VIA_Panorama_v0105 selftest 12/12 PASS
+  PASS ⓪ 前版 v0105 整條鏈自測 PASS · rc 0
   PASS ① 加速器橋在第 3 行且執行時載到(VIA_ACCEL is not None)
   PASS ② 前版鏈載得起來 · 本體有 readonly_files / scan / LocalSource
   PASS ③ 凍結且位元組沒變 = HOLD(含 CRLF 原件)
@@ -39,8 +56,11 @@
   PASS ⑤ generic profile(沒有唯讀規則)不套用
   PASS ⑥ 掃描根 = 倉根時路徑帶 VeritasIntelligenceAnalytics/ 前綴
   PASS ⑦ 交接冊壞 = 空集合、不丟例外
-  PASS ⑧ 接線後本體 scan 取到的是本版 readonly_files
+  PASS ⑦b 來源不給雜湊(GitHubSource)→ 先 prefetch 再算;凍結且未變 = HOLD
+  PASS ⑦c autostart 的背景 watch 起的是本版檔(不是 v0105)· 前版 __file__ 還原 · ['/home/user/movies-dataset/VeritasIntelligenceAnalytics/supportive modules/registry/VIA_Panorama_v0106.py', 'watch']
+  PASS ⑧ 接線後本體 scan 取到的是本版 readonly_files · v0105 main 取到的是本版 autostart
   PASS ⑨ 本倉:VRN 凍結原件 NON_STOCK_SUMMARIZER v0310 算 HOLD · 凍結且位元組未變 13 檔
-[計] VIA_Panorama v0106 自測 9/9 PASS
-  [同步] SDD 驗證 RED:X-REQ 需求代碼不合 ['VCGC-REQ 跳號'] · 歸屬指到不存在 [] · 工作流引用不存在的需求 [] → via-vcgc sdd check
-[監控] 背景全景監控中 pid 5596 · 觸碰 run --family · 交接閘 RED · 落後 69 提交 · 快照 23.1h · 未推 2 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[計] VIA_Panorama v0106 自測 12/12 PASS
+  [同步] SDD 驗證 RED:X-REG 未註冊 [] · 註冊冊不是尾版(待 registry-sync --apply)['CGC_MDL183_CeleritasPolicyGate_v0110. | X-NUM 尾版沒編號(待 CGC_MDL237 --apply):['via_bridge_sweeper_v0107.py', 'CGC_MDL274_HealthMa | X-NUM WKF/STP/REQ 還沒編號(待 CGC_MDL237 v0104 --apply):7 個,例 ['VCGC-WKF057-STP023', 'VCGC- | X-REQ 需求代碼不合 ['VCGC-REQ 跳號'] · 歸屬指到不存在 [] · 工作流引用不存在的需求 [] → via-vcgc sdd check
+  [同步] 樹有變 · 註冊冊待同步 {'new': 22, 'changed': 31, 'stale': 0, 'expected': 25079, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 1039 · 觸碰 run --family · 交接閘 RED · 落後 70 提交 · 快照 23.9h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

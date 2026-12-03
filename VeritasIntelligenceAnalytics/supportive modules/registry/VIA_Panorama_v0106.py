@@ -31,9 +31,12 @@ except Exception:  # noqa: BLE001
     VIA_ACCEL = None  # graceful:加速器缺席零影響
 # ===== [VIA:ACCEL-BRIDGE:END] =====
 
+import contextlib
 import hashlib
 import importlib.util
+import os
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -46,6 +49,7 @@ V105 = importlib.util.module_from_spec(_spec)
 sys.modules["VIA_Panorama_v0105"] = V105
 _spec.loader.exec_module(V105)
 V104, BASE = V105.V104, V105.BASE
+V101 = V105.V101
 PRIOR = V105
 globals().update({k: v for k, v in vars(V105).items() if not k.startswith("_") and k not in ("main", "selftest", "VERSION", "ENGINE", "HERE", "PRIOR", "PRIOR_NAME")})
 
@@ -64,6 +68,19 @@ HANDOFF_RELS = ("docs/handoff/HANDOFF_latest.json", "VeritasIntelligenceAnalytic
 _BASE_READONLY = BASE.readonly_files  # 本體原函式(包一層,不改它)
 
 
+def file_sha(src, rel: str) -> str:
+    """與本體 LocalSource.sha256 同算法(前 TEXT_MAX 位元組 · sha256 前 40 字)。來源不給雜湊(GitHubSource.sha256 恆回空)
+    就先 prefetch 該檔再算;取不到 = 空(不算 HOLD,照舊算缺)。"""
+    h = src.sha256(rel)
+    if h or not (hasattr(src, "prefetch") and hasattr(src, "root")):
+        return h
+    try:
+        src.prefetch([rel])
+        return hashlib.sha256((Path(src.root) / rel).read_bytes()[:BASE.TEXT_MAX]).hexdigest()[:40]
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 def handoff_frozen(src) -> set:
     """交接冊 frozen_sources 裡位元組仍等於凍結雜湊的檔(相對掃描根)。讀不到交接冊 = 空集合(不假裝有)。"""
     got = set()
@@ -79,7 +96,7 @@ def handoff_frozen(src) -> set:
         items = fs.items() if isinstance(fs, dict) else ((x, "") for x in fs)
         for rel, sha in items:
             rr = prefix + str(rel)
-            if src.exists(rr) and sha and src.sha256(rr) == str(sha)[:40]:
+            if src.exists(rr) and sha and file_sha(src, rr) == str(sha)[:40]:
                 got.add(rr)
         break
     return got
@@ -93,8 +110,23 @@ def readonly_files(src, prof: dict) -> set:
     return got
 
 
+def autostart(target, opts: dict) -> int:
+    """同 v0105,但背景 watch 子行程起的是本版檔(v0105 用自己的 __file__ 組 argv;子行程不會繼承本行程的接線)。"""
+    g = vars(V105)
+    old = g["__file__"]
+    g["__file__"] = str(Path(__file__).resolve())
+    try:
+        return _AUTOSTART_V105(target, opts)
+    finally:
+        g["__file__"] = old
+
+
+_AUTOSTART_V105 = V105.autostart
+
+
 def _wire() -> None:
     BASE.readonly_files = readonly_files  # 本體 scan() 以模組全域名稱取用
+    V105.autostart = autostart            # v0105 main 以模組全域名稱取用 → 背景 watch 起本版
     V105.ENGINE = V104.ENGINE = ENGINE    # 前版動詞印的名字 = 實際執行的本版
 
 
@@ -113,6 +145,8 @@ def selftest() -> int:
         ok.append(bool(cond))
         print(f"  {'PASS' if cond else 'FAIL'} {name}{(' · ' + note) if note else ''}")
 
+    prc = V105.selftest()  # 前版鏈全自測先跑(交接案 monitor / via_panorama 的標記在前版輸出裡);在接線前跑,前版印自己的名字
+    chk("⓪ 前版 v0105 整條鏈自測 PASS", prc == 0, f"rc {prc}")
     src_txt = Path(__file__).read_text(encoding="utf-8")
     chk("① 加速器橋在第 3 行且執行時載到(VIA_ACCEL is not None)",
         src_txt.splitlines()[2] == "# [VIA:ACCEL-BRIDGE:v0111]" and VIA_ACCEL is not None)
@@ -143,8 +177,47 @@ def selftest() -> int:
         chk("⑥ 掃描根 = 倉根時路徑帶 VeritasIntelligenceAnalytics/ 前綴", got2 == {"VeritasIntelligenceAnalytics/a_frozen.py"})
         (root / "docs/handoff/HANDOFF_latest.json").write_text("{壞", encoding="utf-8")
         chk("⑦ 交接冊壞 = 空集合、不丟例外", handoff_frozen(BASE.LocalSource(root, use_git=False)) == set())
+        gh = root / "gh"
+        (gh / "docs/handoff").mkdir(parents=True)
+        (gh / "a_frozen.py").write_bytes(files["a_frozen.py"])
+        (gh / "docs/handoff/HANDOFF_latest.json").write_text(json.dumps({"frozen_sources": {"a_frozen.py": fs["a_frozen.py"]}}), encoding="utf-8")
+
+        class _GH:  # 同 GitHubSource 的介面:sha256 恆回空,檔要先 prefetch
+            def __init__(self):
+                self.root, self.got = gh, []
+
+            def exists(self, rel):
+                return (gh / rel).exists()
+
+            def read(self, rel):
+                return (gh / rel).read_text(encoding="utf-8")
+
+            def sha256(self, rel):
+                return ""
+
+            def prefetch(self, rels):
+                self.got += list(rels)
+        g = _GH()
+        chk("⑦b 來源不給雜湊(GitHubSource)→ 先 prefetch 再算;凍結且未變 = HOLD", handoff_frozen(g) == {"a_frozen.py"} and "a_frozen.py" in g.got)
+        seen = {}
+
+        class _P:
+            pid = 4242
+
+            def __init__(self, argv, **kw):
+                seen["argv"] = argv
+        saved = (V105.subprocess.Popen, V104.watcher_pid, V101.resolve_out, V104.touch, V105._via_root)
+        try:
+            V105.subprocess.Popen, V104.watcher_pid = _P, (lambda out: None)
+            V101.resolve_out, V104.touch, V105._via_root = (lambda t, o: root), (lambda out, v: {"verb": v}), (lambda x: None)
+            with open(os.devnull, "w", encoding="utf-8") as dn, contextlib.redirect_stdout(dn):
+                autostart(None, {"from": "selftest"})
+        finally:
+            V105.subprocess.Popen, V104.watcher_pid, V101.resolve_out, V104.touch, V105._via_root = saved
+        chk("⑦c autostart 的背景 watch 起的是本版檔(不是 v0105)· 前版 __file__ 還原",
+            Path(seen.get("argv", ["", ""])[1]).name == Path(__file__).name and Path(vars(V105)["__file__"]).name == PRIOR_NAME, str(seen.get("argv", [""])[1:3]))
     _wire()
-    chk("⑧ 接線後本體 scan 取到的是本版 readonly_files", BASE.readonly_files is readonly_files)
+    chk("⑧ 接線後本體 scan 取到的是本版 readonly_files · v0105 main 取到的是本版 autostart", BASE.readonly_files is readonly_files and V105.autostart is autostart)
     via = HERE.parent.parent
     if (via / HANDOFF_RELS[0]).exists():
         real = handoff_frozen(BASE.LocalSource(via, use_git=False))

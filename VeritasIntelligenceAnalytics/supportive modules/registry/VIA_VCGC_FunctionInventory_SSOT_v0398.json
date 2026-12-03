@@ -1,7 +1,7 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0398",
- "batch": "VIA_Panorama v0106 一站(VCGC-REQ330)",
+ "batch": "VIA_Panorama v0106 一站(VCGC-REQ330) · HealthMatrix v0118 三燈(VCGC-REQ331)· Celeritas v0110 對帳(VCGC-REQ332) · 清掃器 v0107(VCGC-REQ333)",
  "ts": "2026-12-03T04:10:00Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0397.json",
  "req": "VCGC-REQ328",
@@ -11099,6 +11099,58 @@
    ],
    "version": "v0106",
    "updated_at": "2026-12-03T04:10:00Z"
+  },
+  {
+   "id": "C-vcgc-healthmatrix-v0118",
+   "name": "HealthMatrix v0118:頁頂三燈提醒(健康 · 驗證 · 主機)+ 問題矩陣(原因 × 系統)· 大表收合 自測",
+   "argv": [
+    "run",
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0118.py",
+    "--selftest"
+   ],
+   "timeout": 900,
+   "deps": [
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0118.py",
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py"
+   ],
+   "version": "v0118",
+   "updated_at": "2026-12-03T05:00:00Z"
+  },
+  {
+   "id": "C-celeritas-gate-v0110",
+   "name": "CGC_MDL183 v0110 自測(債帳 history_py × 名冊豁免對帳 · 整條前版鏈照驗)",
+   "argv": [
+    "run",
+    "CGC_MDL183_CeleritasPolicyGate",
+    "--selftest"
+   ],
+   "timeout": 900,
+   "deps": [
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0110.py",
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0109.py"
+   ],
+   "version": "v0110",
+   "updated_at": "2026-12-03T05:00:00Z"
+  },
+  {
+   "id": "C-bridge-sweeper-v0107",
+   "name": "via_bridge_sweeper v0107 自測(名冊單檔豁免 = EXEMPT_ROSTER · 真樹加速 / 網路缺 0)",
+   "argv": [
+    "run",
+    "--family",
+    "core",
+    "supportive modules/registry/via_bridge_sweeper_v0107.py",
+    "--selftest"
+   ],
+   "timeout": 1500,
+   "deps": [
+    "supportive modules/registry/via_bridge_sweeper_v0107.py",
+    "supportive modules/registry/via_bridge_sweeper_v0106.py"
+   ],
+   "version": "v0107",
+   "updated_at": "2026-12-03T05:30:00Z"
   }
  ],
  "coverage": {
@@ -13632,6 +13684,18 @@
    "C-panorama-v0106": {
     "state": "COVERED",
     "by": "C-panorama-v0106"
+   },
+   "C-vcgc-healthmatrix-v0118": {
+    "state": "COVERED",
+    "by": "C-vcgc-healthmatrix-v0118"
+   },
+   "C-celeritas-gate-v0110": {
+    "state": "COVERED",
+    "by": "C-celeritas-gate-v0110"
+   },
+   "C-bridge-sweeper-v0107": {
+    "state": "COVERED",
+    "by": "C-bridge-sweeper-v0107"
    }
   },
   "workflow": {
@@ -14412,7 +14476,7 @@
     "station": "C-changesync-v0100"
    },
    "VCGC-WKF017-STP008": {
-    "station": "C-celeritas-gate-v0109"
+    "station": "C-celeritas-gate-v0110"
    },
    "VCGC-WKF057-STP006": {
     "state": "COVERED",

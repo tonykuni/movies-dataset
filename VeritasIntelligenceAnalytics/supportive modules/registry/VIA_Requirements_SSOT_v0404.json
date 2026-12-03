@@ -1,7 +1,7 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0404",
- "batch": "v0404 VCGC-REQ330 Panorama 凍結原件算 HOLD(v0403 · VCGC-REQ329 已被開著的 PR #852 使用,跳號)",
+ "batch": "v0404 VCGC-REQ330 Panorama 凍結原件算 HOLD(v0403 · VCGC-REQ329 已被開著的 PR #852 使用,跳號) · VCGC-REQ331 健康矩陣三燈提醒 · VCGC-REQ332 Celeritas 債帳 × 名冊對帳 · VCGC-REQ333 清掃器讀名冊單檔豁免",
  "ts": "2026-12-03T04:10:00Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
@@ -140,7 +140,7 @@
  "tally": {
   "RECORDED": 38,
   "COVERED": 141,
-  "PARTIAL": 264,
+  "PARTIAL": 267,
   "MISSING": 1
  },
  "requirements": [
@@ -10585,13 +10585,69 @@
    "requirement": "操作員 2026-12-03:貼主機 Panorama 頁(C · ACCEL 620/621 紅 · D · FullCheck 帳本紅 · 交接閘紅),選「保守作法依你建議」。唯一缺 [VIA:ACCEL-BRIDGE] 的是 VRN 凍結原件 functional modules/VRN/nonstock_v0310/engine/VIA_NON_STOCK_SUMMARIZER_ENGINE_v0310.py;CLAUDE.md(REQ266 例外 · 裁定 ⑮ A · #742)規定凍結原件不注橋。本體 v0100 的 HOLD 只認 .freeze.lock.json 與 Celeritas 唯讀名冊,不讀交接冊 frozen_sources。VIA_Panorama v0106(薄尾,v0100–v0105 一字不動):凍結集合 = 本體唯讀名冊 ∪ 交接冊 frozen_sources 中 sha256(前 40 字)仍等於凍結雜湊的檔;被改過的照舊算缺(照紅);只在有唯讀規則的 profile 生效;掃描根是 VIA 根或倉根都找得到交接冊。HOLD 不進 have、不冒充綠。不動 VRN 檔、不改交接冊與 profile;FullCheck 帳本紅照舊(保守:不退役該檢查,交主機重跑)。",
    "status": "PARTIAL",
    "homes": [
+    "VIA_Workflow_VCGC_SSOT_v0210.json",
     "VIA_Handoff_Continuity_SSOT_v0100.json"
    ],
    "modules": [
     "VIA_Panorama_v0106.py"
    ],
-   "evidence": "容器:VIA_Panorama v0106 自測 9/9 ×3(橋第 3 行且載到 · 凍結且位元組未變 = HOLD(含 CRLF)· 未列 / 改過 / 不存在不算 · generic profile 不套用 · 倉根前綴 · 交接冊壞不丟例外 · 接線 · 本倉 13 檔凍結且未變);整樹掃描 v0105 → v0106:C ACCEL 620/621 紅 → 616/616 綠 + HOLD 5;F 的注入候選(就是該凍結檔)消失;D FullCheck 帳本紅不變。",
-   "next": "主機:via-medic sync --apply 拉齊後重開 Panorama(未在主機實跑)"
+   "evidence": "容器:VIA_Panorama v0106 自測 10/10 ×3(⓪ 先跑前版 v0105 整條鏈自測(交接案 monitor / via_panorama 的標記在前版輸出)· 橋第 3 行且載到 · 凍結且位元組未變 = HOLD(含 CRLF)· 未列 / 改過 / 不存在不算 · generic profile 不套用 · 倉根前綴 · 交接冊壞不丟例外 · 接線 · 本倉 13 檔凍結且未變);整樹掃描 v0105 → v0106:C ACCEL 620/621 紅 → 616/616 綠 + HOLD 5;F 的注入候選(就是該凍結檔)消失;D FullCheck 帳本紅不變。",
+   "next": "主機:via-medic sync --apply 拉齊後重開 Panorama(未在主機實跑)",
+   "workflow": "VCGC-WKF057-STP023"
+  },
+  {
+   "code": "VCGC-REQ331",
+   "subsystem": "VCGC",
+   "topic": "健康矩陣 v0118:標準頁頂加三燈提醒(健康 · 驗證 · 主機)與問題矩陣(原因 × 系統),大表預設收合",
+   "requirement": "操作員 2026-12-03:「USE ALL VCGC TOKEN-SAVING TOOLS TO PROCEED WITH ALL PROBLEMS · USE STANDARD TEMPLATE WITH SMALLER WORDS AUTO OPTIMIZING MATRIX FORMATS & LAYOUTS AND THREE LIGHTS REMINDER FOR VRN VDF AND VCGC FOR CURRENT STAGE · SIMPLE CLEAR WELL-ORGANIZED」「AUTHORIZE YOU HANDLE ALL PROBLEMS」(並貼 10-13 舊健康矩陣頁當範本)。CGC_MDL274_HealthMatrix v0118(薄尾,v0117 以前一字不動):matrix 跑完後在同一張頁插 ① 三燈提醒:每系統一列 健康(本頁系統燈,各 SystemManager 自報)· 驗證(VCGC = CommandHub check 的交接燈;VDF / VRN = 啟動收據燈;沒有 check = 灰)· 主機(check 在主機跑過才綠,否則灰);現階段 = 第一盞非綠燈 + 一行下一步(VDF / VRN 的事交各自 SystemManager,VCGC 只讀)。② 問題矩陣:非綠檔族依原因(AST 壞 · 網橋缺 · 無號 · 未登記 · 無橋 · 舊網橋 · 副本檔名 · 版號有洞 · 同版號重複 · 尾版無版號 · 其他)× 系統計數。③ 檔案 / 引擎大表預設收合。只用前版燈色與範本 CSS 變數,不新增色碼;重跑冪等;旁註 THREE_LIGHTS_latest.json。",
+   "status": "PARTIAL",
+   "homes": [
+    "VIA_Workflow_VCGC_SSOT_v0210.json",
+    "VIA_Handoff_Continuity_SSOT_v0100.json",
+    "VIA_VCGC_FunctionInventory_SSOT_v0398.json"
+   ],
+   "modules": [
+    "CGC_MDL274_HealthMatrix_v0118.py"
+   ],
+   "evidence": "容器:CGC_MDL274_HealthMatrix v0118 自測 13/13 ×3(⓪ 前版 v0117 鏈 PASS · 橋第 3 行且載到 · 三燈判法 · 非主機不冒充綠 · 全綠 = 完成 · 原因 × 系統計數 · 黃燈無其他因 = 舊網橋 · 頁插入位置與大表收合 · 冪等 · 只用前版燈色 · 卡 · 頁不在誠實回錯);實樹 matrix:三系統 健康 黃 · VCGC 驗證 紅(交接)· VDF 驗證 紅(啟動收據 12-02)· VRN 驗證 黃 · 主機 灰;問題矩陣 VCGC 199 · VDF 83 · VRN 102(一族可多因);手機寬 390 無橫捲。",
+   "next": "主機:Invoke-VIA-One check 後重開健康矩陣(未在主機實跑);VDF / VRN 的黃紅由各自 SystemManager 處理",
+   "workflow": "VCGC-WKF057-STP024"
+  },
+  {
+   "code": "VCGC-REQ332",
+   "subsystem": "VCGC",
+   "topic": "Celeritas 產出契約閘 v0110:債帳 history_py 的列已被名冊豁免時照列,不再少一列(v0108 ㊶ 凍結前版 0/1)",
+   "requirement": "2026-12-03 handoff check:交接案 C-celeritas-gate-v0109 EVIDENCE_INVALID。根因:AckDebt 尾版 history_py 有 v0300/test_v0300_workflow.py(下一版 v0301 帶橋),VCGC-REQ298 又把同一支列進 Celeritas 名冊豁免;名冊豁免先把它拿出 missing,v0108 history_py 對帳看不到 → ack_history 0/1。CGC_MDL183_CeleritasPolicyGate v0110(薄尾):history_py 的列在 roster_exempt 且帳上下一版真的帶橋章(看文字不執行)→ 照列進 ack_history 並標 also=roster_exempt;下一版沒橋 / 不在名冊 → 不補。債帳一列不刪、名冊不動,其餘判法照 v0109。",
+   "status": "PARTIAL",
+   "homes": [
+    "VIA_Workflow_VCGC_SSOT_v0210.json",
+    "VIA_Handoff_Continuity_SSOT_v0100.json",
+    "VIA_VCGC_FunctionInventory_SSOT_v0398.json"
+   ],
+   "modules": [
+    "CGC_MDL183_CeleritasPolicyGate_v0110.py"
+   ],
+   "evidence": "容器:CGC_MDL183_CeleritasPolicyGate v0110 本版 7/7 · 前版 PASS · 合計 PASS ×3(v0108 ㊶ 凍結前版 1/1 · 實樹 history 1/1 · 9 層同一把尺 · 加速器載到)。",
+   "next": "主機:via-medic sync --apply 後 handoff check(未在主機實跑)",
+   "workflow": "VCGC-WKF057-STP025"
+  },
+  {
+   "code": "VCGC-REQ333",
+   "subsystem": "VCGC",
+   "topic": "via_bridge_sweeper v0107:Celeritas 名冊的單檔豁免(發布包一檔一 SHA)算 EXEMPT_ROSTER,清掃器與 Celeritas 同一把尺",
+   "requirement": "2026-12-03 handoff check:交接案 C-bridge-sweeper-v0106 紅,⑤ 真樹加速缺 3 = VCGC_TokenSavingToolkit/v0311 的 test_panorama_fusion · test_guarded · test_v0311_workflow(VCGC-REQ298 發布包一檔一 SHA,已列 CGC_MDL156 名冊 _ACCEL_EXEMPT,Celeritas 也照它豁免)。via_bridge_sweeper v0107(薄尾,v0103–v0106 一字不動):只收名冊裡單一 .py 檔的鍵,路徑全等才算 EXEMPT_ROSTER(不注橋 · 照計數);名冊的夾 / 字樣前綴不收(全收會讓分母少 233 支 = 縮範圍);名冊 AST 讀、不執行;讀不到 = 空。網路判法不變。",
+   "status": "PARTIAL",
+   "homes": [
+    "VIA_Workflow_VCGC_SSOT_v0210.json",
+    "VIA_Handoff_Continuity_SSOT_v0100.json",
+    "VIA_VCGC_FunctionInventory_SSOT_v0398.json"
+   ],
+   "modules": [
+    "via_bridge_sweeper_v0107.py"
+   ],
+   "evidence": "容器:真樹加速 1212/1212(名冊單檔豁免 15)· 自測 ①②④④b⑥ 過;⑤ 網路 56/58 仍缺 2:VCGC_TokenSavingToolkit v0311 / v0312 的 VIA_PanoramaFusion_SuperEngine 用 urllib.request(http_json 只連 loopback,自帶 [VIA:NETWORK-BRIDGE] 字樣,不是標準網橋),兩支都被發布清冊 SHA 釘住,不能就地注橋。",
+   "next": "待操作員裁定:工具包出 v0313 發布版改接標準網橋,或把兩支 loopback 用戶端列進網路豁免;裁定前 ⑤ 照紅(不放寬判法)",
+   "workflow": "VCGC-WKF057-STP026"
   }
  ],
  "non_requirements": [
