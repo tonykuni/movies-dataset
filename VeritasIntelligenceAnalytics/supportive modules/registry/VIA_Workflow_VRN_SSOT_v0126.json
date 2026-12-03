@@ -1592,8 +1592,8 @@
    "alias": "fin_align_check",
    "name": "VRN2 財報列標 → 標準鍵(三系統對齊)· 期別 / 重疊對齊 · 同年驗算 · rich HTML 矩陣",
    "kind": "procedure",
-   "version": "v0101",
-   "updated_at": "2026-12-03T13:30:00Z",
+   "version": "v0102",
+   "updated_at": "2026-12-03T14:10:00Z",
    "spec": {
     "goal": "VRN2 產出的原文列標對到 VRN_FinLexicon 標準鍵(與 VCGC 中央冊 · VDF 參數冊 crosswalk 對齊),同年加減 2 + 除法 2 驗算,長表入庫,rich HTML 自動開頁;只讀、只報不改原值",
     "requirements": [
@@ -1608,10 +1608,11 @@
      "parquet 長表列數 = 產出列數(只加年份 · 不刪列)",
      "正則第二段只在字面比不到時用 · fullmatch · 一詞多鍵不對(v0101)",
      "開頁寫原因,不是 None(v0101)",
-     "schema 回貼包沒有代號 · 檔名 · 數值(v0101)"
+     "schema 回貼包沒有代號 · 檔名 · 數值(v0101)",
+     "開頁走乾淨子行程,子行程回 0 才寫 True;行程內抑制閘(VIA_NO_OPEN=1)不再造成假綠(v0102)"
     ],
-    "entry": "python \"functional modules/VRN/VRN_ENG402_FinAlignCheck_v0101.py\" --open(--no-open 不開頁)",
-    "evidence": "docs/handoff/evidence/C-vrn-finalign-v0101.json",
+    "entry": "python \"functional modules/VRN/VRN_ENG402_FinAlignCheck_v0102.py\" --open(--no-open 不開頁)",
+    "evidence": "docs/handoff/evidence/C-vrn-finalign-v0102.json",
     "books": [
      "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0110.json",
      "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0111.json",
@@ -1659,6 +1660,13 @@
      "engine": "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0101.py",
      "verb": "--selftest",
      "expect": "rc 0 · 10/10"
+    },
+    {
+     "code": "VRN-WKF025-TST003",
+     "case": "C-vrn-finalign-v0102",
+     "engine": "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0102.py",
+     "verb": "--selftest",
+     "expect": "rc 0 · 7/7"
     }
    ]
   }
