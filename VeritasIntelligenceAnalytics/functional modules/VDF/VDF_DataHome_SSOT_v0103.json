@@ -2,12 +2,34 @@
   "schema": "VDF_DataHome_v0103",
   "owner": "VDF",
   "prior": "VDF_DataHome_SSOT_v0102.json",
-  "why": "Codex P1 on PR #858 (AGENTS.md: new files must not contain machine-local paths): v0102 added a workstation-specific absolute path. v0103 carries no machine paths. The machine's database home is set outside git with the existing override VIA_VDF_DB_HOME (or --db-home), which ActivateVDF resolve_homes already reads before any book entry. v0100-v0102 are left untouched (append-only).",
+  "why": "Codex P1 on PR #858 (AGENTS.md: new files must not contain machine-local paths): v0102 carried workstation-specific absolute paths. v0103 keeps every home id from v0102 (append-only: no code removed) but holds no machine path; the machine's database home is set outside git with the existing override VIA_VDF_DB_HOME / VIA_VDF_FETCH_HOME (or --db-home), which ActivateVDF resolve_homes reads before any book entry. v0100-v0102 untouched.",
   "rules": [
-    "Machine-specific locations never go in this book: set VIA_VDF_DB_HOME (environment) or pass --db-home; both win over book entries (ActivateVDF resolve_homes).",
-    "homes may hold only paths that are valid on every installation; none exist today, so homes is empty.",
-    "With no override and no book home, VDF falls back to the in-repo output_hub and the overview shows YELLOW (unchanged behaviour).",
+    "Machine-specific locations never go in this book: set VIA_VDF_DB_HOME / VIA_VDF_FETCH_HOME (environment) or pass --db-home; both win over book entries (ActivateVDF resolve_homes).",
+    "Every home id stays listed (only grows); an entry whose path lives in the environment has db_home null and is skipped by resolve_homes.",
+    "With no override and no usable book home, VDF falls back to the in-repo output_hub and the overview shows YELLOW (unchanged behaviour).",
     "Change homes by publishing a new book version, never by editing code."
   ],
-  "homes": []
+  "homes": [
+    {
+      "id": "workstation_movies_dataset",
+      "db_home": null,
+      "fetch_home": null,
+      "path_from": "VIA_VDF_DB_HOME / VIA_VDF_FETCH_HOME",
+      "note": "Operator choice A (2026-10-22) at its current location; the machine path is kept in the environment, not in git."
+    },
+    {
+      "id": "workstation",
+      "db_home": null,
+      "fetch_home": null,
+      "path_from": "VIA_VDF_DB_HOME",
+      "note": "Old location of choice A (v0101 first home); machine path removed from the book."
+    },
+    {
+      "id": "workstation_via_01_vdf",
+      "db_home": null,
+      "fetch_home": null,
+      "path_from": "VIA_VDF_DB_HOME",
+      "note": "Operator 2026-10-21 home; machine path removed from the book."
+    }
+  ]
 }
