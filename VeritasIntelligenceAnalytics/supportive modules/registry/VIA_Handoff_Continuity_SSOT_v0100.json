@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-03T15:59:44+00:00",
+ "updated_at": "2026-12-03T21:45:00Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -11688,6 +11688,24 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-03T21:00:00Z",
    "registered_at": "2026-12-03T21:00:00Z"
+  },
+  "C-vrn-finalign-v0104": {
+   "argv": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0104.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_ENG402_FinAlignCheck v0104] 自測 8/8 · PASS",
+   "scope": "VRN_ENG402_FinAlignCheck v0104(VRN-REQ036 · PR #866 Codex P2:有資料列而 parquet 沒寫成 → 燈 RED · rc 1 · 頁與收據照新燈)",
+   "dependencies": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0104.py",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0103.py",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0101.py",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py"
+   ],
+   "version": "v0104",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T21:40:00Z",
+   "registered_at": "2026-12-03T21:40:00Z"
   }
  },
  "work_items": [
@@ -22531,6 +22549,20 @@
    "verified_at": "2026-12-03T21:05:00Z",
    "receipt": "docs/handoff/evidence/C-vrn-eng104-v0101.json",
    "verified_why": "handoff test C-vrn-eng104-v0101 rc 0 · marker 自測 23/23 · PASS(容器;另自測 ×3 連過;實跑 3 夾 27 檔 · 未在主機實跑)"
+  },
+  {
+   "id": "VRN-REQ036:C-vrn-finalign-v0104",
+   "requirement": "VRN-REQ036",
+   "case": "C-vrn-finalign-v0104",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "PR #866 Codex P2(parquet 寫入失敗仍 GREEN · rc 0)→ 依操作員裁定 15 另開 PR · v0104 薄尾",
+   "next": "主機下一輪 ENG402 實跑看燈(parquet 寫成 → 燈照原樣;寫不成 → RED · rc 1)",
+   "updated_at": "2026-12-03T21:45:00Z",
+   "registered_at": "2026-12-03T21:40:00Z",
+   "verified_at": "2026-12-03T21:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vrn-finalign-v0104.json",
+   "verified_why": "handoff test C-vrn-finalign-v0104 rc 0 · marker 自測 8/8 · PASS(容器;另自測 ×3 連過;未在主機實跑)"
   }
  ],
  "retired_files": {
