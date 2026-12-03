@@ -115,6 +115,40 @@ def _rc_of(lamp: str) -> int:
 
 
 # ---------------------------------------------------------------- 各步(子行程裡跑;每步寫一份 JSON)
+def matrix_verdict(cmd: list) -> tuple:
+    """系統矩陣的判決:同一支工具再叫一次 --json --cached(只讀快取,零重掃),把各系統 summary.lamps 併成一盞燈。
+    有紅 → 紅;有黃 → 黃;全綠 / 灰 → 綠;讀不到 JSON → 黃(不冒充綠)。回 (燈, [判決行])。"""
+    argv, skip = [], False
+    for x in cmd:
+        if skip:
+            skip = False
+            continue
+        if x == "--width":
+            skip = True
+            continue
+        if x != "--summary":
+            argv.append(x)
+    argv += [x for x in ("--json", "--cached") if x not in argv]
+    try:
+        cp = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600,
+                            stdin=subprocess.DEVNULL)
+        txt = cp.stdout or ""
+        data = json.loads(txt[txt.index("{"):])
+        tot = {"GREEN": 0, "YELLOW": 0, "RED": 0, "NA": 0}
+        line = []
+        for sysname, v in data.items():
+            lm = (v.get("summary") or {}).get("lamps") or {}
+            for k in tot:
+                tot[k] += int(lm.get(k, 0) or 0)
+            line.append("%s 綠 %s · 黃 %s · 紅 %s · 灰 %s" % (sysname, lm.get("GREEN", 0), lm.get("YELLOW", 0), lm.get("RED", 0), lm.get("NA", 0)))
+        if not line:
+            raise ValueError("JSON 沒有任何系統")
+    except Exception as ex:                            # 讀不到判決 = 沒驗過,照實黃
+        return "YELLOW", ["[矩陣燈] 讀不到 --json 判決(%s):不冒充綠" % type(ex).__name__]
+    lamp = "RED" if tot["RED"] else ("YELLOW" if tot["YELLOW"] else "GREEN")
+    return lamp, ["[矩陣燈] " + " | ".join(line) + " → " + lamp]
+
+
 def part_run(name: str, out: Path, cmd: list) -> int:
     """跑一支外部工具(已經是 --accel-boot 的命令):逐行原樣印(進度條讀得到 n/N),收判決行,寫 JSON。"""
     t0 = time.time()
@@ -132,7 +166,12 @@ def part_run(name: str, out: Path, cmd: list) -> int:
     except OSError as e:
         keep.append("[起不來] %s" % e)
         rc = 1
-    doc = {"name": name, "kind": "run", "rc": rc, "lamp": _lamp(rc), "seconds": round(time.time() - t0, 1), "summary": keep,
+    lamp = _lamp(rc)
+    if name == "matrix" and rc == 0:                   # 畫得出來 ≠ 驗過:引擎卡的診斷燈要併進這一項(PR 849 Codex P2)
+        lamp, extra = matrix_verdict(cmd)
+        keep += extra
+        rc = _rc_of(lamp)
+    doc = {"name": name, "kind": "run", "rc": rc, "lamp": lamp, "seconds": round(time.time() - t0, 1), "summary": keep,
            "cmd": [Path(str(x)).name if i < 4 else str(x) for i, x in enumerate(cmd)]}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -622,6 +661,22 @@ def selftest() -> int:
             and "var(--lamp-red)" in real and "UI_TOKENS=灰" in bare and not own.search(css_bare)
             and not re.search(r"#171614|#e0604f|13px/1\.55", real) and 'style="background:#' not in real,
             (len(css_bare), bool(own.search(css_bare))))
+        fake = via / "fake_matrix.py"                      # 假矩陣:畫表 rc 0;--json 回各系統燈數(--lamps 指定)
+        fake.write_text("import json,sys\nif '--json' in sys.argv:\n    print(json.dumps({s: {'summary': {'lamps': dict("
+                        "zip(['GREEN','YELLOW','RED','NA'], map(int, sys.argv[sys.argv.index('--lamps') + 1].split(','))))}}"
+                        " for s in ('VDF', 'VRN')}))\nelse:\n    print('表格 1/1')\n", encoding="utf-8")
+        got = {}
+        for tag, lm in (("red", "5,1,1,0"), ("yel", "5,2,0,0"), ("grn", "5,0,0,1")):
+            out = via / ("mx_%s.json" % tag)
+            rc = part_run("matrix", out, [sys.executable, str(fake), "--summary", "--width", "160", "--lamps", lm])
+            got[tag] = (rc, json.loads(out.read_text(encoding="utf-8"))["lamp"])
+        bad = via / "mx_bad.json"
+        rc_bad = part_run("matrix", bad, [sys.executable, "-c", "print('表格')"])
+        got["bad"] = (rc_bad, json.loads(bad.read_text(encoding="utf-8"))["lamp"])
+        got["other"] = _lamp(part_run("tools", via / "mx_tools.json", [sys.executable, "-c", "print('ok')"]))
+        chk("⑯ 系統矩陣的燈 = 引擎卡診斷燈(有紅紅 · 有黃黃 · 全綠綠 · 讀不到 --json 黃)· 別的步照舊看 rc",
+            got["red"] == (1, "RED") and got["yel"] == (2, "YELLOW") and got["grn"] == (0, "GREEN")
+            and got["bad"] == (2, "YELLOW") and got["other"] == "GREEN", got)
     chk("⑧ 動詞 check / check-part 由本版處理;all · 進度條(v0132 Lane.pct)照舊", V128.Lane.pct.__module__ == PRIOR.__name__)
     pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
     me = sys.modules[__name__]
