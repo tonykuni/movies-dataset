@@ -231,7 +231,7 @@ def pack(out_dir: Path, members: dict, stamp: str) -> Path:
         for k, v in sorted(members.items()):
             z.writestr(k, v)
         z.writestr("MANIFEST.json", json.dumps(manifest, ensure_ascii=False, indent=1).encode("utf-8"))
-    with open(tmp, "rb") as fh:
+    with open(tmp, "r+b") as fh:                                           # Windows: fsync needs a writable handle ("rb" → EBADF, tmp left behind)
         os.fsync(fh.fileno())
     if tmp.stat().st_size == 0:
         raise OSError("打包結果是空檔")
@@ -396,6 +396,23 @@ def selftest() -> int:
         chk("⑩ 原子打包:無殘留暫存 · MANIFEST sha256 對得上",
             z.is_file() and not list((t / "out").glob("*.sdd_tmp")) and names == {"a.txt", "evidence/x.json", "MANIFEST.json"}
             and man["files"]["a.txt"] == hashlib.sha256(b"abc").hexdigest())
+        _real_fsync = os.fsync
+
+        def _win_fsync(fd):                                                # Windows rule: fsync on a read-only handle fails
+            if os.name == "posix":
+                import fcntl
+                if fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE == os.O_RDONLY:
+                    raise OSError(9, "Bad file descriptor (read-only handle)")
+            return _real_fsync(fd)
+        os.fsync = _win_fsync
+        try:
+            z2 = pack(t / "out2", {"a.txt": b"abc"}, "20261203_000001")
+            z2_ok = z2.is_file() and not list((t / "out2").glob("*.sdd_tmp"))
+        except OSError as ex:
+            z2_ok = ex
+        finally:
+            os.fsync = _real_fsync
+        chk("⑩b fsync with Windows rules (read-only handle refused) → still renamed, no .sdd_tmp left", z2_ok is True, z2_ok)
         fake_root = t / "via"
         chk("⑪ 本機路徑換記號(兩種斜線)", scrub(f"{fake_root}/x and {str(fake_root).replace('/', chr(92))}\\y", fake_root)
             == "<VIA>/x and <VIA>\\y")

@@ -11645,14 +11645,14 @@
     "docs/handoff/ai/VCGC_HostCloseout_v0100.py",
     "--selftest"
    ],
-   "success_marker": "[VCGC_HostCloseout v0100] 自測 14/14 · PASS",
+   "success_marker": "[VCGC_HostCloseout v0100] 自測 15/15 · PASS",
    "scope": "VCGC_HostCloseout v0100:主機一鍵收尾(降壓 · 兩道同步心跳 · handoff check 判決摘要 · 原子打包 · 本機路徑換記號 · 在哪跑照實標)(VCGC-REQ338)",
    "dependencies": [
     "docs/handoff/ai/VCGC_HostCloseout_v0100.py"
    ],
    "version": "v0100",
    "timeout_seconds": 600,
-   "updated_at": "2026-12-03T17:40:00Z",
+   "updated_at": "2026-12-03T19:10:00Z",
    "registered_at": "2026-12-03T17:40:00Z"
   }
  },
@@ -20996,11 +20996,13 @@
     "rc": 0
    },
    "next": "—",
-   "updated_at": "2026-12-01T01:52:30+00:00",
+   "updated_at": "2026-12-03T19:10:00Z",
    "registered_at": "2026-11-28T05:36:20Z",
-   "verified_at": "2026-12-01T01:52:30+00:00",
-   "verified_why": "主機收據 rc 0 · 標記見到 · win32 · 15/15(2026-12-01T01:02:08Z;PR #822 合併)",
-   "receipt": "docs/handoff/evidence/C-viaunified-v0100.json"
+   "verified_at": "2026-12-03T19:10:00Z",
+   "verified_why": "主機收據 rc 0 · 標記見到 · win32 py3.12.12(handoff test C-viaunified-v0100 · 2026-12-03T17:25:58Z→17:33:05Z;VCGC_HostCloseout 包貼回)· 相依 105 檔雜湊與分支樹全同",
+   "receipt": "docs/handoff/evidence/C-viaunified-v0100.json",
+   "host_verified_at": "2026-12-03T17:33:05+00:00",
+   "host_receipt": "docs/handoff/evidence/C-viaunified-v0100.json"
   },
   {
    "id": "VCGC-REQ287:C-sourcelane-v0103",
@@ -22449,12 +22451,23 @@
    "state": "VERIFIED",
    "owner": "AI",
    "reason": "新檔自測過(容器)",
-   "next": "主機一行跑出包貼回(未在主機實跑)",
-   "updated_at": "2026-12-03T16:56:06+00:00",
+   "next": "下次主機跑確認包換名成 .zip(⑩b 已在容器以 Windows 規則重現並修過)",
+   "updated_at": "2026-12-03T19:10:00Z",
    "registered_at": "2026-12-03T17:40:00Z",
    "receipt": "docs/handoff/evidence/C-hostcloseout-v0100.json",
    "verified_at": "2026-12-03T16:56:06+00:00",
-   "verified_why": "handoff test rc 0 · 標記見到 自測 14/14(容器;另自測 ×3 連過;未在主機實跑)"
+   "verified_why": "handoff test rc 0 · 標記見到 自測 14/14(容器;另自測 ×3 連過;未在主機實跑)",
+   "host_run": {
+    "at": "2026-12-03T17:22:39Z",
+    "where": "主機",
+    "lanes_rc": {
+     "A": 0,
+     "B": 0,
+     "C": 1
+    },
+    "accel_loaded": true,
+    "pack": "only .zip.sdd_tmp left: os.fsync on a read-only handle fails on Windows (EBADF) → fixed (r+b) · selftest ⑩b reproduces it"
+   }
   }
  ],
  "retired_files": {
