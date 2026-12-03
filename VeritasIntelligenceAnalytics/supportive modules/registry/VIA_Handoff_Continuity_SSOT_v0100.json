@@ -11198,6 +11198,75 @@
    "timeout_seconds": 3000,
    "updated_at": "2026-12-02T22:50:00Z",
    "registered_at": "2026-12-02T22:50:00Z"
+  },
+  "C-panorama-v0106": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/VIA_Panorama_v0106.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_Panorama v0106 自測 12/12 PASS",
+   "scope": "VIA_Panorama v0106:交接冊凍結原件算 HOLD(VCGC-REQ330)",
+   "dependencies": [
+    "supportive modules/registry/VIA_Panorama_v*.py"
+   ],
+   "version": "v0106",
+   "timeout_seconds": 600,
+   "updated_at": "2026-12-03T05:45:00Z",
+   "registered_at": "2026-12-03T04:10:00Z"
+  },
+  "C-celeritas-gate-v0110": {
+   "argv": [
+    "CGC_MDL183_CeleritasPolicyGate",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL183_CeleritasPolicyGate v0110 本版 7/7 · 前版 PASS · 合計 PASS",
+   "scope": "CGC_MDL183 v0110(VCGC-REQ332):債帳 history_py × 名冊豁免對帳(v0108 ㊶ 不再 0/1),整條前版鏈照驗",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0110.py",
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0109.py"
+   ],
+   "version": "v0110",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T05:00:00Z",
+   "registered_at": "2026-12-03T05:00:00Z"
+  },
+  "C-vcgc-healthmatrix-v0118": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0118.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL274_HealthMatrix v0118 自測 13/13 PASS",
+   "scope": "HealthMatrix v0118:頁頂三燈提醒(健康 · 驗證 · 主機)+ 問題矩陣(原因 × 系統)· 大表收合(VCGC-REQ331)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0118.py",
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py"
+   ],
+   "version": "v0118",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T05:00:00Z",
+   "registered_at": "2026-12-03T05:00:00Z"
+  },
+  "C-bridge-sweeper-v0107": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/via_bridge_sweeper_v0107.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] via_bridge_sweeper v0107 selftest · 本版 7/7",
+   "scope": "via_bridge_sweeper v0107:名冊單檔豁免 = EXEMPT_ROSTER(夾前綴不收)· 真樹加速 / 網路缺 0(VCGC-REQ333)",
+   "dependencies": [
+    "supportive modules/registry/via_bridge_sweeper_v0107.py",
+    "supportive modules/registry/via_bridge_sweeper_v0106.py"
+   ],
+   "version": "v0107",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-12-03T05:45:00Z",
+   "registered_at": "2026-12-03T05:45:00Z"
   }
  },
  "work_items": [
@@ -20393,15 +20462,19 @@
    "id": "VCGC-REQ286:C-celeritas-gate-v0107",
    "requirement": "VCGC-REQ286",
    "case": "C-celeritas-gate-v0107",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "加速器政策閘照裁定甲:PS 基線外新缺 18 → 帳上既有債;PY 版史仍被冊指名 2 → 前版鏈帳(尾版先載橋)",
    "next": "主機未實跑",
-   "updated_at": "2026-11-28T01:41:29Z",
+   "updated_at": "2026-12-03T05:00:00Z",
    "registered_at": "2026-11-28T01:03:18Z",
    "verified_at": "2026-11-28T01:41:14+00:00",
    "verified_why": "handoff test C-celeritas-gate-v0107 rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0107.json"
+   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0107.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ332:C-celeritas-gate-v0110",
+   "superseded_at": "2026-12-03T05:00:00Z",
+   "superseded_why": "操作員 2026-11-19 22:10 裁定甲:尾版自測只驗本版與直接前版,舊案記成被尾版接手。本案 C-celeritas-gate-v0107 跑的是家族尾版(argv 只給家族名)的自測,宣告的成功字樣停在舊版([計] CGC_MDL183_CeleritasPolicyGate v0107 本版 7/7 · 前版 PASS · 合計 PASS);由 C-celeritas-gate-v0110(測現在的尾版 v0110)接手。不改字樣、不改判法、不刪工作項(VCGC-REQ332)"
   },
   {
    "id": "VCGC-REQ286:C-lessons-v0104",
@@ -20477,15 +20550,19 @@
    "id": "VCGC-REQ286:C-bridge-sweeper-v0106",
    "requirement": "VCGC-REQ286",
    "case": "C-bridge-sweeper-v0106",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "加速 1197/1206:缺的 9 支全是 VAP 收件夾",
    "next": "主機未實跑",
-   "updated_at": "2026-11-28T01:33:51Z",
+   "updated_at": "2026-12-03T05:45:00Z",
    "registered_at": "2026-11-28T01:29:03Z",
    "verified_at": "2026-11-28T01:31:20+00:00",
    "verified_why": "handoff test C-bridge-sweeper-v0106 rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-bridge-sweeper-v0106.json"
+   "receipt": "docs/handoff/evidence/C-bridge-sweeper-v0106.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ333:C-bridge-sweeper-v0107",
+   "superseded_at": "2026-12-03T05:45:00Z",
+   "superseded_why": "v0106 ⑤ 加速缺 3 = Celeritas 名冊單檔豁免的發布包測試(VCGC-REQ298);v0107 讀名冊單檔豁免後加速缺 0,網路缺 2 另列 BLOCKED 待裁定。不改字樣、不改判法、不刪工作項(VCGC-REQ333)"
   },
   {
    "id": "VCGC-REQ287:C-tooling-v0106",
@@ -20568,15 +20645,19 @@
    "id": "VCGC-REQ290:C-celeritas-gate-v0108",
    "requirement": "VCGC-REQ290",
    "case": "C-celeritas-gate-v0108",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "加速器政策閘 v0108:#777 / #782 帶進的 14 支既有 PS 與 1 支凍結測試前版照裁定甲列帳(只增新鍵),檢數照帳",
    "next": "主機未實跑",
-   "updated_at": "2026-11-28T17:56:18+00:00",
+   "updated_at": "2026-12-03T05:00:00Z",
    "registered_at": "2026-11-28T17:31:31Z",
    "verified_at": "2026-11-28T17:56:18+00:00",
    "verified_why": "handoff test C-celeritas-gate-v0108 rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0108.json"
+   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0108.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ332:C-celeritas-gate-v0110",
+   "superseded_at": "2026-12-03T05:00:00Z",
+   "superseded_why": "操作員 2026-11-19 22:10 裁定甲:尾版自測只驗本版與直接前版,舊案記成被尾版接手。本案 C-celeritas-gate-v0108 跑的是家族尾版(argv 只給家族名)的自測,宣告的成功字樣停在舊版([計] CGC_MDL183_CeleritasPolicyGate v0108 本版 7/7 · 前版 PASS · 合計 PASS);由 C-celeritas-gate-v0110(測現在的尾版 v0110)接手。不改字樣、不改判法、不刪工作項(VCGC-REQ332)"
   },
   {
    "id": "VCGC-REQ288:C-vcgc-startup-engine-v0201",
@@ -20624,15 +20705,19 @@
    "id": "VCGC-REQ292:C-celeritas-gate-v0109",
    "requirement": "VCGC-REQ292",
    "case": "C-celeritas-gate-v0109",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "串測 upd 站 600 秒逾時 → 實樹記憶",
    "next": "主機未實跑",
-   "updated_at": "2026-11-29T02:44:51+00:00",
+   "updated_at": "2026-12-03T05:00:00Z",
    "registered_at": "2026-11-29T02:30:53Z",
    "verified_at": "2026-11-29T02:44:51+00:00",
    "verified_why": "handoff test C-celeritas-gate-v0109 rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0109.json"
+   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0109.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ332:C-celeritas-gate-v0110",
+   "superseded_at": "2026-12-03T05:00:00Z",
+   "superseded_why": "操作員 2026-11-19 22:10 裁定甲:尾版自測只驗本版與直接前版,舊案記成被尾版接手。本案 C-celeritas-gate-v0109 跑的是家族尾版(argv 只給家族名)的自測,宣告的成功字樣停在舊版([計] CGC_MDL183_CeleritasPolicyGate v0109 本版 6/6 · 前版 PASS · 合計 PASS);由 C-celeritas-gate-v0110(測現在的尾版 v0110)接手。不改字樣、不改判法、不刪工作項(VCGC-REQ332)"
   },
   {
    "id": "VCGC-REQ293:C-vcgc-startup-engine-v0202",
@@ -21677,6 +21762,53 @@
    "verified_at": "2026-12-02T23:00:00Z",
    "receipt": "docs/handoff/evidence/C-hub-v0133.json",
    "verified_why": "handoff test rc 0 · 標記見到 · 自測 17/17 ×3(三道 · --accel-boot · 四答案 HTML · 總燈不冒充綠 · 前版 v0132 PASS)(容器);Codex P1/P1/P2 修:收據要有實跑證據(只有環境燈 / dry = 灰)· 容器總燈最多黃 · 子行程當掉沒寫結果 = 紅;Codex P1 第 4 條修:頁面顏色 · 字型 · 字級只取鎖定範本(尾版 CGC_MDL261_UIEngine design_book / design_css 讀 VIA_UI_Template_SSOT 尾版),沒冊標 UI_TOKENS=灰、不自編色碼;Codex P2 修:系統矩陣的燈改由引擎卡診斷燈決定(--json --cached 的 summary.lamps:有紅紅 · 有黃黃 · 讀不到黃),不再只看 rc;容器實跑矩陣項 黃(VDF 黃 106 · VRN 黃 60 · VCGC 黃 240 · 紅 0)"
+  },
+  {
+   "id": "VCGC-REQ330:C-panorama-v0106",
+   "requirement": "VCGC-REQ330",
+   "case": "C-panorama-v0106",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-03 貼主機 Panorama 頁並選保守作法:凍結原件不注橋,Panorama 改算 HOLD",
+   "next": "主機:via-medic sync --apply 後重開 Panorama(未在主機實跑)",
+   "updated_at": "2026-12-03T04:40:00Z",
+   "registered_at": "2026-12-03T04:10:00Z",
+   "verified_at": "2026-12-03T04:40:00Z",
+   "receipt": "docs/handoff/evidence/C-panorama-v0106.json",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 9/9 ×3(容器);整樹掃描 C ACCEL 620/621 紅 → 616/616 綠 + HOLD 5;registry-sync 退役 0;R5 釘名前版照留(改 glob 會讓元件冊誤退役 v0100–v0105 的 153 個定義);SDD 跳號紅待 PR #852(VCGC-REQ329)併入"
+  },
+  {
+   "id": "VCGC-REQ331:C-vcgc-healthmatrix-v0118",
+   "requirement": "VCGC-REQ331",
+   "case": "C-vcgc-healthmatrix-v0118",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-03:標準範本 · 小字 · 自動排版矩陣 · VRN VDF VCGC 現階段三燈提醒",
+   "next": "handoff test C-vcgc-healthmatrix-v0118;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T05:00:00Z",
+   "registered_at": "2026-12-03T05:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ332:C-celeritas-gate-v0110",
+   "requirement": "VCGC-REQ332",
+   "case": "C-celeritas-gate-v0110",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "交接案 C-celeritas-gate-v0109 EVIDENCE_INVALID:v0108 ㊶ 凍結前版 0/1(債帳 history_py 與名冊豁免兩把尺)",
+   "next": "handoff test C-celeritas-gate-v0110;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T05:00:00Z",
+   "registered_at": "2026-12-03T05:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ333:C-bridge-sweeper-v0107",
+   "requirement": "VCGC-REQ333",
+   "case": "C-bridge-sweeper-v0107",
+   "state": "BLOCKED",
+   "owner": "操作員",
+   "reason": "加速 1212/1212 已綠;網路 56/58:VCGC_TokenSavingToolkit v0311 / v0312 的 VIA_PanoramaFusion_SuperEngine 用 urllib.request(http_json 只連 loopback,自帶 [VIA:NETWORK-BRIDGE] 字樣),兩支被發布清冊 SHA 釘住,不能就地注橋",
+   "next": "待操作員裁定:工具包出 v0313 改接標準網橋,或把兩支 loopback 用戶端列進網路豁免;裁定前 ⑤ 照紅",
+   "updated_at": "2026-12-03T05:45:00Z",
+   "registered_at": "2026-12-03T05:45:00Z"
   }
  ],
  "retired_files": {
