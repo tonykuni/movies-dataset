@@ -11182,6 +11182,51 @@
    ],
    "version": "v0125",
    "updated_at": "2026-12-03T13:10:00Z"
+  },
+  {
+   "id": "C-routedeck-v0101",
+   "name": "中央路由面板 RouteDeck v0101(VCGC-REQ329:不再釘 _v0100 VDF 冊)",
+   "argv": [
+    "run",
+    "supportive modules/registry/CGC_MDL196_RouteDeck_v0101.py",
+    "--selftest"
+   ],
+   "timeout": 900,
+   "deps": [
+    "supportive modules/registry/CGC_MDL196_RouteDeck_v0101.py"
+   ],
+   "version": "v0101",
+   "updated_at": "2026-12-03T13:40:00Z"
+  },
+  {
+   "id": "C-ui-engine-v0110",
+   "name": "CGC_MDL261_UIEngine v0110(VCGC-REQ329:讀 VDF 最新冊);前版鏈自測不在這一案重跑",
+   "argv": [
+    "run",
+    "supportive modules/registry/CGC_MDL261_UIEngine_v0110.py",
+    "--selftest"
+   ],
+   "timeout": 900,
+   "deps": [
+    "supportive modules/registry/CGC_MDL261_UIEngine_v0110.py"
+   ],
+   "version": "v0110",
+   "updated_at": "2026-12-03T13:40:00Z"
+  },
+  {
+   "id": "C-params-central-v0113",
+   "name": "via_params_central v0113(VCGC-REQ329:VDF 冊接最新版)",
+   "argv": [
+    "run",
+    "supportive modules/registry/via_params_central_v0113.py",
+    "--selftest"
+   ],
+   "timeout": 900,
+   "deps": [
+    "supportive modules/registry/via_params_central_v0113.py"
+   ],
+   "version": "v0113",
+   "updated_at": "2026-12-03T13:40:00Z"
   }
  ],
  "coverage": {
@@ -13735,6 +13780,18 @@
    "C-numbering-v0125": {
     "state": "COVERED",
     "by": "C-numbering-v0125"
+   },
+   "C-routedeck-v0101": {
+    "state": "COVERED",
+    "by": "C-routedeck-v0101"
+   },
+   "C-ui-engine-v0110": {
+    "state": "COVERED",
+    "by": "C-ui-engine-v0110"
+   },
+   "C-params-central-v0113": {
+    "state": "COVERED",
+    "by": "C-params-central-v0113"
    }
   },
   "workflow": {
@@ -14842,5 +14899,5 @@
  "why_v0362": "安裝閘分流改讀最新環境基準冊 +1 站。",
  "why_v0363": "安裝前三道並行唯讀檢查 +1 站。",
  "why_v0364": "precheck envgov 道用基準冊 BASE +1 站。",
- "why_v0399": "交接新案 C-vrn-manager-v0293 → 新站 C-vrn-manager-v0293(VRN_SystemManager v0293 --selftest);其餘一字不動;交接新案 C-numbering-v0125 → 新站 C-numbering-v0125(CGC_MDL237 v0125 --selftest)"
+ "why_v0399": "交接新案 C-vrn-manager-v0293 → 新站 C-vrn-manager-v0293(VRN_SystemManager v0293 --selftest);其餘一字不動;交接新案 C-numbering-v0125 → 新站 C-numbering-v0125(CGC_MDL237 v0125 --selftest);交接新案 C-routedeck-v0101 · C-ui-engine-v0110 · C-params-central-v0113 → 新站(VCGC-REQ329 的新版補立站)"
 }
