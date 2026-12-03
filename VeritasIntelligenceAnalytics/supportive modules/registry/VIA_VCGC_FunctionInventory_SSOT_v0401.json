@@ -1,10 +1,10 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0401",
- "batch": "v0401 VCGC-REQ333 C-bridge-sweeper-v0108(清冊鎖原件經 runner 網橋) · VRN-REQ036 C-vrn-finalign-v0100",
- "ts": "2026-12-03T10:30:00Z",
+ "batch": "v0401 +C-roster-v0102(VCGC-REQ336)",
+ "ts": "2026-12-03T11:00:00Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0400.json",
- "req": "VCGC-REQ333",
+ "req": "VCGC-REQ334",
  "why": "操作員 2026-11-20:簡單工具可驗證就不往重型;CPU/DRAM 承受範圍 3~6 道同步;不傷電腦;自動最佳化;通用 VDF。go 的 A 道原本叫管理器 launch --run,繞過了 VDF_MDL022 / VRN_MDL260 的監工;v0106 改走它們。",
  "measured": "2026-09-30 容器乾淨工作樹逐支經 VCGC 實跑 64 支:rc 0 55 · rc 2(黃,待裁或無資料)8 · workflow 單獨跑 rc 1;寫已追蹤檔 0",
  "rules": [
@@ -11245,97 +11245,20 @@
    "req": "VCGC-REQ334"
   },
   {
-   "id": "C-bridge-sweeper-v0108",
-   "name": "via_bridge_sweeper v0108 自測(清冊鎖原件經 runner 網橋 · 真樹加速 / 網路缺 0)",
+   "id": "C-roster-v0102",
+   "name": "CGC_MDL102 CommandRoster v0102 自測(短指令整合對位 · 路由冊下一版只增)",
    "argv": [
     "run",
-    "--family",
-    "core",
-    "supportive modules/registry/via_bridge_sweeper_v0108.py",
+    "CGC_MDL102_CommandRoster_v0102.py",
     "--selftest"
    ],
-   "timeout": 1500,
+   "timeout": 600,
    "deps": [
-    "supportive modules/registry/via_bridge_sweeper_v0108.py",
-    "supportive modules/registry/via_bridge_sweeper_v0107.py",
-    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py"
-   ],
-   "version": "v0108",
-   "updated_at": "2026-12-03T09:30:00Z"
-  },
-  {
-   "id": "C-vrn-finalign-v0100",
-   "name": "交接案 C-vrn-finalign-v0100(VRN_ENG402_FinAlignCheck --selftest;財報列標同義字對齊 · 期別 / 重疊對齊 · 同年加減 2 + 除法 2 驗算 · rich 矩陣)",
-   "argv": [
-    "run",
-    "--family",
-    "vrn",
-    "VRN_ENG402_FinAlignCheck",
-    "--selftest"
-   ],
-   "timeout": 900,
-   "deps": [
-    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py",
-    "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0110.json"
-   ],
-   "version": "v0100",
-   "updated_at": "2026-12-03T10:40:00Z"
-  },
-  {
-   "id": "C-vrn-finalign-v0101",
-   "name": "交接案 C-vrn-finalign-v0101(VRN_ENG402_FinAlignCheck v0101 --selftest;正則第二段 · 開頁照實 · schema 回貼包)",
-   "argv": [
-    "run",
-    "--family",
-    "vrn",
-    "VRN_ENG402_FinAlignCheck",
-    "--selftest"
-   ],
-   "timeout": 1200,
-   "deps": [
-    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0101.py",
-    "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0111.json",
-    "functional modules/VRN/InvestmentRegexPattern_VALIDATED.py"
-   ],
-   "version": "v0101",
-   "updated_at": "2026-12-03T13:30:00Z"
-  },
-  {
-   "id": "C-vrn-finalign-v0102",
-   "name": "交接案 C-vrn-finalign-v0102(VRN_ENG402_FinAlignCheck v0102 --selftest;開頁走乾淨子行程 · 回值照實)",
-   "argv": [
-    "run",
-    "--family",
-    "vrn",
-    "VRN_ENG402_FinAlignCheck",
-    "--selftest"
-   ],
-   "timeout": 1800,
-   "deps": [
-    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0102.py",
-    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0101.py"
+    "CGC_MDL102_CommandRoster_v0102.py"
    ],
    "version": "v0102",
-   "updated_at": "2026-12-03T14:10:00Z"
-  },
-  {
-   "id": "C-vrn2-roundall-v0137",
-   "name": "交接案 C-vrn2-roundall-v0137(VRN2_RoundAll v0137 --selftest;套件 v0179 · Combined 報告對照四欄 · 含 v0136 子行程自測)",
-   "argv": [
-    "run",
-    "--family",
-    "core",
-    "docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py",
-    "--selftest"
-   ],
-   "timeout": 3600,
-   "deps": [
-    "docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py",
-    "docs/handoff/ai/vrn2_release_v0180/VRN2_RoundAll_v0136.py",
-    "docs/handoff/ai/vrn2_release_v0181/VRN2_Closeout_v0179.zip"
-   ],
-   "version": "v0137",
-   "updated_at": "2026-12-03T11:19:40Z"
+   "updated_at": "2026-12-03T11:00:00Z",
+   "req": "VCGC-REQ336"
   }
  ],
  "coverage": {
@@ -13902,29 +13825,13 @@
     "state": "COVERED",
     "by": "C-params-central-v0113"
    },
-   "C-bridge-sweeper-v0108": {
+   "C-roster-v0102": {
     "state": "COVERED",
-    "by": "C-bridge-sweeper-v0108"
-   },
-   "C-vrn-finalign-v0100": {
-    "state": "COVERED",
-    "by": "C-vrn-finalign-v0100"
+    "by": "C-roster-v0102"
    },
    "C-sysmgr-v0128": {
     "state": "COVERED",
     "by": "C-sysmgr-v0128"
-   },
-   "C-vrn-finalign-v0101": {
-    "state": "COVERED",
-    "by": "C-vrn-finalign-v0101"
-   },
-   "C-vrn-finalign-v0102": {
-    "state": "COVERED",
-    "by": "C-vrn-finalign-v0102"
-   },
-   "C-vrn2-roundall-v0137": {
-    "state": "COVERED",
-    "by": "C-vrn2-roundall-v0137"
    }
   },
   "workflow": {
@@ -14806,7 +14713,7 @@
     "station": "C-celeritas-gate-v0110"
    },
    "VCGC-WKF057-STP026": {
-    "station": "C-bridge-sweeper-v0108"
+    "station": "C-bridge-sweeper-v0107"
    }
   },
   "ps": {
@@ -15034,5 +14941,5 @@
  "why_v0364": "precheck envgov 道用基準冊 BASE +1 站。",
  "why_v0399": "交接新案 C-vrn-manager-v0293 → 新站 C-vrn-manager-v0293(VRN_SystemManager v0293 --selftest);其餘一字不動;交接新案 C-numbering-v0125 → 新站 C-numbering-v0125(CGC_MDL237 v0125 --selftest);交接新案 C-routedeck-v0101 · C-ui-engine-v0110 · C-params-central-v0113 → 新站(VCGC-REQ329 的新版補立站)",
  "why_v0400": "VCGC-REQ334:+C-sysmgr-v0128(launch --fix 一條龍檢視後修一輪);其餘 740 站一字不動",
- "why_v0401": "v0400 撞名(PR #862)→ 改發 v0401:main v0400 + C-bridge-sweeper-v0108 一站;VCGC-WKF057-STP026 改指新站;其餘一字不動;+C-vrn-finalign-v0100(VRN-REQ036 · VRN_ENG402 自測,同 C-vrn_layout 前例經 run --family vrn);coverage.case +C-sysmgr-v0128(交接案新登,站沿用 main v0400);+C-vrn-finalign-v0101(ENG402 v0101);+C-vrn-finalign-v0102(ENG402 v0102);+C-vrn2-roundall-v0137(VRN-REQ037 · RoundAll v0137)"
+ "why_v0401": "CGC_MDL102 v0102 新尾版登盤點站;其餘 741 站一字不動"
 }

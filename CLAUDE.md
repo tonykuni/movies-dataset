@@ -195,6 +195,7 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
    **已裁定(操作員 2026-11-28,與第 13 項同一則)**:AI 不自己銷毀或重建環境;AI 出環境清單、稽核與安裝計畫,操作員在主機一行跑 `via-health` → `via-install --plan-check` → `via-install --from-plan --yes`;重建仍是操作員的 `via-envgov apply --approve`。
 9. (2026-11-25 · VCGC-REQ265)附件提案「同一引擎最多留現行版 + 兩個備份(N-2),其餘刪除」對上「只增不減」「仍被引用的舊模組不搬走」:要不要把 N-2 定成規則?(裁定前:不刪,只標退役候選;刪除仍照第 2 項三條件。)
 10. (2026-11-25 · VCGC-REQ265)架構規劃要求 `via-vdf` / `via-vrn` 直指自己的啟動器、不經 VCGC 中樞,但要改既有 `.ps1` / `.cmd`,不在第 1 項授權內:授不授權?(裁定前:只出規格與演練,不改既有檔。)
+    **部分裁定(操作員 2026-12-03 · VCGC-REQ337)**:「授權改 .ps1,退役重複短令併入 launch」→ 出新檔 `Register-VIA-Commands-v0280.ps1`(既有 .ps1 一字不動;移走它就回 v0279):本體只是轉呼叫的 8 支重複短令退役成「一行轉呼叫 + 提示正名」(舊名還有檔在引用,不硬刪,照待裁定 2);7 支多步編排短令併入 `CGC_SystemManager launch --legacy <名>`(v0129;`launch --legacy list` 看清單);`via-pipeline` 是 VDF 業務,不併。`via-vdf` / `via-vrn` 直指自己的啟動器仍照原規格。
 11. (2026-11-28 · GOVERNANCE-ADDENDUM §1)「例行分類、狀態彙整、靜態檢核與文件生成一律經 OmniRoute 分派到低成本路由」對上 2026-11-16「OmniRoute 不進任何引擎的執行路徑」與資料邊界:OmniRoute 只能在對話外的 AI 工具層分派,還是可以進 VCGC 的動作?(裁定前:只在 AI 工具層;不進任何引擎或 VCGC 動詞的執行路徑;送出去的只有程式碼結構與 schema。)
    **已裁定(操作員 2026-11-28)**:維持保守。OmniRoute 只在 AI 工具層使用;StartupEngine 只探測它是否 ONLINE 並寫收據,任何引擎或 VCGC 動詞都不經它分流資料。
 12. (2026-11-28 · GOVERNANCE-ADDENDUM §2)「禁止 `eval` / `exec`」對上既有設計:VDF_MDL008 擷取子行程以 `exec` 跑 AST 改寫後的引擎本體(擷取家改寫靠它)。(裁定前:只套用在新檔與新函式;既有 `exec(compile(<已驗過的 AST>))` 照留,並列清單。)

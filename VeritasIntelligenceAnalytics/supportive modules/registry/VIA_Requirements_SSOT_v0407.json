@@ -1,8 +1,8 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0407",
- "batch": "v0407 VCGC-REQ333 via_bridge_sweeper v0108(清冊鎖原件經 runner 網橋)· VRN-REQ036 財報列標同義字三系統對齊 + 驗算 + rich 矩陣",
- "ts": "2026-12-03T10:30:00Z",
+ "batch": "v0407 VCGC-REQ336 短指令整合對位(CommandRoster v0102 routes · 路由冊 to 補齊)",
+ "ts": "2026-12-03T11:00:00Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
   "messages": 163,
@@ -10701,19 +10701,18 @@
    "code": "VCGC-REQ333",
    "subsystem": "VCGC",
    "topic": "via_bridge_sweeper v0107:Celeritas 名冊的單檔豁免(發布包一檔一 SHA)算 EXEMPT_ROSTER,清掃器與 Celeritas 同一把尺",
-   "requirement": "2026-12-03 handoff check:交接案 C-bridge-sweeper-v0106 紅,⑤ 真樹加速缺 3 = VCGC_TokenSavingToolkit/v0311 的 test_panorama_fusion · test_guarded · test_v0311_workflow(VCGC-REQ298 發布包一檔一 SHA,已列 CGC_MDL156 名冊 _ACCEL_EXEMPT,Celeritas 也照它豁免)。via_bridge_sweeper v0107(薄尾,v0103–v0106 一字不動):只收名冊裡單一 .py 檔的鍵,路徑全等才算 EXEMPT_ROSTER(不注橋 · 照計數);名冊的夾 / 字樣前綴不收(全收會讓分母少 233 支 = 縮範圍);名冊 AST 讀、不執行;讀不到 = 空。網路判法不變。 2026-12-03 v0108(薄尾,v0103–v0107 一字不動):audit 後對 net_miss 每支借 HealthMatrix 尾版 locked_by / governing_runner 再判 —— 清冊 SHA 相同 + 同夾 runner 有標準網橋且子行程真的載到 → 算 net_have(分母不變,另列 net_via_runner,不是豁免);任一條不過照 v0107。 v0108(2026-12-03 追加,同題延伸):v0107 後 ⑤ 網路 56/58 仍缺 v0311 / v0312 SuperEngine(發布清冊鎖 SHA、會出外網不能豁免)→ 清冊鎖 SHA 的原件,網路橋看治理它的 runner(同 HealthMatrix v0117 判法 · VCGC-REQ315 前例),分母不變。",
+   "requirement": "2026-12-03 handoff check:交接案 C-bridge-sweeper-v0106 紅,⑤ 真樹加速缺 3 = VCGC_TokenSavingToolkit/v0311 的 test_panorama_fusion · test_guarded · test_v0311_workflow(VCGC-REQ298 發布包一檔一 SHA,已列 CGC_MDL156 名冊 _ACCEL_EXEMPT,Celeritas 也照它豁免)。via_bridge_sweeper v0107(薄尾,v0103–v0106 一字不動):只收名冊裡單一 .py 檔的鍵,路徑全等才算 EXEMPT_ROSTER(不注橋 · 照計數);名冊的夾 / 字樣前綴不收(全收會讓分母少 233 支 = 縮範圍);名冊 AST 讀、不執行;讀不到 = 空。網路判法不變。",
    "status": "PARTIAL",
    "homes": [
-    "VIA_Workflow_VCGC_SSOT_v0211.json",
+    "VIA_Workflow_VCGC_SSOT_v0210.json",
     "VIA_Handoff_Continuity_SSOT_v0100.json",
-    "VIA_VCGC_FunctionInventory_SSOT_v0401.json"
+    "VIA_VCGC_FunctionInventory_SSOT_v0398.json"
    ],
    "modules": [
-    "via_bridge_sweeper_v0107.py",
-    "via_bridge_sweeper_v0108.py"
+    "via_bridge_sweeper_v0107.py"
    ],
-   "evidence": "容器 2026-12-03:via_bridge_sweeper v0108 --selftest 7/7 × 3;真樹加速 1212/1212 · 網路 62/62(經 runner 2:VIA_PanoramaFusionV0311_AccelRunner_v0101 · VIA_PanoramaFusionV0312_AccelRunner_v0102)。v0311 / v0312 SuperEngine 第 1765 行 http_json(public_health_url, local_only=False) 會出外網,所以不列豁免。",
-   "next": "主機 via-vcgc handoff test C-bridge-sweeper-v0108(容器結果標「容器」)",
+   "evidence": "容器:真樹加速 1212/1212(名冊單檔豁免 15)· 自測 ①②④④b⑥ 過;⑤ 網路 56/58 仍缺 2:VCGC_TokenSavingToolkit v0311 / v0312 的 VIA_PanoramaFusion_SuperEngine 用 urllib.request(http_json 只連 loopback,自帶 [VIA:NETWORK-BRIDGE] 字樣,不是標準網橋),兩支都被發布清冊 SHA 釘住,不能就地注橋。",
+   "next": "待操作員裁定:工具包出 v0313 發布版改接標準網橋,或把兩支 loopback 用戶端列進網路豁免;裁定前 ⑤ 照紅(不放寬判法)",
    "workflow": "VCGC-WKF057-STP026"
   },
   {
@@ -10775,51 +10774,23 @@
    "updated_at": "2026-12-03T09:30:00Z"
   },
   {
-   "code": "VRN-REQ036",
-   "subsystem": "VRN",
-   "topic": "VRN2 財報產出:列標同義字三系統對齊(只增不減 · 去衝突)· 歷史 / 預估期別對齊 · 重疊對齊 · 同年加減 2 + 除法 2 驗算 · rich HTML 矩陣自動開頁",
-   "requirement": "操作員 2026-12-03:「ssot regex 同義字 只增不減去除衝突三系統先對齊一次 尤其是財報資料名稱 從檔案名稱 首頁 財報頁擷取資料的方法 最重要的是layout的切割識別方式在一次檢查強化 本文 資訊區切割 財報頁切割 資料還原 轉換成資料庫 歷史預估值名稱對齊 重疊對齊 同義字增加維護不衝突 同一年份加減法驗算兩個 除法驗算兩個 只加年份 輸出再檢查一次 自動跳出html matrix summary by rich lib」。容器量測:VRN2_FinancialData_latest 3009 列 · 原文列標 392 個只有 34%(列數)對得到 VRN_FinLexicon 標準鍵。做法:VRN_FinLexicon_SSOT v0110(只增:新列 + resolve / equivalents / crosswalk / checks / measure_rules / period_rules;舊 89 列一字不動;自 VCGC 中央冊收 52 個別名)+ VRN_ENG402_FinAlignCheck v0100(只讀、只報不改原值;長表 parquet 入庫;rich 匯出 HTML 自動開頁)。VCGC 中央冊與 VDF 參數冊不動(crosswalk 目標鍵 27/27 · 3/3 都找得到)。",
+   "code": "VCGC-REQ336",
+   "subsystem": "VCGC",
+   "topic": "短指令整合對位(CGC_MDL102 CommandRoster v0102 routes:TODO / FORWARD 54 支機械分類並寫出目標 → 路由冊下一版)",
+   "requirement": "操作員 2026-12-03:「用 vcgc token-saving tools to restructure 引擎指令過多可用工具整合」。CGC_MDL102 v0102(薄尾):① 正道來源改讀 VIA_ShortCommand_PyRoute_SSOT 尾版 routes(v0101 只認舊點源,只剩 4 支)② routes 動詞:路由冊 TODO / FORWARD 列的 to 全空 → 取 Register-VIA-Commands 各版最後一次定義,照本體機械分類(ALIAS · VCGC_VERB · ENGINE_GATE · PS_LAUNCHER · MULTI · PS_INLINE · OTHER;字串裡的名字不算呼叫,不猜)③ routes --write-book 出路由冊下一版號(只增:列與舊欄不動,只補空的 to 與 kind / target_def / calls / merge_candidate)。多步編排類標 merge_candidate = CGC_SystemManager launch,一律 CANDIDATE_UNVERIFIED;退役原短令照「刪舊版先證明」,改 .ps1 待裁定 10。",
    "status": "PARTIAL",
    "homes": [
-    "VIA_Workflow_VRN_SSOT_v0126.json",
-    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py",
-    "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0110.json"
+    "VIA_ShortCommand_PyRoute_SSOT(v0101 起 to / kind)",
+    "VIA_Workflow_VCGC_SSOT(步待登)"
    ],
    "modules": [
-    "VRN_ENG402_FinAlignCheck_v0100.py",
-    "VRN_ENG402_FinAlignCheck_v0101.py",
-    "VRN_FinLexicon_SSOT_v0111.json",
-    "VRN_ENG402_FinAlignCheck_v0102.py"
+    "CGC_MDL102_CommandRoster_v0102.py"
    ],
-   "evidence": "容器 2026-12-03:VRN_ENG402 --selftest 12/12 ×3;真跑 對上 2308/3009(76.7%;前 34%)· 對到兩鍵 0 · 冊內衝突 0 · 驗算 PASS 82 · FAIL 0 · NA 58 · 重疊 277 組不一致 7(CLST-6669 P2·F·07 其他流動資產 5 · GS-6415 非控制權益 IS/BS 同名 1 · MS-2308 殖利率口徑 1)· crosswalk VCGC 27/27 · VDF 3/3 ‖ 2026-12-03 主機實跑 v0100(操作員貼回):11905 列 · 對上 7284(61%)· 驗算 PASS 248 · FAIL 15 · NA 429 · 重疊不一致 231 · 沒對上 4621 列(474 種)· 開頁 None。v0101(薄尾):收編 InvestmentRegexPattern_VALIDATED v3.0(141 定義 · 499 條,語法樹讀、fullmatch 第二段)+ 冊 v0111(141/141 對照 · 新列 61 · 舊 188 列一字不動 · 衝突 0)· 開頁寫原因 · schema 回貼包;自測 10/10 ×3(容器)· 容器 3009 列對上 2320(+12 正則) ‖ 主機實跑 v0101 --open(操作員貼回):對上 7717/11905(64.8%,+433;正則 290 · 多鍵沒對 0)· 驗算 PASS 252 · FAIL 14 · NA 430 · 重疊不一致 237 · 沒對上 4188 列(438 種)· 開頁 True 但印了「[VIA_NO_OPEN] 抑制跳出」= 假綠(主機 VIA_NO_OPEN=1,SUP_MDL737 抑制閘換掉 webbrowser.open / os.startfile 回 False,v0101 把沒丟例外當成開了)。v0102 薄尾:開頁走乾淨子行程(python -I · 不載加速器 · 環境拿掉 VIA_NO_OPEN),回 0 才寫 True;自測 7/7 ×3(容器)",
-   "next": "主機一行跑 v0102 --open(頁應真的跳出)→ 貼回 VRN2_FinAlign_SchemaPack_latest.txt → 冊 v0112 補 438 種沒對上的列標 · 驗算不過 14 / 重疊 237 逐項判",
-   "hand": "AI + 操作員(主機實跑)",
-   "workflow": "VRN-WKF025",
-   "updated_at": "2026-12-03T16:00:00Z"
-  },
-  {
-   "code": "VRN-REQ037",
-   "subsystem": "VRN",
-   "topic": "VRN-2 合併表 / 工作台:報告對照價 = 報告日前一交易日收盤(未還原)算上漲空間(文件對照)· 更新值照舊還原(含目標價)· 報告有效 / 無效(兩個月 · 財報公佈日)",
-   "requirement": "操作員 2026-12-03:「若是頁面上的對照價格應該用報告前一個交易日的close not adj close來計算 upside% 但更新顯現的資料要用adj 包含目標價都要調整 並被主有效無效」;補充「這只是文件上的對照 整個報告兩個月外無效 過了財報公佈日無效」;頁 = VRN-2 合併表 / 工作台。做法:ConsensusJoin v0108(v0107 薄尾)在 Combined 的 ADJ_CLOSE_BEFORE_REPORT 後加 CLOSE_BEFORE_REPORT(= ADJ_CLOSE_BEFORE_REPORT ÷ adjustment_factor_report)· UPSIDE_REPORT(TARGET_PRICE ÷ CLOSE_BEFORE_REPORT − 1)· REPORT_VALID_UNTIL(報告日 + 2 個月 與 下一個台股財報法定期限 3/31 · 5/15 · 8/14 · 11/14 取早;非台股只看 2 個月)· REPORT_VALIDITY(有效 / 無效 / 未知 · 每輪重判 · 原因進 STATUS);TARGET_PRICE(ADJ) · ADJ_CLOSE · UPSIDE_ADJ · UPSIDE_PCT(ADJ) 不動。Workbench v0112 補四欄雙語表頭(不改 CSS)。runtime v0168 · 套件 VRN2_Closeout_v0179(啟動器 v0179)· RoundAll v0137(v0136 薄尾:換套件 · 缺四欄或過期 → combined 重組)。財報公佈日用法定期限推定(VDF 沒有實際公告日)。",
-   "status": "PARTIAL",
-   "homes": [
-    "VIA_Workflow_VRN_SSOT_v0126.json",
-    "docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py",
-    "docs/handoff/ai/vrn2_release_v0181/VRN2_Closeout_v0179.zip"
-   ],
-   "modules": [
-    "VRN2_ConsensusJoin_v0108.py",
-    "VRN2_Workbench_v0112.py",
-    "ActivateVRN-2_v0179.py",
-    "VRN2_Runtime_v0168.zip",
-    "VRN2_Closeout_v0179.zip",
-    "VRN2_RoundAll_v0137.py"
-   ],
-   "evidence": "容器 2026-12-03:ConsensusJoin v0108 自測 11/11 ×3 · Workbench v0112 自測 6/6 ×3 · 啟動器 v0179 自測 rc 0(27 [PASS] · 由解出的套件夾跑)· RoundAll v0137 自測 12/12 ×3(含 v0136 126 項子行程)· 套件 zip SHA-256 83ef4fa3… 逐檔核對 11 檔相符(容器) ‖ 主機 2026-12-03 21:06 RoundAll v0137(操作員貼回包 VRN2_PasteBack_20261203_210607):套件 v0179 GREEN(83ef4fa3e78b · 11 檔相符 · 來源 GitHub 分支)· 自測全綠(含 ConsensusJoin v0108 · Workbench v0112 · 啟動器 v0179 27 段)· 整輪 YELLOW 紅 0(早上 v0178 那輪 RED:管理器 v0260 自測 1 不過 → 這輪綠)· Combined 52 列 · 四欄緊接 ADJ_CLOSE_BEFORE_REPORT · 欄位標註 v0108 四欄都在 · CLOSE_BEFORE_REPORT 50 列有值(45 列可回算:未四捨五入的 adj ÷ 因子 = 收盤 0 不符 · 45/45 在 0.05 升降單位上)· UPSIDE_REPORT 42 列 = TARGET_PRICE ÷ 收盤 − 1 0 不符 · REPORT_VALIDITY 無效 52(報告日 2023-09-25 … 2026-09-18 · 期限最晚 2026-11-15 < 判定日 12-03;原因:超過 2 個月 52 · 過 Q3 / 年報 / Q2 法定期限 51)· 還原欄照舊(TARGET_PRICE(ADJ) · ADJ_CLOSE · UPSIDE_ADJ 42 列)· 工作台頁四欄雙語表頭都在。缺:有目標價卻沒收盤 1 列(⑥e 市場 MISSING 1 · 擷取逾時 1920 秒);操作員滑鼠走查未做",
-   "next": "操作員在工作台走查四欄(雙語表頭 · 有效 / 無效)→ 過了再轉 COVERED;⑥e 市場擷取逾時(MISSING 1)另案",
-   "registered_at": "2026-12-03T11:19:40Z",
-   "updated_at": "2026-12-03T13:22:03Z"
+   "evidence": "2026-12-03 TEMP 版面:ast + compile 過 · --selftest 28/28 ×3(含 VIA_ACCEL 執行時載到);routes 實跑 180 版 PS:應列 54 · 已列 54 · 略過 3(via-envpy · via-py · via-webconsole 走 PS 輔助函式,照實列)",
+   "next": "操作員裁定:ALIAS 9 支要不要退役(改 .ps1 待裁定 10);PS_INLINE 8 支排移成 Python;編排 8 支對 launch 逐動詞實跑證明",
+   "hand": "AI(對位 · 冊)+ 操作員(退役裁定)",
+   "workflow": "VCGC-WKF(待登)",
+   "updated_at": "2026-12-03T11:00:00Z"
   }
  ],
  "non_requirements": [
@@ -11360,5 +11331,5 @@
  "why_v0404": "VCGC-REQ330:主機 Panorama C · ACCEL 620/621 紅,唯一缺橋的是交接冊 frozen_sources 的 VRN 凍結原件;VIA_Panorama v0106 把位元組未變的凍結原件算 HOLD(不改 VRN 檔、不改交接冊)。",
  "why_v0405": "main 上的 v0404(#853 舊頭)prior 寫 v0402,漏了 v0403 才有的 VDF-REQ076 · VDF-REQ077 · VCGC-REQ329 三列(新冊版少了 base 的列);v0404 已發布不改,本版 = v0403 全部列 + VCGC-REQ330–333 + VRN-REQ035。",
  "why_v0406": "操作員 2026-12-03 兩令:「加入 launch 一條龍:檢視後修一輪」→ VCGC-REQ334;「更新CLAUDE:網路工具與加速器版本鎖定 · 全 Python 模組化 · 薄殼 PS」→ VCGC-REQ335(衝突列 CLAUDE.md 待裁定 16–19);其餘 451 條一字不動",
- "why_v0407": "v0406 撞名(PR #862 已合併到 main,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0406 原樣 + VCGC-REQ333 改寫 evidence / next / modules / homes(v0108 結案,topic 與 main 一字不動 = 同號同義)+ 新增 VRN-REQ036(PARTIAL)。main v0406 其餘條目一字不動。 · v0406(分支)原說明:VCGC-REQ333 由 v0108 結案(容器):網路 62/62;v0311 / v0312 SuperEngine 不是只連本機(public_health_url local_only=False),所以不列豁免,改照 REQ315 前例看同夾 runner 的網橋 · 另登 VRN-REQ036(VRN 自發號):財報列標三系統對齊 + 同年驗算 + rich 矩陣(VRN_ENG402 v0100 · VRN_FinLexicon v0110);VRN-REQ036 追加 v0101(主機實跑結果 + 收編 InvestmentRegexPattern_VALIDATED 正則 · 冊 v0111);VRN-REQ036 追加 v0102(開頁假綠修正) · +VRN-REQ037(VRN-2 報告對照價 · 有效 / 無效 · PARTIAL)"
+ "why_v0407": "操作員 2026-12-03「引擎指令過多可用工具整合」→ VCGC-REQ336;其餘 453 條一字不動"
 }

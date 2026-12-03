@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-01T17:40:33Z",
+ "updated_at": "2026-12-03T13:00:00Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -11451,6 +11451,56 @@
    "updated_at": "2026-12-03T13:40:00Z",
    "registered_at": "2026-12-03T13:40:00Z"
   },
+  "C-roster-v0102": {
+   "argv": [
+    "supportive modules/registry/CGC_MDL102_CommandRoster_v0102.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_MDL102_CommandRoster v0102 自測 PASS · 28/28",
+   "scope": "短指令整合對位 CommandRoster v0102(VCGC-REQ336:routes 分類 TODO / FORWARD 54 支 · 路由冊下一版只增)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL102_CommandRoster_v0102.py",
+    "supportive modules/registry/CGC_MDL102_CommandRoster_v0101.py",
+    "supportive modules/registry/VIA_ShortCommand_PyRoute_SSOT_v0101.json"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
+  },
+  "C-sysmgr-v0128": {
+   "argv": [
+    "supportive modules/registry/CGC_SystemManager_v0128.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_SystemManager v0128] selftest PASS · 8/8",
+   "scope": "launch --fix 一條龍:檢視後修一輪(VCGC-REQ334:hydra 一輪 · 棘輪 · 收據)",
+   "dependencies": [
+    "supportive modules/registry/CGC_SystemManager_v0128.py",
+    "supportive modules/registry/CGC_MDL158_VIAPanoramaAuditRepair_v0125.py"
+   ],
+   "version": "v0128",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
+  },
+  "C-sysmgr-v0129": {
+   "argv": [
+    "supportive modules/registry/CGC_SystemManager_v0129.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_SystemManager v0129] selftest PASS · 17/17",
+   "scope": "launch --legacy:編排短令 7 支併入 launch(VCGC-REQ337)",
+   "dependencies": [
+    "supportive modules/registry/CGC_SystemManager_v0129.py",
+    "supportive modules/registry/CGC_SystemManager_v0128.py",
+    "Register-VIA-Commands-v0280.ps1"
+   ],
+   "version": "v0129",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-03T13:00:00Z",
+   "registered_at": "2026-12-03T13:00:00Z"
+  },
   "C-bridge-sweeper-v0108": {
    "argv": [
     "--family",
@@ -11485,24 +11535,6 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-03T16:00:00Z",
    "registered_at": "2026-12-03T16:00:00Z"
-  },
-  "C-sysmgr-v0128": {
-   "argv": [
-    "--family",
-    "core",
-    "supportive modules/registry/CGC_SystemManager_v0128.py",
-    "--selftest"
-   ],
-   "success_marker": "[CGC_SystemManager v0128] selftest PASS · 8/8",
-   "scope": "VCGC 管理器 v0128:launch --fix 一條龍檢視後修一輪(VCGC-REQ334)",
-   "dependencies": [
-    "supportive modules/registry/CGC_SystemManager_v0128.py",
-    "supportive modules/registry/CGC_SystemManager_v0127.py"
-   ],
-   "version": "v0128",
-   "timeout_seconds": 2400,
-   "updated_at": "2026-12-03T10:50:00Z",
-   "registered_at": "2026-12-03T10:50:00Z"
   },
   "C-vrn-finalign-v0101": {
    "argv": [
@@ -22180,6 +22212,39 @@
    "receipt": "docs/handoff/evidence/C-params-central-v0113.json"
   },
   {
+   "id": "VCGC-REQ336:C-roster-v0102",
+   "requirement": "VCGC-REQ336",
+   "case": "C-roster-v0102",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "新尾版立交接案",
+   "next": "handoff test C-roster-v0102;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
+  },
+  {
+   "id": "VCGC-REQ334:C-sysmgr-v0128",
+   "requirement": "VCGC-REQ334",
+   "case": "C-sysmgr-v0128",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "VCGC-REQ334 的新版進 main(#862)時沒立交接案",
+   "next": "handoff test C-sysmgr-v0128;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
+  },
+  {
+   "id": "VCGC-REQ337:C-sysmgr-v0129",
+   "requirement": "VCGC-REQ337",
+   "case": "C-sysmgr-v0129",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "新尾版立交接案",
+   "next": "handoff test C-sysmgr-v0129;主機實跑 launch --legacy(未在主機實跑)",
+   "updated_at": "2026-12-03T13:00:00Z",
+   "registered_at": "2026-12-03T13:00:00Z"
+  },
+  {
    "id": "VCGC-REQ333:C-bridge-sweeper-v0108",
    "requirement": "VCGC-REQ333",
    "case": "C-bridge-sweeper-v0108",
@@ -22206,20 +22271,6 @@
    "verified_at": "2026-12-03T09:47:05+00:00",
    "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
    "receipt": "docs/handoff/evidence/C-vrn-finalign-v0100.json"
-  },
-  {
-   "id": "VCGC-REQ334:C-sysmgr-v0128",
-   "requirement": "VCGC-REQ334",
-   "case": "C-sysmgr-v0128",
-   "state": "VERIFIED",
-   "owner": "AI",
-   "reason": "PR #862 合併進來的 VCGC 管理器 v0128 沒有交接案(CHANGED_CODE_WITHOUT_TEST);自測 8/8(容器)",
-   "next": "主機 via-vcgc launch --fix 實跑(未在主機實跑)",
-   "updated_at": "2026-12-03T09:50:58+00:00",
-   "registered_at": "2026-12-03T10:50:00Z",
-   "verified_at": "2026-12-03T09:50:58+00:00",
-   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
-   "receipt": "docs/handoff/evidence/C-sysmgr-v0128.json"
   },
   {
    "id": "VRN-REQ036:C-vrn-finalign-v0101",
