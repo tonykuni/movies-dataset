@@ -11424,6 +11424,21 @@
    ],
    "version": "v0103",
    "updated_at": "2026-12-03T15:10:00Z"
+  },
+  {
+   "id": "C-hostcloseout-v0100",
+   "name": "VCGC_HostCloseout v0100 自測(降壓 · 兩道心跳 · 判決摘要 · 原子打包 · 路徑換記號)",
+   "argv": [
+    "run",
+    "docs/handoff/ai/VCGC_HostCloseout_v0100.py",
+    "--selftest"
+   ],
+   "timeout": 600,
+   "deps": [
+    "docs/handoff/ai/VCGC_HostCloseout_v0100.py"
+   ],
+   "version": "v0100",
+   "updated_at": "2026-12-03T17:40:00Z"
   }
  ],
  "coverage": {
@@ -14033,6 +14048,9 @@
    "C-vrn-finalign-v0103": {
     "state": "COVERED",
     "by": "C-vrn-finalign-v0103"
+   },
+   "C-hostcloseout-v0100": {
+    "station": "C-hostcloseout-v0100"
    }
   },
   "workflow": {
@@ -14915,6 +14933,9 @@
    },
    "VCGC-WKF057-STP026": {
     "station": "C-bridge-sweeper-v0108"
+   },
+   "VCGC-WKF011-STP004": {
+    "station": "C-hostcloseout-v0100"
    }
   },
   "ps": {
@@ -15144,5 +15165,5 @@
  "why_v0400": "VCGC-REQ334:+C-sysmgr-v0128(launch --fix 一條龍檢視後修一輪);其餘 740 站一字不動",
  "why_v0401": "CGC_MDL102 v0102 新尾版登盤點站;其餘 741 站一字不動",
  "why_v0402": "CGC_SystemManager v0129 新尾版登盤點站與交接案覆蓋;其餘 742 站一字不動",
- "why_v0403": "v0401 撞名(main 已有 v0401 · v0402)→ 改發兩邊最大號之上:本版 = main 的 v0402 原樣 + 分支站 C-bridge-sweeper-v0108 · C-vrn-finalign-v0100/v0101/v0102 · C-vrn2-roundall-v0137(分支原 v0401 一字不改搬過來)+ coverage.case 五列 + VCGC-WKF057-STP026 → C-bridge-sweeper-v0108;C-sysmgr-v0128 用 main 的站。 · +C-vrn2-marketfetch-v0114 · +C-vrn2-roundall-v0138(VRN-REQ038 · VRN-REQ039) · +C-vrn-finalign-v0103(VRN-REQ040)"
+ "why_v0403": "v0401 撞名(main 已有 v0401 · v0402)→ 改發兩邊最大號之上:本版 = main 的 v0402 原樣 + 分支站 C-bridge-sweeper-v0108 · C-vrn-finalign-v0100/v0101/v0102 · C-vrn2-roundall-v0137(分支原 v0401 一字不改搬過來)+ coverage.case 五列 + VCGC-WKF057-STP026 → C-bridge-sweeper-v0108;C-sysmgr-v0128 用 main 的站。 · +C-vrn2-marketfetch-v0114 · +C-vrn2-roundall-v0138(VRN-REQ038 · VRN-REQ039) · +C-vrn-finalign-v0103(VRN-REQ040) · +C-hostcloseout-v0100(VCGC-REQ338)"
 }

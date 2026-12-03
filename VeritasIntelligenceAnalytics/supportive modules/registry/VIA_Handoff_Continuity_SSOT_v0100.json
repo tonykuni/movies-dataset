@@ -11639,6 +11639,21 @@
    "timeout_seconds": 1800,
    "updated_at": "2026-12-03T15:10:00Z",
    "registered_at": "2026-12-03T15:10:00Z"
+  },
+  "C-hostcloseout-v0100": {
+   "argv": [
+    "docs/handoff/ai/VCGC_HostCloseout_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[VCGC_HostCloseout v0100] 自測 14/14 · PASS",
+   "scope": "VCGC_HostCloseout v0100:主機一鍵收尾(降壓 · 兩道同步心跳 · handoff check 判決摘要 · 原子打包 · 本機路徑換記號 · 在哪跑照實標)(VCGC-REQ338)",
+   "dependencies": [
+    "docs/handoff/ai/VCGC_HostCloseout_v0100.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 600,
+   "updated_at": "2026-12-03T17:40:00Z",
+   "registered_at": "2026-12-03T17:40:00Z"
   }
  },
  "work_items": [
@@ -22426,6 +22441,20 @@
    "host_verified_at": "2026-12-03T15:59:44+00:00",
    "host_receipt": "docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json",
    "host_why": "應掃 11905 · 已掃 11905 · 略過 0 · 對上 9456(79.4%)· 沒對上 2449(255 種)· 驗算 PASS 275 / FAIL 14 / NA 407 · 重疊多值 580 組 · 不一致 102 · 對到兩鍵 0 · 冊內衝突 0 · 三系統 crosswalk 缺 0 · 與容器重放一致;驗算不過 14 · 重疊不一致 102 照原判交 VRN 擷取端(VRN-REQ036 · #48)"
+  },
+  {
+   "id": "VCGC-REQ338:C-hostcloseout-v0100",
+   "requirement": "VCGC-REQ338",
+   "case": "C-hostcloseout-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "新檔自測過(容器)",
+   "next": "主機一行跑出包貼回(未在主機實跑)",
+   "updated_at": "2026-12-03T16:56:06+00:00",
+   "registered_at": "2026-12-03T17:40:00Z",
+   "receipt": "docs/handoff/evidence/C-hostcloseout-v0100.json",
+   "verified_at": "2026-12-03T16:56:06+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到 自測 14/14(容器;另自測 ×3 連過;未在主機實跑)"
   }
  ],
  "retired_files": {

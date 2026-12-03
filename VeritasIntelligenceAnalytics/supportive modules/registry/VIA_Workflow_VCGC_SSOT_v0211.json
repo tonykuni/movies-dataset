@@ -1006,6 +1006,16 @@
      "inside": "VCGC run / Manager",
      "evidence": "self:CGC_MDL140_HandoverConsole",
      "what": "保存交接快照與待辦；依正主留存證據，未執行者維持 pending"
+    },
+    {
+     "code": "VCGC-WKF011-STP004",
+     "alias": "host_closeout",
+     "name": "主機一鍵收尾:主機才跑得出的交接案 + via-health → 打包貼回",
+     "engine": "docs/handoff/ai/VCGC_HostCloseout_v*.py",
+     "verb": "(預設)· --plan · --selftest",
+     "inside": "VCGC(經 Invoke-VIA-One py)",
+     "evidence": "self:VCGC_HostCloseout",
+     "what": "兩道同步(handoff test C-viaunified-v0100 · via-health)+ handoff check 判決行 → Downloads 包;checkpoint 由 AI 在分支上做(VCGC-REQ338)"
     }
    ],
    "tests": {
@@ -1017,7 +1027,8 @@
      "X-ACCEL"
     ],
     "real": "docs/handoff/evidence；完整樣本驗收仍按 pending 清單"
-   }
+   },
+   "updated_at": "2026-12-03T17:40:00Z"
   },
   {
    "code": "VCGC-WKF012",
@@ -5365,5 +5376,5 @@
  "why_v0208": "VIA_Workflow_VCGC_SSOT_v0207 已在 main → 出新版。VCGC-WKF057 加 STP021(VCGC-REQ327)。其餘一字不動。",
  "why_v0209": "VIA_Workflow_VCGC_SSOT_v0208 已在 main → 出新版。VCGC-WKF057 加 STP022(VCGC-REQ328)。其餘一字不動。",
  "why_v0210": "PR 853 Codex P1:REQ330 只在需求冊,沒登工作流冊(AGENTS.md 兩冊都要登)。v0209 已在 main → 出新版。VCGC-WKF057 加 REQ330–333 與 STP023–STP026。其餘一字不動。",
- "why_v0211": "STP026 的「待裁定」由 via_bridge_sweeper v0108 關掉:網路 62/62,經 runner 2 支(REQ315 前例)"
+ "why_v0211": "STP026 的「待裁定」由 via_bridge_sweeper v0108 關掉:網路 62/62,經 runner 2 支(REQ315 前例) · +VCGC-WKF011-STP004 host_closeout(VCGC-REQ338)"
 }

@@ -140,7 +140,7 @@
  "tally": {
   "RECORDED": 38,
   "COVERED": 144,
-  "PARTIAL": 277,
+  "PARTIAL": 278,
   "MISSING": 1
  },
  "requirements": [
@@ -10925,6 +10925,23 @@
    "updated_at": "2026-12-03T15:10:00Z",
    "host_evidence": "主機 2026-12-03 23:33 貼回:應掃 11905 · 已掃 11905 · 略過 0 · 對上 9456(79.4%)· 沒對上 2449(255 種)· 驗算 PASS 275 / FAIL 14 / NA 407 · 重疊多值 580 組 · 不一致 102 · 對到兩鍵 0 · 冊內衝突 0 · 三系統 crosswalk 缺 0 · 與容器重放一致;驗算不過 14 · 重疊不一致 102 照原判交 VRN 擷取端(VRN-REQ036 · #48) · 收據 docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json",
    "covered_at": "2026-12-03T15:59:44+00:00"
+  },
+  {
+   "code": "VCGC-REQ338",
+   "subsystem": "VCGC",
+   "topic": "主機一鍵收尾:VCGC 剩下紅燈(C-viaunified 要 pwsh · 環境稽核)一支 PS 起、Python 跑、打包貼回(VCGC_HostCloseout v0100)",
+   "requirement": "操作員 2026-12-03:「Into one ps code to handle all above with accelerating functions」。照 L117 / REQ266 / 「交給操作員的 PS 只有一支」:不另立 PS,由既有 Invoke-VIA-One-v0116.ps1 py VCGC_HostCloseout 叫起(中樞 py 先載加速器、驗 VIA_ACCEL)。Python 檔:① 先降壓(執行緒上限 · 降優先權)② 兩道同步:handoff test C-viaunified-v0100 · via-health(零安裝)各有 ≤20 秒心跳、逾時只停該道 ③ handoff check 只留判決行 ④ 原子打包到 Downloads(收據原檔 · 摘要 · 判決行 · MANIFEST sha256;本機路徑換記號)⑤ 總燈 + NEXT。不改冊、不裝件、不推 git;checkpoint 由 AI 在分支上做。",
+   "status": "PARTIAL",
+   "homes": [
+    "VIA_Workflow_VCGC_SSOT v0211(VCGC-WKF011-STP004)",
+    "VIA_VCGC_FunctionInventory_SSOT v0403(C-hostcloseout-v0100)",
+    "VIA_Handoff_Continuity_SSOT(C-hostcloseout-v0100)"
+   ],
+   "modules": [
+    "docs/handoff/ai/VCGC_HostCloseout_v0100.py"
+   ],
+   "evidence": "容器 2026-12-03:ast + compile · --selftest 14/14 ×3 · 經中樞 py 加速器綠 · 端到端一輪:兩道同步、心跳、打包 9482 B、路徑零外漏;容器沒 pwsh → 總燈照實 RED(不是主機結果)",
+   "next": "主機一行跑 → 把 VCGC_HostCloseout_<UTC>.zip 貼回 → AI 落收據 → handoff checkpoint(未在主機實跑)"
   }
  ],
  "non_requirements": [
@@ -11467,5 +11484,5 @@
  "why_v0406": "操作員 2026-12-03 兩令:「加入 launch 一條龍:檢視後修一輪」→ VCGC-REQ334;「更新CLAUDE:網路工具與加速器版本鎖定 · 全 Python 模組化 · 薄殼 PS」→ VCGC-REQ335(衝突列 CLAUDE.md 待裁定 16–19);其餘 451 條一字不動",
  "why_v0407": "操作員 2026-12-03「引擎指令過多可用工具整合」→ VCGC-REQ336;其餘 453 條一字不動",
  "why_v0408": "操作員 2026-12-03「授權改 .ps1,退役重複短令併入 launch」→ VCGC-REQ337;其餘 454 條一字不動",
- "why_v0409": "v0407 撞名(main 已有 v0407 · v0408,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0408 原樣 + 分支的 VCGC-REQ333(v0108 結案紀錄 · topic 與 main 一字不動 = 同號同義)+ VRN-REQ036 · VRN-REQ037(VRN 自發號 · 分支原 v0407 內容一字不改搬過來)。main v0408 其餘條目一字不動。 · +VRN-REQ038(⑥e 過去視窗已落盤不重跑 · MarketFetch v0114)· +VRN-REQ039(收尾 KPI NILVAL 算對上 · RoundAll v0138)· VRN-REQ037 next 更正 MISSING 1 = 非台股(設計上不在範圍) · +VRN-REQ040(FinLexicon v0112 · ENG402 v0103 · 驗算 14 / 重疊 237 逐項判) · 主機 2026-12-03 23:33 貼回 → VRN-REQ038 · 039 · 040 PARTIAL → COVERED(tally PARTIAL −3 · COVERED +3 · 收據 docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json)"
+ "why_v0409": "v0407 撞名(main 已有 v0407 · v0408,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0408 原樣 + 分支的 VCGC-REQ333(v0108 結案紀錄 · topic 與 main 一字不動 = 同號同義)+ VRN-REQ036 · VRN-REQ037(VRN 自發號 · 分支原 v0407 內容一字不改搬過來)。main v0408 其餘條目一字不動。 · +VRN-REQ038(⑥e 過去視窗已落盤不重跑 · MarketFetch v0114)· +VRN-REQ039(收尾 KPI NILVAL 算對上 · RoundAll v0138)· VRN-REQ037 next 更正 MISSING 1 = 非台股(設計上不在範圍) · +VRN-REQ040(FinLexicon v0112 · ENG402 v0103 · 驗算 14 / 重疊 237 逐項判) · 主機 2026-12-03 23:33 貼回 → VRN-REQ038 · 039 · 040 PARTIAL → COVERED(tally PARTIAL −3 · COVERED +3 · 收據 docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json) · +VCGC-REQ338(主機一鍵收尾 VCGC_HostCloseout v0100;PARTIAL:容器驗過、主機待跑)"
 }
