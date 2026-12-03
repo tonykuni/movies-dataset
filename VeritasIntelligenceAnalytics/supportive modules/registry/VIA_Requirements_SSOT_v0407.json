@@ -10786,10 +10786,12 @@
     "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0110.json"
    ],
    "modules": [
-    "VRN_ENG402_FinAlignCheck_v0100.py"
+    "VRN_ENG402_FinAlignCheck_v0100.py",
+    "VRN_ENG402_FinAlignCheck_v0101.py",
+    "VRN_FinLexicon_SSOT_v0111.json"
    ],
-   "evidence": "容器 2026-12-03:VRN_ENG402 --selftest 12/12 ×3;真跑 對上 2308/3009(76.7%;前 34%)· 對到兩鍵 0 · 冊內衝突 0 · 驗算 PASS 82 · FAIL 0 · NA 58 · 重疊 277 組不一致 7(CLST-6669 P2·F·07 其他流動資產 5 · GS-6415 非控制權益 IS/BS 同名 1 · MS-2308 殖利率口徑 1)· crosswalk VCGC 27/27 · VDF 3/3",
-   "next": "主機:python \"functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py\"(自動開頁;未在主機實跑)· 版面切割待修交 VRN 抽取引擎:CLST-6669 P2·F·07 列錯位 · 表別(損益 / 資產負債)辨識讓 Minority interest 分得開",
+   "evidence": "容器 2026-12-03:VRN_ENG402 --selftest 12/12 ×3;真跑 對上 2308/3009(76.7%;前 34%)· 對到兩鍵 0 · 冊內衝突 0 · 驗算 PASS 82 · FAIL 0 · NA 58 · 重疊 277 組不一致 7(CLST-6669 P2·F·07 其他流動資產 5 · GS-6415 非控制權益 IS/BS 同名 1 · MS-2308 殖利率口徑 1)· crosswalk VCGC 27/27 · VDF 3/3 ‖ 2026-12-03 主機實跑 v0100(操作員貼回):11905 列 · 對上 7284(61%)· 驗算 PASS 248 · FAIL 15 · NA 429 · 重疊不一致 231 · 沒對上 4621 列(474 種)· 開頁 None。v0101(薄尾):收編 InvestmentRegexPattern_VALIDATED v3.0(141 定義 · 499 條,語法樹讀、fullmatch 第二段)+ 冊 v0111(141/141 對照 · 新列 61 · 舊 188 列一字不動 · 衝突 0)· 開頁寫原因 · schema 回貼包;自測 10/10 ×3(容器)· 容器 3009 列對上 2320(+12 正則)",
+   "next": "主機跑 v0101(--open)→ 貼回 VRN2_FinAlign_SchemaPack_latest.txt(只有列標 · 標準鍵 · 式子)→ 依沒對上的列標補冊 v0112 · 驗算不過 15 / 重疊 231 逐項判(冊錯補冊 · 版面錯交 VRN 抽取引擎)",
    "hand": "AI + 操作員(主機實跑)",
    "workflow": "VRN-WKF025",
    "updated_at": "2026-12-03T16:00:00Z"
@@ -11333,5 +11335,5 @@
  "why_v0404": "VCGC-REQ330:主機 Panorama C · ACCEL 620/621 紅,唯一缺橋的是交接冊 frozen_sources 的 VRN 凍結原件;VIA_Panorama v0106 把位元組未變的凍結原件算 HOLD(不改 VRN 檔、不改交接冊)。",
  "why_v0405": "main 上的 v0404(#853 舊頭)prior 寫 v0402,漏了 v0403 才有的 VDF-REQ076 · VDF-REQ077 · VCGC-REQ329 三列(新冊版少了 base 的列);v0404 已發布不改,本版 = v0403 全部列 + VCGC-REQ330–333 + VRN-REQ035。",
  "why_v0406": "操作員 2026-12-03 兩令:「加入 launch 一條龍:檢視後修一輪」→ VCGC-REQ334;「更新CLAUDE:網路工具與加速器版本鎖定 · 全 Python 模組化 · 薄殼 PS」→ VCGC-REQ335(衝突列 CLAUDE.md 待裁定 16–19);其餘 451 條一字不動",
- "why_v0407": "v0406 撞名(PR #862 已合併到 main,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0406 原樣 + VCGC-REQ333 改寫 evidence / next / modules / homes(v0108 結案,topic 與 main 一字不動 = 同號同義)+ 新增 VRN-REQ036(PARTIAL)。main v0406 其餘條目一字不動。 · v0406(分支)原說明:VCGC-REQ333 由 v0108 結案(容器):網路 62/62;v0311 / v0312 SuperEngine 不是只連本機(public_health_url local_only=False),所以不列豁免,改照 REQ315 前例看同夾 runner 的網橋 · 另登 VRN-REQ036(VRN 自發號):財報列標三系統對齊 + 同年驗算 + rich 矩陣(VRN_ENG402 v0100 · VRN_FinLexicon v0110)"
+ "why_v0407": "v0406 撞名(PR #862 已合併到 main,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0406 原樣 + VCGC-REQ333 改寫 evidence / next / modules / homes(v0108 結案,topic 與 main 一字不動 = 同號同義)+ 新增 VRN-REQ036(PARTIAL)。main v0406 其餘條目一字不動。 · v0406(分支)原說明:VCGC-REQ333 由 v0108 結案(容器):網路 62/62;v0311 / v0312 SuperEngine 不是只連本機(public_health_url local_only=False),所以不列豁免,改照 REQ315 前例看同夾 runner 的網橋 · 另登 VRN-REQ036(VRN 自發號):財報列標三系統對齊 + 同年驗算 + rich 矩陣(VRN_ENG402 v0100 · VRN_FinLexicon v0110);VRN-REQ036 追加 v0101(主機實跑結果 + 收編 InvestmentRegexPattern_VALIDATED 正則 · 冊 v0111)"
 }
