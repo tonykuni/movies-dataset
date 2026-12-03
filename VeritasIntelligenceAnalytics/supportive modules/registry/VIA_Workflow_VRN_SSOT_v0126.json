@@ -1749,15 +1749,16 @@
   {
    "code": "VRN-WKF027",
    "alias": "roundall_followups_v0138",
-   "name": "VRN-2 主機 v0137 後續:⑥e 過去視窗已落盤不重跑(MarketFetch v0114)· 收尾 KPI NILVAL 算對上(RoundAll v0138)",
+   "name": "VRN-2 主機 v0137 後續:⑥e 過去視窗已落盤不重跑(MarketFetch v0114)· 收尾 KPI NILVAL 算對上(RoundAll v0138) · 財報列標對齊後續(FinLexicon v0112 · ENG402 v0103)",
    "kind": "procedure",
    "version": "v0100",
-   "updated_at": "2026-12-03T13:46:09Z",
+   "updated_at": "2026-12-03T15:10:00Z",
    "spec": {
     "goal": "⑥e 不再因每輪重跑過去視窗而撞逾時;收尾 KPI 不把已驗證一致的 n.a. 算成不符",
     "requirements": [
      "VRN-REQ038",
-     "VRN-REQ039"
+     "VRN-REQ039",
+     "VRN-REQ040"
     ],
     "acceptance": [
      "過去視窗(結束日 < 今天 − 7 天)已落盤或帳上 rc 0 / 2 → 略過 · 尾端缺日 / 某檔缺日 → 照跑",
@@ -1766,7 +1767,11 @@
      "帳只記視窗與 rc · 不含價格 · 原子寫入 LF",
      "KPI_GOOD / VM_GOOD = 前版 + NILVAL · FAIL / DUPKEY 照樣不符 · 待人工不變",
      "自測 ×3:MarketFetch v0114 15/15 · RoundAll v0138 10/10",
-     "主機實跑後才轉 COVERED(未在主機實跑前不寫收尾成功)"
+     "主機實跑後才轉 COVERED(未在主機實跑前不寫收尾成功)",
+     "冊 v0112 只增:v0111 列一字不動 · 已對上的列改鍵 0 · 多鍵 0 · 冊內衝突 0",
+     "新別名不得增加驗算不過或重疊不一致(容器貼回重放:新增 0)",
+     "ENG402 v0103 照冊上 subcol 順序判子欄;冊只寫原三鍵時與 v0100 一樣",
+     "自測 ×3:ENG402 v0103 10/10"
     ],
     "entry": "python \"docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py\"",
     "evidence": "docs/handoff/evidence/C-vrn2-roundall-v0138.json",
@@ -1799,6 +1804,16 @@
      "inside": "VRN2_RoundAll",
      "evidence": "self:VRN2_RoundAll",
      "what": "v0137 薄尾 · KPI_GOOD / VM_GOOD + NILVAL"
+    },
+    {
+     "code": "VRN-WKF027-STP003",
+     "alias": "finalign_subcol_lexicon",
+     "name": "財報列標對齊:冊 v0112 別名 / 子欄中文標頭 · 子欄種類照冊上順序(ENG402 v0103)",
+     "engine": "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0103.py",
+     "verb": "run",
+     "inside": "VRN_ENG402_FinAlignCheck",
+     "evidence": "self:VRN_ENG402_FinAlignCheck",
+     "what": "v0102 薄尾 · measure_of 照冊 · 冊 VRN_FinLexicon_SSOT v0112"
     }
    ],
    "tests": [
@@ -1813,6 +1828,13 @@
      "code": "VRN-WKF027-TST002",
      "case": "C-vrn2-roundall-v0138",
      "engine": "docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py",
+     "verb": "--selftest",
+     "expect": "rc 0 · 10 項 · 不過 0"
+    },
+    {
+     "code": "VRN-WKF027-TST003",
+     "case": "C-vrn-finalign-v0103",
+     "engine": "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0103.py",
      "verb": "--selftest",
      "expect": "rc 0 · 10 項 · 不過 0"
     }

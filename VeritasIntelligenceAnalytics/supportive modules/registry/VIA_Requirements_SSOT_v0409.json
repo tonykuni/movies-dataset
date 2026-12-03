@@ -140,7 +140,7 @@
  "tally": {
   "RECORDED": 38,
   "COVERED": 141,
-  "PARTIAL": 279,
+  "PARTIAL": 280,
   "MISSING": 1
  },
  "requirements": [
@@ -10898,6 +10898,27 @@
    "next": "主機一行跑 v0138 → 收尾 KPI 達標(不符 0)· 待人工 12 照列 → 轉 COVERED",
    "registered_at": "2026-12-03T13:46:09Z",
    "updated_at": "2026-12-03T13:46:09Z"
+  },
+  {
+   "code": "VRN-REQ040",
+   "subsystem": "VRN",
+   "topic": "VRN2 財報列標對齊後續:FinLexicon v0112(沒對上 438 種列標逐一判 · 子欄中文標頭)+ ENG402 v0103(子欄種類照冊上順序)· 驗算不過 14 / 重疊不一致 237 逐項判",
+   "requirement": "主機 v0137 貼回 210607 的 ENG402 v0101 收據:驗算不過 14 · 重疊不一致 237 · 沒對上 4188 列(438 種列標)· 對上 7717/11905。容器用貼回 FinancialData(11905 列)重跑 ENG402 v0102 原數重現。做法:① VRN_FinLexicon_SSOT v0112(只增:v0111 249 列一字不動,接 75 列新別名 156 個到既有標準鍵;單位尾加 NT$百萬 · 百萬元 · NT$ mn · 元 · 次 · ($),剝列標前黏進的數字;measure_rules.subcol 加中文 修正前 → previous、共識 → consensus,另加 yoy · revision 兩鍵排在 change 前;加了會增加不一致的別名撤回並在 unmapped_v0112 寫理由)② VRN_ENG402_FinAlignCheck v0103(v0102 薄尾 · v0100–v0102 一字不動):measure_of 照冊上 subcol 鍵順序判全部鍵,YoY / 調幅 / 差異 分開;冊只寫原三鍵時結果與 v0100 完全一樣。驗算不過 14 逐項判:7 組差 ≤15%(ROE 用平均權益 · 報告內四捨五入,定義差,不是對照錯)· 1 組 ×0.25(季 / 年混在同一年)· 6 組不成倍數(同鍵不同科目,擷取 / 表結構)—— 都不是冊能安全修的,交 VRN 擷取端(VRN-REQ036 · #48)。",
+   "status": "PARTIAL",
+   "homes": [
+    "VIA_Workflow_VRN_SSOT_v0126.json",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0103.py",
+    "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0112.json"
+   ],
+   "modules": [
+    "VRN_ENG402_FinAlignCheck_v0103.py",
+    "VRN_ENG402_FinAlignCheck_v0102.py",
+    "VRN_FinLexicon_SSOT_v0112.json"
+   ],
+   "evidence": "容器 2026-12-03(貼回 210607 FinancialData 11905 列 · 只看列標與計數):冊 v0112 回歸 —— v0111 已對上的列改鍵 0 · 多鍵 0 · 冊內衝突 0;ENG402 v0102 + 冊 v0112:對上 9456/11905(+1739)· 沒對上 2449 列(255 種)· 驗算 PASS 275(+23)· 不過 14(新增 0)· 重疊不一致 181(−56 · 新增 0);ENG402 v0103 + 冊 v0112:重疊不一致 102(−135 · 新增 0)。自測 ×3:v0103 10/10(含 v0102 7/7 → v0101 10/10 子行程)(容器 · 未在主機實跑)",
+   "next": "主機 ENG402 v0103 run → 收據對上 9456 · 重疊 102 · 驗算不過 14 → 轉 COVERED;剩 255 種列標與 14 組驗算交 VRN 擷取端",
+   "registered_at": "2026-12-03T15:10:00Z",
+   "updated_at": "2026-12-03T15:10:00Z"
   }
  ],
  "non_requirements": [
@@ -11440,5 +11461,5 @@
  "why_v0406": "操作員 2026-12-03 兩令:「加入 launch 一條龍:檢視後修一輪」→ VCGC-REQ334;「更新CLAUDE:網路工具與加速器版本鎖定 · 全 Python 模組化 · 薄殼 PS」→ VCGC-REQ335(衝突列 CLAUDE.md 待裁定 16–19);其餘 451 條一字不動",
  "why_v0407": "操作員 2026-12-03「引擎指令過多可用工具整合」→ VCGC-REQ336;其餘 453 條一字不動",
  "why_v0408": "操作員 2026-12-03「授權改 .ps1,退役重複短令併入 launch」→ VCGC-REQ337;其餘 454 條一字不動",
- "why_v0409": "v0407 撞名(main 已有 v0407 · v0408,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0408 原樣 + 分支的 VCGC-REQ333(v0108 結案紀錄 · topic 與 main 一字不動 = 同號同義)+ VRN-REQ036 · VRN-REQ037(VRN 自發號 · 分支原 v0407 內容一字不改搬過來)。main v0408 其餘條目一字不動。 · +VRN-REQ038(⑥e 過去視窗已落盤不重跑 · MarketFetch v0114)· +VRN-REQ039(收尾 KPI NILVAL 算對上 · RoundAll v0138)· VRN-REQ037 next 更正 MISSING 1 = 非台股(設計上不在範圍)"
+ "why_v0409": "v0407 撞名(main 已有 v0407 · v0408,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0408 原樣 + 分支的 VCGC-REQ333(v0108 結案紀錄 · topic 與 main 一字不動 = 同號同義)+ VRN-REQ036 · VRN-REQ037(VRN 自發號 · 分支原 v0407 內容一字不改搬過來)。main v0408 其餘條目一字不動。 · +VRN-REQ038(⑥e 過去視窗已落盤不重跑 · MarketFetch v0114)· +VRN-REQ039(收尾 KPI NILVAL 算對上 · RoundAll v0138)· VRN-REQ037 next 更正 MISSING 1 = 非台股(設計上不在範圍) · +VRN-REQ040(FinLexicon v0112 · ENG402 v0103 · 驗算 14 / 重疊 237 逐項判)"
 }
