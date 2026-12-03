@@ -1,7 +1,7 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0399",
- "batch": "VRN_SystemManager v0293 一站(VRN-REQ035 · 讀入口來源;VCGC 流程閘 VRN unmarked)",
+ "batch": "VRN_SystemManager v0293 一站(VRN-REQ035 · 讀入口來源;VCGC 流程閘 VRN unmarked) · CGC_MDL237 v0125 一站(VCGC-REQ329;舊編號案改釘 v0124)",
  "ts": "2026-12-03T12:30:00Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0398.json",
  "req": "VCGC-REQ328",
@@ -11167,6 +11167,21 @@
    ],
    "version": "v0293",
    "updated_at": "2026-12-03T12:30:00Z"
+  },
+  {
+   "id": "C-numbering-v0125",
+   "name": "中央編號 v0125 自測(FM 標的讀 VDF 最新冊 · 官方清單 Yahoo 代號)",
+   "argv": [
+    "run",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0125.py",
+    "--selftest"
+   ],
+   "timeout": 900,
+   "deps": [
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0125.py"
+   ],
+   "version": "v0125",
+   "updated_at": "2026-12-03T13:10:00Z"
   }
  ],
  "coverage": {
@@ -13716,6 +13731,10 @@
    "C-vrn-manager-v0293": {
     "state": "COVERED",
     "by": "C-vrn-manager-v0293"
+   },
+   "C-numbering-v0125": {
+    "state": "COVERED",
+    "by": "C-numbering-v0125"
    }
   },
   "workflow": {
@@ -14823,5 +14842,5 @@
  "why_v0362": "安裝閘分流改讀最新環境基準冊 +1 站。",
  "why_v0363": "安裝前三道並行唯讀檢查 +1 站。",
  "why_v0364": "precheck envgov 道用基準冊 BASE +1 站。",
- "why_v0399": "交接新案 C-vrn-manager-v0293 → 新站 C-vrn-manager-v0293(VRN_SystemManager v0293 --selftest);其餘一字不動"
+ "why_v0399": "交接新案 C-vrn-manager-v0293 → 新站 C-vrn-manager-v0293(VRN_SystemManager v0293 --selftest);其餘一字不動;交接新案 C-numbering-v0125 → 新站 C-numbering-v0125(CGC_MDL237 v0125 --selftest)"
 }
