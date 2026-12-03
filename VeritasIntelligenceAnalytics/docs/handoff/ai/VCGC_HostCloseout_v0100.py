@@ -11,7 +11,7 @@
   ① 先降壓:子行程執行緒上限(OMP / MKL / OPENBLAS / POLARS)· 本行程降優先權(有 psutil 才降)
   ② 兩道同步(互不相依):
        A 道 交接案 `handoff test C-viaunified-v0100`(要 pwsh;主機才有 → 交接閘最後一盞紅)
-       B 道 `via-health`(CGC_MDL114_CommandCenterBridge 尾版 run:環境 ①–⑥ 稽核與計畫,零安裝)
+       B 道 `via-envgov panorama`(CGC_MDL135_EnvGovernance 尾版:唯讀環境全景,寫 env_governance/RUN_latest.json;零安裝)
      每道 ≤20 秒一行心跳;單道逾時只停那一道。
   ③ A 道之後:`handoff check`(只留判決行)
   ④ 打包:Downloads\\VCGC_HostCloseout_<UTC>.zip(先寫 .sdd_tmp、驗非空再換名)
@@ -206,7 +206,9 @@ def verdict(receipt: dict | None, hand: dict | None, health: dict | None,
             lanes: dict | None = None, started: str | None = None) -> tuple:
     """總燈:收據 rc 0 + 標記 + 交接閘零紅 = 綠;收據沒過 / 交接閘有紅 = 紅;環境稽核非綠 = 黃(環境由操作員裝)。
     這一輪的子行程要真的跑完:A 道(handoff test)rc 0 · C 道(handoff check)沒逾時、rc 0/2,rc 1 要有紅行
-    (崩了沒印紅行 ≠ 零紅);收據 completed_at 要晚於本輪開跑(舊收據不算這一輪的證據)。"""
+    (崩了沒印紅行 ≠ 零紅);收據 completed_at 要晚於本輪開跑(舊收據不算這一輪的證據)。
+    環境稽核也要是這一輪的:B 道(via-envgov panorama)跑完(沒逾時、rc 0/1)且 RUN_latest 的 ts 晚於開跑,
+    才看它的判決;沒跑 / 沒跑完 / 舊產物 → 黃(不拿舊的綠或紅當本輪結果)。"""
     why = []
     if not receipt or str(receipt.get("rc")) != "0" or str(receipt.get("target_marker_seen")) != "True":
         why.append(f"{CASE} 沒過(rc {receipt.get('rc') if receipt else '—'})")
@@ -227,6 +229,13 @@ def verdict(receipt: dict | None, hand: dict | None, health: dict | None,
     if why:
         return "RED", why
     run = (health or {}).get("run") or {}
+    b = lanes.get("B")
+    if b is None:
+        return "YELLOW", ["這一輪沒跑環境稽核(B 道 via-envgov panorama;--no-health 或環境總管缺)"]
+    if b.get("timed_out") or b.get("rc") not in (0, 1):
+        return "YELLOW", [f"環境稽核沒跑完(B 道 rc {b.get('rc')}" + (" · 逾時" if b.get("timed_out") else "") + ")"]
+    if not started or str(run.get("ts") or "") < started:
+        return "YELLOW", [f"環境稽核產物不是這一輪的(ts {run.get('ts') or '—'} · 開跑 {started or '—'})"]
     if str(run.get("verdict") or "").upper() not in {"GREEN", "PASS", "OK"}:
         return "YELLOW", [f"環境稽核 {run.get('verdict') or '沒有產物'}(衝突 {len(run.get('conflicts') or [])};"
                           "照 via-install --plan-check → via-install --from-plan --yes,由操作員裝)"]
@@ -263,11 +272,11 @@ def default_out() -> Path:
 def plan_lines(root: Path) -> list:
     reg = root / REG_REL
     con = newest(reg, "CGC_MDL149_VeritasCentralGovernanceConsole")
-    bri = newest(reg, "CGC_MDL114_CommandCenterBridge")
+    envg = newest(reg, "CGC_MDL135_EnvGovernance")
     return [
         f"① 先降壓:{' · '.join(THREAD_CAPS)} = 核數-2 · 本行程降優先權",
         f"② A 道:{con.name if con else '主控台缺'} handoff test {CASE}(pwsh {'在' if shutil.which('pwsh') else '缺 → 會 SKIP'})",
-        f"   B 道:{bri.name if bri else '橋缺'} run(= via-health,零安裝)",
+        f"   B 道:{envg.name if envg else '環境總管缺'} panorama(唯讀環境全景,零安裝)",
         "③ A 道後:handoff check(只留判決行)",
         f"④ 打包到 {scrub(str(default_out()), root)}\\{NAME}_<UTC>.zip",
         "⑤ 總燈 + NEXT",
@@ -294,7 +303,7 @@ def main(argv=None) -> int:
     out_dir = Path(args[args.index("--out") + 1]) if "--out" in args else default_out()
     reg = root / REG_REL
     con = newest(reg, "CGC_MDL149_VeritasCentralGovernanceConsole")
-    bri = newest(reg, "CGC_MDL114_CommandCenterBridge")
+    envg = newest(reg, "CGC_MDL135_EnvGovernance")
     if con is None:
         print("[誠實停] 主控台 CGC_MDL149 尾版不在;先 git pull")
         return 2
@@ -308,8 +317,8 @@ def main(argv=None) -> int:
     logs = Path(tempfile.mkdtemp(prefix=f"{NAME}_"))
     py = sys.executable
     lanes = {"A": (f"handoff test {CASE}", [py, str(con), "handoff", "test", CASE])}
-    if "--no-health" not in args and bri is not None:
-        lanes["B"] = ("via-health", [py, str(bri), "run"])
+    if "--no-health" not in args and envg is not None:
+        lanes["B"] = ("via-envgov panorama", [py, str(envg), "panorama"])
     res = {}
     with ThreadPoolExecutor(max_workers=len(lanes)) as ex:
         futs = {k: ex.submit(run_lane, name, cmd, logs / f"lane_{k}.log", root, env, timeout)
@@ -399,15 +408,20 @@ def selftest() -> int:
         rec.write_bytes(b'{\r\n "case": "C", "rc": 0, "target_marker_seen": true\r\n}\r\n')
         r = read_receipt(rec)
         chk("⑧ CRLF 收據照讀", r["rc"] == 0 and r["target_marker_seen"] is True)
-        g = verdict({"rc": 0, "target_marker_seen": True}, {"n_red": 0, "red_ids": []}, {"run": {"verdict": "GREEN"}})
+        bok = {"B": {"lane": "b", "rc": 0, "timed_out": False}}
+        g = verdict({"rc": 0, "target_marker_seen": True, "completed_at": "2026-12-03T17:33:05+00:00"}, {"n_red": 0, "red_ids": []},
+                    {"run": {"verdict": "GREEN", "ts": "2026-12-03T17:40:00+00:00"}}, bok, "2026-12-03T17:20:00+00:00")
         sk = verdict({"rc": "2", "target_marker_seen": "False"}, {"n_red": 1, "red_ids": ["x"]}, None)
-        y = verdict({"rc": "0", "target_marker_seen": "True"}, {"n_red": 0, "red_ids": []}, {"run": {"verdict": "RED"}})
+        y = verdict({"rc": "0", "target_marker_seen": "True", "completed_at": "2026-12-03T17:33:05+00:00"}, {"n_red": 0, "red_ids": []},
+                    {"run": {"verdict": "RED", "ts": "2026-12-03T17:40:00+00:00"}}, {"B": {"lane": "b", "rc": 1, "timed_out": False}},
+                    "2026-12-03T17:20:00+00:00")
         chk("⑨ 總燈:全過綠 · SKIP 不算過(紅)· 環境非綠只黃", g[0] == "GREEN" and sk[0] == "RED" and y[0] == "YELLOW",
             f"{g} {sk} {y}")
         ok_r = {"rc": 0, "target_marker_seen": True, "completed_at": "2026-12-03T17:33:05+00:00"}
         zero = {"n_red": 0, "red_ids": []}
-        envg = {"run": {"verdict": "GREEN"}}
-        fine = {"A": {"lane": "a", "rc": 0, "timed_out": False}, "C": {"lane": "c", "rc": 0, "timed_out": False}}
+        envg = {"run": {"verdict": "GREEN", "ts": "2026-12-03T17:40:00+00:00"}}
+        fine = {"A": {"lane": "a", "rc": 0, "timed_out": False}, "B": {"lane": "b", "rc": 0, "timed_out": False},
+                "C": {"lane": "c", "rc": 0, "timed_out": False}}
         crash = verdict(ok_r, zero, envg, {**fine, "C": {"lane": "c", "rc": 1, "timed_out": False}}, "2026-12-03T17:20:00+00:00")
         tout = verdict(ok_r, zero, envg, {**fine, "C": {"lane": "c", "rc": 124, "timed_out": True}}, "2026-12-03T17:20:00+00:00")
         afail = verdict(ok_r, zero, envg, {**fine, "A": {"lane": "a", "rc": 1, "timed_out": False}}, "2026-12-03T17:20:00+00:00")
@@ -416,6 +430,17 @@ def selftest() -> int:
         chk("⑨b 這一輪真的跑完才綠:check 崩了沒紅行 / 逾時 · A 道失敗 · 舊收據 → 紅;新收據全過 → 綠",
             [crash[0], tout[0], afail[0], stale[0], fresh[0]] == ["RED", "RED", "RED", "RED", "GREEN"],
             f"{crash[0]} {tout[0]} {afail[0]} {stale[0]} {fresh[0]}")
+        st0 = "2026-12-03T17:20:00+00:00"
+        no_b = verdict(ok_r, zero, envg, {k: v for k, v in fine.items() if k != "B"}, st0)
+        b_tout = verdict(ok_r, zero, envg, {**fine, "B": {"lane": "b", "rc": 124, "timed_out": True}}, st0)
+        b_crash = verdict(ok_r, zero, envg, {**fine, "B": {"lane": "b", "rc": 2, "timed_out": False}}, st0)
+        old_green = verdict(ok_r, zero, {"run": {"verdict": "GREEN", "ts": "2026-12-01T09:00:00+00:00"}}, fine, st0)
+        no_ts = verdict(ok_r, zero, {"run": {"verdict": "GREEN"}}, fine, st0)
+        now_green = verdict(ok_r, zero, envg, fine, st0)
+        chk("⑨c 環境稽核要是這一輪的:B 道沒跑 / 逾時 / 崩 · 舊 RUN_latest 的綠 · 沒 ts → 黃;本輪跑完且綠 → 綠",
+            [no_b[0], b_tout[0], b_crash[0], old_green[0], no_ts[0], now_green[0]]
+            == ["YELLOW", "YELLOW", "YELLOW", "YELLOW", "YELLOW", "GREEN"],
+            f"{no_b} {b_tout[0]} {b_crash[0]} {old_green} {no_ts[0]} {now_green[0]}")
         z = pack(t / "out", {"a.txt": b"abc", "evidence/x.json": b"{}"}, "20261203_000000")
         with zipfile.ZipFile(z) as zz:
             man = json.loads(zz.read("MANIFEST.json"))
