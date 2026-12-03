@@ -1669,6 +1669,82 @@
      "expect": "rc 0 · 7/7"
     }
    ]
+  },
+  {
+   "code": "VRN-WKF026",
+   "alias": "report_reference_validity",
+   "name": "VRN-2 Combined 報告對照價(未還原收盤)· 文件對照上漲空間 · 報告有效期限 / 有效性 · 工作台雙語表頭",
+   "kind": "procedure",
+   "version": "v0100",
+   "updated_at": "2026-12-03T11:19:40Z",
+   "spec": {
+    "goal": "頁面上的報告對照價與上漲空間用報告日前一交易日的未還原收盤(文件對照);更新值(含目標價)照舊還原;每份報告標有效 / 無效(兩個月 · 財報公佈日法定期限推定)",
+    "requirements": [
+     "VRN-REQ037"
+    ],
+    "acceptance": [
+     "Combined 欄序:四欄緊接 ADJ_CLOSE_BEFORE_REPORT · 其餘欄不動",
+     "CLOSE_BEFORE_REPORT = ADJ_CLOSE_BEFORE_REPORT ÷ adjustment_factor_report(缺因子 → 空 · 不補 0)",
+     "UPSIDE_REPORT = TARGET_PRICE ÷ CLOSE_BEFORE_REPORT − 1(文件對照)· 還原欄不動",
+     "REPORT_VALID_UNTIL = min(報告日 + 2 月, 下一個法定期限)· 非台股只看 2 月 · 報告日缺 → 未知",
+     "REPORT_VALIDITY 每輪重判 · 原因寫進 STATUS",
+     "工作台:四欄雙語表頭 · 不加 CSS / 顏色",
+     "自測 ×3:ConsensusJoin v0108 11/11 · Workbench v0112 6/6 · RoundAll v0137 12/12 · 啟動器 v0179 rc 0",
+     "主機實跑後操作員在工作台走完(未在主機實跑前不寫收尾成功)"
+    ],
+    "entry": "python \"docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py\"",
+    "evidence": "docs/handoff/evidence/C-vrn2-roundall-v0137.json",
+    "books": [
+     "docs/handoff/ai/vrn2_release_v0181/VRN2_Closeout_v0179.zip",
+     "docs/handoff/ai/vrn2_release_v0181/VRN2_Release_v0181.json"
+    ]
+   },
+   "plan": {
+    "enter": "VRN",
+    "exit": "VRN",
+    "order": "ConsensusJoin v0108 + Workbench v0112(runtime v0168)→ 套件 v0179 → RoundAll v0137 → 主機一行 → 工作台人工走查"
+   },
+   "steps": [
+    {
+     "code": "VRN-WKF026-STP001",
+     "alias": "combined_report_cols",
+     "name": "Combined 加報告對照四欄(ConsensusJoin v0108)",
+     "engine": "VRN2 runtime:VRN2_ConsensusJoin_v0108.py(套件 v0179 的 runtime v0168)",
+     "verb": "join --v2",
+     "inside": "VRN2_ConsensusJoin",
+     "evidence": "self:VRN2_ConsensusJoin",
+     "what": "四欄 + 欄位標註檔 · STATUS 原因"
+    },
+    {
+     "code": "VRN-WKF026-STP002",
+     "alias": "workbench_report_hdr",
+     "name": "工作台四欄雙語表頭(Workbench v0112)",
+     "engine": "VRN2 runtime:VRN2_Workbench_v0112.py",
+     "verb": "render",
+     "inside": "VRN2_Workbench",
+     "evidence": "self:VRN2_Workbench",
+     "what": "只補表頭字典 · 不改視覺"
+    },
+    {
+     "code": "VRN-WKF026-STP003",
+     "alias": "roundall_v0137",
+     "name": "一支 Python 跑一輪(取套件 v0179 · 缺四欄 / 過期 → 重組)",
+     "engine": "docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py",
+     "verb": "(無參數)",
+     "inside": "VRN2_RoundAll",
+     "evidence": "self:VRN2_RoundAll",
+     "what": "v0136 薄尾 · 只換常數 + 修正計畫一段"
+    }
+   ],
+   "tests": [
+    {
+     "code": "VRN-WKF026-TST001",
+     "case": "C-vrn2-roundall-v0137",
+     "engine": "docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py",
+     "verb": "--selftest",
+     "expect": "rc 0 · 12 項 · 不過 0"
+    }
+   ]
   }
  ],
  "prior": "VIA_Workflow_VRN_SSOT_v0125.json",
@@ -1696,5 +1772,5 @@
  "why_v0123": "v0122 已在 main → 出新版。新增 VRN-WKF022(回指 VRN-REQ032)· VRN-WKF023(回指 VRN-REQ033)。前版一字不動。",
  "why_v0124": "v0123 已在 main → 出新版。WKF023 回指 VRN-REQ034、加 TST003。前版一字不動。",
  "why_v0125": "v0124 已在 main → 出新版。新增 WKF024(VRN-REQ035:管理器讀入口來源,VCGC 流程閘 VRN unmarked)。前版一字不動。",
- "why_v0126": "VRN-WKF025(VRN-REQ036):財報列標三系統對齊 + 同年加減 2 / 除法 2 驗算 + rich HTML 矩陣;前版 v0125 一字不動"
+ "why_v0126": "VRN-WKF025(VRN-REQ036):財報列標三系統對齊 + 同年加減 2 / 除法 2 驗算 + rich HTML 矩陣;前版 v0125 一字不動 · +VRN-WKF026 report_reference_validity(VRN-REQ037)"
 }
