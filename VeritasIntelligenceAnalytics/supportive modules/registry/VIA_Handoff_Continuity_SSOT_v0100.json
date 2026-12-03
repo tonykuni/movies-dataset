@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-03T13:00:00Z",
+ "updated_at": "2026-12-03T13:46:09Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -11588,6 +11588,40 @@
    "timeout_seconds": 3600,
    "updated_at": "2026-12-03T11:19:40Z",
    "registered_at": "2026-12-03T11:19:40Z"
+  },
+  "C-vrn2-marketfetch-v0114": {
+   "argv": [
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VRN2_MarketFetch v0114 自測 15/15 · PASS",
+   "scope": "VRN2_MarketFetch v0114(VRN-REQ038 · ⑥e 過去視窗已落盤不重跑 · 最新視窗排第一)",
+   "dependencies": [
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0113.py"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-03T13:46:09Z",
+   "registered_at": "2026-12-03T13:46:09Z"
+  },
+  "C-vrn2-roundall-v0138": {
+   "argv": [
+    "docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] VRN2_RoundAll v0138 --selftest · 10 項 · 不過 0",
+   "scope": "VRN2_RoundAll v0138(VRN-REQ039 · 收尾 KPI NILVAL 算對上 · 共用 MarketFetch v0114)",
+   "dependencies": [
+    "docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py",
+    "docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py",
+    "docs/handoff/ai/vrn2_release_v0180/VRN2_RoundAll_v0136.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py"
+   ],
+   "version": "v0138",
+   "timeout_seconds": 3600,
+   "updated_at": "2026-12-03T13:46:09Z",
+   "registered_at": "2026-12-03T13:46:09Z"
   }
  },
  "work_items": [
@@ -22314,6 +22348,28 @@
    "receipt": "docs/handoff/evidence/C-vrn2-roundall-v0137.json",
    "verified_at": "2026-12-03T11:27:35+00:00",
    "host_evidence": "主機 2026-12-03 21:06 RoundAll v0137(操作員貼回包 VRN2_PasteBack_20261203_210607):套件 v0179 GREEN(83ef4fa3e78b · 11 檔相符 · 來源 GitHub 分支)· 自測全綠(含 ConsensusJoin v0108 · Workbench v0112 · 啟動器 v0179 27 段)· 整輪 YELLOW 紅 0(早上 v0178 那輪 RED:管理器 v0260 自測 1 不過 → 這輪綠)· Combined 52 列 · 四欄緊接 ADJ_CLOSE_BEFORE_REPORT · 欄位標註 v0108 四欄都在 · CLOSE_BEFORE_REPORT 50 列有值(45 列可回算:未四捨五入的 adj ÷ 因子 = 收盤 0 不符 · 45/45 在 0.05 升降單位上)· UPS"
+  },
+  {
+   "id": "VRN-REQ038:C-vrn2-marketfetch-v0114",
+   "requirement": "VRN-REQ038",
+   "case": "C-vrn2-marketfetch-v0114",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "主機 v0137 ⑥e 逾時 1920 秒:過去視窗每輪重跑;v0114 薄尾自測 ×3(容器)",
+   "next": "handoff test → VERIFIED;主機一行跑一輪 → COVERED",
+   "updated_at": "2026-12-03T13:46:09Z",
+   "registered_at": "2026-12-03T13:46:09Z"
+  },
+  {
+   "id": "VRN-REQ039:C-vrn2-roundall-v0138",
+   "requirement": "VRN-REQ039",
+   "case": "C-vrn2-roundall-v0138",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "主機 v0137 收尾 KPI 不符 1 = NILVAL(一致的 n.a.)被算錯;v0138 自測 ×3(容器)",
+   "next": "handoff test → VERIFIED;主機一行跑一輪 → COVERED",
+   "updated_at": "2026-12-03T13:46:09Z",
+   "registered_at": "2026-12-03T13:46:09Z"
   }
  ],
  "retired_files": {

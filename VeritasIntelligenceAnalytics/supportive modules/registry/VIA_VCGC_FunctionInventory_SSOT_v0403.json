@@ -2,7 +2,7 @@
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0403",
  "batch": "v0402 +C-sysmgr-v0129(VCGC-REQ337)",
- "ts": "2026-12-03T13:44:28Z",
+ "ts": "2026-12-03T13:46:09Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0402.json",
  "req": "VCGC-REQ334",
  "why": "操作員 2026-11-20:簡單工具可驗證就不往重型;CPU/DRAM 承受範圍 3~6 道同步;不傷電腦;自動最佳化;通用 VDF。go 的 A 道原本叫管理器 launch --run,繞過了 VDF_MDL022 / VRN_MDL260 的監工;v0106 改走它們。",
@@ -11368,6 +11368,43 @@
    ],
    "version": "v0137",
    "updated_at": "2026-12-03T11:19:40Z"
+  },
+  {
+   "id": "C-vrn2-marketfetch-v0114",
+   "name": "交接案 C-vrn2-marketfetch-v0114(VRN2_MarketFetch v0114 --selftest;過去視窗已落盤不重跑 · 含 v0113 子行程自測)",
+   "argv": [
+    "run",
+    "--family",
+    "core",
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+    "--selftest"
+   ],
+   "timeout": 1800,
+   "deps": [
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0113.py"
+   ],
+   "version": "v0114",
+   "updated_at": "2026-12-03T13:46:09Z"
+  },
+  {
+   "id": "C-vrn2-roundall-v0138",
+   "name": "交接案 C-vrn2-roundall-v0138(VRN2_RoundAll v0138 --selftest;收尾 KPI NILVAL 算對上 · 含 v0137 → v0136 子行程自測)",
+   "argv": [
+    "run",
+    "--family",
+    "core",
+    "docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py",
+    "--selftest"
+   ],
+   "timeout": 3600,
+   "deps": [
+    "docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py",
+    "docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py",
+    "docs/handoff/ai/vrn2_release_v0180/VRN2_RoundAll_v0136.py"
+   ],
+   "version": "v0138",
+   "updated_at": "2026-12-03T13:46:09Z"
   }
  ],
  "coverage": {
@@ -13965,6 +14002,14 @@
    "C-vrn2-roundall-v0137": {
     "state": "COVERED",
     "by": "C-vrn2-roundall-v0137"
+   },
+   "C-vrn2-marketfetch-v0114": {
+    "state": "COVERED",
+    "by": "C-vrn2-marketfetch-v0114"
+   },
+   "C-vrn2-roundall-v0138": {
+    "state": "COVERED",
+    "by": "C-vrn2-roundall-v0138"
    }
   },
   "workflow": {
@@ -15076,5 +15121,5 @@
  "why_v0400": "VCGC-REQ334:+C-sysmgr-v0128(launch --fix 一條龍檢視後修一輪);其餘 740 站一字不動",
  "why_v0401": "CGC_MDL102 v0102 新尾版登盤點站;其餘 741 站一字不動",
  "why_v0402": "CGC_SystemManager v0129 新尾版登盤點站與交接案覆蓋;其餘 742 站一字不動",
- "why_v0403": "v0401 撞名(main 已有 v0401 · v0402)→ 改發兩邊最大號之上:本版 = main 的 v0402 原樣 + 分支站 C-bridge-sweeper-v0108 · C-vrn-finalign-v0100/v0101/v0102 · C-vrn2-roundall-v0137(分支原 v0401 一字不改搬過來)+ coverage.case 五列 + VCGC-WKF057-STP026 → C-bridge-sweeper-v0108;C-sysmgr-v0128 用 main 的站。"
+ "why_v0403": "v0401 撞名(main 已有 v0401 · v0402)→ 改發兩邊最大號之上:本版 = main 的 v0402 原樣 + 分支站 C-bridge-sweeper-v0108 · C-vrn-finalign-v0100/v0101/v0102 · C-vrn2-roundall-v0137(分支原 v0401 一字不改搬過來)+ coverage.case 五列 + VCGC-WKF057-STP026 → C-bridge-sweeper-v0108;C-sysmgr-v0128 用 main 的站。 · +C-vrn2-marketfetch-v0114 · +C-vrn2-roundall-v0138(VRN-REQ038 · VRN-REQ039)"
 }

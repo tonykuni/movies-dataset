@@ -4,7 +4,7 @@
  "subsystem": "VRN",
  "zh": "研報引擎工作流",
  "batch": "2026-12-03 VRN-WKF025 財報列標三系統對齊 + 同年驗算 + rich 矩陣",
- "ts": "2026-12-03T16:00:00Z",
+ "ts": "2026-12-03T13:46:09Z",
  "source": "操作員 R33(2026-09-28):「Implement SDD structures and build up workflow SSOT and register them and keep them a code VCGC-WKF001 … apply this logic to build up workflow SSOT VRN and VDF … integrate and consolidate … SSOT without conflict … self testing, cross testing, output validating SSOT」",
  "sdd": {
   "layers": [
@@ -1745,6 +1745,78 @@
      "expect": "rc 0 · 12 項 · 不過 0"
     }
    ]
+  },
+  {
+   "code": "VRN-WKF027",
+   "alias": "roundall_followups_v0138",
+   "name": "VRN-2 主機 v0137 後續:⑥e 過去視窗已落盤不重跑(MarketFetch v0114)· 收尾 KPI NILVAL 算對上(RoundAll v0138)",
+   "kind": "procedure",
+   "version": "v0100",
+   "updated_at": "2026-12-03T13:46:09Z",
+   "spec": {
+    "goal": "⑥e 不再因每輪重跑過去視窗而撞逾時;收尾 KPI 不把已驗證一致的 n.a. 算成不符",
+    "requirements": [
+     "VRN-REQ038",
+     "VRN-REQ039"
+    ],
+    "acceptance": [
+     "過去視窗(結束日 < 今天 − 7 天)已落盤或帳上 rc 0 / 2 → 略過 · 尾端缺日 / 某檔缺日 → 照跑",
+     "最新視窗(全部代號)每輪都跑且排第一(還原因子照舊全歷史重算)",
+     "--refetch-all = v0113 行為",
+     "帳只記視窗與 rc · 不含價格 · 原子寫入 LF",
+     "KPI_GOOD / VM_GOOD = 前版 + NILVAL · FAIL / DUPKEY 照樣不符 · 待人工不變",
+     "自測 ×3:MarketFetch v0114 15/15 · RoundAll v0138 10/10",
+     "主機實跑後才轉 COVERED(未在主機實跑前不寫收尾成功)"
+    ],
+    "entry": "python \"docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py\"",
+    "evidence": "docs/handoff/evidence/C-vrn2-roundall-v0138.json",
+    "books": [
+     "docs/handoff/ai/vrn2_release_v0182/VRN2_Release_v0182.json"
+    ]
+   },
+   "plan": {
+    "enter": "VRN",
+    "exit": "VRN",
+    "order": "MarketFetch v0114(共用夾)→ RoundAll v0138 → 主機一行 → 收尾 KPI / ⑥e 訊息核對"
+   },
+   "steps": [
+    {
+     "code": "VRN-WKF027-STP001",
+     "alias": "marketfetch_settled",
+     "name": "過去視窗已落盤不重跑 · 最新視窗排第一(MarketFetch v0114)",
+     "engine": "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+     "verb": "--fetch",
+     "inside": "VRN2_MarketFetch",
+     "evidence": "self:VRN2_MarketFetch",
+     "what": "v0113 薄尾 · 只改送進引擎的視窗"
+    },
+    {
+     "code": "VRN-WKF027-STP002",
+     "alias": "kpi_nilval",
+     "name": "收尾 KPI NILVAL 算對上(RoundAll v0138)",
+     "engine": "docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py",
+     "verb": "(無參數)",
+     "inside": "VRN2_RoundAll",
+     "evidence": "self:VRN2_RoundAll",
+     "what": "v0137 薄尾 · KPI_GOOD / VM_GOOD + NILVAL"
+    }
+   ],
+   "tests": [
+    {
+     "code": "VRN-WKF027-TST001",
+     "case": "C-vrn2-marketfetch-v0114",
+     "engine": "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+     "verb": "--selftest",
+     "expect": "rc 0 · 15/15 · PASS"
+    },
+    {
+     "code": "VRN-WKF027-TST002",
+     "case": "C-vrn2-roundall-v0138",
+     "engine": "docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py",
+     "verb": "--selftest",
+     "expect": "rc 0 · 10 項 · 不過 0"
+    }
+   ]
   }
  ],
  "prior": "VIA_Workflow_VRN_SSOT_v0125.json",
@@ -1772,5 +1844,5 @@
  "why_v0123": "v0122 已在 main → 出新版。新增 VRN-WKF022(回指 VRN-REQ032)· VRN-WKF023(回指 VRN-REQ033)。前版一字不動。",
  "why_v0124": "v0123 已在 main → 出新版。WKF023 回指 VRN-REQ034、加 TST003。前版一字不動。",
  "why_v0125": "v0124 已在 main → 出新版。新增 WKF024(VRN-REQ035:管理器讀入口來源,VCGC 流程閘 VRN unmarked)。前版一字不動。",
- "why_v0126": "VRN-WKF025(VRN-REQ036):財報列標三系統對齊 + 同年加減 2 / 除法 2 驗算 + rich HTML 矩陣;前版 v0125 一字不動 · +VRN-WKF026 report_reference_validity(VRN-REQ037)"
+ "why_v0126": "VRN-WKF025(VRN-REQ036):財報列標三系統對齊 + 同年加減 2 / 除法 2 驗算 + rich HTML 矩陣;前版 v0125 一字不動 · +VRN-WKF026 report_reference_validity(VRN-REQ037) · +VRN-WKF027 roundall_followups_v0138(VRN-REQ038 · VRN-REQ039)"
 }

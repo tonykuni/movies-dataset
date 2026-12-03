@@ -2,7 +2,7 @@
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0409",
  "batch": "v0408 VCGC-REQ337 退役重複短令 · 編排短令併入 launch",
- "ts": "2026-12-03T13:44:28Z",
+ "ts": "2026-12-03T13:46:09Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
   "messages": 163,
@@ -140,7 +140,7 @@
  "tally": {
   "RECORDED": 38,
   "COVERED": 141,
-  "PARTIAL": 277,
+  "PARTIAL": 279,
   "MISSING": 1
  },
  "requirements": [
@@ -10856,9 +10856,48 @@
     "VRN2_RoundAll_v0137.py"
    ],
    "evidence": "容器 2026-12-03:ConsensusJoin v0108 自測 11/11 ×3 · Workbench v0112 自測 6/6 ×3 · 啟動器 v0179 自測 rc 0(27 [PASS] · 由解出的套件夾跑)· RoundAll v0137 自測 12/12 ×3(含 v0136 126 項子行程)· 套件 zip SHA-256 83ef4fa3… 逐檔核對 11 檔相符(容器) ‖ 主機 2026-12-03 21:06 RoundAll v0137(操作員貼回包 VRN2_PasteBack_20261203_210607):套件 v0179 GREEN(83ef4fa3e78b · 11 檔相符 · 來源 GitHub 分支)· 自測全綠(含 ConsensusJoin v0108 · Workbench v0112 · 啟動器 v0179 27 段)· 整輪 YELLOW 紅 0(早上 v0178 那輪 RED:管理器 v0260 自測 1 不過 → 這輪綠)· Combined 52 列 · 四欄緊接 ADJ_CLOSE_BEFORE_REPORT · 欄位標註 v0108 四欄都在 · CLOSE_BEFORE_REPORT 50 列有值(45 列可回算:未四捨五入的 adj ÷ 因子 = 收盤 0 不符 · 45/45 在 0.05 升降單位上)· UPSIDE_REPORT 42 列 = TARGET_PRICE ÷ 收盤 − 1 0 不符 · REPORT_VALIDITY 無效 52(報告日 2023-09-25 … 2026-09-18 · 期限最晚 2026-11-15 < 判定日 12-03;原因:超過 2 個月 52 · 過 Q3 / 年報 / Q2 法定期限 51)· 還原欄照舊(TARGET_PRICE(ADJ) · ADJ_CLOSE · UPSIDE_ADJ 42 列)· 工作台頁四欄雙語表頭都在。缺:有目標價卻沒收盤 1 列(⑥e 市場 MISSING 1 · 擷取逾時 1920 秒);操作員滑鼠走查未做",
-   "next": "操作員在工作台走查四欄(雙語表頭 · 有效 / 無效)→ 過了再轉 COVERED;⑥e 市場擷取逾時(MISSING 1)另案",
+   "next": "操作員在工作台走查四欄(雙語表頭 · 有效 / 無效)→ 過了再轉 COVERED;⑥e 逾時另案 VRN-REQ038;MISSING 1 那列是非台股報告(代號不是 4 碼 · MarketFetch 只抓 TWSE / TPEX · 設計上不在範圍 = 灰)",
    "registered_at": "2026-12-03T11:19:40Z",
-   "updated_at": "2026-12-03T13:22:03Z"
+   "updated_at": "2026-12-03T13:46:09Z"
+  },
+  {
+   "code": "VRN-REQ038",
+   "subsystem": "VRN",
+   "topic": "VRN-2 ⑥e 市場擷取:已落盤的過去報告視窗不再每輪重跑 · 最新視窗排第一(擷取逾時 1920 秒修正)",
+   "requirement": "操作員 2026-12-03「Use vcgc token-saving tools to handle all above」:主機 v0137 兩輪 ⑥e 市場擷取晚上撞 1920 秒被殺(早上同一視窗跑 3051 秒)。根因(VCGC 省 Token read / slice 實證):VDF 引擎 v039 def_collect_daily 只在當天每個代號都在且全部 COMPLETE 才略過;過去日的 PARTIAL / REVIEW 是終態 → 每輪重寫分區;兩輪重複的過去日 17 個;2026-05-13~05-20(9 檔)那跑日迴圈後又寫約 2700 秒;Errno 22 是被殺時寫已關管線的後果。做法:VRN2_MarketFetch v0114(v0113 薄尾 · v0113 與 VDF 引擎一字不改):過去視窗(結束日早於今天 − 7 天 = 引擎 DEFAULT_REFRESH_DAYS)已落盤(每代號日期 = 聯集且結束日前最後平日在)或本檔帳 VRN2_MarketFetch_settled.json 記過 rc 0 / 2 → 略過;最新視窗(全部代號)排第一 → 引擎照舊對全部既存歷史重算 Yahoo 還原;--refetch-all 回 v0113 行為。帳只記視窗與 rc(不含價格 · 原子寫入 · LF)。RoundAll v0136 本來就取共用夾最高版號 → 不改流程。",
+   "status": "PARTIAL",
+   "homes": [
+    "VIA_Workflow_VRN_SSOT_v0126.json",
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py"
+   ],
+   "modules": [
+    "VRN2_MarketFetch_v0114.py",
+    "VRN2_MarketFetch_v0113.py"
+   ],
+   "evidence": "容器 2026-12-03:VRN2_MarketFetch v0114 自測 15/15 ×3(含 v0113 自測 13/13 子行程 · 暫存夾造 parquet:全落盤 → 略過 · 尾端缺日 / 某檔缺日 → 照跑 · 帳只記 rc 0 / 2 · 最新視窗排第一 · --refetch-all = v0113 視窗原樣)· 省 Token read 無 TAILAPI / SWALLOW · 執行時 VIA_ACCEL 載到。主機未跑(未在主機實跑)",
+   "next": "主機一行(RoundAll v0138)跑一輪:⑥e 訊息要有「v0114 略過已落盤過去視窗 N」· 不再逾時 · 最新視窗有跑 → 轉 COVERED",
+   "registered_at": "2026-12-03T13:46:09Z",
+   "updated_at": "2026-12-03T13:46:09Z"
+  },
+  {
+   "code": "VRN-REQ039",
+   "subsystem": "VRN",
+   "topic": "VRN-2 收尾 KPI:獨立驗證 NILVAL(原文 n.a. = 冊的空值記號)算對上,不算不符",
+   "requirement": "主機 v0137 收尾 KPI「未達標(不符 1)」:那 1 筆是 VRN2_IndependentVerifier_v0114 的 NILVAL(原文該期間 n.a. · 冊裡空值記號 · 兩邊一致;驗證器只在原文值 = 冊值時給 NILVAL / PRESENT,值不同 / 對不齊才 FAIL)。v0136 KPI_GOOD 有 PRESENT 漏 NILVAL。做法:VRN2_RoundAll v0138(v0137 薄尾 · v0137 / v0136 一字不改)KPI_GOOD 與 VM_GOOD 加 NILVAL;FAIL / DUPKEY 等沒列的照樣不符,OCR / EST / OCR_PENDING 照樣待人工(REVIEW 不是成功)。套件 / 發行夾沿用 v0179 / v0181。",
+   "status": "PARTIAL",
+   "homes": [
+    "VIA_Workflow_VRN_SSOT_v0126.json",
+    "docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py"
+   ],
+   "modules": [
+    "VRN2_RoundAll_v0138.py",
+    "VRN2_RoundAll_v0137.py",
+    "VRN2_RoundAll_v0136.py"
+   ],
+   "evidence": "容器 2026-12-03:RoundAll v0138 自測 10/10 ×3(含 v0137 12/12 → v0136 126 項子行程)· 用主機 210607 貼回包重放 closeout_kpi:達標(不符 0)· 基本資料 708/711 待人工 3 · 四點 255/260 待人工 5 · 年度數據 11905/11905 · 原文核對 204/208 待人工 4(容器重放 · 未在主機實跑)",
+   "next": "主機一行跑 v0138 → 收尾 KPI 達標(不符 0)· 待人工 12 照列 → 轉 COVERED",
+   "registered_at": "2026-12-03T13:46:09Z",
+   "updated_at": "2026-12-03T13:46:09Z"
   }
  ],
  "non_requirements": [
@@ -11401,5 +11440,5 @@
  "why_v0406": "操作員 2026-12-03 兩令:「加入 launch 一條龍:檢視後修一輪」→ VCGC-REQ334;「更新CLAUDE:網路工具與加速器版本鎖定 · 全 Python 模組化 · 薄殼 PS」→ VCGC-REQ335(衝突列 CLAUDE.md 待裁定 16–19);其餘 451 條一字不動",
  "why_v0407": "操作員 2026-12-03「引擎指令過多可用工具整合」→ VCGC-REQ336;其餘 453 條一字不動",
  "why_v0408": "操作員 2026-12-03「授權改 .ps1,退役重複短令併入 launch」→ VCGC-REQ337;其餘 454 條一字不動",
- "why_v0409": "v0407 撞名(main 已有 v0407 · v0408,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0408 原樣 + 分支的 VCGC-REQ333(v0108 結案紀錄 · topic 與 main 一字不動 = 同號同義)+ VRN-REQ036 · VRN-REQ037(VRN 自發號 · 分支原 v0407 內容一字不改搬過來)。main v0408 其餘條目一字不動。"
+ "why_v0409": "v0407 撞名(main 已有 v0407 · v0408,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0408 原樣 + 分支的 VCGC-REQ333(v0108 結案紀錄 · topic 與 main 一字不動 = 同號同義)+ VRN-REQ036 · VRN-REQ037(VRN 自發號 · 分支原 v0407 內容一字不改搬過來)。main v0408 其餘條目一字不動。 · +VRN-REQ038(⑥e 過去視窗已落盤不重跑 · MarketFetch v0114)· +VRN-REQ039(收尾 KPI NILVAL 算對上 · RoundAll v0138)· VRN-REQ037 next 更正 MISSING 1 = 非台股(設計上不在範圍)"
 }
