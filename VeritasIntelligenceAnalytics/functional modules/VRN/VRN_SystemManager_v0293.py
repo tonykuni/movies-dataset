@@ -3,8 +3,8 @@
 # [VIA:ACCEL-BRIDGE:v0111]
 """VRN_SystemManager v0293 — 薄尾(v0292 以前一字不動):讀入口來源(獨立啟動或經 VCGC 都收,標出是哪一個)
 
-實錄(2026-12-03 容器 · via-vcgc run CGC_MDL237_NumberingSystem audit):state GATE · why ["VRN","VRN"]。
-  VCGC 座位探針 / 流程閘(CGC_MDL222 v0101 · CGC_MDL223 v0102)認 VRN 的入口契約 = 尾版或沿 PRIOR 鏈某版
+實錄(2026-12-03 容器 · via-vcgc run 編號系統 audit):state GATE · why ["VRN","VRN"]。
+  VCGC 座位探針 / 流程閘認 VRN 的入口契約 = 尾版或沿 PRIOR 鏈某版
   「把 VIA_FROM_VCGC 讀進來做比較」。VRN 鏈上真的讀它的只有 v0105–v0123;v0270–v0291 是因為檔面剛好出現這個字
   (v0291 第 249 行的同儕掃描正則)才被舊判法算綠。v0292 沒有這個字 → VRN 記 unmarked → VCGC 的 run 全擋。
 本版照 VDF v0128 的前例(操作員 2026-10-03 令:獨立啟動或經 VCGC 都收,讀此變數標入口來源):
