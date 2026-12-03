@@ -1,7 +1,7 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0401",
- "batch": "v0401 VCGC-REQ333 C-bridge-sweeper-v0108(清冊鎖原件經 runner 網橋)",
+ "batch": "v0401 VCGC-REQ333 C-bridge-sweeper-v0108(清冊鎖原件經 runner 網橋) · VRN-REQ036 C-vrn-finalign-v0100",
  "ts": "2026-12-03T10:30:00Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0400.json",
  "req": "VCGC-REQ333",
@@ -11262,6 +11262,24 @@
    ],
    "version": "v0108",
    "updated_at": "2026-12-03T09:30:00Z"
+  },
+  {
+   "id": "C-vrn-finalign-v0100",
+   "name": "交接案 C-vrn-finalign-v0100(VRN_ENG402_FinAlignCheck --selftest;財報列標同義字對齊 · 期別 / 重疊對齊 · 同年加減 2 + 除法 2 驗算 · rich 矩陣)",
+   "argv": [
+    "run",
+    "--family",
+    "vrn",
+    "VRN_ENG402_FinAlignCheck",
+    "--selftest"
+   ],
+   "timeout": 900,
+   "deps": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py",
+    "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0110.json"
+   ],
+   "version": "v0100",
+   "updated_at": "2026-12-03T10:40:00Z"
   }
  ],
  "coverage": {
@@ -13831,6 +13849,10 @@
    "C-bridge-sweeper-v0108": {
     "state": "COVERED",
     "by": "C-bridge-sweeper-v0108"
+   },
+   "C-vrn-finalign-v0100": {
+    "state": "COVERED",
+    "by": "C-vrn-finalign-v0100"
    }
   },
   "workflow": {
@@ -14940,5 +14962,5 @@
  "why_v0364": "precheck envgov 道用基準冊 BASE +1 站。",
  "why_v0399": "交接新案 C-vrn-manager-v0293 → 新站 C-vrn-manager-v0293(VRN_SystemManager v0293 --selftest);其餘一字不動;交接新案 C-numbering-v0125 → 新站 C-numbering-v0125(CGC_MDL237 v0125 --selftest);交接新案 C-routedeck-v0101 · C-ui-engine-v0110 · C-params-central-v0113 → 新站(VCGC-REQ329 的新版補立站)",
  "why_v0400": "VCGC-REQ334:+C-sysmgr-v0128(launch --fix 一條龍檢視後修一輪);其餘 740 站一字不動",
- "why_v0401": "v0400 撞名(PR #862)→ 改發 v0401:main v0400 + C-bridge-sweeper-v0108 一站;VCGC-WKF057-STP026 改指新站;其餘一字不動"
+ "why_v0401": "v0400 撞名(PR #862)→ 改發 v0401:main v0400 + C-bridge-sweeper-v0108 一站;VCGC-WKF057-STP026 改指新站;其餘一字不動;+C-vrn-finalign-v0100(VRN-REQ036 · VRN_ENG402 自測,同 C-vrn_layout 前例經 run --family vrn)"
 }
