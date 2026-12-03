@@ -11388,6 +11388,25 @@
    "updated_at": "2026-12-03T13:46:09Z"
   },
   {
+   "id": "C-vrn2-marketfetch-v0115",
+   "name": "交接案 C-vrn2-marketfetch-v0115(VRN2_MarketFetch v0115 --selftest;過去視窗整段都有才算落盤 · 有抓到才記帳 · 含 v0114 子行程自測)",
+   "argv": [
+    "run",
+    "--family",
+    "core",
+    "functional modules/VRN/VRN2_MarketFetch_v0115.py",
+    "--selftest"
+   ],
+   "timeout": 1800,
+   "deps": [
+    "functional modules/VRN/VRN2_MarketFetch_v0115.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0113.py"
+   ],
+   "version": "v0115",
+   "updated_at": "2026-12-03T20:20:00Z"
+  },
+  {
    "id": "C-vrn2-roundall-v0138",
    "name": "交接案 C-vrn2-roundall-v0138(VRN2_RoundAll v0138 --selftest;收尾 KPI NILVAL 算對上 · 含 v0137 → v0136 子行程自測)",
    "argv": [
@@ -14051,6 +14070,10 @@
    },
    "C-hostcloseout-v0100": {
     "station": "C-hostcloseout-v0100"
+   },
+   "C-vrn2-marketfetch-v0115": {
+    "state": "COVERED",
+    "by": "C-vrn2-marketfetch-v0115"
    }
   },
   "workflow": {
