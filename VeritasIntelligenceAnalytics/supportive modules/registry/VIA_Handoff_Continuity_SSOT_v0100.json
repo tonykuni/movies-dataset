@@ -11671,6 +11671,23 @@
    "timeout_seconds": 1800,
    "updated_at": "2026-12-03T20:05:00Z",
    "registered_at": "2026-12-03T20:05:00Z"
+  },
+  "C-vrn-eng104-v0101": {
+   "argv": [
+    "functional modules/VRN/VRN_ENG104_FilenameCut_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] VRN_ENG104_FilenameCut v0101 selftest · 23/23",
+   "scope": "VRN_ENG104_FilenameCut v0101(VRN-REQ041 · 檔名切分 → 代號 / 日期 / 公司名局部核對(TWSE · TPEx · yfinance shortName)/ 券商同義字 + 過去紀錄 · 規則冊 JSON · parquet + DuckDB + JSONL 成功帳)",
+   "dependencies": [
+    "functional modules/VRN/VRN_ENG104_FilenameCut_v0101.py",
+    "functional modules/VRN/VRN_ENG104_FilenameCut_v0100.py",
+    "functional modules/VRN/registry/VRN_FilenameIdentity_Rules_v0100.json"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T21:00:00Z",
+   "registered_at": "2026-12-03T21:00:00Z"
   }
  },
  "work_items": [
@@ -22500,6 +22517,20 @@
    "receipt": "docs/handoff/evidence/C-vrn2-marketfetch-v0115.json",
    "verified_at": "2026-12-03T20:15:00Z",
    "verified_why": "handoff test C-vrn2-marketfetch-v0115 rc 0 · marker 自測 13/13 · PASS(容器 · 含 v0114 子行程;另自測 ×3 連過;未在主機實跑)"
+  },
+  {
+   "id": "VRN-REQ041:C-vrn-eng104-v0101",
+   "requirement": "VRN-REQ041",
+   "case": "C-vrn-eng104-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-03 檔名識別令 + 邏輯 JSON 化令(VCGC-REQ339)→ ENG104 v0101 薄尾 + 規則冊 v0100",
+   "next": "handoff test C-vrn-eng104-v0101;主機實跑 scan --fetch --yf",
+   "updated_at": "2026-12-03T21:05:00Z",
+   "registered_at": "2026-12-03T21:00:00Z",
+   "verified_at": "2026-12-03T21:05:00Z",
+   "receipt": "docs/handoff/evidence/C-vrn-eng104-v0101.json",
+   "verified_why": "handoff test C-vrn-eng104-v0101 rc 0 · marker 自測 23/23 · PASS(容器;另自測 ×3 連過;實跑 3 夾 27 檔 · 未在主機實跑)"
   }
  ],
  "retired_files": {

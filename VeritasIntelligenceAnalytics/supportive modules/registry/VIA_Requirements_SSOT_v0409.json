@@ -138,9 +138,9 @@
  "status_rule": "COVERED = 有正主執行(律 / 引擎 / 工作流步);RECORDED = 常設令已入冊有代碼,由 AI 程序遵守;PARTIAL / MISSING = 附 next 與 hand(誰的手)",
  "code_rule": "<子系統>-REQ<三碼>(ALL 歸 VCGC 中樞);只增,舊號不改不刪;編號冊全名加 VIA- 前綴",
  "tally": {
-  "RECORDED": 38,
+  "RECORDED": 39,
   "COVERED": 144,
-  "PARTIAL": 278,
+  "PARTIAL": 279,
   "MISSING": 1
  },
  "requirements": [
@@ -10637,7 +10637,12 @@
     "CGC_MDL196_RouteDeck",
     "CGC_MDL261_UIEngine",
     "CGC_MDL237_NumberingSystem",
-    "via_params_central"
+    "via_params_central",
+    "CGC_MDL195_FetchMatrix_v0101.py",
+    "CGC_MDL196_RouteDeck_v0101.py",
+    "CGC_MDL261_UIEngine_v0110.py",
+    "CGC_MDL237_NumberingSystem_v0125.py",
+    "via_params_central_v0113.py"
    ],
    "evidence": "rg 實掃 2026-12-03:pinned 讀者 6 處(含 VDF_ENG053 屬 VDF-REQ077)",
    "next": "各薄尾新版 + 自測;rework-guard / changesync 過",
@@ -10944,6 +10949,37 @@
    ],
    "evidence": "容器 2026-12-03:ast + compile · --selftest 14/14 ×3 · 經中樞 py 加速器綠 · 端到端一輪:兩道同步、心跳、打包 9482 B、路徑零外漏;容器沒 pwsh → 總燈照實 RED(不是主機結果)",
    "next": "主機一行跑 → 把 VCGC_HostCloseout_<UTC>.zip 貼回 → AI 落收據 → handoff checkpoint(未在主機實跑)"
+  },
+  {
+   "code": "VRN-REQ041",
+   "subsystem": "VRN",
+   "topic": "檔名識別:中英文 / 數字 / 標點交接處切開 → 四碼代號 · 長數字日期 → 代號經 TWSE / TPEx(VDF 名單或引擎)與 yfinance shortName 取中英文名稱局部核對公司名 → 券商經同義字冊 + 過去紀錄核對(VRN_ENG104_FilenameCut v0101 + 規則冊 VRN_FilenameIdentity_Rules v0100)",
+   "requirement": "操作員 2026-12-03:「將檔案名稱中英文及標點符號交接處切開 變成獨立中文 獨立英文 跟連續數字的單元 四個數字為台股代碼 較長的數字通常為日期 由台股代碼去資料庫,或是透過引擎來截取股票名稱從 twse tpex 也可截取英文名稱交叉核對局部核對 另外連續英文連續中文可能是公司名稱,也可能是券商名稱 公司名稱可以透過代碼搜尋中英文名稱去做局部相同確認 券商名稱可以透過券商代碼同義字確認過去紀錄上有」「Yfinance 可以截取英文名稱 shortname」。做法:v0100 薄尾;全形先轉半形再切;名稱來源順序 --names → VDF 名單檔(只讀)→ VDF_MDL009 尾版 collect + fetch_json_v0100 取英文簡稱(TWSE 英文簡稱 · TPEx Symbol)→ --yf 取 Yahoo shortName(同意閘 + 鎖冊網路工具);局部相同 = 去公司尾綴後一方含另一方;全名 > 名中券商別名;局部 + 券商 = CONFLICT 兩邊都列;名稱屬別支代號只報不改;券商經 hub 同義字冊得代碼、過去 VRN 輸出列計次;必備目標(code · broker)缺 = 黃逐項點名。規則全在 JSON 冊,輸出 parquet + DuckDB view + JSONL 成功帳。",
+   "status": "PARTIAL",
+   "homes": [
+    "functional modules/VRN/registry/VRN_FilenameIdentity_Rules_v0100.json",
+    "VIA_Handoff_Continuity_SSOT(C-vrn-eng104-v0101)"
+   ],
+   "modules": [
+    "VRN_ENG104_FilenameCut_v0101.py",
+    "VRN_FilenameIdentity_Rules_v0100.json"
+   ],
+   "evidence": "容器 2026-12-03:ast + compile · --selftest 23/23 ×3 · read 問題 0 · 實跑 3 夾 27 檔(應掃 27 · 已掃 27 · 略過 0)GREEN 22 · YELLOW 5(都是檔名沒有代號)· 代號 22/22 GREEN(8 支有中文名 token 對上)· 名稱 1982 碼中英文齊(VDF 引擎 · 容器)· yfinance 7 呼叫 7 補上 · DuckDB 四 view OK · 成功帳 +1/輪。未在主機實跑。",
+   "next": "主機實跑 scan(--fetch --yf)看 YELLOW 清單;ENG110 TabReport 仍釘 ENG104 v0100(要接到 v0101 另出 ENG110 新版);VRN_SystemManager 掛動詞待定。"
+  },
+  {
+   "code": "VCGC-REQ339",
+   "subsystem": "VCGC",
+   "topic": "成功邏輯與識別方法 JSON 保存 · 參數邏輯 JSON 化 · 引擎 py 化 · PS 只啟動 · 輸出 parquet(轉格式另處理)· DuckDB 管理(寫入 CLAUDE.md)",
+   "requirement": "操作員 2026-12-03:「成功的邏輯 識別的方法 都要用json去保存避免意外丟失 參數邏輯json化 引擎py化 P S單純用於啟動簡單化 輸出的資料用parquet儲存要額外轉換格式另外再處理 用duckdb管理 將上述寫入Claude.md」。CLAUDE.md 新增一節(待登需求,不是律);範例 VRN-REQ041。",
+   "status": "RECORDED",
+   "homes": [
+    "CLAUDE.md(2026-12-03 操作員令「成功邏輯 JSON 保存 …」)"
+   ],
+   "modules": [
+    "CLAUDE.md"
+   ],
+   "evidence": "CLAUDE.md 帳尾新增一節;範例引擎 VRN_ENG104_FilenameCut v0101 照做(規則冊 · parquet · DuckDB view · JSONL 成功帳)。"
   }
  ],
  "non_requirements": [
@@ -11486,5 +11522,5 @@
  "why_v0406": "操作員 2026-12-03 兩令:「加入 launch 一條龍:檢視後修一輪」→ VCGC-REQ334;「更新CLAUDE:網路工具與加速器版本鎖定 · 全 Python 模組化 · 薄殼 PS」→ VCGC-REQ335(衝突列 CLAUDE.md 待裁定 16–19);其餘 451 條一字不動",
  "why_v0407": "操作員 2026-12-03「引擎指令過多可用工具整合」→ VCGC-REQ336;其餘 453 條一字不動",
  "why_v0408": "操作員 2026-12-03「授權改 .ps1,退役重複短令併入 launch」→ VCGC-REQ337;其餘 454 條一字不動",
- "why_v0409": "v0407 撞名(main 已有 v0407 · v0408,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0408 原樣 + 分支的 VCGC-REQ333(v0108 結案紀錄 · topic 與 main 一字不動 = 同號同義)+ VRN-REQ036 · VRN-REQ037(VRN 自發號 · 分支原 v0407 內容一字不改搬過來)。main v0408 其餘條目一字不動。 · +VRN-REQ038(⑥e 過去視窗已落盤不重跑 · MarketFetch v0114)· +VRN-REQ039(收尾 KPI NILVAL 算對上 · RoundAll v0138)· VRN-REQ037 next 更正 MISSING 1 = 非台股(設計上不在範圍) · +VRN-REQ040(FinLexicon v0112 · ENG402 v0103 · 驗算 14 / 重疊 237 逐項判) · 主機 2026-12-03 23:33 貼回 → VRN-REQ038 · 039 · 040 PARTIAL → COVERED(tally PARTIAL −3 · COVERED +3 · 收據 docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json) · +VCGC-REQ338(主機一鍵收尾 VCGC_HostCloseout v0100;PARTIAL:容器驗過、主機待跑)"
+ "why_v0409": "v0407 撞名(main 已有 v0407 · v0408,同檔名不同內容)→ 照重工守門 R2 改發兩邊最大號之上:本版 = main 的 v0408 原樣 + 分支的 VCGC-REQ333(v0108 結案紀錄 · topic 與 main 一字不動 = 同號同義)+ VRN-REQ036 · VRN-REQ037(VRN 自發號 · 分支原 v0407 內容一字不改搬過來)。main v0408 其餘條目一字不動。 · +VRN-REQ038(⑥e 過去視窗已落盤不重跑 · MarketFetch v0114)· +VRN-REQ039(收尾 KPI NILVAL 算對上 · RoundAll v0138)· VRN-REQ037 next 更正 MISSING 1 = 非台股(設計上不在範圍) · +VRN-REQ040(FinLexicon v0112 · ENG402 v0103 · 驗算 14 / 重疊 237 逐項判) · 主機 2026-12-03 23:33 貼回 → VRN-REQ038 · 039 · 040 PARTIAL → COVERED(tally PARTIAL −3 · COVERED +3 · 收據 docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json) · +VCGC-REQ338(主機一鍵收尾 VCGC_HostCloseout v0100;PARTIAL:容器驗過、主機待跑) · +VRN-REQ041(檔名識別 ENG104 v0101 + 規則冊)· +VCGC-REQ339(邏輯 JSON 化 · parquet · DuckDB 寫入 CLAUDE.md)"
 }
