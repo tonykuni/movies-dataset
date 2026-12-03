@@ -42,18 +42,27 @@ from pathlib import Path
 
 VERSION = "v0138"
 NAME = "VRN2_RoundAll"
-PRIOR_NAME = "VRN2_RoundAll_v0137.py"
-PRIOR_DIR = "vrn2_release_v0181"
-PRIOR_REL = "VeritasIntelligenceAnalytics/docs/handoff/ai/%s/%s" % (PRIOR_DIR, PRIOR_NAME)
 HERE = Path(__file__).resolve().parent
+AI_REL = "VeritasIntelligenceAnalytics/docs/handoff/ai"
+_VER_RX = re.compile(r"(?:^|/)%s_v(\d{4})\.py$" % NAME)
+
+
+def _below_self(paths):
+    """一串路徑(字串或 Path)裡「比自己小的最大版」→ (版號, 路徑) 或 (-1, None)。glob 取 · 不釘死前版檔名。"""
+    best = (-1, None)
+    for p in paths:
+        m = _VER_RX.search(str(p).replace("\\", "/"))
+        if m and best[0] < int(m.group(1)) < int(VERSION[1:]):
+            best = (int(m.group(1)), p)
+    return best
 BRANCH = "claude/sweet-hamilton-gei01h"
 KPI_ADD = ("NILVAL",)                                     # 獨立驗證 v0114:原文值 = 冊值(n.a. ↔ 空值記號)→ 對上
 MARKET_TOOL_MIN = 114                                     # 共用夾要有 VRN2_MarketFetch_v0114 以上
 
 
-def _git_show(rel: str):
-    """本機 git 已抓下的 origin/<分支> → origin/main 的 rel(只讀 · 不 fetch)。回 (bytes, 出處) 或 (None, 原因)。"""
-    why = "本機 git 沒有 origin/%s 或 origin/main 的 %s" % (BRANCH, rel)
+def _git_show_prior():
+    """本機 git 已抓下的 origin/<分支> → origin/main 裡比自己小的最大版(只讀 · 不 fetch)。回 (bytes, 檔名, 出處) 或 (None, None, 原因)。"""
+    why = "本機 git 的 origin/%s 與 origin/main 都沒有比 %s 小的 %s" % (BRANCH, VERSION, NAME)
     for cwd in (Path.cwd(), HERE):
         try:
             top = subprocess.run(["git", "-C", str(cwd), "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=60).stdout.strip()
@@ -63,20 +72,25 @@ def _git_show(rel: str):
         if not top:
             continue
         for ref in ("origin/" + BRANCH, "origin/main"):
+            ls = subprocess.run(["git", "-C", top, "ls-tree", "-r", "--name-only", ref, "--", AI_REL], capture_output=True, text=True, timeout=120)
+            _, rel = _below_self(ls.stdout.splitlines() if ls.returncode == 0 else [])
+            if rel is None:
+                continue
             r = subprocess.run(["git", "-C", top, "show", "%s:%s" % (ref, rel)], capture_output=True, timeout=120)
             if r.returncode == 0 and r.stdout:
-                return r.stdout, "git %s" % ref
-    return None, why
+                return r.stdout, rel.rsplit("/", 1)[-1], "git %s" % ref
+    return None, None, why
 
 
 def _prior_path() -> Path:
-    for cand in (HERE / PRIOR_NAME, HERE.parent / PRIOR_DIR / PRIOR_NAME):
-        if cand.is_file():
-            return cand
-    data, why = _git_show(PRIOR_REL)
+    """前版:本檔旁 → 兄弟發行夾 ../vrn2_release_v*/(都取比自己小的最大版)→ 本機 git 已抓下的 ref。"""
+    _, cand = _below_self(list(HERE.glob(NAME + "_v*.py")) + list(HERE.parent.glob("vrn2_release_v*/%s_v*.py" % NAME)))
+    if cand is not None:
+        return Path(cand)
+    data, fname, why = _git_show_prior()
     if data is None:
-        raise FileNotFoundError("前版 %s 不在本檔旁 / ../%s,%s" % (PRIOR_NAME, PRIOR_DIR, why))
-    out = Path(tempfile.gettempdir()) / ("vrn2_roundall_prior_%s" % VERSION) / PRIOR_NAME
+        raise FileNotFoundError("前版(比 %s 小的 %s)不在本檔旁 / 兄弟發行夾,%s" % (VERSION, NAME, why))
+    out = Path(tempfile.gettempdir()) / ("vrn2_roundall_prior_%s" % VERSION) / fname
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(data)
     return out

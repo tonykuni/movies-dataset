@@ -48,17 +48,31 @@ from pathlib import Path
 
 VERSION = "v0114"
 HERE = Path(__file__).resolve().parent
-PRIOR_NAME = "VRN2_MarketFetch_v0113.py"
+FAMILY = "VRN2_MarketFetch"
+
+
+def _prior_file(folder=None):
+    """本檔旁「比自己小的最大版」(glob 取 · 不釘死前版檔名;換版不斷)。沒有 = None。"""
+    best = (-1, None)
+    for p in Path(folder or HERE).glob(FAMILY + "_v*.py"):
+        tail = p.stem[len(FAMILY) + 2:]
+        if tail.isdigit() and len(tail) == 4 and best[0] < int(tail) < int(VERSION[1:]):
+            best = (int(tail), p)
+    return best[1]
+
+
+PRIOR_FILE = _prior_file()
+PRIOR_NAME = PRIOR_FILE.name if PRIOR_FILE else "(本檔旁沒有比 %s 小的 %s)" % (VERSION, FAMILY)
 SETTLE_DAYS = 7                                    # = VDF 引擎 DEFAULT_REFRESH_DAYS(T+2 更正 + 週末)
 LEDGER_NAME = "VRN2_MarketFetch_settled.json"
 _STATE = {"vdf": None, "refetch_all": False, "skipped": [], "recorded": 0, "read_note": ""}
 
 
 def _load_prior():
-    p = HERE / PRIOR_NAME
-    if not p.exists():
+    p = PRIOR_FILE
+    if p is None or not p.exists():
         raise FileNotFoundError("前版 %s 不在本檔旁(%s)· 先 git restore 前版" % (PRIOR_NAME, HERE))
-    spec = importlib.util.spec_from_file_location("VRN2_MarketFetch_v0113", str(p))
+    spec = importlib.util.spec_from_file_location("vrn2_marketfetch_prior_" + p.stem[-5:], str(p))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -235,7 +249,7 @@ def selftest(argv: list) -> int:
     chk("② 前版 v0113 一字不動載入 · 動詞轉接 · 公開名稱轉前版(PEP 562)", PRIOR.VERSION == "v0113" and PRIOR.plan_windows is plan_windows and PRIOR._run_engine is _run_engine
         and PRIOR.fetch is fetch and me is not None and getattr(me, "fill") is PRIOR.fill and getattr(me, "engine_path") is PRIOR.engine_path)
     import subprocess
-    r = subprocess.run([sys.executable, "-X", "utf8", str(HERE / PRIOR_NAME), "--selftest"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    r = subprocess.run([sys.executable, "-X", "utf8", str(PRIOR_FILE), "--selftest"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     chk("③ 前版自測照過", r.returncode == 0 and "PASS" in r.stdout, (r.stdout.strip().splitlines() or ["(無輸出)"])[-1][:80])
     try:
         import pandas  # noqa: F401
