@@ -1,8 +1,8 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0406",
- "batch": "v0406 VCGC-REQ333 via_bridge_sweeper v0108:清冊鎖原件的網路橋看治理它的 runner(HealthMatrix v0117 判法 · VCGC-REQ315 前例)",
- "ts": "2026-12-03T09:30:00Z",
+ "batch": "v0406 VCGC-REQ334 launch --fix 一條龍檢視後修一輪 · VCGC-REQ335 SSOT-TOOLCHAIN-2026.12",
+ "ts": "2026-12-03T09:00:00Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
   "messages": 163,
@@ -140,7 +140,7 @@
  "tally": {
   "RECORDED": 38,
   "COVERED": 141,
-  "PARTIAL": 271,
+  "PARTIAL": 273,
   "MISSING": 1
  },
  "requirements": [
@@ -10701,19 +10701,18 @@
    "code": "VCGC-REQ333",
    "subsystem": "VCGC",
    "topic": "via_bridge_sweeper v0107:Celeritas 名冊的單檔豁免(發布包一檔一 SHA)算 EXEMPT_ROSTER,清掃器與 Celeritas 同一把尺",
-   "requirement": "2026-12-03 handoff check:交接案 C-bridge-sweeper-v0106 紅,⑤ 真樹加速缺 3 = VCGC_TokenSavingToolkit/v0311 的 test_panorama_fusion · test_guarded · test_v0311_workflow(VCGC-REQ298 發布包一檔一 SHA,已列 CGC_MDL156 名冊 _ACCEL_EXEMPT,Celeritas 也照它豁免)。via_bridge_sweeper v0107(薄尾,v0103–v0106 一字不動):只收名冊裡單一 .py 檔的鍵,路徑全等才算 EXEMPT_ROSTER(不注橋 · 照計數);名冊的夾 / 字樣前綴不收(全收會讓分母少 233 支 = 縮範圍);名冊 AST 讀、不執行;讀不到 = 空。網路判法不變。 2026-12-03 v0108(薄尾,v0103–v0107 一字不動):audit 後對 net_miss 每支借 HealthMatrix 尾版 locked_by / governing_runner 再判 —— 清冊 SHA 相同 + 同夾 runner 有標準網橋且子行程真的載到 → 算 net_have(分母不變,另列 net_via_runner,不是豁免);任一條不過照 v0107。 v0108(2026-12-03 追加,同題延伸):v0107 後 ⑤ 網路 56/58 仍缺 v0311 / v0312 SuperEngine(發布清冊鎖 SHA、會出外網不能豁免)→ 清冊鎖 SHA 的原件,網路橋看治理它的 runner(同 HealthMatrix v0117 判法 · VCGC-REQ315 前例),分母不變。",
+   "requirement": "2026-12-03 handoff check:交接案 C-bridge-sweeper-v0106 紅,⑤ 真樹加速缺 3 = VCGC_TokenSavingToolkit/v0311 的 test_panorama_fusion · test_guarded · test_v0311_workflow(VCGC-REQ298 發布包一檔一 SHA,已列 CGC_MDL156 名冊 _ACCEL_EXEMPT,Celeritas 也照它豁免)。via_bridge_sweeper v0107(薄尾,v0103–v0106 一字不動):只收名冊裡單一 .py 檔的鍵,路徑全等才算 EXEMPT_ROSTER(不注橋 · 照計數);名冊的夾 / 字樣前綴不收(全收會讓分母少 233 支 = 縮範圍);名冊 AST 讀、不執行;讀不到 = 空。網路判法不變。",
    "status": "PARTIAL",
    "homes": [
-    "VIA_Workflow_VCGC_SSOT_v0211.json",
+    "VIA_Workflow_VCGC_SSOT_v0210.json",
     "VIA_Handoff_Continuity_SSOT_v0100.json",
-    "VIA_VCGC_FunctionInventory_SSOT_v0400.json"
+    "VIA_VCGC_FunctionInventory_SSOT_v0398.json"
    ],
    "modules": [
-    "via_bridge_sweeper_v0107.py",
-    "via_bridge_sweeper_v0108.py"
+    "via_bridge_sweeper_v0107.py"
    ],
-   "evidence": "容器 2026-12-03:via_bridge_sweeper v0108 --selftest 7/7 × 3;真樹加速 1212/1212 · 網路 62/62(經 runner 2:VIA_PanoramaFusionV0311_AccelRunner_v0101 · VIA_PanoramaFusionV0312_AccelRunner_v0102)。v0311 / v0312 SuperEngine 第 1765 行 http_json(public_health_url, local_only=False) 會出外網,所以不列豁免。",
-   "next": "主機 via-vcgc handoff test C-bridge-sweeper-v0108(容器結果標「容器」)",
+   "evidence": "容器:真樹加速 1212/1212(名冊單檔豁免 15)· 自測 ①②④④b⑥ 過;⑤ 網路 56/58 仍缺 2:VCGC_TokenSavingToolkit v0311 / v0312 的 VIA_PanoramaFusion_SuperEngine 用 urllib.request(http_json 只連 loopback,自帶 [VIA:NETWORK-BRIDGE] 字樣,不是標準網橋),兩支都被發布清冊 SHA 釘住,不能就地注橋。",
+   "next": "待操作員裁定:工具包出 v0313 發布版改接標準網橋,或把兩支 loopback 用戶端列進網路豁免;裁定前 ⑤ 照紅(不放寬判法)",
    "workflow": "VCGC-WKF057-STP026"
   },
   {
@@ -10734,6 +10733,45 @@
    "hand": "AI + 操作員(主機實跑)",
    "workflow": "VRN-WKF024-STP001",
    "updated_at": "2026-12-03T12:30:00Z"
+  },
+  {
+   "code": "VCGC-REQ334",
+   "subsystem": "VCGC",
+   "topic": "launch 一條龍:檢視後修一輪(launch --fix:原本各道 → 鎖冊 token 工具 hydra --apply 只一輪 → 棘輪 → 收據)",
+   "requirement": "操作員 2026-12-03:「是,加入 launch 一條龍:檢視後修一輪」。CGC_SystemManager v0128 加 launch --fix:① 照 v0127 跑全部檢視道 ② 鎖冊 token 工具(CGC_MDL158 尾版)hydra <範圍> --apply --json 只一輪(範圍預設 VCGC 自己的夾,只收 VIA 根之下;hydra 只修 ENCODING · BOM、先備份、重掃不變差、不過就還原、已發布檔不原地改)③ 棘輪:新增 > 0 或 修後 > 修前 = RED(CLAUDE.md §2)④ 收據 FIX_ROUND_latest.json + 帳只增。不帶 --fix 與 v0127 完全相同。",
+   "status": "PARTIAL",
+   "homes": [
+    "VIA_Workflow_VCGC_SSOT(步待登)"
+   ],
+   "modules": [
+    "CGC_SystemManager_v0128.py",
+    "CGC_MDL158_VIAPanoramaAuditRepair_v0125.py"
+   ],
+   "evidence": "主機 2026-12-03:v0128 --selftest 8/8 ×3(棘輪五態 · 範圍守門 · 一輪一次 · 不帶 --fix 原樣轉交 · 收據 + 帳);launch --fix --plan 印出 10 道檢視 + fix 道,日誌標 v0128",
+   "next": "主機實跑 launch --fix 一輪看 FIX_ROUND_latest.json;工作流步登錄",
+   "hand": "AI + 操作員(主機實跑)",
+   "workflow": "VCGC-WKF(待登)",
+   "updated_at": "2026-12-03T09:00:00Z"
+  },
+  {
+   "code": "VCGC-REQ335",
+   "subsystem": "VCGC",
+   "topic": "SSOT-TOOLCHAIN-2026.12:網路工具與加速器版本 · 全 Python 模組化 · 薄殼 PS(CLAUDE.md 寫入版;衝突列待裁定 16–19)",
+   "requirement": "操作員 2026-12-03:「更新CLAUDE:最新網路工具與加速器版本鎖定(CLAUDE.md 寫入版)+ 全 Python 模組化與薄殼 PS 啟動器」「更新優化CLAUDE.md」。收:鎖冊工具照舊(VeritasCeleritas_v1141 · VeritasAegisNexus_v1652)、擷取 / 運算套件參考版本表(PyPI 實查)與升級規則、新擷取依賴優先 curl_cffi / aiohttp / niquests / tenacity(仍經網路工具橋)。不收或待裁定:vcgc.accel_runtime / vcgc.net_support 範本(本倉沒有)· 禁 httpx / requests · CLAUDE.md ≤300 Token · 新 launch_vcgc.ps1 + Orchestrator_v0300 與倉根新冊。",
+   "status": "PARTIAL",
+   "homes": [
+    "CLAUDE.md(2026-12-03 VCGC-REQ335 節 · 待裁定 16–19)"
+   ],
+   "modules": [
+    "VIA_ToolVersion_Lock_v0100.json",
+    "CGC_MDL056_InstallGate_v0108.py",
+    "CGC_MDL135_EnvGovernance_v0118.py"
+   ],
+   "evidence": "PyPI 2026-12-03 實查:令列 11 個版本都存在;aiohttp 最新 3.14.5、niquests 最新 3.21.3(令寫 3.14.3 / 3.21.0 為最新不符);httpx 已出 0.29.0(令說停滯不符)。三境已裝版本皆舊於令列(polars 1.40/1.41、duckdb 1.5.x);鎖冊工具無更新版。",
+   "next": "操作員裁定 16–19;升級逐境經 InstallGate plan-check → envgov(polars 2 / duckdb 2 先隔離境驗)",
+   "hand": "操作員(裁定)+ AI(升級計畫)",
+   "workflow": "VCGC-WKF(待登)",
+   "updated_at": "2026-12-03T09:30:00Z"
   }
  ],
  "non_requirements": [
@@ -11273,5 +11311,5 @@
  "why_v0403": "操作員 2026-12-03 三令入冊(停用 MOPS 改 TWSE/TPEx OpenAPI + yfinance、Max yfinance backfill;Yahoo 代號照官方清單;VCGC 讀者不釘舊檔名)→ VDF-REQ076 · VDF-REQ077 · VCGC-REQ329;其餘 443 條一字不動",
  "why_v0404": "VCGC-REQ330:主機 Panorama C · ACCEL 620/621 紅,唯一缺橋的是交接冊 frozen_sources 的 VRN 凍結原件;VIA_Panorama v0106 把位元組未變的凍結原件算 HOLD(不改 VRN 檔、不改交接冊)。",
  "why_v0405": "main 上的 v0404(#853 舊頭)prior 寫 v0402,漏了 v0403 才有的 VDF-REQ076 · VDF-REQ077 · VCGC-REQ329 三列(新冊版少了 base 的列);v0404 已發布不改,本版 = v0403 全部列 + VCGC-REQ330–333 + VRN-REQ035。",
- "why_v0406": "VCGC-REQ333 由 v0108 結案(容器):網路 62/62;v0311 / v0312 SuperEngine 不是只連本機(public_health_url local_only=False),所以不列豁免,改照 REQ315 前例看同夾 runner 的網橋"
+ "why_v0406": "操作員 2026-12-03 兩令:「加入 launch 一條龍:檢視後修一輪」→ VCGC-REQ334;「更新CLAUDE:網路工具與加速器版本鎖定 · 全 Python 模組化 · 薄殼 PS」→ VCGC-REQ335(衝突列 CLAUDE.md 待裁定 16–19);其餘 451 條一字不動"
 }

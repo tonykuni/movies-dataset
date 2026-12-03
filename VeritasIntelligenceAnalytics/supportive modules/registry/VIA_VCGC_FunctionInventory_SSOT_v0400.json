@@ -1,10 +1,10 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0400",
- "batch": "via_bridge_sweeper v0108 一站(VCGC-REQ333 · 清冊鎖原件經 runner 網橋)",
- "ts": "2026-12-03T09:30:00Z",
+ "batch": "v0400 VCGC-REQ334 C-sysmgr-v0128 launch --fix",
+ "ts": "2026-12-03T09:40:00Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0399.json",
- "req": "VCGC-REQ328",
+ "req": "VCGC-REQ334",
  "why": "操作員 2026-11-20:簡單工具可驗證就不往重型;CPU/DRAM 承受範圍 3~6 道同步;不傷電腦;自動最佳化;通用 VDF。go 的 A 道原本叫管理器 launch --run,繞過了 VDF_MDL022 / VRN_MDL260 的監工;v0106 改走它們。",
  "measured": "2026-09-30 容器乾淨工作樹逐支經 VCGC 實跑 64 支:rc 0 55 · rc 2(黃,待裁或無資料)8 · workflow 單獨跑 rc 1;寫已追蹤檔 0",
  "rules": [
@@ -11229,23 +11229,20 @@
    "updated_at": "2026-12-03T13:40:00Z"
   },
   {
-   "id": "C-bridge-sweeper-v0108",
-   "name": "via_bridge_sweeper v0108 自測(清冊鎖原件經 runner 網橋 · 真樹加速 / 網路缺 0)",
+   "id": "C-sysmgr-v0128",
+   "name": "CGC_SystemManager v0128 自測(launch --fix 一條龍:檢視後修一輪 · 棘輪 · 收據)",
    "argv": [
     "run",
-    "--family",
-    "core",
-    "supportive modules/registry/via_bridge_sweeper_v0108.py",
+    "CGC_SystemManager_v0128.py",
     "--selftest"
    ],
-   "timeout": 1500,
+   "timeout": 2400,
    "deps": [
-    "supportive modules/registry/via_bridge_sweeper_v0108.py",
-    "supportive modules/registry/via_bridge_sweeper_v0107.py",
-    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py"
+    "CGC_SystemManager_v0128.py"
    ],
-   "version": "v0108",
-   "updated_at": "2026-12-03T09:30:00Z"
+   "version": "v0128",
+   "updated_at": "2026-12-03T09:40:00Z",
+   "req": "VCGC-REQ334"
   }
  ],
  "coverage": {
@@ -13811,10 +13808,6 @@
    "C-params-central-v0113": {
     "state": "COVERED",
     "by": "C-params-central-v0113"
-   },
-   "C-bridge-sweeper-v0108": {
-    "state": "COVERED",
-    "by": "C-bridge-sweeper-v0108"
    }
   },
   "workflow": {
@@ -14696,7 +14689,7 @@
     "station": "C-celeritas-gate-v0110"
    },
    "VCGC-WKF057-STP026": {
-    "station": "C-bridge-sweeper-v0108"
+    "station": "C-bridge-sweeper-v0107"
    }
   },
   "ps": {
@@ -14923,5 +14916,5 @@
  "why_v0363": "安裝前三道並行唯讀檢查 +1 站。",
  "why_v0364": "precheck envgov 道用基準冊 BASE +1 站。",
  "why_v0399": "交接新案 C-vrn-manager-v0293 → 新站 C-vrn-manager-v0293(VRN_SystemManager v0293 --selftest);其餘一字不動;交接新案 C-numbering-v0125 → 新站 C-numbering-v0125(CGC_MDL237 v0125 --selftest);交接新案 C-routedeck-v0101 · C-ui-engine-v0110 · C-params-central-v0113 → 新站(VCGC-REQ329 的新版補立站)",
- "why_v0400": "+ C-bridge-sweeper-v0108;VCGC-WKF057-STP026 改指新站"
+ "why_v0400": "VCGC-REQ334:+C-sysmgr-v0128(launch --fix 一條龍檢視後修一輪);其餘 740 站一字不動"
 }
