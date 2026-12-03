@@ -11198,6 +11198,23 @@
    "timeout_seconds": 3000,
    "updated_at": "2026-12-02T22:50:00Z",
    "registered_at": "2026-12-02T22:50:00Z"
+  },
+  "C-panorama-v0106": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/VIA_Panorama_v0106.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_Panorama v0106 自測 9/9 PASS",
+   "scope": "VIA_Panorama v0106:交接冊凍結原件算 HOLD(VCGC-REQ330)",
+   "dependencies": [
+    "supportive modules/registry/VIA_Panorama_v*.py"
+   ],
+   "version": "v0106",
+   "timeout_seconds": 600,
+   "updated_at": "2026-12-03T04:10:00Z",
+   "registered_at": "2026-12-03T04:10:00Z"
   }
  },
  "work_items": [
@@ -21677,6 +21694,17 @@
    "verified_at": "2026-12-02T23:00:00Z",
    "receipt": "docs/handoff/evidence/C-hub-v0133.json",
    "verified_why": "handoff test rc 0 · 標記見到 · 自測 17/17 ×3(三道 · --accel-boot · 四答案 HTML · 總燈不冒充綠 · 前版 v0132 PASS)(容器);Codex P1/P1/P2 修:收據要有實跑證據(只有環境燈 / dry = 灰)· 容器總燈最多黃 · 子行程當掉沒寫結果 = 紅;Codex P1 第 4 條修:頁面顏色 · 字型 · 字級只取鎖定範本(尾版 CGC_MDL261_UIEngine design_book / design_css 讀 VIA_UI_Template_SSOT 尾版),沒冊標 UI_TOKENS=灰、不自編色碼;Codex P2 修:系統矩陣的燈改由引擎卡診斷燈決定(--json --cached 的 summary.lamps:有紅紅 · 有黃黃 · 讀不到黃),不再只看 rc;容器實跑矩陣項 黃(VDF 黃 106 · VRN 黃 60 · VCGC 黃 240 · 紅 0)"
+  },
+  {
+   "id": "VCGC-REQ330:C-panorama-v0106",
+   "requirement": "VCGC-REQ330",
+   "case": "C-panorama-v0106",
+   "state": "OPEN",
+   "owner": "AI",
+   "reason": "操作員 2026-12-03 貼主機 Panorama 頁並選保守作法:凍結原件不注橋,Panorama 改算 HOLD",
+   "next": "handoff test C-panorama-v0106;主機 via-medic sync --apply 後重開 Panorama(未在主機實跑)",
+   "updated_at": "2026-12-03T04:10:00Z",
+   "registered_at": "2026-12-03T04:10:00Z"
   }
  ],
  "retired_files": {
