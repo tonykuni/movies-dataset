@@ -202,11 +202,24 @@ def read_receipt(path: Path) -> dict | None:
     return {k: d.get(k) for k in ("case", "rc", "target_marker_seen", "started_at", "completed_at", "environment")}
 
 
-def verdict(receipt: dict | None, hand: dict | None, health: dict | None) -> tuple:
-    """總燈:收據 rc 0 + 標記 + 交接閘零紅 = 綠;收據沒過 / 交接閘有紅 = 紅;環境稽核非綠 = 黃(環境由操作員裝)。"""
+def verdict(receipt: dict | None, hand: dict | None, health: dict | None,
+            lanes: dict | None = None, started: str | None = None) -> tuple:
+    """總燈:收據 rc 0 + 標記 + 交接閘零紅 = 綠;收據沒過 / 交接閘有紅 = 紅;環境稽核非綠 = 黃(環境由操作員裝)。
+    這一輪的子行程要真的跑完:A 道(handoff test)rc 0 · C 道(handoff check)沒逾時、rc 0/2,rc 1 要有紅行
+    (崩了沒印紅行 ≠ 零紅);收據 completed_at 要晚於本輪開跑(舊收據不算這一輪的證據)。"""
     why = []
     if not receipt or str(receipt.get("rc")) != "0" or str(receipt.get("target_marker_seen")) != "True":
         why.append(f"{CASE} 沒過(rc {receipt.get('rc') if receipt else '—'})")
+    elif started and str(receipt.get("completed_at") or "") < started:
+        why.append(f"{CASE} 收據不是這一輪的(completed_at {receipt.get('completed_at') or '—'} 早於開跑 {started})")
+    lanes = lanes or {}
+    a = lanes.get("A")
+    if a is not None and (a.get("timed_out") or a.get("rc") != 0):
+        why.append(f"A 道 {a.get('lane')} rc {a.get('rc')}" + (" · 逾時" if a.get("timed_out") else ""))
+    c = lanes.get("C")
+    if c is not None and (c.get("timed_out") or c.get("rc") not in (0, 1, 2)
+                          or (c.get("rc") == 1 and hand is not None and not hand["n_red"])):
+        why.append(f"handoff check 沒跑完(rc {c.get('rc')}" + (" · 逾時" if c.get("timed_out") else "") + " · 判決行不可信)")
     if hand is None:
         why.append("handoff check 沒跑")
     elif hand["n_red"]:
@@ -289,7 +302,9 @@ def main(argv=None) -> int:
         print(f"  [黃] PATH 上沒有 pwsh:{CASE} 會 SKIP(rc 2 不算過)")
     print(f"  [降壓] 執行緒上限 · 優先權 {lower_priority()}", flush=True)
     env = calm_env()
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    t0 = datetime.now(timezone.utc)
+    stamp = t0.strftime("%Y%m%d_%H%M%S")
+    started = t0.isoformat(timespec="seconds")
     logs = Path(tempfile.mkdtemp(prefix=f"{NAME}_"))
     py = sys.executable
     lanes = {"A": (f"handoff test {CASE}", [py, str(con), "handoff", "test", CASE])}
@@ -308,7 +323,7 @@ def main(argv=None) -> int:
     ev = root / "docs" / "handoff" / "evidence"
     receipt = read_receipt(ev / f"{CASE}.json")
     health = env_summary(root / "VIA_Reports" / "env_governance")
-    lamp, why = verdict(receipt, hand, health)
+    lamp, why = verdict(receipt, hand, health, {**res, "C": chk}, started)
     summary = {
         "tool": f"{NAME}_{VERSION}", "where": where_label(), "platform": sys.platform,
         "python": sys.version.split()[0], "accel_loaded": accel_ok, "stamp": stamp,
@@ -389,6 +404,18 @@ def selftest() -> int:
         y = verdict({"rc": "0", "target_marker_seen": "True"}, {"n_red": 0, "red_ids": []}, {"run": {"verdict": "RED"}})
         chk("⑨ 總燈:全過綠 · SKIP 不算過(紅)· 環境非綠只黃", g[0] == "GREEN" and sk[0] == "RED" and y[0] == "YELLOW",
             f"{g} {sk} {y}")
+        ok_r = {"rc": 0, "target_marker_seen": True, "completed_at": "2026-12-03T17:33:05+00:00"}
+        zero = {"n_red": 0, "red_ids": []}
+        envg = {"run": {"verdict": "GREEN"}}
+        fine = {"A": {"lane": "a", "rc": 0, "timed_out": False}, "C": {"lane": "c", "rc": 0, "timed_out": False}}
+        crash = verdict(ok_r, zero, envg, {**fine, "C": {"lane": "c", "rc": 1, "timed_out": False}}, "2026-12-03T17:20:00+00:00")
+        tout = verdict(ok_r, zero, envg, {**fine, "C": {"lane": "c", "rc": 124, "timed_out": True}}, "2026-12-03T17:20:00+00:00")
+        afail = verdict(ok_r, zero, envg, {**fine, "A": {"lane": "a", "rc": 1, "timed_out": False}}, "2026-12-03T17:20:00+00:00")
+        stale = verdict(ok_r, zero, envg, fine, "2026-12-03T18:00:00+00:00")
+        fresh = verdict(ok_r, zero, envg, fine, "2026-12-03T17:20:00+00:00")
+        chk("⑨b 這一輪真的跑完才綠:check 崩了沒紅行 / 逾時 · A 道失敗 · 舊收據 → 紅;新收據全過 → 綠",
+            [crash[0], tout[0], afail[0], stale[0], fresh[0]] == ["RED", "RED", "RED", "RED", "GREEN"],
+            f"{crash[0]} {tout[0]} {afail[0]} {stale[0]} {fresh[0]}")
         z = pack(t / "out", {"a.txt": b"abc", "evidence/x.json": b"{}"}, "20261203_000000")
         with zipfile.ZipFile(z) as zz:
             man = json.loads(zz.read("MANIFEST.json"))

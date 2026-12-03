@@ -11645,15 +11645,32 @@
     "docs/handoff/ai/VCGC_HostCloseout_v0100.py",
     "--selftest"
    ],
-   "success_marker": "[VCGC_HostCloseout v0100] 自測 15/15 · PASS",
+   "success_marker": "[VCGC_HostCloseout v0100] 自測 16/16 · PASS",
    "scope": "VCGC_HostCloseout v0100:主機一鍵收尾(降壓 · 兩道同步心跳 · handoff check 判決摘要 · 原子打包 · 本機路徑換記號 · 在哪跑照實標)(VCGC-REQ338)",
    "dependencies": [
     "docs/handoff/ai/VCGC_HostCloseout_v0100.py"
    ],
    "version": "v0100",
    "timeout_seconds": 600,
-   "updated_at": "2026-12-03T19:10:00Z",
+   "updated_at": "2026-12-03T20:05:00Z",
    "registered_at": "2026-12-03T17:40:00Z"
+  },
+  "C-vrn2-marketfetch-v0115": {
+   "argv": [
+    "functional modules/VRN/VRN2_MarketFetch_v0115.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VRN2_MarketFetch v0115 自測 13/13 · PASS",
+   "scope": "VRN2_MarketFetch v0115(VRN-REQ038 · PR #866 審查 P1 ×2:過去視窗整段都有才算落盤 · rc 0/2 每個非休市平日有人有才記帳 · 休市只認引擎事件帳 · v0114 帳列不算數)",
+   "dependencies": [
+    "functional modules/VRN/VRN2_MarketFetch_v0115.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0113.py"
+   ],
+   "version": "v0115",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-03T20:05:00Z",
+   "registered_at": "2026-12-03T20:05:00Z"
   }
  },
  "work_items": [
@@ -22452,7 +22469,7 @@
    "owner": "AI",
    "reason": "新檔自測過(容器)",
    "next": "下次主機跑確認包換名成 .zip(⑩b 已在容器以 Windows 規則重現並修過)",
-   "updated_at": "2026-12-03T19:10:00Z",
+   "updated_at": "2026-12-03T20:05:00Z",
    "registered_at": "2026-12-03T17:40:00Z",
    "receipt": "docs/handoff/evidence/C-hostcloseout-v0100.json",
    "verified_at": "2026-12-03T16:56:06+00:00",
@@ -22467,7 +22484,22 @@
     },
     "accel_loaded": true,
     "pack": "only .zip.sdd_tmp left: os.fsync on a read-only handle fails on Windows (EBADF) → fixed (r+b) · selftest ⑩b reproduces it"
-   }
+   },
+   "review_fix": "PR #866 審查 P1:總燈要求本輪 A 道 rc 0 · handoff check 跑完(崩了沒紅行 ≠ 零紅)· 收據晚於開跑;自測 ⑨b"
+  },
+  {
+   "id": "VRN-REQ038:C-vrn2-marketfetch-v0115",
+   "requirement": "VRN-REQ038",
+   "case": "C-vrn2-marketfetch-v0115",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "PR #866 審查 P1 ×2(v0114 落盤判定只看終點 · rc 2 一律記帳)→ v0115 薄尾",
+   "next": "主機下一輪 ⑥e:看略過 / 新記帳數(v0114 帳列不算數,首輪會多跑那些過去視窗一次)",
+   "updated_at": "2026-12-03T20:15:00Z",
+   "registered_at": "2026-12-03T20:05:00Z",
+   "receipt": "docs/handoff/evidence/C-vrn2-marketfetch-v0115.json",
+   "verified_at": "2026-12-03T20:15:00Z",
+   "verified_why": "handoff test C-vrn2-marketfetch-v0115 rc 0 · marker 自測 13/13 · PASS(容器 · 含 v0114 子行程;另自測 ×3 連過;未在主機實跑)"
   }
  ],
  "retired_files": {
