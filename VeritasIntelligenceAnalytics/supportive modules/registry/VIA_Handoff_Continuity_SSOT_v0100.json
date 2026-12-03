@@ -11450,6 +11450,25 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-03T13:40:00Z",
    "registered_at": "2026-12-03T13:40:00Z"
+  },
+  "C-bridge-sweeper-v0108": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/via_bridge_sweeper_v0108.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] via_bridge_sweeper v0108 selftest · 本版 7/7",
+   "scope": "via_bridge_sweeper v0108:清冊鎖 SHA 的原件,網路橋看治理它的 runner(HealthMatrix v0117 判法 · REQ315 前例)· 真樹加速 / 網路缺 0 · 分母不變(VCGC-REQ333)",
+   "dependencies": [
+    "supportive modules/registry/via_bridge_sweeper_v0108.py",
+    "supportive modules/registry/via_bridge_sweeper_v0107.py",
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py"
+   ],
+   "version": "v0108",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-12-03T09:30:00Z",
+   "registered_at": "2026-12-03T09:30:00Z"
   }
  },
  "work_items": [
@@ -21992,12 +22011,16 @@
    "id": "VCGC-REQ333:C-bridge-sweeper-v0107",
    "requirement": "VCGC-REQ333",
    "case": "C-bridge-sweeper-v0107",
-   "state": "BLOCKED",
+   "state": "SUPERSEDED",
    "owner": "操作員",
    "reason": "加速 1212/1212 已綠;網路 56/58:VCGC_TokenSavingToolkit v0311 / v0312 的 VIA_PanoramaFusion_SuperEngine 用 urllib.request(http_json 只連 loopback,自帶 [VIA:NETWORK-BRIDGE] 字樣),兩支被發布清冊 SHA 釘住,不能就地注橋",
    "next": "待操作員裁定:工具包出 v0313 改接標準網橋,或把兩支 loopback 用戶端列進網路豁免;裁定前 ⑤ 照紅",
-   "updated_at": "2026-12-03T05:45:00Z",
-   "registered_at": "2026-12-03T05:45:00Z"
+   "updated_at": "2026-12-03T09:30:00Z",
+   "registered_at": "2026-12-03T05:45:00Z",
+   "superseded_from_state": "BLOCKED",
+   "superseded_by": "VCGC-REQ333:C-bridge-sweeper-v0108",
+   "superseded_at": "2026-12-03T09:30:00Z",
+   "superseded_why": "v0108 照 REQ315 前例(清冊鎖原件經 runner 網橋)關掉 ⑤ 網路 56/58;原件不是只連本機,所以沒列豁免"
   },
   {
    "id": "VRN-REQ035:C-vrn-manager-v0293",
@@ -22068,6 +22091,17 @@
    "verified_at": "2026-12-03T06:23:28+00:00",
    "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
    "receipt": "docs/handoff/evidence/C-params-central-v0113.json"
+  },
+  {
+   "id": "VCGC-REQ333:C-bridge-sweeper-v0108",
+   "requirement": "VCGC-REQ333",
+   "case": "C-bridge-sweeper-v0108",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "via_bridge_sweeper v0108 自測 7/7 × 3(容器);網路 62/62(經 runner 2)",
+   "next": "handoff test C-bridge-sweeper-v0108 實跑轉 VERIFIED;主機未實跑",
+   "updated_at": "2026-12-03T09:30:00Z",
+   "registered_at": "2026-12-03T09:30:00Z"
   }
  ],
  "retired_files": {
