@@ -1,0 +1,38 @@
+{
+  "schema": "VIA.VDF.FetchMatrix.v1",
+  "prior": "VIA_VDF_FetchMatrix_v0100.json",
+  "change": {"date": "2026-12-03", "req": ["VDF-REQ077", "VCGC-REQ329"], "note": "VDF-REQ077 / VCGC-REQ329 (operator 2026-12-03 'Resolve from official list'): Yahoo symbol and market re-derived from the verified official listing (TWSE -> <code>.TW, TPEx -> <code>.TWO). Only yfinance/yf and market fields of listed Taiwan codes changed; codes not in the list (ETFs etc.) keep the book value; everything else byte-identical in content.", "evidence": {"official_list": "VIA_Reports/vdf_fetch/dict/0-1-TWStockList/tw_stock_list_latest.csv", "rows_used": 1991, "TWSE": 1092, "TPEX": 899, "list_date": "2026-12-03", "verify_lamp": "GREEN", "live_probe": "2026-12-03 host: 3324.TW -> no data on Yahoo; 3324.TWO -> exchange TWO"}, "codes_fixed": ["3324"], "fields_fixed": [{"code": "3324", "field": "yfinance", "from": "3324.TW", "to": "3324.TWO"}, {"code": "3324", "field": "market", "from": "TWSE", "to": "TPEX"}]},
+  "default_since": "2023-01-01",
+  "store": {
+    "parquet": "output_hub/parquet/{class_id}/part-*.parquet",
+    "duckdb": "output_hub/mega/vdf_global_market.duckdb",
+    "watermark": "vdf_watermark",
+    "read": "one watermark row per class and symbol",
+    "write": "append a parquet part; do not rewrite an old part",
+    "batch": "stage the part, then commit the watermark in one transaction"
+  },
+  "classes": [
+    {"id": "VDF-TW-EQ", "name": "台灣個股", "since": null, "symbol_since": false, "on": true},
+    {"id": "VDF-TW-IDX", "name": "台灣股價指數", "since": null, "symbol_since": false, "on": true},
+    {"id": "VDF-GL-EQ", "name": "國際個股", "since": null, "symbol_since": false, "on": true},
+    {"id": "VDF-GL-IDX", "name": "國際股價指數", "since": null, "symbol_since": false, "on": true},
+    {"id": "VDF-TW-FIN", "name": "台灣財報", "since": null, "symbol_since": true, "forms": ["quarter", "ytd", "annual"], "on": true},
+    {"id": "VDF-US-MACRO", "name": "美國總體", "since": "2020-01-01", "symbol_since": false, "locked": true, "on": true},
+    {"id": "VDF-SENT", "name": "情緒", "since": null, "symbol_since": false, "on": true},
+    {"id": "VDF-SHIP", "name": "運價", "since": null, "symbol_since": false, "on": true}
+  ],
+  "tests": [
+    {"id": "2330", "name": "台積電", "class_id": "VDF-TW-EQ", "market": "TWSE", "yfinance": "2330.TW", "bloomberg": "2330 TT"},
+    {"id": "3324", "name": "雙鴻", "class_id": "VDF-TW-EQ", "market": "TPEX", "yfinance": "3324.TWO", "bloomberg": "3324 TT"},
+    {"id": "NVDA", "name": "NVIDIA", "class_id": "VDF-GL-EQ", "market": "US", "yfinance": "NVDA", "bloomberg": "NVDA US"}
+  ],
+  "knobs": ["class.on", "class.since", "tw_fin.symbol_since", "tw_fin.forms"],
+  "do_not": [
+    "edit intake macro_ssot",
+    "move the US macro since off 2020-01-01",
+    "give a price class its own per-symbol since",
+    "paste parquet rows into a prompt",
+    "registry-sync --apply",
+    "commit the duckdb"
+  ]
+}
