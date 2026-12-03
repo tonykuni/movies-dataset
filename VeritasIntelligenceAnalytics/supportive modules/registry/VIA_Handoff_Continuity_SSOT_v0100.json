@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-03T13:46:09Z",
+ "updated_at": "2026-12-03T15:59:44+00:00",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -22373,12 +22373,15 @@
    "state": "VERIFIED",
    "owner": "AI",
    "reason": "主機 v0137 ⑥e 逾時 1920 秒:過去視窗每輪重跑;v0114 薄尾自測 ×3(容器)",
-   "next": "主機一行跑 RoundAll v0138 一輪:⑥e 訊息「v0114 略過已落盤過去視窗 N」· 沒有逾時 → COVERED",
-   "updated_at": "2026-12-03T14:14:06+00:00",
+   "next": "主機已驗(需求冊 COVERED)· 收尾另需操作員滑鼠走完 VRN 頁(驗收條件)",
+   "updated_at": "2026-12-03T15:59:44+00:00",
    "registered_at": "2026-12-03T13:46:09Z",
    "verified_why": "handoff test C-vrn2-marketfetch-v0114 rc 0 · marker 自測 15/15 · PASS(容器 · 含 v0113 子行程)",
    "receipt": "docs/handoff/evidence/C-vrn2-marketfetch-v0114.json",
-   "verified_at": "2026-12-03T14:14:06+00:00"
+   "verified_at": "2026-12-03T14:14:06+00:00",
+   "host_verified_at": "2026-12-03T15:59:44+00:00",
+   "host_receipt": "docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json",
+   "host_why": "⑥e 沒有逾時 · v0114 略過已落盤過去視窗 7 · 本輪沒有擷取錯誤檔 · 市場資料 OK 51 · MISSING 1(非台股 · 設計上灰)"
   },
   {
    "id": "VRN-REQ039:C-vrn2-roundall-v0138",
@@ -22387,12 +22390,15 @@
    "state": "VERIFIED",
    "owner": "AI",
    "reason": "主機 v0137 收尾 KPI 不符 1 = NILVAL(一致的 n.a.)被算錯;v0138 自測 ×3(容器)",
-   "next": "主機一行跑一輪:收尾 KPI 達標(不符 0)· 待人工照列 → COVERED",
-   "updated_at": "2026-12-03T14:14:37+00:00",
+   "next": "主機已驗(需求冊 COVERED)· 收尾另需操作員滑鼠走完 VRN 頁(驗收條件)",
+   "updated_at": "2026-12-03T15:59:44+00:00",
    "registered_at": "2026-12-03T13:46:09Z",
    "verified_why": "handoff test C-vrn2-roundall-v0138 rc 0 · marker 10 項 · 不過 0(容器 · 含 v0137 12 項 → v0136 子行程)",
    "receipt": "docs/handoff/evidence/C-vrn2-roundall-v0138.json",
-   "verified_at": "2026-12-03T14:14:37+00:00"
+   "verified_at": "2026-12-03T14:14:37+00:00",
+   "host_verified_at": "2026-12-03T15:59:44+00:00",
+   "host_receipt": "docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json",
+   "host_why": "收尾 KPI 正確性 達標(不符 0)· 基本資料 708/711 待人工 3 · 四點 255/260 待人工 5 · 年度數據 11905/11905 · 原文核對 204/208 待人工 4"
   },
   {
    "id": "VRN-REQ040:C-vrn-finalign-v0103",
@@ -22401,12 +22407,15 @@
    "state": "VERIFIED",
    "owner": "AI",
    "reason": "主機 v0137 ENG402 收據 沒對上 438 種列標 · 重疊不一致 237 · 驗算不過 14;冊 v0112 + ENG402 v0103 容器重放 對上 +1739 · 重疊 102 · 驗算 14(新增 0)· 自測 ×3(容器)",
-   "next": "主機 ENG402 v0103 run --open:對上 / 重疊 / 驗算數對容器重放(9456 · 102 · 14)→ COVERED",
-   "updated_at": "2026-12-03T14:15:00+00:00",
+   "next": "主機已驗(需求冊 COVERED)· 收尾另需操作員滑鼠走完 VRN 頁(驗收條件)",
+   "updated_at": "2026-12-03T15:59:44+00:00",
    "registered_at": "2026-12-03T15:10:00Z",
    "verified_why": "handoff test C-vrn-finalign-v0103 rc 0 · marker 10 項 · 不過 0(容器 · 含 v0102 7/7 → v0101 10/10 子行程)",
    "receipt": "docs/handoff/evidence/C-vrn-finalign-v0103.json",
-   "verified_at": "2026-12-03T14:15:00+00:00"
+   "verified_at": "2026-12-03T14:15:00+00:00",
+   "host_verified_at": "2026-12-03T15:59:44+00:00",
+   "host_receipt": "docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json",
+   "host_why": "應掃 11905 · 已掃 11905 · 略過 0 · 對上 9456(79.4%)· 沒對上 2449(255 種)· 驗算 PASS 275 / FAIL 14 / NA 407 · 重疊多值 580 組 · 不一致 102 · 對到兩鍵 0 · 冊內衝突 0 · 三系統 crosswalk 缺 0 · 與容器重放一致;驗算不過 14 · 重疊不一致 102 照原判交 VRN 擷取端(VRN-REQ036 · #48)"
   }
  ],
  "retired_files": {
