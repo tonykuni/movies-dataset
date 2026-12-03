@@ -203,6 +203,10 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 14. (2026-11-28 · GOVERNANCE-ADDENDUM §4 · §6)「啟動流程自動清孤兒程序、降優先權、自動拉起遠端控制並驗 `ONLINE`」:這些只能在操作員的 Windows 主機上做,容器起不了;遠端控制每次連線都要操作員在本機同意。(裁定前:Python 啟動器在主機上由操作員的手啟動;清程序只清本啟動器自己記錄過 PID 的孤兒,不殺別的行程;遠端控制只檢查並回報狀態,不代按同意。)
    **已裁定(操作員 2026-11-28)**:StartupEngine 照附件做保守版:先降壓(執行緒上限 · 本行程降優先權 · Windows 防休眠且結束時還原)→ 三道獨立子行程各有 PID / 日誌 / 健康收據;第 2 道只探測 Graphify / MCP / OmniRoute / VDF,第 3 道只檢查並記錄遠端控制狀態、不代按同意;清程序只清本引擎自己記過 PID 的;ONLINE 要在主機實測,容器結果一律標「容器」。
 15. **已裁定(操作員 2026-11-28)**:PR 收尾政策乙:沒有 P1、CI 全綠就合併;之後 Codex 的 P2 另開新 PR 處理(PR #782 起適用)。
+16. (2026-12-03 · VCGC-REQ335)令中檔頭範本 `from vcgc.accel_runtime import accel_env` / `from vcgc.net_support import NetClientPool`:本倉沒有這兩個模組,對上鎖冊加速器 `VeritasCeleritas_v1141`(經 `SUP_MDL737`)與網路工具 `VeritasAegisNexus_v1652`(經 `SUP_MDL740`)的 `[VIA:ACCEL-BRIDGE]` / `[VIA:NET-BRIDGE]` 橋。(裁定前:新檔照鎖冊橋;`accel_env()` 對應執行時 `VIA_ACCEL is not None` 檢查;不另立 `vcgc.*` 套件。)
+17. (2026-12-03 · VCGC-REQ335)「`httpx` 停滯、`requests` 凍結 → 新模組嚴禁引入」:PyPI 2026-12-03 實查 `httpx` 已出 0.29.0(不是停滯);兩者都在 base `engine_core` 白名單、現役引擎在用。(裁定前:新對外擷取優先用下方擷取棧,不禁既有;要禁先出 Baseline 新版。)
+18. (2026-12-03 · VCGC-REQ335)「CLAUDE.md ≤ 300 Token · 坑點移 `logs/lessons.jsonl`」對上 REQ304 已不收的「縮到 450 Token」與現行教訓帳。(裁定前:不瘦身;教訓照 `VIA_DailyLessons_Ledger_v0100.jsonl`。)
+19. (2026-12-03 · VCGC-REQ335)令中新 `launch_vcgc.ps1` + `VCGC_Orchestrator_v0300.py`(寫倉根 `vcgc_registry_ai.json` · `VCGC_REGISTRY_INDEX.md` · `logs/schedule_timing_ledger.jsonl`)對上「交給操作員的 PS 只有一支」、REQ304 不收新 PS 啟動器,以及既有 `CGC_SystemManager launch`(道數 · 計時 · 收據)· `VCGC_StartupEngine_v0202`(三道)· `CGC_MDL253 matrix` 與各系統引擎矩陣(註冊清單)。(裁定前:不另立;要的功能掛到既有 launch / 矩陣當新版號。)
 
 **2026-11-18 補強三(操作員當晚訊息:「系統獨立主要是避免任一系統尤其是 VCGC 升級更動造成全面癱瘓」「加速器覆蓋每個動作 100%」「45 分鐘太慢」;待登需求,不是律)**
 
@@ -359,3 +363,26 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
   - 每次安裝成功(含修環境成功)當輪就寫:成功鎖帳 `VIA_SuccessLock_Ledger_v0100.jsonl` 一列(境名 · 計畫檔 · 裝前裝後 `.dist-info` 指紋 · 時間)+ envgov 的 LKGC 快照 + 每日備份;三樣缺一 = 沒完成,不推進基線。
   - 安裝失敗也要留紀錄(每日教訓帳),但不推進基線;回到上一個 LKGC。安裝仍只走 `via-health` → `via-install --plan-check` → `via-install --from-plan --yes`,由操作員的手(裁定 8)。
 - **全景分批**(補 §2 修復迴圈):大範圍盤點一次只做一個社群 / 一個家族(最多 5 個檔的切片),結論當輪寫進交接冊 `handoff` 或每日教訓帳,下一批先讀這兩本再動手,不靠對話記憶;記憶工具(memsearch / agent-mem)採用前不接。
+
+**2026-12-03 操作員令「SSOT-TOOLCHAIN-2026.12:網路工具與加速器版本 · 全 Python 模組化 · 薄殼 PS」(待登需求 VCGC-REQ335;不是律。來源:外部網頁對話稿。只收不違反現行裁定的部分;對不上的列入「待操作員裁定」16–19)**
+
+- **鎖定的仍是工具,不是套件**:加速器 = `VeritasCeleritas_v1141`、網路工具 = `VeritasAegisNexus_v1652`(鎖冊 `VIA_ToolVersion_Lock_v0100.json`,2026-12-03 查過沒有更新版);換版只經 `via-vcgc tools activate … --apply`。
+- **擷取 / 運算套件參考版本**(PyPI 2026-12-03 實查;本表是升級目標,不是現況):
+
+  | 套件 | 令列版本 | PyPI 最新 | base(3.13) | via_core_312 | via_vdf_312 |
+  |---|---|---|---|---|---|
+  | curl_cffi | 0.17.0 | 0.17.0 | 0.15.0 | 0.15.0 | 0.15.0 |
+  | aiohttp | 3.14.3 | **3.14.5** | 3.13.2 | 3.13.5 | 3.14.0 |
+  | niquests | 3.21.0 | **3.21.3** | — | — | — |
+  | tenacity | 9.2.1 | 9.2.1 | 9.1.4 | 9.1.4 | — |
+  | playwright | 1.65.3 | 1.65.3 | 1.55.0 | 1.60.0 | 1.62.0 |
+  | uv | 0.13.12 | 0.13.12 | 0.11.3 | 0.13.9 | — |
+  | polars | 2.2.0 | 2.2.0 | 1.40.1 | 1.40.0 | 1.41.2 |
+  | duckdb | 2.0.1 | 2.0.1 | 1.5.2 | 1.5.2 | 1.5.3 |
+  | orjson | 3.13.0 | 3.13.0 | 3.11.5 | 3.11.8 | 3.11.9 |
+
+- **升級規則**:一律經 `via-health` → InstallGate `--plan-check`(三鏡像)→ envgov,逐境、從乾淨基線增量(REQ304);`polars` 1.x → 2.x、`duckdb` 1.5 → 2.0 是大版,先在隔離境過該系統自測與輸出驗證,再升現役境;`playwright` 只進隔離境。
+- **新對外擷取依賴**優先選 `curl_cffi` · `aiohttp` · `niquests` · `tenacity`,但請求仍經 `[VIA:NET-BRIDGE]` 鎖冊網路工具;不另做 `VIA_NetSupport`。
+- **照錄且本檔已有**:全部邏輯寫 `.py`、PS 只啟動(L117 / REQ266)· stdio MCP 不 `print()`(§2)· 四層 `MDL` → `ENG` → `CLS` → `FNC-LIB`(命名照 FunctionInventory 與引擎矩陣)。
+- **不收**(同 REQ304):OmniRoute 進引擎路徑或送外部模型 · CLAUDE.md 瘦身到 300 Token · `logs/lessons.jsonl` · 新 PS 啟動器 · 倉根新冊(`vcgc_registry_ai.json` / `VCGC_REGISTRY_INDEX.md`)· Claude-Mem / Mem0 / Beads / Serena 採用前不接。
+- **已有的對應工具**(要用就用這些,不另寫):註冊清單 = `CGC_MDL253 matrix` + 各系統 `engine-matrix`;一條龍檢視後修一輪 = `CGC_SystemManager v0128 launch --fix`(VCGC-REQ334);全景後修 = `CGC_MDL158 hydra` / `fix`。
