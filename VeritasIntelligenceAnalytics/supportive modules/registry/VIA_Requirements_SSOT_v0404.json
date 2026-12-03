@@ -1,7 +1,7 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0404",
- "batch": "v0404 VCGC-REQ330 Panorama 凍結原件算 HOLD(接在 v0403 之後;VCGC-REQ329 由 #852 併入) · VCGC-REQ331 健康矩陣三燈提醒 · VCGC-REQ332 Celeritas 債帳 × 名冊對帳 · VCGC-REQ333 清掃器讀名冊單檔豁免",
+ "batch": "v0404 VCGC-REQ330 Panorama 凍結原件算 HOLD(v0403 · VCGC-REQ329 已被開著的 PR #852 使用,跳號) · VCGC-REQ331 健康矩陣三燈提醒 · VCGC-REQ332 Celeritas 債帳 × 名冊對帳 · VCGC-REQ333 清掃器讀名冊單檔豁免",
  "ts": "2026-12-03T04:10:00Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
@@ -140,7 +140,7 @@
  "tally": {
   "RECORDED": 38,
   "COVERED": 141,
-  "PARTIAL": 270,
+  "PARTIAL": 267,
   "MISSING": 1
  },
  "requirements": [
@@ -10579,72 +10579,6 @@
    "workflow": "VCGC-WKF057-STP022"
   },
   {
-   "code": "VDF-REQ076",
-   "subsystem": "VDF",
-   "topic": "台股財報與月營收不再用 MOPS:改 TWSE / TPEx OpenAPI(最新期)+ yfinance(年 / 季);既有庫存全保留;yfinance 最大回補一輪;缺的照實 NODATA",
-   "requirement": "操作員 2026-12-03:「mops不要使用改以twse tpex apu yfinance為來源」;同日裁定「Max yfinance backfill」:停用全部 MOPS 呼叫,庫內已有列一列不刪;新一期由 TWSE / TPEx OpenAPI 補,yfinance 年 / 季報表回補到它有的最早一期;2022 以前補不到的照實列 NODATA(不算 RED、不填假值)。範圍:語法樹實掃有 MOPS 網址常數的 6 家 ENG243 TWFin5Y · ENG075 MonthlyRevenueBackfill · ENG082 FinStatements · ENG073 DataArchitecture · ENG240 SP500SectorWeight · ENG050 OrderFetch(各出薄尾新版號,前版一字不動)。",
-   "status": "PARTIAL",
-   "homes": [
-    "VIA_Workflow_VDF_SSOT(步待登)"
-   ],
-   "modules": [
-    "VDF_ENG243_TWFin5Y",
-    "VDF_ENG075_MonthlyRevenueBackfill",
-    "VDF_ENG082_FinStatements",
-    "VDF_ENG073_DataArchitecture",
-    "VDF_ENG240_SP500SectorWeight",
-    "VDF_ENG050_OrderFetch"
-   ],
-   "evidence": "2026-12-03 主機:語法樹掃 MOPS 網址常數 6 家(ENG243 17 · ENG075 5 · ENG082 3 · ENG073 2 · ENG240 2 · ENG050 1);VDF 已在用 OpenAPI:STOCK_DAY_ALL · tpex daily_close_quotes · BWIBBU · t187ap03_L/O · t187ap05_L/P",
-   "next": "6 家各出薄尾新版:MOPS 路徑換 OpenAPI + yfinance,自測(沙盒零網路)+ 主機限量真擷取一輪;yfinance 回補一輪後跑 db check / db verify / xsrc",
-   "hand": "AI + 操作員(主機實跑)",
-   "workflow": "VDF-WKF(待登)",
-   "updated_at": "2026-12-03T11:40:00Z"
-  },
-  {
-   "code": "VDF-REQ077",
-   "subsystem": "VDF",
-   "topic": "Yahoo 代號一律由當日驗過的官方上市 / 上櫃清單決定(.TW / .TWO),不再讀冊上手寫值;冊出更正新版",
-   "requirement": "2026-12-03 主機實證:3324.TW 在 Yahoo 回 404、3324.TWO = 交易所 TWO;對照官方清單(VDF 0-1-TWStockList · 1,991 檔 · TWSE 1,092 / TPEX 899)族群母冊 TW_Group_Classification_v0110 與 VDF_TW_Focus_Universe_v0100 各 22 檔後綴錯(兩個方向都有),VDF_Fetch_Orders_v0100 與 VIA_VDF_FetchMatrix_v0100 的 3324 也錯。操作員同日裁定「Resolve from official list」:讀者改從官方清單取 yf 代號;四本冊出更正新版(只增);清單沒有的代號(ETF 0050 等)照冊原值。",
-   "status": "PARTIAL",
-   "homes": [
-    "VIA_Workflow_VDF_SSOT(步待登)"
-   ],
-   "modules": [
-    "VDF_ENG053_ParamEngineMap",
-    "VDF_TW_Focus_Universe",
-    "VDF_Fetch_Orders",
-    "TW_Group_Classification"
-   ],
-   "evidence": "官方清單 VIA_Reports/vdf_fetch/dict/0-1-TWStockList/tw_stock_list_latest.csv(2026-12-03 lists_verify GREEN);錯的 22 檔:1597 2641 2729 3026 3167 3211 3260 3323 3324 3338 3362 3363 3413 3483 4931 4977 6125 6214 6442 6472 6533 8383",
-   "next": "更正冊新版 + 讀者薄尾改讀官方清單;自測造暫存清單;主機重跑 ENG050 order #002 驗 3324.TWO 有資料",
-   "hand": "AI",
-   "workflow": "VDF-WKF(待登)",
-   "updated_at": "2026-12-03T11:40:00Z"
-  },
-  {
-   "code": "VCGC-REQ329",
-   "subsystem": "VCGC",
-   "topic": "VCGC 工具讀 VDF 冊不再釘死 _v0100 檔名:FetchMatrix · RouteDeck · UIEngine · NumberingSystem · params_central 改取尾版或官方清單",
-   "requirement": "2026-12-03 同 VDF-REQ077:CGC_MDL195_FetchMatrix · CGC_MDL196_RouteDeck 釘 VIA_VDF_FetchMatrix_v0100;CGC_MDL261_UIEngine · CGC_MDL237_NumberingSystem 釘 VDF_TW_Focus_Universe_v0100;via_params_central_v0109 釘 TW_Group_Classification_v0110 → 冊出新版也不生效。各出薄尾新版改取尾版(glob 最新版號);VCGC 只讀 VDF 冊,不改 VDF 正本。",
-   "status": "PARTIAL",
-   "homes": [
-    "VIA_Workflow_VCGC_SSOT(步待登)"
-   ],
-   "modules": [
-    "CGC_MDL195_FetchMatrix",
-    "CGC_MDL196_RouteDeck",
-    "CGC_MDL261_UIEngine",
-    "CGC_MDL237_NumberingSystem",
-    "via_params_central"
-   ],
-   "evidence": "rg 實掃 2026-12-03:pinned 讀者 6 處(含 VDF_ENG053 屬 VDF-REQ077)",
-   "next": "各薄尾新版 + 自測;rework-guard / changesync 過",
-   "hand": "AI",
-   "workflow": "VCGC-WKF(待登)",
-   "updated_at": "2026-12-03T11:40:00Z"
-  },
-  {
    "code": "VCGC-REQ330",
    "subsystem": "VCGC",
    "topic": "VIA_Panorama v0106:C 段加速器覆蓋把交接冊 frozen_sources 裡位元組未變的凍結原件算 HOLD,不再算缺橋",
@@ -10823,7 +10757,7 @@
    "reason": "提問;本批答覆:不用外部庫(純 CSS + 頁內小段 JS,離線 · 不裝套件);清單裡 Textual 是終端機 UI、Faiss / scikit-learn 是機器學習、Layout-Parser 是文件影像版面分析,都不是 HTML 排版庫;真要拖放式儀表板再評估 Gridstack.js(MIT,需經 VCGC 工具啟用 + 操作員許可)"
   }
  ],
- "prior": "VIA_Requirements_SSOT_v0403.json",
+ "prior": "VIA_Requirements_SSOT_v0402.json",
  "why_v0104": "側線 i:操作員三則令(全部檢測 · SSOT 六族強化 · 全景上下單向;函式庫建議;盤點缺漏 · 省 Token 再升級 · AI 必用功能)入冊 VCGC-REQ077–083;舊 102 條一字不動",
  "why_v0105": "Codex #377 P1:v0104 已由 PR #376 併入 main,不得就地改;收尾追加的 VCGC-REQ078 範圍令(原話「註冊編號SSOT化更新全部SYNC ALL TO GITHUB」「既有範圍內註冊 不要擴張範圍」· 需求句補「只登本批範圍」· 證據改記範圍外列掛交接待辦)與 reviewed 144 → 149 改以本新版號發布;v0104 與其餘 108 條一字不動",
  "why_v0106": "側線 2026-09-30 a:操作員令重整編號 · 註冊 · SSOT 治理架構與風險 → VCGC-REQ084(PARTIAL:防線落地,對帳與對照表待辦);舊 109 條一字不動",
@@ -11250,6 +11184,5 @@
  "why_v0400": "VIA_Requirements_SSOT_v0399 已在 main → 出新版。新增 VCGC-REQ326。前版一字不動。",
  "why_v0401": "VIA_Requirements_SSOT_v0400 已在 main → 出新版。新增 VCGC-REQ327。前版一字不動。",
  "why_v0402": "VIA_Requirements_SSOT_v0401 已在 main → 出新版。新增 VCGC-REQ328。前版一字不動。",
- "why_v0403": "操作員 2026-12-03 三令入冊(停用 MOPS 改 TWSE/TPEx OpenAPI + yfinance、Max yfinance backfill;Yahoo 代號照官方清單;VCGC 讀者不釘舊檔名)→ VDF-REQ076 · VDF-REQ077 · VCGC-REQ329;其餘 443 條一字不動",
  "why_v0404": "VCGC-REQ330:主機 Panorama C · ACCEL 620/621 紅,唯一缺橋的是交接冊 frozen_sources 的 VRN 凍結原件;VIA_Panorama v0106 把位元組未變的凍結原件算 HOLD(不改 VRN 檔、不改交接冊)。"
 }
