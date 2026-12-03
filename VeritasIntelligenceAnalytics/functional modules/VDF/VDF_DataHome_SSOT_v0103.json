@@ -1,0 +1,13 @@
+{
+  "schema": "VDF_DataHome_v0103",
+  "owner": "VDF",
+  "prior": "VDF_DataHome_SSOT_v0102.json",
+  "why": "Codex P1 on PR #858 (AGENTS.md: new files must not contain machine-local paths): v0102 added a workstation-specific absolute path. v0103 carries no machine paths. The machine's database home is set outside git with the existing override VIA_VDF_DB_HOME (or --db-home), which ActivateVDF resolve_homes already reads before any book entry. v0100-v0102 are left untouched (append-only).",
+  "rules": [
+    "Machine-specific locations never go in this book: set VIA_VDF_DB_HOME (environment) or pass --db-home; both win over book entries (ActivateVDF resolve_homes).",
+    "homes may hold only paths that are valid on every installation; none exist today, so homes is empty.",
+    "With no override and no book home, VDF falls back to the in-repo output_hub and the overview shows YELLOW (unchanged behaviour).",
+    "Change homes by publishing a new book version, never by editing code."
+  ],
+  "homes": []
+}
