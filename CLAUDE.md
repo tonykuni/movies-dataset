@@ -387,3 +387,12 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - **照錄且本檔已有**:全部邏輯寫 `.py`、PS 只啟動(L117 / REQ266)· stdio MCP 不 `print()`(§2)· 四層 `MDL` → `ENG` → `CLS` → `FNC-LIB`(命名照 FunctionInventory 與引擎矩陣)。
 - **不收**(同 REQ304):OmniRoute 進引擎路徑或送外部模型 · CLAUDE.md 瘦身到 300 Token · `logs/lessons.jsonl` · 新 PS 啟動器 · 倉根新冊(`vcgc_registry_ai.json` / `VCGC_REGISTRY_INDEX.md`)· Claude-Mem / Mem0 / Beads / Serena 採用前不接。
 - **已有的對應工具**(要用就用這些,不另寫):註冊清單 = `CGC_MDL253 matrix` + 各系統 `engine-matrix`;一條龍檢視後修一輪 = `CGC_SystemManager v0128 launch --fix`(VCGC-REQ334);全景後修 = `CGC_MDL158 hydra` / `fix`。
+
+**2026-12-03 操作員令「成功邏輯 JSON 保存 · 參數邏輯 JSON 化 · 引擎 py 化 · PS 只啟動 · 輸出 parquet · DuckDB 管理」(待登需求 VCGC-REQ339;不是律。已有的只指出在哪一段)**
+
+- **成功的邏輯與識別方法用 JSON 保存,避免意外丟失**:引擎實測成功的判法(切分規則、角色判定、名稱比對、來源順序、門檻、字表)寫進該系統自己夾裡的 JSON 規則冊,冊內 `methods` 逐條寫「做法 · 證據(自測 / 實跑 · 容器或主機)」;換規則就出冊的新版號,舊版一字不動。每次實跑成功的方法與計數只增寫進 JSONL 成功帳(一輪一列)。
+- **參數邏輯 JSON 化、引擎 py 化**:`.py` 只放做法,執行時讀規則冊尾版;門檻、字表、欄位對照、來源順序、輸出名稱不寫死在 `.py`。規則冊不在 = fail closed(不猜、不退回寫死的值)。
+- **PS 單純用於啟動、越簡單越好**(已有:L117 · REQ266 · 「交給操作員的 PS 只有一支」)。
+- **輸出的資料用 parquet 儲存**:要 csv / xlsx / html / json 等其他格式,另由轉換步驟處理,不在擷取或識別引擎裡多寫一份資料正本;JSON 只留收據(計數 · 狀態 · 路徑),不放資料列。
+- **用 DuckDB 管理**:各系統的 DuckDB 檔只對 parquet 建 view(歷史 = 帶時間戳的 parquet,`_latest` = 最新一輪),查詢經 DuckDB;寫入失敗(檔鎖等)照實回報,parquet 仍是資料本體。
+- 範例(VRN-REQ041):`VRN_ENG104_FilenameCut_v0101` 讀 `functional modules/VRN/registry/VRN_FilenameIdentity_Rules_v0100.json`;輸出 `VIA_Reports/vrn2/filename_check/` 的 parquet + `VRN_FilenameCheck.duckdb`(四個 view)+ `VRN_FilenameIdentity_Success_v0100.jsonl`。

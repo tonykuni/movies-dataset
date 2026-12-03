@@ -24,11 +24,11 @@
   [環境計畫] 自測通過才裝該裝的。刪除段只印命令,不自動砍境。
   [回覆] AI 用全景讀倉,不讀整檔。下一動只執行貼回裡 NEXT: 那一行。
   [衝突] L08 L12 L13 L19 L24 L32 L82 L84 L88 L107
-  [衝突] 現況 RED · 2026-11-30T18:17:36
+  [衝突] 現況 RED · 2026-12-02T15:41:32
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
-  [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 13
-[政策] L50 全景 · 尾版 745 · import 0 · 提及 175 · 已裝 False · GREEN
+  [還原] 候選不可鎖定 20261202_211555_616 · RED · 境 45 · 歷史 3
+[政策] L50 全景 · 尾版 752 · import 0 · 提及 176 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
   [via-vcgc run] [流程] 政策過 · CGC_MDL264_ViaUnified_v0100.py(家族 core)
@@ -36,5 +36,29 @@
   [OK] ① 兩章在(CELERITAS-TEMPLATE-JOIN · PS-ACCEL) (Register-VIA-Commands-v0272.ps1)
   [OK] ② 前版鏈點源(v0271 以前一字不動,只往上加)
   [OK] ③ 三個函式都在(via · Resolve-VIAUnified · Get-VIAUnifiedRoster)
-  [計] CGC_MDL264_ViaUnified_v0100 自測 3/3 · SKIP(沒有 pwsh,動態檢查沒跑 = 不算過)
-[監控] 背景全景監控中 pid 475 · 觸碰 run --family · 交接閘 YELLOW · 落後 5 提交 · 快照 2.2h · 未推 6 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [OK] ④ pwsh Parser 0 錯 (PARSE_ERRORS=0)
+  [OK] ⑤ via 無參數 = 原行為(VIA.ps1 總入口照舊轉呼) (PREV)
+  [OK] ⑥ via <名> → via-<名>,參數原樣轉交 (PRE:a,b)
+  [OK] ⑦ 底線名 · 中文別名 · 全名都認 (PRE:x | PRE:y | PRE:z)
+  [OK] ⑧ 精確名優先於前綴(via-alpha 不被 via-alphabet 搶) (ALPHA:1)
+  [OK] ⑨ 唯一前綴直接跑 (ALPHABET:2)
+  [OK] ⑩ 前綴對到多支 = 只列不跑(rc 2) (rc 2 · out [])
+  [OK] ⑪ 找不到 = 不跑(rc 2) (rc 2)
+  [OK] ⑫ via list 關鍵字:列名 + 說明取自定義處上方註解 (via-alpha 第一支說明 via-alphabet [via list] 2 支 · 關鍵字 「alpha」 · 用法:via <名> [參數…])
+  [OK] ⑬ via list 以別名 / 說明找得到 (via-precheck (總檢 · via_precheck) 總檢站說明:十四站一次跑 [via list] 1 支 · 關鍵字 「總檢」 · 用法:via <名> [參數…])
+  [OK] ⑭ via which 只解析不執行 ([via which] alias → via-precheck · C:\Users\tonyk\AppData\Local\Temp\tmp6eyk8b2x\harness.ps1)
+  [OK] ⑮ 陣列參數(不加引號的 token,bridge)轉交與直呼相同 (PRE:ARR[token+bridge] vs PRE:ARR[token+bridge])
+  [計] CGC_MDL264_ViaUnified_v0100 自測 15/15 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 195, 'changed': 908, 'stale': 0, 'expected': 25248, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+C:\Users\tonyk\movies-dataset\VeritasIntelligenceAnalytics\supportive modules\VIA_Central_Governance\CGC_MDL001_CentralGovernanceEngine_v0400.py:1940: SyntaxWarning: invalid escape sequence '\d'
+  <h2>台股代號登記簿(三種代號鎖死定義:^[1-9]\d{3}$ · .TW/.TWO · 「#### TT」;DELISTED 只標不刪)</h2>
+C:\Users\tonyk\movies-dataset\VeritasIntelligenceAnalytics\supportive modules\registry\CGC_MDL148_EngineBus_v0106.py:12: SyntaxWarning: invalid escape sequence '\s'
+  (`需要\s*([A-Za-z0-9_\-]+)`),卻沒有把它帶回匯流排——
+C:\Users\tonyk\movies-dataset\VeritasIntelligenceAnalytics\supportive modules\registry\CGC_MDL156_VIAAcceleratorControl_v0114.py:3: SyntaxWarning: invalid escape sequence '\*'
+  """CGC_MDL156_VIAAcceleratorControl v0114 — 薄尾:名冊補 /envs/(第三方虛擬環境;Windows venv 的 Scripts\*.py)
+C:\Users\tonyk\movies-dataset\VeritasIntelligenceAnalytics\supportive modules\registry\CGC_MDL224_TestAuto_v0103.py:13: SyntaxWarning: invalid escape sequence '\('
+  暫存檔在本機暫存夾 VIA_progress\(VIA_PROGRESS_DIR / VIA_TEMP_ROOT 可指定;不在 OneDrive、不進 git);VIA_PROGRESS=0 = 不接續。
+C:\Users\tonyk\movies-dataset\VeritasIntelligenceAnalytics\functional modules\VDF\VDF_MDL011_AkshareFetcher_v0100.py:11: SyntaxWarning: invalid escape sequence '\V'
+  單獨手跑時照原件(env VAKE_ROOT,預設 C:\VIA\VAKE)。
+C:\Users\tonyk\movies-dataset\VeritasIntelligenceAnalytics\functional modules\VDF\VDF_MDL013_ActivateVDF_v0101.py:635: SyntaxWarning: invalid escape sequence '\]'
+  and not re.search(r"\[[\"']VIA_(NET|SCRAPE)_" + "CONSENT[\"']\]\s*=(?!=)", src))
