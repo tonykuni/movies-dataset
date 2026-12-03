@@ -10722,6 +10722,7 @@
    "requirement": "2026-12-03 容器實錄:via-vcgc run CGC_MDL237_NumberingSystem audit → state GATE · why [\"VRN\",\"VRN\"]。VCGC 座位探針 / 流程閘認子系統入口契約 = 尾版或沿 PRIOR 鏈某版把 VIA_FROM_VCGC 讀進來做比較;VRN 鏈只有 v0105–v0123 真的讀,v0270–v0291 是檔面剛好有這個字才被算綠,v0292 沒有 → unmarked。照 VDF v0128 前例(操作員 2026-10-03 令「獨立啟動或經 VCGC 都收,讀此變數標入口來源」):VRN_SystemManager 出薄尾 v0293,entry_source() 只讀不設,stderr 印入口來源,stdout 不動;沒有這個變數照常獨立執行。",
    "status": "PARTIAL",
    "homes": [
+    "VIA_Workflow_VRN_SSOT_v0125.json",
     "functional modules/VRN/VRN_SystemManager_v0293.py"
    ],
    "modules": [
@@ -10730,7 +10731,7 @@
    "evidence": "容器:VRN_SystemManager v0293 --selftest 7/7 ×3(含直接前版 v0292 自測 PASS);CGC_MDL223 gate() → weak [] · missing [] · lock_success true",
    "next": "主機:VRN 入口照常實跑一輪(未在主機實跑)",
    "hand": "AI + 操作員(主機實跑)",
-   "workflow": "VRN-WKF(待登)",
+   "workflow": "VRN-WKF024-STP001",
    "updated_at": "2026-12-03T12:30:00Z"
   }
  ],
