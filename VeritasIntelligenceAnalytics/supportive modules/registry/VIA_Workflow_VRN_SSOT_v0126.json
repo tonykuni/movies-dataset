@@ -1623,11 +1623,11 @@
      "code": "VRN-WKF025-STP001",
      "alias": "fin_lexicon",
      "name": "財報列標同義字冊(只增 · 去衝突 · 三系統 crosswalk)",
-     "engine": "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_*.json",
-     "verb": "",
-     "inside": "VRN_FinLexicon_SSOT",
-     "evidence": "self:VRN_ENG402_FinAlignCheck ⑦",
-     "what": "resolve / equivalents / crosswalk / checks / measure_rules / period_rules"
+     "engine": "functional modules/VRN/VRN_ENG402_FinAlignCheck_*.py",
+     "verb": "--selftest",
+     "inside": "VRN_ENG402_FinAlignCheck",
+     "evidence": "self:VRN_ENG402_FinAlignCheck",
+     "what": "冊 VRN_FinLexicon_SSOT 尾版:resolve / equivalents / crosswalk / checks / measure_rules / period_rules(自測 ⑦ 驗冊內衝突 0)"
     },
     {
      "code": "VRN-WKF025-STP002",
@@ -1636,7 +1636,7 @@
      "engine": "functional modules/VRN/VRN_ENG402_FinAlignCheck_*.py",
      "verb": "run",
      "inside": "VRN_ENG402_FinAlignCheck",
-     "evidence": "VIA_Reports/vrn2/VRN2_FinAlign_latest.json",
+     "evidence": "self:VRN_ENG402_FinAlignCheck",
      "what": "只讀產出,寫 VRN2_FinAligned_latest.parquet 與 HTML"
     }
    ],
