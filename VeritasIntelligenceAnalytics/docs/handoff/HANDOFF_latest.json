@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-03T20:34:10+00:00",
+  "at": "2026-12-04T03:49:51+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1378,6 +1378,20 @@
       "owner": "AI",
       "next": "主機一行跑 → 把 VCGC_HostCloseout_<UTC>.zip 貼回 → AI 落收據 → handoff checkpoint(未在主機實跑)",
       "topic": "主機一鍵收尾:VCGC 剩下紅燈(C-viaunified 要 pwsh · 環境稽核)一支 PS 起、Python 跑、打包貼回(VCGC_HostCloseout v0100)"
+    },
+    {
+      "id": "VCGC-REQ340",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "核對正主需求與證據後補齊驗收",
+      "topic": "三日(12-01→12-04)九項新增的遺漏稽核:需求冊 × GitHub × 實作 × 註冊鏈(全景 · AST 編號命名 · 加速器 / 網路覆蓋 · FNC-LIB · 指令簡化 · 類似模塊整合 · 錯誤分同步 / 順序修一輪再全景 · Graphify 等引導 AI · 開機檢查)"
+    },
+    {
+      "id": "VCGC-REQ344",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "核對正主需求與證據後補齊驗收",
+      "topic": "加速器生效覆蓋 VCGC 100%:清冊鎖 SHA 的發布包原件經同夾 runner 同行程載入 = 生效(CGC_MDL124 v0115 與 via_bridge_sweeper v0108 / HealthMatrix v0117 同一把尺)· --apply 不往原件注橋"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -3397,6 +3411,46 @@
       "next": "handoff test C-sysmgr-v0128;主機實跑(未在主機實跑)",
       "updated_at": "2026-12-03T11:30:00Z",
       "registered_at": "2026-12-03T11:30:00Z"
+    },
+    {
+      "id": "VCGC-REQ340:audit-20261204",
+      "requirement": "VCGC-REQ340",
+      "state": "PENDING",
+      "reason": "三日九項稽核登錄;③ VCGC 部分 → REQ344,④ → REQ341,⑧ → REQ342,⑨ → REQ343",
+      "next": "剩:② 編號冊內不一致 3 查明 · ⑦ launch --fix 修後再跑一次全景 · VRN 網路橋 9/11 交 VRN · PR #861 / #833 交 VDF / VQG",
+      "owner": "AI",
+      "updated_at": "2026-12-04T03:50:00Z",
+      "registered_at": "2026-12-04T03:50:00Z"
+    },
+    {
+      "id": "VCGC-REQ341:fnc-lib-vcgc",
+      "requirement": "VCGC-REQ341",
+      "state": "PENDING",
+      "reason": "所有動作 FNC-LIB 模塊化,現只有 NLP / LAYOUT / MARKDOWN(REQ296)",
+      "next": "VCGC 先:一批一家族(≤5 檔)盤 FNC / LIB;VDF / VRN 交各自管理器",
+      "owner": "AI",
+      "updated_at": "2026-12-04T03:50:00Z",
+      "registered_at": "2026-12-04T03:50:00Z"
+    },
+    {
+      "id": "VCGC-REQ342:ai-guide-hook",
+      "requirement": "VCGC-REQ342",
+      "state": "BLOCKED",
+      "reason": "改專案鉤子設定 · Ponytail 採用屬操作員裁定",
+      "next": "操作員裁定後:PreToolUse 只提示鉤子(不代跑)+ Ponytail 是否採用",
+      "owner": "AI",
+      "updated_at": "2026-12-04T03:50:00Z",
+      "registered_at": "2026-12-04T03:50:00Z"
+    },
+    {
+      "id": "VCGC-REQ343:boot-scope",
+      "requirement": "VCGC-REQ343",
+      "state": "PENDING",
+      "reason": "開機檢查沒涵蓋 NLP / LAYOUT / MARKDOWN / VRN",
+      "next": "VCGC_StartupEngine 新版:第 2 道加只讀探測(各系統自報 · SUP_MDL866 hub-status · 鎖冊工具)",
+      "owner": "AI",
+      "updated_at": "2026-12-04T03:50:00Z",
+      "registered_at": "2026-12-04T03:50:00Z"
     }
   ],
   "reusable_successes": [
@@ -3630,7 +3684,8 @@
     "VCGC-REQ338:C-hostcloseout-v0100",
     "VRN-REQ038:C-vrn2-marketfetch-v0115",
     "VRN-REQ041:C-vrn-eng104-v0101",
-    "VRN-REQ036:C-vrn-finalign-v0104"
+    "VRN-REQ036:C-vrn-finalign-v0104",
+    "VCGC-REQ344:C-mdl124-v0115"
   ],
   "receipts": {
     "VCGC-REQ087:V-vcgc-mdl278-v0101": {
@@ -3651,11 +3706,11 @@
     },
     "VCGC-REQ085:inventory": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "6bef970fd02f5d6ed687103c3a545a8a33a22f1d0ffe6ecb0e9e020506d1dfa8"
+      "sha256": "99181761d8a7b3b8920144aad408402f448b87e6c1632761fdf86f40e786b410"
     },
     "VCGC-REQ085:ps-entry": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "6bef970fd02f5d6ed687103c3a545a8a33a22f1d0ffe6ecb0e9e020506d1dfa8"
+      "sha256": "99181761d8a7b3b8920144aad408402f448b87e6c1632761fdf86f40e786b410"
     },
     "VCGC-REQ085:backup-stale": {
       "path": "docs/handoff/evidence/backup.json",
@@ -3663,7 +3718,7 @@
     },
     "VCGC-REQ086:fullcheck": {
       "path": "docs/handoff/evidence/fullcheck.json",
-      "sha256": "37f2a405c11b9c1083124fcd4c30205b5ff492653398a7dbc5c7706910e57815"
+      "sha256": "264ca657ad9626d4acfd65d2b60628ac7ce209d6f3ce58502f50b924ee0c0f4a"
     },
     "VCGC-REQ087:deck-rst": {
       "path": "docs/handoff/evidence/deck.json",
@@ -3679,7 +3734,7 @@
     },
     "VCGC-REQ086:own-page": {
       "path": "docs/handoff/evidence/fullcheck.json",
-      "sha256": "37f2a405c11b9c1083124fcd4c30205b5ff492653398a7dbc5c7706910e57815"
+      "sha256": "264ca657ad9626d4acfd65d2b60628ac7ce209d6f3ce58502f50b924ee0c0f4a"
     },
     "VCGC-REQ086:console-runall-own-page": {
       "path": "docs/handoff/evidence/ps_ownpage.json",
@@ -3783,7 +3838,7 @@
     },
     "VCGC-REQ129:parallel-test": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "6bef970fd02f5d6ed687103c3a545a8a33a22f1d0ffe6ecb0e9e020506d1dfa8"
+      "sha256": "99181761d8a7b3b8920144aad408402f448b87e6c1632761fdf86f40e786b410"
     },
     "VCGC-REQ129:lessons-lock": {
       "path": "docs/handoff/evidence/lessons_lock.json",
@@ -3803,7 +3858,7 @@
     },
     "VCGC-REQ132:ps-entries": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "6bef970fd02f5d6ed687103c3a545a8a33a22f1d0ffe6ecb0e9e020506d1dfa8"
+      "sha256": "99181761d8a7b3b8920144aad408402f448b87e6c1632761fdf86f40e786b410"
     },
     "VCGC-REQ132:github-panorama-case": {
       "path": "docs/handoff/evidence/github_panorama.json",
@@ -4003,7 +4058,7 @@
     },
     "VCGC-REQ181:aiops": {
       "path": "docs/handoff/evidence/aiops.json",
-      "sha256": "d1a1c32c3be6ce6f3d5f7ab46e563b0fe5c5198e3d7a68f69a39edd9a414af89"
+      "sha256": "bd96e1f6eea18df76a75b1ce916ecbde07378aff77aab5878c9905fd3aa1782b"
     },
     "VCGC-REQ182:ps_ownpage": {
       "path": "docs/handoff/evidence/ps_ownpage.json",
@@ -4031,7 +4086,7 @@
     },
     "VCGC-REQ180:ps_station_chain": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "6bef970fd02f5d6ed687103c3a545a8a33a22f1d0ffe6ecb0e9e020506d1dfa8"
+      "sha256": "99181761d8a7b3b8920144aad408402f448b87e6c1632761fdf86f40e786b410"
     },
     "VCGC-REQ182:vcgc_1a_matrix": {
       "path": "docs/handoff/evidence/health_matrix_v0115.json",
@@ -4556,6 +4611,10 @@
     "VRN-REQ036:C-vrn-finalign-v0104": {
       "path": "docs/handoff/evidence/C-vrn-finalign-v0104.json",
       "sha256": "1dff5a8d2b100b8b1b173bc10aa3868b2b773fe4d255e26b5a199a17560e2ecd"
+    },
+    "VCGC-REQ344:C-mdl124-v0115": {
+      "path": "docs/handoff/evidence/C-mdl124-v0115.json",
+      "sha256": "22a5b0193b6b5de5e66d6b116a1340881be00e73db350193e027e33aacfc928b"
     }
   },
   "state": {
@@ -4872,6 +4931,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0407.json": "31f228b22f73b63529d01cc28c31992b0ab4abc3c2eae9cd5f1c0701eb5a9158",
       "supportive modules/registry/VIA_Requirements_SSOT_v0408.json": "6852193790f56c5551e5c088b5f2ad48d3bb7b5a18100eb40276d69a6ec6430b",
       "supportive modules/registry/VIA_Requirements_SSOT_v0409.json": "0bd4e85b9c14eabdb3cc2e81346983ba2fb4efa9a986a897b81a0c400f1dbdd8",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0410.json": "c2464dc5bb022589475cbffa297221b43f6a7b4d75691f61c2e02338c3db7727",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -5047,7 +5107,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "7451ca9f471e749328c7e8835543cef2349d237d6acf3c5eb66a3af6b6de8092",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "38d3e14dfc8f50d77181792b0aa5a7096f20baed72701b5b6376b1024dc41ed8",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "99ce3eeb4cffa75511334f04089918da428a6552d690882b24a8aa6975751338",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -6784,6 +6844,7 @@
       "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0112.py": "52ce7289ac4f4d9d3bba6c4543f0534c3fe847a45faa74d114783ded5b9cedd2",
       "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0113.py": "85b2c44e0ce5641150eef9119046353b1e7f0aa9c57fe194103d66bb57e986a4",
       "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0114.py": "47935bdae7e9c2e6d2e826af164e63e8aa23edd7e3e5e4bdea17390ffc87334a",
+      "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0115.py": "7a88b8bad9101e9704732a3d1f147b59e44bb57d402ebf73007a6d43d8b43ffe",
       "supportive modules/registry/CGC_MDL125_FixAll_v0109.py": "cfa81adfe76cb6fbe7dd6a55ed1e8fbfbd05354d949f79f511ab66b5043f2f71",
       "supportive modules/registry/CGC_MDL125_FixAll_v0111.py": "666a0c79f0266954ec12548a36990b3cf29fe8e05a6ae74a1c2bd28bd2b965da",
       "supportive modules/registry/CGC_MDL125_FixAll_v0112.py": "23a6b68cf2d7524d56d6839c81617989399b91972197e54974e0cd541422e9e7",
@@ -7892,6 +7953,7 @@
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0402.json": "b7eb41468e5fbf3752e9278e32c3b1c056f3de0edb5c6db79ed1f09f2455b940",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0403.json": "544eac6fe15265fe22dda65965cae54361108df6a2d1fae7538378922ff75c83",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0404.json": "2d88257e70c39e3ea5b7eb255e656d690ea8c79ca3ffd08f5782a1573fc0a53f",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0405.json": "b780cc4bcd824cfef7e7f2521ca78ecb1d4d38f23aad86ba8fd9bdd3eb5894c6",
       "functional modules/VQG/VQG_AllInOne_v0104.py": "d2a5ca07fa4d29435584c111095a31951075ab585b51cc74b14b22ef48ca1d02",
       "functional modules/VQG/VQG_AllInOne_v0105.py": "cc050f0fe42786f7113dbf0dd920d954feaf0b020e216456f336ce0d30801619",
       "functional modules/VQG/VQG_AllInOne_v0106.py": "e3fb9d7d8dc843e51414667f002191297445026601f532caabf367257a638d6f",
@@ -13028,6 +13090,58 @@
         "topic": "成功邏輯與識別方法 JSON 保存 · 參數邏輯 JSON 化 · 引擎 py 化 · PS 只啟動 · 輸出 parquet(轉格式另處理)· DuckDB 管理(寫入 CLAUDE.md)",
         "homes": [
           "CLAUDE.md(2026-12-03 操作員令「成功邏輯 JSON 保存 …」)"
+        ]
+      },
+      "VCGC-REQ340": {
+        "definition": "e54e4738eec0973956b1cfd11cb99defda437008efad9738aff9510554e659b2",
+        "status": "PARTIAL",
+        "next": null,
+        "owner": null,
+        "topic": "三日(12-01→12-04)九項新增的遺漏稽核:需求冊 × GitHub × 實作 × 註冊鏈(全景 · AST 編號命名 · 加速器 / 網路覆蓋 · FNC-LIB · 指令簡化 · 類似模塊整合 · 錯誤分同步 / 順序修一輪再全景 · Graphify 等引導 AI · 開機檢查)",
+        "homes": [
+          "VIA_Requirements_SSOT v0410(稽核紀錄)",
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ340:audit-20261204)"
+        ]
+      },
+      "VCGC-REQ341": {
+        "definition": "e175d8516dda35071907bb12750eb16448c91aa984ac557f793d0592db60aef2",
+        "status": "RECORDED",
+        "next": null,
+        "owner": null,
+        "topic": "所有動作模塊化 FNC-LIB(VCGC 先,再 VDF / VRN 各自管理器):每個動詞拆成可單獨編輯 / 插入 / 搬遷的 FNC 與共用 LIB,同 REQ296 的語法樹盤法擴到三系統",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ341:fnc-lib-vcgc · 一批一家族)"
+        ]
+      },
+      "VCGC-REQ342": {
+        "definition": "3854c9913f0af62a1712758c98c7dc06a4abb9fde1bad42ab1112780aae2264e",
+        "status": "RECORDED",
+        "next": null,
+        "owner": null,
+        "topic": "AI 每個指令前的省 Token 工具引導:Graphify · OmniRoute · agent-mem · Ponytail 與其他省 Token 工具(PreToolUse 類鉤子 · 只提示不代跑)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ342:ai-guide-hook · 待操作員裁定)"
+        ]
+      },
+      "VCGC-REQ343": {
+        "definition": "c9d4aa826c03af8a8ea04d41bed8ab14fc9df3f57db6a88d4b4e18d0951fd8ae",
+        "status": "RECORDED",
+        "next": null,
+        "owner": null,
+        "topic": "開機自動檢查環境及工具,範圍 VCGC / VRN / VDF / 加速器 / 網路工具 / NLP / LAYOUT / MARKDOWN(StartupEngine 第 2 道擴探測)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ343:boot-scope)"
+        ]
+      },
+      "VCGC-REQ344": {
+        "definition": "17d65e75a8bd9fd83325c2b4ee2905bf0327d8d39389ae0dcdda3862af862001",
+        "status": "PARTIAL",
+        "next": null,
+        "owner": null,
+        "topic": "加速器生效覆蓋 VCGC 100%:清冊鎖 SHA 的發布包原件經同夾 runner 同行程載入 = 生效(CGC_MDL124 v0115 與 via_bridge_sweeper v0108 / HealthMatrix v0117 同一把尺)· --apply 不往原件注橋",
+        "homes": [
+          "VIA_VCGC_FunctionInventory_SSOT v0405(C-mdl124-v0115)",
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ344:C-mdl124-v0115)"
         ]
       }
     }
@@ -23989,13 +24103,67 @@
       "verified_at": "2026-12-03T21:45:00Z",
       "receipt": "docs/handoff/evidence/C-vrn-finalign-v0104.json",
       "verified_why": "handoff test C-vrn-finalign-v0104 rc 0 · marker 自測 8/8 · PASS(容器;另自測 ×3 連過;未在主機實跑)"
+    },
+    "VCGC-REQ344:C-mdl124-v0115": {
+      "id": "VCGC-REQ344:C-mdl124-v0115",
+      "requirement": "VCGC-REQ344",
+      "case": "C-mdl124-v0115",
+      "state": "VERIFIED",
+      "reason": "操作員 2026-12-04「先做1跟2 VCGC優先」:VCGC 只有標記 2 支(清冊鎖 SHA 原件)→ MDL124 v0115 同一把尺",
+      "next": "主機 launch 的 accel 道看 VCGC 1302/1302",
+      "owner": "AI",
+      "updated_at": "2026-12-04T03:58:00Z",
+      "registered_at": "2026-12-04T03:50:00Z",
+      "verified_at": "2026-12-04T03:58:00Z",
+      "receipt": "docs/handoff/evidence/C-mdl124-v0115.json",
+      "verified_why": "handoff test C-mdl124-v0115 rc 0 · marker 自測 13/13 · PASS(容器;另自測 ×3 連過;--effective --scope vcgc VCGC 1302/1302;未在主機實跑)"
+    },
+    "VCGC-REQ340:audit-20261204": {
+      "id": "VCGC-REQ340:audit-20261204",
+      "requirement": "VCGC-REQ340",
+      "state": "PENDING",
+      "reason": "三日九項稽核登錄;③ VCGC 部分 → REQ344,④ → REQ341,⑧ → REQ342,⑨ → REQ343",
+      "next": "剩:② 編號冊內不一致 3 查明 · ⑦ launch --fix 修後再跑一次全景 · VRN 網路橋 9/11 交 VRN · PR #861 / #833 交 VDF / VQG",
+      "owner": "AI",
+      "updated_at": "2026-12-04T03:50:00Z",
+      "registered_at": "2026-12-04T03:50:00Z"
+    },
+    "VCGC-REQ341:fnc-lib-vcgc": {
+      "id": "VCGC-REQ341:fnc-lib-vcgc",
+      "requirement": "VCGC-REQ341",
+      "state": "PENDING",
+      "reason": "所有動作 FNC-LIB 模塊化,現只有 NLP / LAYOUT / MARKDOWN(REQ296)",
+      "next": "VCGC 先:一批一家族(≤5 檔)盤 FNC / LIB;VDF / VRN 交各自管理器",
+      "owner": "AI",
+      "updated_at": "2026-12-04T03:50:00Z",
+      "registered_at": "2026-12-04T03:50:00Z"
+    },
+    "VCGC-REQ342:ai-guide-hook": {
+      "id": "VCGC-REQ342:ai-guide-hook",
+      "requirement": "VCGC-REQ342",
+      "state": "BLOCKED",
+      "reason": "改專案鉤子設定 · Ponytail 採用屬操作員裁定",
+      "next": "操作員裁定後:PreToolUse 只提示鉤子(不代跑)+ Ponytail 是否採用",
+      "owner": "AI",
+      "updated_at": "2026-12-04T03:50:00Z",
+      "registered_at": "2026-12-04T03:50:00Z"
+    },
+    "VCGC-REQ343:boot-scope": {
+      "id": "VCGC-REQ343:boot-scope",
+      "requirement": "VCGC-REQ343",
+      "state": "PENDING",
+      "reason": "開機檢查沒涵蓋 NLP / LAYOUT / MARKDOWN / VRN",
+      "next": "VCGC_StartupEngine 新版:第 2 道加只讀探測(各系統自報 · SUP_MDL866 hub-status · 鎖冊工具)",
+      "owner": "AI",
+      "updated_at": "2026-12-04T03:50:00Z",
+      "registered_at": "2026-12-04T03:50:00Z"
     }
   },
   "summary": {
-    "requirements": 463,
-    "watched_files": 3343,
-    "pending": 400,
-    "reusable": 231,
+    "requirements": 468,
+    "watched_files": 3346,
+    "pending": 406,
+    "reusable": 232,
     "findings": 0,
     "frozen_material_exempt": 0,
     "family_registered": 3,
@@ -24007,7 +24175,7 @@
     "ignored_old": 278,
     "out_of_scope": 78,
     "scope_ruling": "操作員 2026-11-28:舊案不計入現況燈;收尾範圍只算 VCGC 與 VDF(VCGC-REQ283)",
-    "peer_findings": 111,
+    "peer_findings": 110,
     "peer_pending": 136
   },
   "frozen_material_exempt": [],
@@ -24508,7 +24676,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0111,家族尾版是 v0114"
+      "why_moved": "案指名測 v0111,家族尾版是 v0115"
     },
     {
       "lamp": "RED",
@@ -25895,7 +26063,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0112,家族尾版是 v0114"
+      "why_moved": "案指名測 v0112,家族尾版是 v0115"
     },
     {
       "lamp": "RED",
@@ -26258,7 +26426,7 @@
           "dependency set changed: +1 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0113,家族尾版是 v0114"
+      "why_moved": "案指名測 v0113,家族尾版是 v0115"
     },
     {
       "lamp": "RED",
@@ -26587,7 +26755,7 @@
       "detail": {
         "id": "VCGC-REQ320:C-sysmgr-v0127",
         "why": [
-          "dependency set changed: +2 new / -0 gone CGC_SystemManager_v0128.py CGC_SystemManager_v0129.py"
+          "dependency set changed: +3 new / -0 gone CGC_MDL124_BridgeSweeper_v0115.py CGC_SystemManager_v0128.py CGC_SystemManager_v0129.py"
         ]
       },
       "why_moved": "案指名測 v0127,家族尾版是 v0129"
@@ -28118,16 +28286,6 @@
     }
   ],
   "peer_rows": [
-    {
-      "lamp": "YELLOW",
-      "rule": "CHECKPOINT_STALE",
-      "detail": [
-        "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json",
-        "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0104.py",
-        "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0404.json"
-      ],
-      "owner": "VRN"
-    },
     {
       "lamp": "RED",
       "rule": "EVIDENCE_INVALID",
@@ -30524,10 +30682,9 @@
     },
     "VRN": {
       "lamp": "RED",
-      "rows": 4,
+      "rows": 3,
       "pending": 53,
       "by_rule": {
-        "CHECKPOINT_STALE": 1,
         "EVIDENCE_INVALID": 1,
         "UNREGISTERED_REQUIREMENT": 1,
         "INVALID_WORK_STATE": 1
