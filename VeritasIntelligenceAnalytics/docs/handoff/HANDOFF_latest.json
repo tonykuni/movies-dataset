@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-04T03:49:51+00:00",
+  "at": "2026-12-04T04:10:07+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1390,8 +1390,8 @@
       "id": "VCGC-REQ344",
       "state": "PARTIAL",
       "owner": "AI",
-      "next": "核對正主需求與證據後補齊驗收",
-      "topic": "加速器生效覆蓋 VCGC 100%:清冊鎖 SHA 的發布包原件經同夾 runner 同行程載入 = 生效(CGC_MDL124 v0115 與 via_bridge_sweeper v0108 / HealthMatrix v0117 同一把尺)· --apply 不往原件注橋"
+      "next": "兩條入口改經 runner 才能轉生效:v0311 啟動 .ps1(改 .ps1 不在授權內)· v0312 ui 指令範本(原件清冊鎖 SHA 不改,需 runner 新版改寫 ENGINE_FILE)→ 待操作員",
+      "topic": "加速器生效覆蓋 VCGC:清冊鎖 SHA 的發布包原件經同夾 runner 同行程載入、且沒有繞過 runner 的入口 = 生效(CGC_MDL124 v0115)· --apply 不往原件注橋"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -3718,7 +3718,7 @@
     },
     "VCGC-REQ086:fullcheck": {
       "path": "docs/handoff/evidence/fullcheck.json",
-      "sha256": "264ca657ad9626d4acfd65d2b60628ac7ce209d6f3ce58502f50b924ee0c0f4a"
+      "sha256": "4e5b8fe5559340485aba56e083fe07983a4ca4eadae1bd9f942182fe94edcbab"
     },
     "VCGC-REQ087:deck-rst": {
       "path": "docs/handoff/evidence/deck.json",
@@ -3734,7 +3734,7 @@
     },
     "VCGC-REQ086:own-page": {
       "path": "docs/handoff/evidence/fullcheck.json",
-      "sha256": "264ca657ad9626d4acfd65d2b60628ac7ce209d6f3ce58502f50b924ee0c0f4a"
+      "sha256": "4e5b8fe5559340485aba56e083fe07983a4ca4eadae1bd9f942182fe94edcbab"
     },
     "VCGC-REQ086:console-runall-own-page": {
       "path": "docs/handoff/evidence/ps_ownpage.json",
@@ -4058,7 +4058,7 @@
     },
     "VCGC-REQ181:aiops": {
       "path": "docs/handoff/evidence/aiops.json",
-      "sha256": "bd96e1f6eea18df76a75b1ce916ecbde07378aff77aab5878c9905fd3aa1782b"
+      "sha256": "d4c788f1765755b8e57d155a60b7a0229da48d365e0724e2c34d1cf93070f068"
     },
     "VCGC-REQ182:ps_ownpage": {
       "path": "docs/handoff/evidence/ps_ownpage.json",
@@ -4614,7 +4614,7 @@
     },
     "VCGC-REQ344:C-mdl124-v0115": {
       "path": "docs/handoff/evidence/C-mdl124-v0115.json",
-      "sha256": "22a5b0193b6b5de5e66d6b116a1340881be00e73db350193e027e33aacfc928b"
+      "sha256": "74c66d928794d13a6e56bf782c160244b10cc66c1abf7d2be5b2c9370e32797b"
     }
   },
   "state": {
@@ -4931,7 +4931,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0407.json": "31f228b22f73b63529d01cc28c31992b0ab4abc3c2eae9cd5f1c0701eb5a9158",
       "supportive modules/registry/VIA_Requirements_SSOT_v0408.json": "6852193790f56c5551e5c088b5f2ad48d3bb7b5a18100eb40276d69a6ec6430b",
       "supportive modules/registry/VIA_Requirements_SSOT_v0409.json": "0bd4e85b9c14eabdb3cc2e81346983ba2fb4efa9a986a897b81a0c400f1dbdd8",
-      "supportive modules/registry/VIA_Requirements_SSOT_v0410.json": "c2464dc5bb022589475cbffa297221b43f6a7b4d75691f61c2e02338c3db7727",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0410.json": "46a3a1417aa30f2250af057f73e02ac0c08c4a31be32aefa06b21f31e4879e66",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -5107,7 +5107,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "38d3e14dfc8f50d77181792b0aa5a7096f20baed72701b5b6376b1024dc41ed8",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "93f6a719e64c7ec3594e9ed03fefa70485bfe9b1cb8ab0a26d1a70d38e077d4d",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "99ce3eeb4cffa75511334f04089918da428a6552d690882b24a8aa6975751338",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -6844,7 +6844,7 @@
       "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0112.py": "52ce7289ac4f4d9d3bba6c4543f0534c3fe847a45faa74d114783ded5b9cedd2",
       "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0113.py": "85b2c44e0ce5641150eef9119046353b1e7f0aa9c57fe194103d66bb57e986a4",
       "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0114.py": "47935bdae7e9c2e6d2e826af164e63e8aa23edd7e3e5e4bdea17390ffc87334a",
-      "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0115.py": "7a88b8bad9101e9704732a3d1f147b59e44bb57d402ebf73007a6d43d8b43ffe",
+      "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0115.py": "b975b4f1c7ca23972a609fae9d308025e1554fd689d25a7cba3da58d70e0bc2e",
       "supportive modules/registry/CGC_MDL125_FixAll_v0109.py": "cfa81adfe76cb6fbe7dd6a55ed1e8fbfbd05354d949f79f511ab66b5043f2f71",
       "supportive modules/registry/CGC_MDL125_FixAll_v0111.py": "666a0c79f0266954ec12548a36990b3cf29fe8e05a6ae74a1c2bd28bd2b965da",
       "supportive modules/registry/CGC_MDL125_FixAll_v0112.py": "23a6b68cf2d7524d56d6839c81617989399b91972197e54974e0cd541422e9e7",
@@ -13136,9 +13136,9 @@
       "VCGC-REQ344": {
         "definition": "17d65e75a8bd9fd83325c2b4ee2905bf0327d8d39389ae0dcdda3862af862001",
         "status": "PARTIAL",
-        "next": null,
+        "next": "兩條入口改經 runner 才能轉生效:v0311 啟動 .ps1(改 .ps1 不在授權內)· v0312 ui 指令範本(原件清冊鎖 SHA 不改,需 runner 新版改寫 ENGINE_FILE)→ 待操作員",
         "owner": null,
-        "topic": "加速器生效覆蓋 VCGC 100%:清冊鎖 SHA 的發布包原件經同夾 runner 同行程載入 = 生效(CGC_MDL124 v0115 與 via_bridge_sweeper v0108 / HealthMatrix v0117 同一把尺)· --apply 不往原件注橋",
+        "topic": "加速器生效覆蓋 VCGC:清冊鎖 SHA 的發布包原件經同夾 runner 同行程載入、且沒有繞過 runner 的入口 = 生效(CGC_MDL124 v0115)· --apply 不往原件注橋",
         "homes": [
           "VIA_VCGC_FunctionInventory_SSOT v0405(C-mdl124-v0115)",
           "VIA_Handoff_Continuity_SSOT(VCGC-REQ344:C-mdl124-v0115)"
@@ -24110,13 +24110,13 @@
       "case": "C-mdl124-v0115",
       "state": "VERIFIED",
       "reason": "操作員 2026-12-04「先做1跟2 VCGC優先」:VCGC 只有標記 2 支(清冊鎖 SHA 原件)→ MDL124 v0115 同一把尺",
-      "next": "主機 launch 的 accel 道看 VCGC 1302/1302",
+      "next": "主機 launch 的 accel 道看 VCGC 1300/1302(v0311 / v0312 原件仍有直起入口,照實 MARKER_ONLY)",
       "owner": "AI",
       "updated_at": "2026-12-04T03:58:00Z",
       "registered_at": "2026-12-04T03:50:00Z",
       "verified_at": "2026-12-04T03:58:00Z",
       "receipt": "docs/handoff/evidence/C-mdl124-v0115.json",
-      "verified_why": "handoff test C-mdl124-v0115 rc 0 · marker 自測 13/13 · PASS(容器;另自測 ×3 連過;--effective --scope vcgc VCGC 1302/1302;未在主機實跑)"
+      "verified_why": "handoff test C-mdl124-v0115 rc 0 · marker 自測 13/13 · PASS(容器;另自測 ×3 連過;--effective --scope vcgc VCGC 1300/1302(v0311 / v0312 原件仍有直起入口,照實 MARKER_ONLY);未在主機實跑)"
     },
     "VCGC-REQ340:audit-20261204": {
       "id": "VCGC-REQ340:audit-20261204",

@@ -12,7 +12,12 @@ r"""CGC_MDL124_BridgeSweeper v0115 — 薄尾(v0114 以前一字不動):清冊�
 本版(只改判法,不改任何檔):
   ① classify 包一層:前版判 MARKER_ONLY / MISSING 的檔,若 —— 同夾有 VIA_Release_Manifest_*.json 列了它且 sha256 相同(LF 正規化)
      · 同夾 *AccelRunner_v*.py 尾版的語法樹匯入可接受的加速器模組且執行時載得到 · 尾版文字點名該清冊 · ENGINE_GLOB 對得上這個檔名
-     · runner 家族有 load_engine(exec_module 同行程載原件)—— 全過才改判 EFFECTIVE,note 寫「經 runner … 同行程載入」;任一條不過照前版。
+     · runner 家族有 load_engine(exec_module 同行程載原件)
+     · 沒有繞過 runner 的入口:同夾 .ps1 / .psm1 / .cmd / .bat 不點名原件、原件也不把自己(ENGINE_FILE)接在 python 後面產生指令
+       (PR #869 Codex P1:只有 runner 在、啟動路徑仍直起原件 = 執行時沒載到加速器,不能算生效)
+     —— 全過才改判 EFFECTIVE,note 寫「經 runner … 同行程載入」;任一條不過照前版,note 點名是哪個入口繞過。
+     實樹(2026-12-04):v0311 有 VIA_PanoramaFusion_Start_v0311.ps1 直起原件、v0312 原件 ui 指令範本直起自己 → 兩支照前版 MARKER_ONLY;
+     要轉生效得把這兩條入口改經 runner(改 .ps1 不在授權內 · 原件清冊鎖 SHA 不改 → 待操作員)。
   ② --apply 守門:清冊列名且 SHA 相同的檔一律不注(結果 MANIFEST_LOCKED · 理由照寫);其餘照前版。
   ③ 分母不變(不是豁免,不縮範圍);網路判法不變(那是 via_bridge_sweeper / HealthMatrix 的事)。
 零網路 · 零 TA-Lib · 不 import 他系統 · 原件與前版一字不動。用法同 v0114 | --selftest
@@ -171,6 +176,30 @@ def governing_runner(p: Path, probe: dict) -> tuple:
     return tail, mf
 
 
+SELF_LAUNCH_RE = re.compile(r"""\[\s*['"]python[0-9.]*['"][^\]]*\bENGINE_FILE\b""")
+
+
+def bypass_paths(p: Path) -> list:
+    """還在直接起原件、不經 runner 的入口(有一個就不算生效)。
+    同夾 .ps1 / .psm1 / .cmd / .bat 文字點名原件檔名;或原件自己把 ENGINE_FILE = 自己 接在 python 後面產生指令。"""
+    hits = []
+    for pat in ("*.ps1", "*.psm1", "*.cmd", "*.bat"):
+        for f in sorted(p.parent.glob(pat)):
+            try:
+                if p.name in f.read_text(encoding="utf-8", errors="replace"):
+                    hits.append(f.name)
+            except OSError as exc:
+                hits.append("%s(讀不到:%s)" % (f.name, type(exc).__name__))
+    try:
+        src = p.read_text(encoding="utf-8", errors="replace")
+        tree = ast.parse(src)
+    except (OSError, SyntaxError) as exc:
+        return hits + ["原件讀不到 / 語法錯 " + type(exc).__name__]
+    if _const_str(tree, "ENGINE_FILE") == p.name and SELF_LAUNCH_RE.search(src):
+        hits.append(p.name + " 自己產生的指令(python … ENGINE_FILE)")
+    return hits
+
+
 def classify(p: Path, probe: dict) -> tuple:
     st, note = _CLASSIFY_PREV(p, probe)
     if st not in ("MARKER_ONLY", "MISSING"):
@@ -178,7 +207,10 @@ def classify(p: Path, probe: dict) -> tuple:
     run, why = governing_runner(p, probe)
     if run is None:
         return st, note
-    return "EFFECTIVE", "經 runner %s 同行程載入(清冊 %s 鎖 SHA 的原件,不注橋)" % (run.name, why.name)
+    bad = bypass_paths(p)
+    if bad:
+        return st, "runner %s 在,但仍有入口直接起原件、不經 runner:%s" % (run.name, " · ".join(bad)[:200])
+    return "EFFECTIVE", "經 runner %s 同行程載入(清冊 %s 鎖 SHA 的原件,不注橋;沒有繞過 runner 的入口)" % (run.name, why.name)
 
 
 def inject(rel, kind="accel", *a, **kw):
@@ -247,11 +279,23 @@ def selftest() -> int:
         bare = t / "bare_v0100.py"
         bare.write_text("# a\n# b\n# [VIA:ACCEL-BRIDGE:v0111]\nX = 1\n", encoding="utf-8")
         chk("⑨ 清冊外的一般檔 → 照前版 MARKER_ONLY", classify(bare, probe)[0] == "MARKER_ONLY")
+        # ⑭ 繞過 runner 的入口:同夾 .ps1 直起原件 / 原件自己產生 python … ENGINE_FILE 指令 → 不算生效
+        eng.write_bytes(b"#!/usr/bin/env python3\r\n# -*- coding: utf-8 -*-\r\n# [VIA:ACCEL-BRIDGE:v0311]\r\nimport os\r\n")
+        st0 = classify(eng, probe)[0]
+        (kit / "Start.ps1").write_text('& python -X utf8 (Join-Path $PSScriptRoot "%s") @args\n' % eng.name, encoding="utf-8")
+        st1, n1 = classify(eng, probe)
+        (kit / "Start.ps1").unlink()
+        self_src = eng.read_bytes() + b"ENGINE_FILE = \"Eng_SuperEngine_v0311.py\"\nprefix = ['python', '-X', 'utf8', ENGINE_FILE]\n"
+        eng.write_bytes(self_src)
+        (kit / "VIA_Release_Manifest_v0311.json").write_text(json.dumps({"files": [{"name": eng.name, "sha256": sha_lf(eng)}]}), encoding="utf-8")
+        st2, n2 = classify(eng, probe)
+        chk("⑭ 繞過 runner:沒入口時 EFFECTIVE;同夾 .ps1 直起原件 → MARKER_ONLY 並點名 .ps1;原件自產 python … ENGINE_FILE → MARKER_ONLY",
+            st0 == "EFFECTIVE" and st1 == "MARKER_ONLY" and "Start.ps1" in n1 and st2 == "MARKER_ONLY" and "ENGINE_FILE" in n2, (st0, st1, st2))
     real_probe = CLS_HOME.runtime_probe(sup)
     kits = [sup / "VCGC_TokenSavingToolkit" / v / ("VIA_PanoramaFusion_SuperEngine_%s.py" % v) for v in ("v0311", "v0312")]
     got = [classify(k, real_probe) for k in kits if k.is_file()]
-    chk("⑩ 實樹:v0311 / v0312 SuperEngine 原件 → EFFECTIVE(經 runner)· 原件一字不動",
-        len(got) == 2 and all(s == "EFFECTIVE" for s, _ in got), [s for s, _ in got])
+    chk("⑩ 實樹:v0311 / v0312 原件仍有直起入口(Start_v0311.ps1 · v0312 ui 指令範本)→ 照實 MARKER_ONLY 並點名 · 原件一字不動",
+        len(got) == 2 and all(s == "MARKER_ONLY" and "不經 runner" in n for s, n in got), [(s, n[-60:]) for s, n in got])
     cp = subprocess.run([sys.executable, "-B", str(PRIOR_PATH), "--selftest"], capture_output=True, text=True, encoding="utf-8",
                         errors="replace", timeout=1800, cwd=str(HERE))
     chk("⑪ 直接前版 %s 自測單獨跑過" % PRIOR_PATH.name, cp.returncode == 0, (cp.stdout or "")[-200:])
