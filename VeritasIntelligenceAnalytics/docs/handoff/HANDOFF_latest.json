@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-04T04:10:07+00:00",
+  "at": "2026-12-04T04:59:07+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1392,6 +1392,20 @@
       "owner": "AI",
       "next": "兩條入口改經 runner 才能轉生效:v0311 啟動 .ps1(改 .ps1 不在授權內)· v0312 ui 指令範本(原件清冊鎖 SHA 不改,需 runner 新版改寫 ENGINE_FILE)→ 待操作員",
       "topic": "加速器生效覆蓋 VCGC:清冊鎖 SHA 的發布包原件經同夾 runner 同行程載入、且沒有繞過 runner 的入口 = 生效(CGC_MDL124 v0115)· --apply 不往原件注橋"
+    },
+    {
+      "id": "VCGC-REQ345",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "handoff test C-cgc-sm-v0130;主機 via-vcgc 走 CGC_SystemManager verbs --json",
+      "topic": "VCGC 自己的 SystemManager 補 SDD §3 A 組動詞:verbs [--json] · version · help(CGC_SystemManager v0130)"
+    },
+    {
+      "id": "VCGC-REQ346",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "收工 via-vcgc handoff daily 後跑 card;主機實跑",
+      "topic": "250 字以內的跨 AI 交接狀態卡(CGC_SystemManager v0130 card)"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -3685,7 +3699,11 @@
     "VRN-REQ038:C-vrn2-marketfetch-v0115",
     "VRN-REQ041:C-vrn-eng104-v0101",
     "VRN-REQ036:C-vrn-finalign-v0104",
-    "VCGC-REQ344:C-mdl124-v0115"
+    "VCGC-REQ344:C-mdl124-v0115",
+    "VCGC-REQ345:C-cgc-sm-v0130",
+    "VCGC-REQ346:C-cgc-sm-v0130",
+    "VRN-REQ042:C-vrn-dualtrack-v0100",
+    "VRN-REQ042:C-vrn-sm-v0294"
   ],
   "receipts": {
     "VCGC-REQ087:V-vcgc-mdl278-v0101": {
@@ -3694,7 +3712,7 @@
     },
     "VRN-REQ007:provenance": {
       "path": "docs/handoff/evidence/provenance.json",
-      "sha256": "a38f6a11913166ce57a94058036f08106ea53e97e8f222855a0accecabb860ff"
+      "sha256": "593b758ed50a7ecf8ab246fef9321e36e8ee18141b1b21da1759986683b78faf"
     },
     "VCGC-REQ077:panorama": {
       "path": "docs/handoff/evidence/panorama.json",
@@ -3706,15 +3724,15 @@
     },
     "VCGC-REQ085:inventory": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "99181761d8a7b3b8920144aad408402f448b87e6c1632761fdf86f40e786b410"
+      "sha256": "611e7800ead847e61c0f41611e05416e2f52724e43628f50da6868cf5f3b41eb"
     },
     "VCGC-REQ085:ps-entry": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "99181761d8a7b3b8920144aad408402f448b87e6c1632761fdf86f40e786b410"
+      "sha256": "611e7800ead847e61c0f41611e05416e2f52724e43628f50da6868cf5f3b41eb"
     },
     "VCGC-REQ085:backup-stale": {
       "path": "docs/handoff/evidence/backup.json",
-      "sha256": "daf904fd8908bafdf2251364ec98282ae80801936fa854b3bc0bb41a911f0a0e"
+      "sha256": "a65e6a691d71a2a873c4ccab5d56f6de80bfb31a3a226f9ef8535a101fe2e02d"
     },
     "VCGC-REQ086:fullcheck": {
       "path": "docs/handoff/evidence/fullcheck.json",
@@ -3794,7 +3812,7 @@
     },
     "VCGC-REQ099:provenance": {
       "path": "docs/handoff/evidence/provenance.json",
-      "sha256": "a38f6a11913166ce57a94058036f08106ea53e97e8f222855a0accecabb860ff"
+      "sha256": "593b758ed50a7ecf8ab246fef9321e36e8ee18141b1b21da1759986683b78faf"
     },
     "VCGC-REQ102:monitor": {
       "path": "docs/handoff/evidence/monitor.json",
@@ -3838,7 +3856,7 @@
     },
     "VCGC-REQ129:parallel-test": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "99181761d8a7b3b8920144aad408402f448b87e6c1632761fdf86f40e786b410"
+      "sha256": "611e7800ead847e61c0f41611e05416e2f52724e43628f50da6868cf5f3b41eb"
     },
     "VCGC-REQ129:lessons-lock": {
       "path": "docs/handoff/evidence/lessons_lock.json",
@@ -3858,7 +3876,7 @@
     },
     "VCGC-REQ132:ps-entries": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "99181761d8a7b3b8920144aad408402f448b87e6c1632761fdf86f40e786b410"
+      "sha256": "611e7800ead847e61c0f41611e05416e2f52724e43628f50da6868cf5f3b41eb"
     },
     "VCGC-REQ132:github-panorama-case": {
       "path": "docs/handoff/evidence/github_panorama.json",
@@ -4078,7 +4096,7 @@
     },
     "VRN-REQ008:metrics-multi-candidate": {
       "path": "docs/handoff/evidence/metrics_resolve.json",
-      "sha256": "e7874ce8eaeabe3d4e43119c41ad63341945385aa01f597197104daf6ca58ea3"
+      "sha256": "b017cc8bc41bc68108a29f9dbc488b5422d1ba035c7abf9eb1f7dfa146dbfa4a"
     },
     "VCGC-REQ180:validation_ssot_v0101": {
       "path": "docs/handoff/evidence/validation_ssot_v0101.json",
@@ -4086,7 +4104,7 @@
     },
     "VCGC-REQ180:ps_station_chain": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "99181761d8a7b3b8920144aad408402f448b87e6c1632761fdf86f40e786b410"
+      "sha256": "611e7800ead847e61c0f41611e05416e2f52724e43628f50da6868cf5f3b41eb"
     },
     "VCGC-REQ182:vcgc_1a_matrix": {
       "path": "docs/handoff/evidence/health_matrix_v0115.json",
@@ -4118,7 +4136,7 @@
     },
     "VCGC-REQ191:vrn-provenance-repinned": {
       "path": "docs/handoff/evidence/provenance.json",
-      "sha256": "a38f6a11913166ce57a94058036f08106ea53e97e8f222855a0accecabb860ff"
+      "sha256": "593b758ed50a7ecf8ab246fef9321e36e8ee18141b1b21da1759986683b78faf"
     },
     "VCGC-REQ198:threeday-lock": {
       "path": "docs/handoff/evidence/C-threedaylock-v0100.json",
@@ -4615,6 +4633,22 @@
     "VCGC-REQ344:C-mdl124-v0115": {
       "path": "docs/handoff/evidence/C-mdl124-v0115.json",
       "sha256": "74c66d928794d13a6e56bf782c160244b10cc66c1abf7d2be5b2c9370e32797b"
+    },
+    "VCGC-REQ345:C-cgc-sm-v0130": {
+      "path": "docs/handoff/evidence/C-cgc-sm-v0130.json",
+      "sha256": "8941208aadf8748b0fdcff08f3a91c3e73a336b99b5443420e6206f6c9d004f9"
+    },
+    "VCGC-REQ346:C-cgc-sm-v0130": {
+      "path": "docs/handoff/evidence/C-cgc-sm-v0130.json",
+      "sha256": "8941208aadf8748b0fdcff08f3a91c3e73a336b99b5443420e6206f6c9d004f9"
+    },
+    "VRN-REQ042:C-vrn-dualtrack-v0100": {
+      "path": "docs/handoff/evidence/C-vrn-dualtrack-v0100.json",
+      "sha256": "0cad0bd0935424138417231437d1944fed0087513cfce9de4c179c137dd468a8"
+    },
+    "VRN-REQ042:C-vrn-sm-v0294": {
+      "path": "docs/handoff/evidence/C-vrn-sm-v0294.json",
+      "sha256": "c4920b8ed16859d8bd28bfd65594acd33477519fbc844a351cd0404eed1ebf0a"
     }
   },
   "state": {
@@ -4932,6 +4966,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0408.json": "6852193790f56c5551e5c088b5f2ad48d3bb7b5a18100eb40276d69a6ec6430b",
       "supportive modules/registry/VIA_Requirements_SSOT_v0409.json": "0bd4e85b9c14eabdb3cc2e81346983ba2fb4efa9a986a897b81a0c400f1dbdd8",
       "supportive modules/registry/VIA_Requirements_SSOT_v0410.json": "46a3a1417aa30f2250af057f73e02ac0c08c4a31be32aefa06b21f31e4879e66",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0411.json": "ca6b37eb8eb85ab3ea33d4b1c6e262129468faa888c8d01036432efd3e5aed2d",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -5107,7 +5142,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "93f6a719e64c7ec3594e9ed03fefa70485bfe9b1cb8ab0a26d1a70d38e077d4d",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "55e0af65f7854f447036be762c523e4bdee5eb5ec45dc129576722dfbc863787",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "99ce3eeb4cffa75511334f04089918da428a6552d690882b24a8aa6975751338",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -5335,6 +5370,7 @@
       "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0102.py": "439fac21020fd9302e310cad0ae55fbf9d7b8971bb5acd5a6dc5f86c0ebfa08b",
       "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0103.py": "cd2d0097c2b1bb248b61321538823d369186d9c3fb58f4de9fdb1e9bea0573fc",
       "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0104.py": "791022f4c6318ad355a2f8a8970d7aa8e1c83625ec4404259d89bf969738c9f2",
+      "functional modules/VRN/VRN_ENG403_DualTrackCloseout_v0100.py": "75f6e577613fc296108886e25b05fc856a19f2f967baf36ef64bd328cbbdefdc",
       "functional modules/VRN/VRN_Financial_Synonyms_SSOT.py": "9dd35fcad36574c85366944c156a097ae1e1cfa95309edf80bff5eda4d2fdc9c",
       "functional modules/VRN/VRN_LibPlugins_v0100.py": "50cce5af7a55c3bb11a5f1fae985c9ffc8e8a83116c3dcfed4e4ec556b14c99f",
       "functional modules/VRN/VRN_MDL001_Converter.py": "7fbd0997d6a18fbcdc83bd2407f7d70e662d904e17f1dbe0b56308b85400609b",
@@ -5466,6 +5502,7 @@
       "functional modules/VRN/VRN_SystemManager_v0291.py": "6c12f457af84cd59ef2798bedaf11a8c764a6f1270f735daa4dad05089b1088b",
       "functional modules/VRN/VRN_SystemManager_v0292.py": "d57642df84be1ab7fe590dd3c38501951cc80cdeb9d4e2dca4f4d86bbafca03a",
       "functional modules/VRN/VRN_SystemManager_v0293.py": "0078651fb057b0998838a1a7e3d2a2c635a05bd66d86d9148d07c43e7693c4d3",
+      "functional modules/VRN/VRN_SystemManager_v0294.py": "d67ada7320ae172e973a30817d8b427ba0e8559163dc34e48e9eb1388eb770f4",
       "functional modules/VRN/VRN_TW01_TickerBridge.py": "c13cd9af033aeafa448130ef946b84aae668a992bf6a185f5de11eb8759ae792",
       "functional modules/VRN/VRN_TW01_TickerBridge_v0102.py": "c4fdbd38de7ecad46277e75f274776262b266861a40201ad75eb7a2f6575ba68",
       "functional modules/VRN/VRN_TW02_ReportParser.py": "c9ed86d2e25d3c08b1d792276803397a9ce725db413b3aa51ed94665815e9f75",
@@ -7461,6 +7498,7 @@
       "supportive modules/registry/CGC_SystemManager_v0127.py": "18577dea600eb5e6363347e7a30d5818586ee25fcab4e6094635c7c03c3a4b6b",
       "supportive modules/registry/CGC_SystemManager_v0128.py": "a63631b8a533a60926e5ec57c247d4d317fdd3f481a5dd46f1de025c0aa03908",
       "supportive modules/registry/CGC_SystemManager_v0129.py": "2a2fcb5db064bf6dd4cb18b5c391aa35d8741e94ad5edcd1ae11278dae5e0b2f",
+      "supportive modules/registry/CGC_SystemManager_v0130.py": "2afb7279167d1bdb7c21c0b82fe2b23f3663be178830e3ece9ae14b6c73d3f84",
       "supportive modules/registry/VCGC_AgentContextOrchestrator_v0100.py": "d494f06e3c3fb7e9b55c223293db413510ebad834531c30433ddcd0a1cfbf0ef",
       "supportive modules/registry/VCGC_StartupEngine_v0100.py": "b98a26696abb83dfb7360b8224ca5913292beaee7d8bc843ccce6ea26e30119e",
       "supportive modules/registry/VCGC_StartupEngine_v0101.py": "2189da877a6cf3b26c33ee5b177e14d63f7f83b57956c2142ab6c3b574f58cd8",
@@ -7954,6 +7992,7 @@
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0403.json": "544eac6fe15265fe22dda65965cae54361108df6a2d1fae7538378922ff75c83",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0404.json": "2d88257e70c39e3ea5b7eb255e656d690ea8c79ca3ffd08f5782a1573fc0a53f",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0405.json": "b780cc4bcd824cfef7e7f2521ca78ecb1d4d38f23aad86ba8fd9bdd3eb5894c6",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0406.json": "22f6621fbda9488884581a42ce5d584ba8a0338a554418d361fbb9a73af86a20",
       "functional modules/VQG/VQG_AllInOne_v0104.py": "d2a5ca07fa4d29435584c111095a31951075ab585b51cc74b14b22ef48ca1d02",
       "functional modules/VQG/VQG_AllInOne_v0105.py": "cc050f0fe42786f7113dbf0dd920d954feaf0b020e216456f336ce0d30801619",
       "functional modules/VQG/VQG_AllInOne_v0106.py": "e3fb9d7d8dc843e51414667f002191297445026601f532caabf367257a638d6f",
@@ -13142,6 +13181,39 @@
         "homes": [
           "VIA_VCGC_FunctionInventory_SSOT v0405(C-mdl124-v0115)",
           "VIA_Handoff_Continuity_SSOT(VCGC-REQ344:C-mdl124-v0115)"
+        ]
+      },
+      "VCGC-REQ345": {
+        "definition": "5dea18e912684db4cb90057a500dc9a6d62a553cd6b7dc977aaf09b1c469b5dc",
+        "status": "PARTIAL",
+        "next": "handoff test C-cgc-sm-v0130;主機 via-vcgc 走 CGC_SystemManager verbs --json",
+        "owner": null,
+        "topic": "VCGC 自己的 SystemManager 補 SDD §3 A 組動詞:verbs [--json] · version · help(CGC_SystemManager v0130)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ345:C-cgc-sm-v0130)",
+          "VIA_SystemArchitecture_SDD v0100 §3 A 組"
+        ]
+      },
+      "VCGC-REQ346": {
+        "definition": "04aef36d25fcabaea93b1bf527dc867a7b833e4d66a0dd24e456cc760910642f",
+        "status": "PARTIAL",
+        "next": "收工 via-vcgc handoff daily 後跑 card;主機實跑",
+        "owner": null,
+        "topic": "250 字以內的跨 AI 交接狀態卡(CGC_SystemManager v0130 card)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ346:C-cgc-sm-v0130)",
+          "CLAUDE.md 第六章 6.1 第四組"
+        ]
+      },
+      "VRN-REQ042": {
+        "definition": "385aa31ee10dd129fb23902675d5fc217610b09de200db37d0bcb1aef12ff506",
+        "status": "PARTIAL",
+        "next": "主機 VRN-2 全輪後 VRN_SystemManager dualtrack;量化參數冊與頁首印章待操作員裁定",
+        "owner": null,
+        "topic": "STOCK / NON-STOCK 雙軌收尾驗收:一鍵結構化 JSON 燈(VRN_ENG403_DualTrackCloseout v0100 + 規則冊 VRN_DualTrack_Rules v0100 + VRN_SystemManager v0294 dualtrack 動詞)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VRN-REQ042:C-vrn-dualtrack-v0100)",
+          "VIA_Handoff_Continuity_SSOT(VRN-REQ042:C-vrn-sm-v0294)"
         ]
       }
     }
@@ -24157,13 +24229,69 @@
       "owner": "AI",
       "updated_at": "2026-12-04T03:50:00Z",
       "registered_at": "2026-12-04T03:50:00Z"
+    },
+    "VCGC-REQ345:C-cgc-sm-v0130": {
+      "id": "VCGC-REQ345:C-cgc-sm-v0130",
+      "requirement": "VCGC-REQ345",
+      "case": "C-cgc-sm-v0130",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員 2026-12-04「好 先做1跟2」#2:VCGC 管理器自報 verbs --json(SDD §3 A)",
+      "next": "handoff test C-cgc-sm-v0130;主機實跑(未在主機實跑)",
+      "updated_at": "2026-12-04T05:05:00Z",
+      "registered_at": "2026-12-04T06:30:00Z",
+      "verified_at": "2026-12-04T06:45:00Z",
+      "receipt": "docs/handoff/evidence/C-cgc-sm-v0130.json",
+      "verified_why": "handoff test C-cgc-sm-v0130 rc 0 · marker 自測 21/21 · PASS(容器;另自測 ×3 連過;verbs 應列 89 = 已列 89 · card 166/250 字 · 未在主機實跑) · PR #870 Codex P1 修正後重測"
+    },
+    "VCGC-REQ346:C-cgc-sm-v0130": {
+      "id": "VCGC-REQ346:C-cgc-sm-v0130",
+      "requirement": "VCGC-REQ346",
+      "case": "C-cgc-sm-v0130",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員 2026-12-04「好 先做1跟2」#1:250 字交接卡由工具產生",
+      "next": "handoff test C-cgc-sm-v0130;主機實跑(未在主機實跑)",
+      "updated_at": "2026-12-04T05:05:00Z",
+      "registered_at": "2026-12-04T06:30:00Z",
+      "verified_at": "2026-12-04T06:45:00Z",
+      "receipt": "docs/handoff/evidence/C-cgc-sm-v0130.json",
+      "verified_why": "handoff test C-cgc-sm-v0130 rc 0 · marker 自測 21/21 · PASS(容器;另自測 ×3 連過;verbs 應列 89 = 已列 89 · card 166/250 字 · 未在主機實跑) · PR #870 Codex P1 修正後重測"
+    },
+    "VRN-REQ042:C-vrn-dualtrack-v0100": {
+      "id": "VRN-REQ042:C-vrn-dualtrack-v0100",
+      "requirement": "VRN-REQ042",
+      "case": "C-vrn-dualtrack-v0100",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員 2026-12-04「VRN 雙軌報表收尾」稿:一鍵雙軌 JSON 燈",
+      "next": "handoff test C-vrn-dualtrack-v0100;主機實跑(未在主機實跑)",
+      "updated_at": "2026-12-04T05:05:00Z",
+      "registered_at": "2026-12-04T06:30:00Z",
+      "verified_at": "2026-12-04T06:45:00Z",
+      "receipt": "docs/handoff/evidence/C-vrn-dualtrack-v0100.json",
+      "verified_why": "handoff test C-vrn-dualtrack-v0100 rc 0 · marker 自測 21/21 · PASS(容器;另自測 ×3 連過;實跑 YELLOW + PENDING_OWNER_REGISTRY_EXPORT · 應 15 已量 13 略過 2 · 未在主機實跑) · PR #870 Codex P1 修正後重測"
+    },
+    "VRN-REQ042:C-vrn-sm-v0294": {
+      "id": "VRN-REQ042:C-vrn-sm-v0294",
+      "requirement": "VRN-REQ042",
+      "case": "C-vrn-sm-v0294",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "VRN-REQ042:掛成 VRN 自己管理器的 dualtrack 動詞(REQ265)",
+      "next": "handoff test C-vrn-sm-v0294;主機實跑(未在主機實跑)",
+      "updated_at": "2026-12-04T06:45:00Z",
+      "registered_at": "2026-12-04T06:30:00Z",
+      "verified_at": "2026-12-04T06:45:00Z",
+      "receipt": "docs/handoff/evidence/C-vrn-sm-v0294.json",
+      "verified_why": "handoff test C-vrn-sm-v0294 rc 0 · marker selftest PASS · 10/10(容器;另自測 ×3 連過;dualtrack 實跑 rc 2 = 黃原樣回傳 · 鏈完整 · 未在主機實跑)"
     }
   },
   "summary": {
-    "requirements": 468,
-    "watched_files": 3346,
-    "pending": 406,
-    "reusable": 232,
+    "requirements": 471,
+    "watched_files": 3351,
+    "pending": 408,
+    "reusable": 236,
     "findings": 0,
     "frozen_material_exempt": 0,
     "family_registered": 3,
@@ -24175,8 +24303,8 @@
     "ignored_old": 278,
     "out_of_scope": 78,
     "scope_ruling": "操作員 2026-11-28:舊案不計入現況燈;收尾範圍只算 VCGC 與 VDF(VCGC-REQ283)",
-    "peer_findings": 110,
-    "peer_pending": 136
+    "peer_findings": 112,
+    "peer_pending": 137
   },
   "frozen_material_exempt": [],
   "family_registered": [
@@ -25298,7 +25426,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0116,家族尾版是 v0129"
+      "why_moved": "案指名測 v0116,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -25452,7 +25580,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0116,家族尾版是 v0129"
+      "why_moved": "案指名測 v0116,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -25621,7 +25749,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0117,家族尾版是 v0129"
+      "why_moved": "案指名測 v0117,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -25644,7 +25772,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0118,家族尾版是 v0129"
+      "why_moved": "案指名測 v0118,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -25655,7 +25783,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0119,家族尾版是 v0129"
+      "why_moved": "案指名測 v0119,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -25776,7 +25904,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0120,家族尾版是 v0129"
+      "why_moved": "案指名測 v0120,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -26071,10 +26199,10 @@
       "detail": {
         "id": "VCGC-REQ268:C-sysmgr-v0121",
         "why": [
-          "dependency set changed: +6 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_SystemManager_v0126.py CGC_SystemManager_v0127.py"
+          "dependency set changed: +7 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_SystemManager_v0126.py CGC_SystemManager_v0127.py"
         ]
       },
-      "why_moved": "案指名測 v0121,家族尾版是 v0129"
+      "why_moved": "案指名測 v0121,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -26382,7 +26510,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0122,家族尾版是 v0129"
+      "why_moved": "案指名測 v0122,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -26393,7 +26521,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0123,家族尾版是 v0129"
+      "why_moved": "案指名測 v0123,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -26404,7 +26532,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0124,家族尾版是 v0129"
+      "why_moved": "案指名測 v0124,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -26415,7 +26543,7 @@
           "dependency set changed: +1 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0125,家族尾版是 v0129"
+      "why_moved": "案指名測 v0125,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -26612,10 +26740,10 @@
       "detail": {
         "id": "VCGC-REQ299:C-vcgc-sm-telemetry-v0126",
         "why": [
-          "dependency set changed: +4 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_SystemManager_v0127.py CGC_SystemManager_v0128.py CGC_SystemManager_v0129.py"
+          "dependency set changed: +5 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_SystemManager_v0127.py CGC_SystemManager_v0128.py CGC_SystemManager_v0129.py"
         ]
       },
-      "why_moved": "案指名測 v0126,家族尾版是 v0129"
+      "why_moved": "案指名測 v0126,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -26755,10 +26883,10 @@
       "detail": {
         "id": "VCGC-REQ320:C-sysmgr-v0127",
         "why": [
-          "dependency set changed: +3 new / -0 gone CGC_MDL124_BridgeSweeper_v0115.py CGC_SystemManager_v0128.py CGC_SystemManager_v0129.py"
+          "dependency set changed: +4 new / -0 gone CGC_MDL124_BridgeSweeper_v0115.py CGC_SystemManager_v0128.py CGC_SystemManager_v0129.py CGC_SystemManager_v0130.py"
         ]
       },
-      "why_moved": "案指名測 v0127,家族尾版是 v0129"
+      "why_moved": "案指名測 v0127,家族尾版是 v0130"
     },
     {
       "lamp": "RED",
@@ -27690,7 +27818,7 @@
       "detail": {
         "id": "VRN-REQ008:logic-index",
         "why": [
-          "dependency set changed: +3 new / -0 gone VRN_SystemManager_v0292.py VRN_SystemManager_v0293.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
+          "dependency set changed: +4 new / -0 gone VRN_SystemManager_v0292.py VRN_SystemManager_v0293.py VRN_SystemManager_v0294.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -27712,7 +27840,7 @@
       "detail": {
         "id": "VCGC-REQ191:vrn-logic-book-rebuild",
         "why": [
-          "dependency set changed: +3 new / -0 gone VRN_SystemManager_v0292.py VRN_SystemManager_v0293.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
+          "dependency set changed: +4 new / -0 gone VRN_SystemManager_v0292.py VRN_SystemManager_v0293.py VRN_SystemManager_v0294.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28000,7 +28128,7 @@
         "id": "VRN-REQ023:C-vrn-manager-v0280",
         "why": [
           "dependency changed: functional modules/VRN/VRN_SystemManager_v0103.py",
-          "dependency set changed: +15 new / -1 gone VRN_SystemManager_v0281.py VRN_SystemManager_v0282.py VRN_SystemManager_v0283.py VRN_SystemManager_v0284.py"
+          "dependency set changed: +16 new / -1 gone VRN_SystemManager_v0281.py VRN_SystemManager_v0282.py VRN_SystemManager_v0283.py VRN_SystemManager_v0284.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28035,7 +28163,7 @@
         "id": "VRN-REQ025:C-vrn-manager-v0281",
         "why": [
           "dependency changed: functional modules/VRN/VRN_SystemManager_v0103.py",
-          "dependency set changed: +14 new / -1 gone VRN_SystemManager_v0282.py VRN_SystemManager_v0283.py VRN_SystemManager_v0284.py VRN_SystemManager_v0285.py"
+          "dependency set changed: +15 new / -1 gone VRN_SystemManager_v0282.py VRN_SystemManager_v0283.py VRN_SystemManager_v0284.py VRN_SystemManager_v0285.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28047,7 +28175,7 @@
         "id": "VRN-REQ025:C-vrn-manager-v0282",
         "why": [
           "dependency changed: functional modules/VRN/VRN_SystemManager_v0103.py",
-          "dependency set changed: +13 new / -1 gone VRN_SystemManager_v0283.py VRN_SystemManager_v0284.py VRN_SystemManager_v0285.py VRN_SystemManager_v0286.py"
+          "dependency set changed: +14 new / -1 gone VRN_SystemManager_v0283.py VRN_SystemManager_v0284.py VRN_SystemManager_v0285.py VRN_SystemManager_v0286.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28059,7 +28187,7 @@
         "id": "VRN-REQ026:C-vrn-manager-v0283",
         "why": [
           "dependency changed: functional modules/VRN/VRN_SystemManager_v0103.py",
-          "dependency set changed: +12 new / -1 gone VRN_SystemManager_v0284.py VRN_SystemManager_v0285.py VRN_SystemManager_v0286.py VRN_SystemManager_v0287.py"
+          "dependency set changed: +13 new / -1 gone VRN_SystemManager_v0284.py VRN_SystemManager_v0285.py VRN_SystemManager_v0286.py VRN_SystemManager_v0287.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28071,7 +28199,7 @@
         "id": "VRN-REQ026:C-vrn-manager-v0284",
         "why": [
           "dependency changed: functional modules/VRN/VRN_SystemManager_v0103.py",
-          "dependency set changed: +11 new / -1 gone VRN_SystemManager_v0285.py VRN_SystemManager_v0286.py VRN_SystemManager_v0287.py VRN_SystemManager_v0289.py"
+          "dependency set changed: +12 new / -1 gone VRN_SystemManager_v0285.py VRN_SystemManager_v0286.py VRN_SystemManager_v0287.py VRN_SystemManager_v0289.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28083,7 +28211,7 @@
         "id": "VRN-REQ026:C-vrn-manager-v0285",
         "why": [
           "dependency changed: functional modules/VRN/VRN_SystemManager_v0103.py",
-          "dependency set changed: +10 new / -1 gone VRN_SystemManager_v0286.py VRN_SystemManager_v0287.py VRN_SystemManager_v0289.py VRN_SystemManager_v0290.py"
+          "dependency set changed: +11 new / -1 gone VRN_SystemManager_v0286.py VRN_SystemManager_v0287.py VRN_SystemManager_v0289.py VRN_SystemManager_v0290.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28106,7 +28234,7 @@
         "id": "VRN-REQ028:C-vrn-manager-v0286",
         "why": [
           "dependency changed: functional modules/VRN/VRN_SystemManager_v0103.py",
-          "dependency set changed: +9 new / -1 gone VRN_SystemManager_v0287.py VRN_SystemManager_v0289.py VRN_SystemManager_v0290.py VRN_SystemManager_v0291.py"
+          "dependency set changed: +10 new / -1 gone VRN_SystemManager_v0287.py VRN_SystemManager_v0289.py VRN_SystemManager_v0290.py VRN_SystemManager_v0291.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28118,7 +28246,7 @@
         "id": "VRN-REQ029:C-vrn-manager-v0287",
         "why": [
           "dependency changed: functional modules/VRN/VRN_SystemManager_v0103.py",
-          "dependency set changed: +8 new / -1 gone VRN_SystemManager_v0289.py VRN_SystemManager_v0290.py VRN_SystemManager_v0291.py VRN_SystemManager_v0292.py"
+          "dependency set changed: +9 new / -1 gone VRN_SystemManager_v0289.py VRN_SystemManager_v0290.py VRN_SystemManager_v0291.py VRN_SystemManager_v0292.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28130,7 +28258,7 @@
         "id": "VRN-REQ030:C-vrn-manager-v0289",
         "why": [
           "dependency changed: functional modules/VRN/VRN_SystemManager_v0103.py",
-          "dependency set changed: +7 new / -1 gone VRN_SystemManager_v0290.py VRN_SystemManager_v0291.py VRN_SystemManager_v0292.py VRN_SystemManager_v0293.py"
+          "dependency set changed: +8 new / -1 gone VRN_SystemManager_v0290.py VRN_SystemManager_v0291.py VRN_SystemManager_v0292.py VRN_SystemManager_v0293.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28185,7 +28313,7 @@
       "detail": {
         "id": "VRN-REQ032:C-vrn-manager-v0291",
         "why": [
-          "dependency set changed: +3 new / -0 gone VRN_SystemManager_v0292.py VRN_SystemManager_v0293.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
+          "dependency set changed: +4 new / -0 gone VRN_SystemManager_v0292.py VRN_SystemManager_v0293.py VRN_SystemManager_v0294.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
@@ -28286,6 +28414,23 @@
     }
   ],
   "peer_rows": [
+    {
+      "lamp": "YELLOW",
+      "rule": "REQ_CHANGED",
+      "detail": "VRN-REQ042",
+      "owner": "VRN"
+    },
+    {
+      "lamp": "YELLOW",
+      "rule": "CHECKPOINT_STALE",
+      "detail": [
+        "supportive modules/registry/VIA_Requirements_SSOT_v0411.json",
+        "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json",
+        "functional modules/VRN/VRN_ENG403_DualTrackCloseout_v0100.py",
+        "supportive modules/registry/CGC_SystemManager_v0130.py"
+      ],
+      "owner": "VRN"
+    },
     {
       "lamp": "RED",
       "rule": "EVIDENCE_INVALID",
@@ -28425,7 +28570,7 @@
         "why": [
           "dependency changed: functional modules/VDF/VDF_SystemManager_v0103.py",
           "dependency changed: functional modules/VRN/VRN_SystemManager_v0103.py",
-          "dependency set changed: +44 new / -2 gone VDF_SystemManager_v0188.py VDF_SystemManager_v0189.py VDF_SystemManager_v0190.py VDF_SystemManager_v0191.py"
+          "dependency set changed: +45 new / -2 gone VDF_SystemManager_v0188.py VDF_SystemManager_v0189.py VDF_SystemManager_v0190.py VDF_SystemManager_v0191.py"
         ]
       },
       "owner": "VDF"
@@ -30175,6 +30320,13 @@
       "topic": "檔名識別:中英文 / 數字 / 標點交接處切開 → 四碼代號 · 長數字日期 → 代號經 TWSE / TPEx(VDF 名單或引擎)與 yfinance shortName 取中英文名稱局部核對公司名 → 券商經同義字冊 + 過去紀錄核對(VRN_ENG104_FilenameCut v0101 + 規則冊 VRN_FilenameIdentity_Rules v0100)"
     },
     {
+      "id": "VRN-REQ042",
+      "state": "PARTIAL",
+      "owner": "VRN",
+      "next": "主機 VRN-2 全輪後 VRN_SystemManager dualtrack;量化參數冊與頁首印章待操作員裁定",
+      "topic": "STOCK / NON-STOCK 雙軌收尾驗收:一鍵結構化 JSON 燈(VRN_ENG403_DualTrackCloseout v0100 + 規則冊 VRN_DualTrack_Rules v0100 + VRN_SystemManager v0294 dualtrack 動詞)"
+    },
+    {
       "id": "VRN-REQ007:manager",
       "requirement": "VRN-REQ007",
       "state": "PENDING",
@@ -30682,9 +30834,11 @@
     },
     "VRN": {
       "lamp": "RED",
-      "rows": 3,
-      "pending": 53,
+      "rows": 5,
+      "pending": 54,
       "by_rule": {
+        "REQ_CHANGED": 1,
+        "CHECKPOINT_STALE": 1,
         "EVIDENCE_INVALID": 1,
         "UNREGISTERED_REQUIREMENT": 1,
         "INVALID_WORK_STATE": 1
