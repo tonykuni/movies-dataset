@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-04T07:10:00Z",
+ "updated_at": "2026-12-04T15:33:06Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -11936,6 +11936,26 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-04T08:07:28Z",
    "registered_at": "2026-12-04T08:07:28Z"
+  },
+  "C-mdl149-v0206": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py",
+    "--selftest"
+   ],
+   "success_marker": "[CGC_MDL149_VeritasCentralGovernanceConsole v0206] selftest PASS",
+   "scope": "CGC_MDL149 v0206:元件掃描同名兩份 intake 副本不當來源(VCGC-REQ347)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0203.py"
+   ],
+   "version": "v0206",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T15:33:06Z",
+   "registered_at": "2026-12-04T15:33:06Z"
   }
  },
  "work_items": [
@@ -23029,6 +23049,17 @@
    "verified_at": "2026-12-04T08:15:24Z",
    "receipt": "docs/handoff/evidence/C-vdf-mdl012-v0115.json",
    "verified_why": "handoff test C-vdf-mdl012-v0115 rc 0 · marker 自測 12/12 PASS(容器;另自測 ×3 連過 · 前版 v0114 16/16 · fixture 整輪計時帳 18 列 · 未在主機實跑)"
+  },
+  {
+   "id": "VCGC-REQ347:C-mdl149-v0206",
+   "requirement": "VCGC-REQ347",
+   "case": "C-mdl149-v0206",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "工作站 registry-sync 與容器不一致(885 列 source 受列舉順序左右)",
+   "next": "handoff test C-mdl149-v0206 → registry-sync --apply + 編號",
+   "updated_at": "2026-12-04T15:33:06Z",
+   "registered_at": "2026-12-04T15:33:06Z"
   }
  ],
  "retired_files": {
