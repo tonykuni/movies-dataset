@@ -1,8 +1,8 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0419",
- "batch": "v0418 +VRN-REQ045(VRN2_VDFBridge v0101 唯讀上下文;補登 2026-11-30 起懸空的 VRN-PENDING-REQ)",
- "ts": "2026-12-04T20:29:39Z",
+ "batch": "v0417 +VRN-REQ044(VRN_SystemManager v0296 版本號衝突先統一換行再比)· VRN-REQ043 帶主機查因轉態理由",
+ "ts": "2026-12-04T20:06:17Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
   "messages": 163,
@@ -139,7 +139,7 @@
  "code_rule": "<子系統>-REQ<三碼>(ALL 歸 VCGC 中樞);只增,舊號不改不刪;編號冊全名加 VIA- 前綴",
  "tally": {
   "RECORDED": 42,
-  "COVERED": 145,
+  "COVERED": 144,
   "PARTIAL": 292,
   "MISSING": 1
  },
@@ -11259,24 +11259,6 @@
    "hand": "AI",
    "workflow": "VRN-WKF021",
    "updated_at": "2026-12-04T20:06:17Z"
-  },
-  {
-   "code": "VRN-REQ045",
-   "subsystem": "VRN",
-   "topic": "VRN2_VDFBridge 唯讀上下文(VRN 讀 VDF 自報的燈與收據,不改 VDF 檔)",
-   "requirement": "操作員 2026-11-30 同意跨系統唯讀交接橋:VRN2_VDFBridge v0101 讓 VRN 讀 VDF 自報的上下文(只讀、不代修、不寫 VDF 的冊 / 夾);交接案 C-vrn2-vdfbridge-context-v0101 已於 2026-11-30 登錄並驗過,但需求號一直沒登(VRN-PENDING-REQ)。",
-   "status": "COVERED",
-   "homes": [
-    "VIA_Handoff_Continuity_SSOT(VRN-PENDING-REQ:C-vrn2-vdfbridge-context-v0101)"
-   ],
-   "modules": [
-    "VRN2_VDFBridge_v0101.py"
-   ],
-   "evidence": "容器 2026-11-30:handoff test C-vrn2-vdfbridge-context-v0101 rc 0 · marker [計] VRN2_VDFBridge v0101 本版 9/9 · PASS(收據 docs/handoff/evidence/C-vrn2-vdfbridge-context-v0101.json)。",
-   "next": "無;日後換版照常出新交接案。",
-   "hand": "AI",
-   "workflow": "VRN-WKF021",
-   "updated_at": "2026-12-04T20:29:39Z"
   }
  ],
  "non_requirements": [
@@ -11386,7 +11368,7 @@
    "reason": "提問;本批答覆:不用外部庫(純 CSS + 頁內小段 JS,離線 · 不裝套件);清單裡 Textual 是終端機 UI、Faiss / scikit-learn 是機器學習、Layout-Parser 是文件影像版面分析,都不是 HTML 排版庫;真要拖放式儀表板再評估 Gridstack.js(MIT,需經 VCGC 工具啟用 + 操作員許可)"
   }
  ],
- "prior": "VIA_Requirements_SSOT_v0418.json",
+ "prior": "VIA_Requirements_SSOT_v0417.json",
  "why_v0104": "側線 i:操作員三則令(全部檢測 · SSOT 六族強化 · 全景上下單向;函式庫建議;盤點缺漏 · 省 Token 再升級 · AI 必用功能)入冊 VCGC-REQ077–083;舊 102 條一字不動",
  "why_v0105": "Codex #377 P1:v0104 已由 PR #376 併入 main,不得就地改;收尾追加的 VCGC-REQ078 範圍令(原話「註冊編號SSOT化更新全部SYNC ALL TO GITHUB」「既有範圍內註冊 不要擴張範圍」· 需求句補「只登本批範圍」· 證據改記範圍外列掛交接待辦)與 reviewed 144 → 149 改以本新版號發布;v0104 與其餘 108 條一字不動",
  "why_v0106": "側線 2026-09-30 a:操作員令重整編號 · 註冊 · SSOT 治理架構與風險 → VCGC-REQ084(PARTIAL:防線落地,對帳與對照表待辦);舊 109 條一字不動",
@@ -11828,6 +11810,5 @@
  "why_v0415": "+VDF-REQ081(操作員 2026-12-04「yfinance fred 最快化最佳化 · 參數 json 統一管理」);其餘條目一字不動",
  "why_v0416": "+VDF-REQ082 · VDF-REQ083(操作員 2026-12-04);其餘條目一字不動",
  "why_v0417": "+VRN-REQ043(操作員 2026-12-04);其餘條目一字不動",
- "why_v0418": "+VRN-REQ044(操作員 2026-12-04 主機 extract 305 支版本號衝突 = CRLF 誤報);VRN-REQ043 只補 evidence / next(主機查因);其餘條目一字不動",
- "why_v0419": "+VRN-REQ045(交接冊 VRN-PENDING-REQ:C-vrn2-vdfbridge-context-v0101 的需求號,VRN 自己登);其餘條目一字不動"
+ "why_v0419": "+VRN-REQ044(操作員 2026-12-04 主機 extract 305 支版本號衝突 = CRLF 誤報);VRN-REQ043 只補 evidence / next(主機查因);其餘條目一字不動(版號讓位:開著的 PR #879 已用 v0418;改發在兩邊最大號之上,內容不變)"
 }
