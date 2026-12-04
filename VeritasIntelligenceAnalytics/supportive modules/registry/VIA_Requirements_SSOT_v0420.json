@@ -1,8 +1,8 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
- "version": "v0418",
- "batch": "v0417 +VCGC-REQ347(intake 同名副本)+VCGC-REQ348(主控台撤 PYTHONHOME)+VCGC-REQ349(MDL233 v0110 省 Token 步提速)+VCGC-REQ350(ONE-STOP 入 CLAUDE.md)",
- "ts": "2026-12-04T19:50:23Z",
+ "version": "v0420",
+ "batch": "v0419 +VRN-REQ045(VRN2_VDFBridge v0101 唯讀上下文;補登 2026-11-30 起懸空的 VRN-PENDING-REQ)",
+ "ts": "2026-12-04T20:29:39Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
   "messages": 163,
@@ -138,9 +138,9 @@
  "status_rule": "COVERED = 有正主執行(律 / 引擎 / 工作流步);RECORDED = 常設令已入冊有代碼,由 AI 程序遵守;PARTIAL / MISSING = 附 next 與 hand(誰的手)",
  "code_rule": "<子系統>-REQ<三碼>(ALL 歸 VCGC 中樞);只增,舊號不改不刪;編號冊全名加 VIA- 前綴",
  "tally": {
-  "RECORDED": 43,
-  "COVERED": 144,
-  "PARTIAL": 294,
+  "RECORDED": 42,
+  "COVERED": 145,
+  "PARTIAL": 292,
   "MISSING": 1
  },
  "requirements": [
@@ -11236,72 +11236,47 @@
    "modules": [
     "VRN_SystemManager_v0295.py"
    ],
-   "evidence": "容器 2026-12-04:ast + compile · --selftest 14/14 ×3 · 頁首印章改成實跑尾版 · extract 頁欄位 state/lamp/verdict/next;MQ-1560(2026-05-20)容器實測 = 4 頁各 1 張圖、0 字(iLovePDF 掃描件)→ NODATA,要 OCR;VRN 管理器還沒有 OCR 動詞。其餘 6 份只在主機,未在主機實跑。",
-   "next": "主機用 v0295 重跑 extract,看 6 份的 state / verdict;NODATA 的掃描件要不要接 OCR 動詞待操作員裁定。",
+   "evidence": "容器 2026-12-04:ast + compile · --selftest 14/14 ×3 · 頁首印章改成實跑尾版 · extract 頁欄位 state/lamp/verdict/next;MQ-1560(2026-05-20)容器實測 = 4 頁各 1 張圖、0 字(iLovePDF 掃描件)→ NODATA,要 OCR;VRN 管理器還沒有 OCR 動詞。其餘 6 份只在主機,未在主機實跑。;主機 2026-12-04(v0295 extract + 帳本):MS-1590 / MS-3665(20251202)· MS-6669(20251007)= REVIEW · 9 頁 · 約 1.3 萬字 · 0 表 → 有文字層,表格是空白對齊的純文字,pdfplumber / camelot / tabula 都偵測不到;同型還有 MS-Automation · MS-Thermal · MS-CPO(20260917,無代號那份)被標 TEXT_DOC。MQ-1560 = 掃描件要 OCR。",
+   "next": "出「文字版面表格」解析動詞(空白欄對齊 → 表),只能在主機用那 6 份實測、只回計數;MQ-1560 接不接 OCR 動詞待操作員裁定。",
    "hand": "AI",
    "workflow": "VRN-WKF021",
-   "updated_at": "2026-12-04T18:25:41Z"
+   "updated_at": "2026-12-04T20:06:17Z"
   },
   {
-   "code": "VCGC-REQ347",
-   "subsystem": "VCGC",
-   "topic": "元件掃描同名兩份:intake 副本不當來源(CGC_MDL149 v0206)· 工作站與容器 registry-sync 結果一致",
-   "requirement": "操作員 2026-12-04「authorize you to place the orders … keep closing up vcgc … automatically」:照收尾範圍計畫 Queue A/B 自動收尾。實錄:工作站乾淨 worktree @ origin/main f2615a84b 上 registry-sync 乾跑 變更 885(容器同提交 0);885 列全是 source 一欄,同名檔一份在正本、一份在 functional modules/VRN/intake/…/pack/,v0142 _tail_files「先掃到的贏」受 NTFS / Linux 列舉順序左右 → 工作站一 --apply 就改 885 列、容器下一輪改回(重工)。做法:v0206 薄尾把 v0203 的 is_copy 擴到資料夾段 intake(檔名不算)、活元件快取換名、synchronizer 步驟執行檔改本檔;正本找法照 v0203。",
+   "code": "VRN-REQ044",
+   "subsystem": "VRN",
+   "topic": "版本號衝突(GitHub main 同名不同內容)先統一換行再比 · 305 支 CRLF 誤報",
+   "requirement": "主機 2026-12-04 v0295 extract:[RED] 版本號衝突 305 支;主機 git core.autocrlf=false、ls-files --eol 為 i/lf w/crlf(內容相同只差換行)。CLAUDE.md 跨平台位元組:算雜湊前先統一成 LF。VRN_SystemManager 的版本號衝突檢查要先統一換行再比,真的改了內容照樣抓到。",
    "status": "PARTIAL",
    "homes": [
-    "VIA_Handoff_Continuity_SSOT(VCGC-REQ347:C-mdl149-v0206)"
+    "VIA_Handoff_Continuity_SSOT(VRN-REQ044:C-vrn-sm-v0296)"
    ],
    "modules": [
-    "CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py"
+    "VRN_SystemManager_v0296.py"
    ],
-   "evidence": "工作站(Windows 主機,乾淨 worktree):v0206 --selftest PASS ×3(9 檢 · 暫存夾造同名兩份);registry-sync 乾跑 變更 885 → 21(13 = SUP_MDL867_TempSpill 由 intake 副本改登正本 · 8 = 本版尾版換版;正本→intake 0);容器未重跑。",
-   "next": "handoff test C-mdl149-v0206 → registry-sync --apply + 編號 → 容器下一輪 registry-sync 乾跑應 變更 0"
+   "evidence": "容器 2026-12-04:ast + compile · --selftest 13/13 ×3;暫存 git 倉重現 autocrlf=false 時 git hash-object 把 CRLF 算成不同,本版 → 0;真的改內容照樣抓到;排除規則照 v0229。本倉實跑舊法 0 支 1.0 s / 新法 0 支 0.1 s(容器是 LF,未在主機實跑)。",
+   "next": "主機 git pull 後用 v0296 重跑 extract,版本號衝突應從 305 降到真實數(預期 0)。",
+   "hand": "AI",
+   "workflow": "VRN-WKF021",
+   "updated_at": "2026-12-04T20:06:17Z"
   },
   {
-   "code": "VCGC-REQ348",
-   "subsystem": "VCGC",
-   "topic": "主控台起跑撤 PYTHONHOME:家族子行程不再載錯版標準庫(CGC_MDL149 v0207)",
-   "requirement": "操作員 2026-12-05 自動收尾授權。實錄:工作站 handoff test vdf_fetch_integration · V-vrn-eng112-v0100 rc 1「SRE module mismatch」,容器綠。探針 run --family vdf:母行程為 uv 建的境(via_core 等)時子行程帶 PYTHONHOME=uv cpython-3.12;via_vdf_312 / via_vrn_312 實為 3.13.7 → 載 3.12 re → 爆。來源:uv 0.11 venv 轉跳器在自己行程放 PYTHONHOME(-S 亦然)。做法:v0207 匯入即照 sitecustomize _scrub_pythonhome(L32)撤掉並記 VIA_PYTHONHOME_SCRUBBED;VIA_KEEP_PYTHONHOME=1 保留。根治(境名與版本不符的境重建)屬操作員。",
-   "status": "PARTIAL",
+   "code": "VRN-REQ045",
+   "subsystem": "VRN",
+   "topic": "VRN2_VDFBridge 唯讀上下文(VRN 讀 VDF 自報的燈與收據,不改 VDF 檔)",
+   "requirement": "操作員 2026-11-30 同意跨系統唯讀交接橋:VRN2_VDFBridge v0101 讓 VRN 讀 VDF 自報的上下文(只讀、不代修、不寫 VDF 的冊 / 夾);交接案 C-vrn2-vdfbridge-context-v0101 已於 2026-11-30 登錄並驗過,但需求號一直沒登(VRN-PENDING-REQ)。",
+   "status": "COVERED",
    "homes": [
-    "VIA_Handoff_Continuity_SSOT(VCGC-REQ348:C-mdl149-v0207)"
+    "VIA_Handoff_Continuity_SSOT(VRN-PENDING-REQ:C-vrn2-vdfbridge-context-v0101)"
    ],
    "modules": [
-    "CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+    "VRN2_VDFBridge_v0101.py"
    ],
-   "evidence": "工作站:v0207 --selftest PASS ×3(Python 3.13.7)+ ×3(via_core 3.12.12 uv 轉跳器);探針 via_core → run --family vdf:子行程 PYTHONHOME 由 uv cpython-3.12 變為無。",
-   "next": "handoff test C-mdl149-v0207 · 重跑 vdf_fetch_integration / V-vrn-eng112-v0100;操作員照環境規範重建名不符版的境"
-  },
-  {
-   "code": "VCGC-REQ349",
-   "subsystem": "VCGC",
-   "topic": "省 Token 步提速:MDL158 本體解析同一次查詢每支前版只解析一次(CGC_MDL233 v0110)",
-   "requirement": "操作員 2026-12-05「IMPLEMENT THIS」(VIA_VCGC_Startup_Fix_20261205 + Audit HTML):容器 A/B token --json 中位數 1,689 → 679 ms、ast.parse 101 → 14。收進倉的只有啟用器 v0110(與上傳候選差一處:加速器改標準 graceful 橋);vcgc/accel_runtime 與 VIA_VCGC_Startup / Verify 量測工具不進倉(待裁定 16:不另立 vcgc.* 套件)。",
-   "status": "PARTIAL",
-   "homes": [
-    "VIA_Handoff_Continuity_SSOT(VCGC-REQ349:C-mdl233-v0110)"
-   ],
-   "modules": [
-    "CGC_MDL233_ToolActivate_v0110.py"
-   ],
-   "evidence": "工作站:ast+compile 過;--selftest rc 0(逐版與原解析器同答 + 加速器執行時載到 + 前版 v0109/v0108 自測);工作站 A/B 待無背景寫入時在乾淨 worktree 重量(操作員 2026-12-05 PS 在 OneDrive 倉跑 compare rc 2「file changed while hashing」= 風險 06 生效)。",
-   "next": "handoff test C-mdl233-v0110 · 工作站 compare(乾淨 worktree)"
-  },
-  {
-   "code": "VCGC-REQ350",
-   "subsystem": "VCGC",
-   "topic": "ONE-STOP-AI-BOOT-AND-ROUTING:開機一條龍與全源讀取路由寫入 CLAUDE.md(工具名對位本倉)",
-   "requirement": "操作員 2026-12-05 令:CLAUDE.md 寫入 Stage 0–4(讀憲章 → 開機第一步只驗環境 → 啟動省 Token / Graphify / OmniRoute / Agent-Mem / Ponytail → 依來源選工具讀取 → 改碼測試備份)。原稿多個工具本倉沒有,照原四段收、工具名換真的那一個;衝突列待裁定 20–22。",
-   "status": "RECORDED",
-   "homes": [
-    "CLAUDE.md 2026-12-05 ONE-STOP 段",
-    "CLAUDE.md 待操作員裁定 20–22"
-   ],
-   "modules": [
-    "CLAUDE.md"
-   ],
-   "evidence": "CLAUDE.md +18 行(LF)",
-   "next": "操作員裁定 20–22"
+   "evidence": "容器 2026-11-30:handoff test C-vrn2-vdfbridge-context-v0101 rc 0 · marker [計] VRN2_VDFBridge v0101 本版 9/9 · PASS(收據 docs/handoff/evidence/C-vrn2-vdfbridge-context-v0101.json)。",
+   "next": "無;日後換版照常出新交接案。",
+   "hand": "AI",
+   "workflow": "VRN-WKF021",
+   "updated_at": "2026-12-04T20:29:39Z"
   }
  ],
  "non_requirements": [
@@ -11411,7 +11386,7 @@
    "reason": "提問;本批答覆:不用外部庫(純 CSS + 頁內小段 JS,離線 · 不裝套件);清單裡 Textual 是終端機 UI、Faiss / scikit-learn 是機器學習、Layout-Parser 是文件影像版面分析,都不是 HTML 排版庫;真要拖放式儀表板再評估 Gridstack.js(MIT,需經 VCGC 工具啟用 + 操作員許可)"
   }
  ],
- "prior": "VIA_Requirements_SSOT_v0417.json",
+ "prior": "VIA_Requirements_SSOT_v0419.json",
  "why_v0104": "側線 i:操作員三則令(全部檢測 · SSOT 六族強化 · 全景上下單向;函式庫建議;盤點缺漏 · 省 Token 再升級 · AI 必用功能)入冊 VCGC-REQ077–083;舊 102 條一字不動",
  "why_v0105": "Codex #377 P1:v0104 已由 PR #376 併入 main,不得就地改;收尾追加的 VCGC-REQ078 範圍令(原話「註冊編號SSOT化更新全部SYNC ALL TO GITHUB」「既有範圍內註冊 不要擴張範圍」· 需求句補「只登本批範圍」· 證據改記範圍外列掛交接待辦)與 reviewed 144 → 149 改以本新版號發布;v0104 與其餘 108 條一字不動",
  "why_v0106": "側線 2026-09-30 a:操作員令重整編號 · 註冊 · SSOT 治理架構與風險 → VCGC-REQ084(PARTIAL:防線落地,對帳與對照表待辦);舊 109 條一字不動",
@@ -11852,5 +11827,7 @@
  "why_v0414": "+VDF-REQ080(操作員 2026-12-04「依照你建議速度優化完整性 … 掛上原本排程優化引擎來進行優化」);v0413 在 main,出新版;其餘條目一字不動",
  "why_v0415": "+VDF-REQ081(操作員 2026-12-04「yfinance fred 最快化最佳化 · 參數 json 統一管理」);其餘條目一字不動",
  "why_v0416": "+VDF-REQ082 · VDF-REQ083(操作員 2026-12-04);其餘條目一字不動",
- "why_v0417": "+VRN-REQ043(操作員 2026-12-04);其餘條目一字不動"
+ "why_v0417": "+VRN-REQ043(操作員 2026-12-04);其餘條目一字不動",
+ "why_v0419": "+VRN-REQ044(操作員 2026-12-04 主機 extract 305 支版本號衝突 = CRLF 誤報);VRN-REQ043 只補 evidence / next(主機查因);其餘條目一字不動(版號讓位:開著的 PR #879 已用 v0418;改發在兩邊最大號之上,內容不變)",
+ "why_v0420": "+VRN-REQ045(交接冊 VRN-PENDING-REQ:C-vrn2-vdfbridge-context-v0101 的需求號,VRN 自己登);其餘條目一字不動(版號讓位:開著的 PR #879 已用 v0419;改發在兩邊最大號之上,內容不變)"
 }
