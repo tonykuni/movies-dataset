@@ -242,7 +242,10 @@ def selftest() -> int:
         print(("  [OK] " if cond else "  [FAIL] ") + name + ((" · " + str(note)[:300]) if note and not cond else ""), flush=True)
 
     print(f"=== {TAG} · 自測(行程內 / 暫存夾;零外呼)===", flush=True)
-    chk("① 加速器執行時載到 · 網路工具橋路徑在", VIA_ACCEL is not None and VIA_NET_TOOL_PATH is not None)
+    _nb, _nt = _via_net(), BASE.net_tool()           # 只載模組、零外呼:覆蓋以「執行時載得到」計
+    chk("① 加速器執行時載到 · 網路工具橋與統包網路工具(curl_bytes 車道)執行時都載得到",
+        VIA_ACCEL is not None and _nb is not None and _nt is not None and hasattr(_nt, "curl_bytes"),
+        (VIA_ACCEL is not None, _nb is not None, _nt is not None))
     keep_params, keep_sleep = PARAMS, _sleep
     waits = []
     try:
