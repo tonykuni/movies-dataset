@@ -591,16 +591,18 @@
   },
   "numbering_dup_r34": {
    "argv": [
-    "CGC_MDL237_NumberingSystem",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0111.py",
     "--selftest"
    ],
    "success_marker": "[編號 v0111 重號歸位] 自測 9/9 PASS",
    "scope": "同義冊一詞兩主:別名折正典鍵 · 評等記最細鍵;樣本相關紅列歸零,樣本沒有的(麥格理 · 元富)照實留待裁定;不改號(R34 重號授權)",
    "dependencies": [
-    "supportive modules/registry/CGC_MDL237_NumberingSystem_v*.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0111.py",
     "supportive modules/registry/CGC_MDL176_SynonymUnion_v*.py"
    ],
-   "timeout_seconds": 1200
+   "timeout_seconds": 1200,
+   "updated_at": "2026-12-04T20:28:20Z",
+   "repinned_why": "2026-12-04:案的 marker 是 v0111 自測輸出,但 argv 跑家族尾版(v0125 已不重跑前版鏈自測),marker 永遠對不上 → 釘 v0111 檔,驗它原本要證的重號歸位"
   },
   "vrn_docclass": {
    "argv": [
@@ -21944,17 +21946,18 @@
   },
   {
    "id": "VRN-PENDING-REQ:C-vrn2-vdfbridge-context-v0101",
-   "requirement": null,
+   "requirement": "VRN-REQ045",
    "case": "C-vrn2-vdfbridge-context-v0101",
    "state": "VERIFIED",
    "owner": "VRN",
    "reason": "VRN2_VDFBridge v0101 唯讀上下文(操作員 2026-11-30 同意);需求號由 VRN 自己的冊登(VCGC 不代發)",
-   "next": "VRN_SystemManager 登 VRN-REQ 後回填 requirement",
-   "updated_at": "2026-11-30T15:24:03+00:00",
+   "next": "無(需求號已登 VRN-REQ045)",
+   "updated_at": "2026-12-04T20:29:39Z",
    "registered_at": "2026-11-30T15:24:03+00:00",
    "verified_at": "2026-11-30T15:24:03+00:00",
    "verified_why": "handoff test rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-vrn2-vdfbridge-context-v0101.json"
+   "receipt": "docs/handoff/evidence/C-vrn2-vdfbridge-context-v0101.json",
+   "requirement_backfilled_at": "2026-12-04T20:29:39Z"
   },
   {
    "id": "VCGC-REQ308:C-mdl279-v0108",
@@ -22111,12 +22114,13 @@
    "id": "VRN-REQ033:C-vrn-pluginhub-v0101",
    "requirement": "VRN-REQ033",
    "case": "C-vrn-pluginhub-v0101",
-   "state": "IMPLEMENTED",
+   "state": "REVIEW",
    "owner": "AI",
    "reason": "handoff test rc 0 · 本版 13/13 · 前版 v0100 自測要 fitz、容器缺 = SKIP 1(黃,不算驗過)",
    "next": "主機(有 PyMuPDF)跑 handoff test C-vrn-pluginhub-v0101:前版自測不再 SKIP 才轉 VERIFIED(未在主機實跑)",
-   "updated_at": "2026-12-01T09:00:00Z",
-   "registered_at": "2026-12-01T09:00:00Z"
+   "updated_at": "2026-12-04T20:29:39Z",
+   "registered_at": "2026-12-01T09:00:00Z",
+   "state_why": "2026-12-04:IMPLEMENTED 不是交接冊的合法狀態;本版容器 13/13 過,前版自測要 PyMuPDF、容器缺 = SKIP(黃)→ 轉 REVIEW 等主機實跑,不寫成 VERIFIED"
   },
   {
    "id": "VRN-REQ034:C-vrn-pluginhub-v0102",
