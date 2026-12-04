@@ -45,6 +45,7 @@
   [PASS] ⑧ 空值:整列未量 / 缺漏有申報 = 已申報 · 沒申報 = 未核對黃並點欄名 · {'id': 'S-nil', 'lamp': 'YELLOW', 'what': '空值核對:必填欄空格要在缺漏欄申報(或整列未量)', 'declared': 2, 'undeclared': 1, 'undeclared_cols': {'NAME': 1}}
   [PASS] ⑨ 非個股:個股欄外溢 = 紅並點欄名 · 亂碼計數
   [PASS] ⑩ 頁首:值取鎖定樣板 · 缺標題與印章 = 黃並點名(不改頁) · ['VRN2_Workbench_latest.html:VRN 標題', 'VRN2_Workbench_latest.html:印章']
+  [PASS] ⑩b 印章只認鎖定檔:無關 <img> = 黃 · 內嵌鎖定檔 base64 = 綠 · 印章檔不在 = 黃(PR #870 Codex P1) · (['VRN2_Workbench_latest.html:印章'], [], ['VIA_UI_Seal_v0100.png:印章檔不在', 'VRN2_Workbench_latest.html:印章'])
   [PASS] ⑪ 量化參數:尾版冊沒有鍵 = 灰並點名(不猜、不補)
   [PASS] ⑫ 違禁匯入(torch)= 紅
   [PASS] ⑬ run:總燈取最差(紅)· rc 1 · 三數對得上 · --json 可剖析 · {'should': 15, 'measured': 14, 'skipped': 1, 'skipped_list': ['S-quant']}
@@ -53,5 +54,6 @@
   [PASS] ⑯ 主機全綠 rc 0 寫成功帳一列 · 容器 rc 2 不寫
   [PASS] ⑰ --matrix 指錯 → rc 3 · 零寫入
   [PASS] ⑱ ast.parse + compile 過 · 零網路 / TA-Lib 匯入
-[VRN_ENG403_DualTrackCloseout v0100] 自測 20/20 · PASS
-[監控] 背景全景監控中 pid 1005 · 觸碰 run functional modules/VRN/VRN_ENG403_Du · 交接閘 YELLOW · 落後 1 提交 · 快照 0.5h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[VRN_ENG403_DualTrackCloseout v0100] 自測 21/21 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 1, 'changed': 33, 'stale': 0, 'expected': 25250, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 1005 · 觸碰 run functional modules/VRN/VRN_ENG403_Du · 交接閘 GREEN · 落後 0 提交 · 快照 0.1h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

@@ -54,7 +54,8 @@
   "brand_token": "tokens.brand",
   "title_token": "systems.VRN.title",
   "seal_asset": "assets.seal.file",
-  "seal_markers": ["<img", "<svg", "data:image"],
+  "seal_match": ["file_name", "data_uri_base64"],
+  "seal_note": "印章只認鎖定樣板 assets.seal.file 那一支:頁裡引用它的檔名,或內嵌它位元組的 base64(data URI);隨便一個 <img> / <svg> 不算。印章檔本身不在 = 黃(PR #870 Codex P1)",
   "strip_css_quotes": true,
   "strip_note": "樣板 tokens 的值是 CSS 字串(外層帶引號),比對前去掉外層引號",
   "note": "值只取 VIA_UI_Template_SSOT 尾版(視覺鎖定);本引擎只檢查有沒有,不改任何頁或樣板。外部稿的「Veritas ReportNova」(有空格)與鎖定值 VeritasReportNova 不同,以鎖定值為準。"
@@ -73,7 +74,7 @@
   {"id": "M2", "做法": "台股列 = YFINANCE TICKER 以 .TW / .TWO 結尾;TICKER 要合 tw_ticker_regex;BLOOMBERG TICKER 以 ' TT' 結尾且不含 Equity;三欄去後綴後前四碼一致", "證據": "自測(暫存夾)"},
   {"id": "M3", "做法": "空值:必填欄是空值記號的格,若該列缺漏欄有寫出這個欄名(或整列被判 NODATA)= 已申報;沒申報的空格 = 未核對(黃)", "證據": "自測(暫存夾)"},
   {"id": "M4", "做法": "非個股:表裡不得出現個股欄(TICKER / 目標價等)= 路由正確;必填欄空格數 · 亂碼字元數", "證據": "自測(暫存夾)"},
-  {"id": "M5", "做法": "頁首:品牌字 · VRN 標題 · 印章只取鎖定樣板尾版的值,在 header_pages 裡找;找不到 = 黃並點名,不改頁", "證據": "自測(暫存夾)· 容器實跑"},
+  {"id": "M5", "做法": "頁首:品牌字 · VRN 標題 · 印章只取鎖定樣板尾版的值,在 header_pages 裡找(印章 = 引用鎖定印章檔名或內嵌它的 base64);找不到 = 黃並點名,不改頁", "證據": "自測(暫存夾)· 容器實跑"},
   {"id": "M6", "做法": "量化參數:到中央參數冊尾版找 quant_rules 的鍵;沒有 = 灰(沒有對應冊,不猜、不補)", "證據": "容器實跑"},
   {"id": "M7", "做法": "環境:VRN 尾版 .py 用語法樹看匯入;forbidden_imports 出現 = 紅,listed_imports 只列;加速器覆蓋讀 VCGC 的覆蓋收據(只讀)", "證據": "自測(暫存夾)· 容器實跑"}
  ]

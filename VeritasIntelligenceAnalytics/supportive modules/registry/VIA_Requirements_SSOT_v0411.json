@@ -11063,14 +11063,14 @@
    "modules": [
     "CGC_SystemManager_v0130.py"
    ],
-   "evidence": "容器:v0130 --selftest 20/20 ×3;verbs 實跑 GREEN · 應列 89 = 已列 89 · 略過 14(旗標);未在主機實跑。",
+   "evidence": "容器:v0130 --selftest 21/21 ×3;verbs 實跑 GREEN · 應列 89 = 已列 89 · 略過 14(旗標);未在主機實跑。",
    "next": "handoff test C-cgc-sm-v0130;主機 via-vcgc 走 CGC_SystemManager verbs --json"
   },
   {
    "code": "VCGC-REQ346",
    "subsystem": "VCGC",
    "topic": "250 字以內的跨 AI 交接狀態卡(CGC_SystemManager v0130 card)",
-   "requirement": "操作員 2026-12-04「好 先做1跟2」第 1 項:VCGC 省 Token 缺口 #1——第六章 4-Gate 的「250 字以內標準跨 AI 交接狀態卡」由工具產生,不靠 AI 手寫。做法:來源只讀 HANDOFF_latest.json(lamp · closeout_lamp · pending)· 鎖定帳 VIA_SuccessLock_Ledger 視窗內列 · git 分支 @ HEAD;四欄 [整體健康度] [最新基準點] [今日已閉環] [明日第一動];超長依序縮(閉環 3→2→1 → 下一步 → 分支名)最後硬切,永不 > 250 字;非 Windows 標「容器」;收據 CARD_latest.json / .md(原子寫)+ CARD_LEDGER.jsonl(只增);--since 格式錯 = rc 1 零寫入。",
+   "requirement": "操作員 2026-12-04「好 先做1跟2」第 1 項:VCGC 省 Token 缺口 #1——第六章 4-Gate 的「250 字以內標準跨 AI 交接狀態卡」由工具產生,不靠 AI 手寫。做法:來源只讀 HANDOFF_latest.json(lamp · closeout_lamp · pending)· 鎖定帳 VIA_SuccessLock_Ledger 視窗內列 · git 分支 @ HEAD;四欄 [整體健康度] [最新基準點] [今日已閉環] [明日第一動];超長依序縮(閉環 3→2→1 → 下一步 → 分支名)最後硬切,永不 > 250 字;非 Windows 標「容器」且燈最高 YELLOW(PR #870 Codex P1);收據 CARD_latest.json / .md(原子寫)+ CARD_LEDGER.jsonl(只增);--since 格式錯 = rc 1 零寫入。",
    "status": "PARTIAL",
    "homes": [
     "VIA_Handoff_Continuity_SSOT(VCGC-REQ346:C-cgc-sm-v0130)",
@@ -11079,14 +11079,14 @@
    "modules": [
     "CGC_SystemManager_v0130.py"
    ],
-   "evidence": "容器:v0130 --selftest 20/20 ×3;card 實跑 YELLOW · 166/250 字 · 下一步取交接冊第一個待辦;未在主機實跑。",
+   "evidence": "容器:v0130 --selftest 21/21 ×3;card 實跑 YELLOW · 166/250 字 · 下一步取交接冊第一個待辦;未在主機實跑。",
    "next": "收工 via-vcgc handoff daily 後跑 card;主機實跑"
   },
   {
    "code": "VRN-REQ042",
    "subsystem": "VRN",
    "topic": "STOCK / NON-STOCK 雙軌收尾驗收:一鍵結構化 JSON 燈(VRN_ENG403_DualTrackCloseout v0100 + 規則冊 VRN_DualTrack_Rules v0100 + VRN_SystemManager v0294 dualtrack 動詞)",
-   "requirement": "操作員 2026-12-04 貼「VRN 雙軌報表收尾」稿 +「VRN CLOSE UP」+「封裝成一支單鍵 Python 驗證腳本」。五列矩陣:STOCK REPORT · NON-STOCK REPORT · VRN_ENG402_FinAlignCheck · AST/Prefix/Env Guard · VCGC_HostCloseout。做法:判法全在 VRN 自己的規則冊(VCGC-REQ339),冊不在 = rc 3 零寫入;雙軌資料只讀 ENG049 最新 matrix;NODATA / 空燈 = 未量(不是綠);台股列代號四碼首位非 0 · Bloomberg 以 ' TT' 結尾不含 Equity · 三欄前四碼一致;非個股不得有個股欄;頁首品牌 / 標題 / 印章只取鎖定樣板值(只查不改);量化參數中央冊沒有鍵 = 灰;VRN 尾版語法樹禁件 = 紅、cv2 只列(裁定 13);GEMINI.md 未採用 = NOT_ADOPTED;HostCloseout 只讀貼回落檔;容器最高 YELLOW + PENDING_OWNER_REGISTRY_EXPORT;收據只放計數 / 欄名 / 列序號。稿中「STOCK = VRN-1」照錄但不採:雙軌都在 VRN-2,VRN-1 只讀。",
+   "requirement": "操作員 2026-12-04 貼「VRN 雙軌報表收尾」稿 +「VRN CLOSE UP」+「封裝成一支單鍵 Python 驗證腳本」。五列矩陣:STOCK REPORT · NON-STOCK REPORT · VRN_ENG402_FinAlignCheck · AST/Prefix/Env Guard · VCGC_HostCloseout。做法:判法全在 VRN 自己的規則冊(VCGC-REQ339),冊不在 = rc 3 零寫入;雙軌資料只讀 ENG049 最新 matrix;NODATA / 空燈 = 未量(不是綠);台股列代號四碼首位非 0 · Bloomberg 以 ' TT' 結尾不含 Equity · 三欄前四碼一致;非個股不得有個股欄;頁首品牌 / 標題 / 印章只取鎖定樣板值(印章只認鎖定檔:引用檔名或內嵌其 base64;只查不改 · PR #870 Codex P1);量化參數中央冊沒有鍵 = 灰;VRN 尾版語法樹禁件 = 紅、cv2 只列(裁定 13);GEMINI.md 未採用 = NOT_ADOPTED;HostCloseout 只讀貼回落檔;容器最高 YELLOW + PENDING_OWNER_REGISTRY_EXPORT;收據只放計數 / 欄名 / 列序號。稿中「STOCK = VRN-1」照錄但不採:雙軌都在 VRN-2,VRN-1 只讀。",
    "status": "PARTIAL",
    "homes": [
     "VIA_Handoff_Continuity_SSOT(VRN-REQ042:C-vrn-dualtrack-v0100)",
@@ -11097,7 +11097,7 @@
     "VRN_DualTrack_Rules_v0100.json",
     "VRN_SystemManager_v0294.py"
    ],
-   "evidence": "容器:ENG403 --selftest 20/20 ×3 · v0294 --selftest 10/10 ×3;實跑 YELLOW + PENDING_OWNER_REGISTRY_EXPORT(應 15 · 已量 13 · 略過 2):S-lamps 35/42 未量 · N-lamps 22/22 未量 · S-quant 灰(中央參數冊無鍵)· 頁首缺印章 · F-align 黃(對應率 0.771)· HostCloseout 灰(未貼回);未在主機實跑。",
+   "evidence": "容器:ENG403 --selftest 21/21 ×3 · v0294 --selftest 10/10 ×3;實跑 YELLOW + PENDING_OWNER_REGISTRY_EXPORT(應 15 · 已量 13 · 略過 2):S-lamps 35/42 未量 · N-lamps 22/22 未量 · S-quant 灰(中央參數冊無鍵)· 頁首缺印章 · F-align 黃(對應率 0.771)· HostCloseout 灰(未貼回);未在主機實跑。",
    "next": "主機 VRN-2 全輪後 VRN_SystemManager dualtrack;量化參數冊與頁首印章待操作員裁定"
   }
  ],

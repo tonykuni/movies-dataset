@@ -340,6 +340,8 @@ def compose_card(src: dict, host: bool, since: str, limit: int = CARD_LIMIT) -> 
         why = f"交接 {h['lamp']} · 驗收 {h['closeout']}"
     if not host:
         why += " · 容器"
+        if health == "GREEN":  # 容器跑出的結果最高 YELLOW(PR #870 Codex P1);來源燈照寫在說明裡
+            health, why = "YELLOW", why + "上限 YELLOW"
     g = src["git"]
     branch, head = (g["branch"], g["head"]) if g else ("無 git", "-")
     rows = src["ledger"] or []
@@ -505,6 +507,9 @@ def selftest() -> int:
         lc = compose_card(long_src, True, "2026-01-02")
         chk("⑬ 超長來源照縮序壓到 ≤250 · 四欄仍在 · 主機不加容器", lc["chars"] <= CARD_LIMIT and lc["text"].count("[") >= 4 and "容器" not in lc["text"]
             and lc["lamp"] == "GREEN", lc["chars"])
+        cg = compose_card({**long_src, "git": {"branch": "b", "head": "1234567"}}, False, "2026-01-02")
+        chk("⑬b 容器:兩個來源燈都綠也只到 YELLOW · rc 2 · 說明照寫來源燈(PR #870 Codex P1)",
+            cg["lamp"] == "YELLOW" and cg["rc"] == 2 and "交接 GREEN · 驗收 GREEN · 容器上限 YELLOW" in cg["text"], cg["text"].splitlines()[0])
         red = compose_card({"handoff": {"lamp": "RED", "closeout": "GREEN", "pending": []}, "ledger": [], "git": None, "skipped": ["git"]}, True, "2026-01-02")
         chk("⑭ 交接紅 → 健康紅 · 下一動 = handoff check · rc 1 · 今日 0 項照寫", red["lamp"] == "RED" and red["rc"] == 1
             and "via-vcgc handoff check" in red["text"] and "0 項" in red["text"])

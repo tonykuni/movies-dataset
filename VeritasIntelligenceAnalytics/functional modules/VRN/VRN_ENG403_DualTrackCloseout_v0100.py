@@ -52,6 +52,7 @@ except Exception:  # noqa: BLE001
 # ===== [VIA:ACCEL-BRIDGE:END] =====
 
 import ast
+import base64
 import datetime as _dt
 import json
 import os
@@ -205,20 +206,35 @@ def check_header(via: Path, R: dict) -> dict:
     brand, title, seal = _get(t, H["brand_token"]), _get(t, H["title_token"]), _get(t, H["seal_asset"])
     if H.get("strip_css_quotes"):
         brand, title = (str(x).strip().strip("\"'") if x else x for x in (brand, title))
+    seal_file = (via / seal) if seal else None
+    seal_present = bool(seal_file and seal_file.is_file())
+    modes = set(H["seal_match"])
+    seal_name = Path(str(seal)).name if seal else None
+    seal_b64 = base64.b64encode(seal_file.read_bytes()).decode("ascii") if seal_present and "data_uri_base64" in modes else None
+
+    def has_seal(s: str) -> bool:
+        # 只認鎖定的那一支印章:引用它的檔名,或內嵌它位元組的 base64;隨便一個 <img> 不算(PR #870 Codex P1)
+        if not seal_present:
+            return False
+        if "file_name" in modes and seal_name and seal_name in s:
+            return True
+        return bool(seal_b64) and seal_b64 in re.sub(r"\s+", "", s)
+
     pages, missing = [], []
+    if not seal_present:
+        missing.append(f"{seal_name or '(樣板沒寫印章檔)'}:印章檔不在")
     for rel in R["sources"]["header_pages"]:
         p = via / rel
         if not p.is_file():
             missing.append(f"{Path(rel).name}:頁不在")
             continue
         s = p.read_text(encoding="utf-8", errors="ignore")
-        miss = [n for n, ok in (("品牌字", brand and brand in s), ("VRN 標題", title and title in s),
-                                ("印章", any(m in s for m in H["seal_markers"]))) if not ok]
+        miss = [n for n, ok in (("品牌字", brand and brand in s), ("VRN 標題", title and title in s), ("印章", has_seal(s))) if not ok]
         pages.append(Path(rel).name)
         missing += [f"{Path(rel).name}:{m}" for m in miss]
     lamp = "GRAY" if not pages else ("YELLOW" if missing else "GREEN")
-    return _chk("C-header", lamp, "頁首三列 + 印章(值取鎖定樣板;只查不改)", template=tpl.name, pages=pages, missing=missing,
-                seal_asset_present=bool(seal and (via / seal).is_file()))
+    return _chk("C-header", lamp, "頁首三列 + 印章(值取鎖定樣板;印章只認鎖定檔;只查不改)", template=tpl.name, pages=pages, missing=missing,
+                seal_asset_present=seal_present)
 
 
 def check_registration(via: Path, R: dict) -> dict:
@@ -453,7 +469,7 @@ def selftest() -> int:
             "assets": {"seal": {"file": "supportive modules/ui_support/VIA_UI_Seal_v0100.png"}}}), encoding="utf-8")
         (via / "supportive modules/ui_support/VIA_UI_Seal_v0100.png").write_bytes(b"\x89PNG")
         (via / "VIA_Reports/vrn2/VRN2_Workbench_latest.html").write_text(
-            "<header>VERITAS INTELLIGENCE ANALYTICS VeritasReportNova <img src='data:image/png;base64,AA'></header>", encoding="utf-8")
+            "<header>VERITAS INTELLIGENCE ANALYTICS VeritasReportNova <img src='VIA_UI_Seal_v0100.png'></header>", encoding="utf-8")
         (via / "supportive modules/registry/VIA_Central_Params_SSOT_v0101.json").write_text(json.dumps({
             "risk_free": "TW10Y", "liquidity_ratio": "f", "rolling_window": 60}), encoding="utf-8")
         (via.parent / "CLAUDE.md").write_text("x", encoding="utf-8")
@@ -497,6 +513,21 @@ def selftest() -> int:
         (via / "VIA_Reports/vrn2/VRN2_Workbench_latest.html").write_text("<header>VERITAS INTELLIGENCE ANALYTICS</header>", encoding="utf-8")
         h = check_header(via, R)
         chk("⑩ 頁首:值取鎖定樣板 · 缺標題與印章 = 黃並點名(不改頁)", h["lamp"] == "YELLOW" and h["missing"] == ["VRN2_Workbench_latest.html:VRN 標題", "VRN2_Workbench_latest.html:印章"], h["missing"])
+        wb = via / "VIA_Reports/vrn2/VRN2_Workbench_latest.html"
+        sealf = via / "supportive modules/ui_support/VIA_UI_Seal_v0100.png"
+        head = "<header>VERITAS INTELLIGENCE ANALYTICS VeritasReportNova "
+        wb.write_text(head + "<img src='other_logo.png'></header>", encoding="utf-8")
+        h_other = check_header(via, R)
+        wb.write_text(head + "<img src='data:image/png;base64," + base64.b64encode(sealf.read_bytes()).decode() + "'></header>", encoding="utf-8")
+        h_embed = check_header(via, R)
+        keep_seal = sealf.read_bytes()
+        sealf.unlink()
+        h_gone = check_header(via, R)
+        sealf.write_bytes(keep_seal)
+        chk("⑩b 印章只認鎖定檔:無關 <img> = 黃 · 內嵌鎖定檔 base64 = 綠 · 印章檔不在 = 黃(PR #870 Codex P1)",
+            h_other["lamp"] == "YELLOW" and h_other["missing"] == ["VRN2_Workbench_latest.html:印章"]
+            and h_embed["lamp"] == "GREEN" and h_gone["lamp"] == "YELLOW" and h_gone["seal_asset_present"] is False
+            and "VIA_UI_Seal_v0100.png:印章檔不在" in h_gone["missing"], (h_other["missing"], h_embed["missing"], h_gone["missing"]))
         (via / "supportive modules/registry/VIA_Central_Params_SSOT_v0102.json").write_text(json.dumps({"other": 1}), encoding="utf-8")
         q = check_quant(via, R)
         chk("⑪ 量化參數:尾版冊沒有鍵 = 灰並點名(不猜、不補)", q["lamp"] == "GRAY" and q["missing_rules"] == ["risk_free_tw10y", "liquidity_ratio", "rolling_window"])
@@ -518,7 +549,7 @@ def selftest() -> int:
             and not (via / "functional modules/VRN/registry/VRN_DualTrack_Success_v0100.jsonl").exists() and not list(out.glob("*.sdd_tmp")))
         mp.write_text(json.dumps(good_matrix, ensure_ascii=False), encoding="utf-8")
         (via / "VIA_Reports/vrn2/VRN2_Workbench_latest.html").write_text(
-            "<header>VERITAS INTELLIGENCE ANALYTICS VeritasReportNova <img src='x'></header>", encoding="utf-8")
+            "<header>VERITAS INTELLIGENCE ANALYTICS VeritasReportNova <img src='../ui_support/VIA_UI_Seal_v0100.png'></header>", encoding="utf-8")
         (via / "supportive modules/registry/VIA_Central_Params_SSOT_v0102.json").unlink()
         with contextlib.redirect_stdout(io.StringIO()):
             rc_g = run([], via=via, host=True, out=via / "o2")
