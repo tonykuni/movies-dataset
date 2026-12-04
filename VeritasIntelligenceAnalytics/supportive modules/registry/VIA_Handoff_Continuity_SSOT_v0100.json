@@ -11816,6 +11816,41 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-04T06:35:00Z",
    "registered_at": "2026-12-04T06:35:00Z"
+  },
+  "C-vdf-mdl012-v0114": {
+   "argv": [
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[selftest] VDF_MDL012_FetchGroups v0114 15/15 PASS",
+   "scope": "VDF_MDL012_FetchGroups v0114:同站擷取依參數冊 host_lanes 名額(多站排序取不互鎖 · 冊缺 rc 3 不起子行程 · hosts 動詞)(VDF-REQ080)",
+   "dependencies": [
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0114.py",
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0113.py",
+    "functional modules/VDF/VDF_Unified_Params_v0108.json"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T10:30:00Z",
+   "registered_at": "2026-12-04T10:30:00Z"
+  },
+  "C-vdf-mdl022-v0115": {
+   "argv": [
+    "functional modules/VDF/VDF_MDL022_SafeParallelLaunch_v0115.py",
+    "--selftest"
+   ],
+   "success_marker": "[selftest] VDF_MDL022_SafeParallelLaunch v0115 9/9 PASS",
+   "scope": "VDF_MDL022_SafeParallelLaunch v0115:工作圖加 ⓪e hosts(MDL012 尾版)· ① 擷取 needs gate + hosts · 沒有擷取不加(VDF-REQ080)",
+   "dependencies": [
+    "functional modules/VDF/VDF_MDL022_SafeParallelLaunch_v0115.py",
+    "functional modules/VDF/VDF_MDL022_SafeParallelLaunch_v0114.py",
+    "functional modules/VDF/VDF_Unified_Params_v0108.json",
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0114.py"
+   ],
+   "version": "v0115",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T10:30:00Z",
+   "registered_at": "2026-12-04T10:30:00Z"
   }
  },
  "work_items": [
@@ -22811,6 +22846,34 @@
    "verified_at": "2026-12-04T06:40:00Z",
    "receipt": "docs/handoff/evidence/C-vdf-eng057-v0114.json",
    "verified_why": "handoff test C-vdf-eng057-v0114 rc 0 · marker 自測 18/18 PASS(容器;另自測 ×3 連過 · 直接前版 v0113 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ080:C-vdf-mdl012-v0114",
+   "requirement": "VDF-REQ080",
+   "case": "C-vdf-mdl012-v0114",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ080:同站並發觸發挑戰頁(容器並行敗 27–30%)→ 依站分道 · host_lanes 參數冊 · 掛 MDL022 工作圖",
+   "next": "handoff test C-vdf-mdl012-v0114;主機實跑量耗時 / 敗率(未在主機實跑)",
+   "updated_at": "2026-12-04T10:45:00Z",
+   "registered_at": "2026-12-04T10:30:00Z",
+   "verified_at": "2026-12-04T10:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-mdl012-v0114.json",
+   "verified_why": "handoff test C-vdf-mdl012-v0114 rc 0 · marker 自測 15/15 PASS(容器;另自測 ×3 連過 · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ080:C-vdf-mdl022-v0115",
+   "requirement": "VDF-REQ080",
+   "case": "C-vdf-mdl022-v0115",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ080:同站並發觸發挑戰頁(容器並行敗 27–30%)→ 依站分道 · host_lanes 參數冊 · 掛 MDL022 工作圖",
+   "next": "handoff test C-vdf-mdl022-v0115;主機實跑量耗時 / 敗率(未在主機實跑)",
+   "updated_at": "2026-12-04T10:45:00Z",
+   "registered_at": "2026-12-04T10:30:00Z",
+   "verified_at": "2026-12-04T10:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-mdl022-v0115.json",
+   "verified_why": "handoff test C-vdf-mdl022-v0115 rc 0 · marker 自測 9/9 PASS(容器;另自測 ×3 連過 · 直接前版 v0114 PASS · 未在主機實跑)"
   }
  ],
  "retired_files": {
