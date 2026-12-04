@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-03T21:45:00Z",
+ "updated_at": "2026-12-04T03:58:00Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -11706,6 +11706,31 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-03T21:40:00Z",
    "registered_at": "2026-12-03T21:40:00Z"
+  },
+  "C-mdl124-v0115": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0115.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL124_BridgeSweeper v0115 自測 14/14 · PASS",
+   "scope": "CGC_MDL124 v0115:清冊鎖 SHA 的發布包原件經同夾 runner 同行程載入、且沒有繞過 runner 的入口 = 加速器生效 · --apply 不注原件(VCGC-REQ344 · PR #869 Codex P1)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0115.py",
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0114.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_Release_Manifest_v0311.json",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_Release_Manifest_v0312.json",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusionV0311_AccelRunner_v0101.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusionV0312_AccelRunner_v0102.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusion_Start_v0311.ps1",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusion_SuperEngine_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusion_SuperEngine_v0311.py"
+   ],
+   "version": "v0115",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-04T04:20:00Z",
+   "registered_at": "2026-12-04T03:50:00Z"
   }
  },
  "work_items": [
@@ -22563,6 +22588,60 @@
    "verified_at": "2026-12-03T21:45:00Z",
    "receipt": "docs/handoff/evidence/C-vrn-finalign-v0104.json",
    "verified_why": "handoff test C-vrn-finalign-v0104 rc 0 · marker 自測 8/8 · PASS(容器;另自測 ×3 連過;未在主機實跑)"
+  },
+  {
+   "id": "VCGC-REQ344:C-mdl124-v0115",
+   "requirement": "VCGC-REQ344",
+   "case": "C-mdl124-v0115",
+   "state": "VERIFIED",
+   "reason": "操作員 2026-12-04「先做1跟2 VCGC優先」:VCGC 只有標記 2 支(清冊鎖 SHA 原件)→ MDL124 v0115 同一把尺",
+   "next": "主機 launch 的 accel 道看 VCGC 1300/1302(v0311 / v0312 原件仍有直起入口,照實 MARKER_ONLY)",
+   "owner": "AI",
+   "updated_at": "2026-12-04T03:58:00Z",
+   "registered_at": "2026-12-04T03:50:00Z",
+   "verified_at": "2026-12-04T03:58:00Z",
+   "receipt": "docs/handoff/evidence/C-mdl124-v0115.json",
+   "verified_why": "handoff test C-mdl124-v0115 rc 0 · marker 自測 13/13 · PASS(容器;另自測 ×3 連過;--effective --scope vcgc VCGC 1300/1302(v0311 / v0312 原件仍有直起入口,照實 MARKER_ONLY);未在主機實跑)"
+  },
+  {
+   "id": "VCGC-REQ340:audit-20261204",
+   "requirement": "VCGC-REQ340",
+   "state": "PENDING",
+   "reason": "三日九項稽核登錄;③ VCGC 部分 → REQ344,④ → REQ341,⑧ → REQ342,⑨ → REQ343",
+   "next": "剩:② 編號冊內不一致 3 查明 · ⑦ launch --fix 修後再跑一次全景 · VRN 網路橋 9/11 交 VRN · PR #861 / #833 交 VDF / VQG",
+   "owner": "AI",
+   "updated_at": "2026-12-04T03:50:00Z",
+   "registered_at": "2026-12-04T03:50:00Z"
+  },
+  {
+   "id": "VCGC-REQ341:fnc-lib-vcgc",
+   "requirement": "VCGC-REQ341",
+   "state": "PENDING",
+   "reason": "所有動作 FNC-LIB 模塊化,現只有 NLP / LAYOUT / MARKDOWN(REQ296)",
+   "next": "VCGC 先:一批一家族(≤5 檔)盤 FNC / LIB;VDF / VRN 交各自管理器",
+   "owner": "AI",
+   "updated_at": "2026-12-04T03:50:00Z",
+   "registered_at": "2026-12-04T03:50:00Z"
+  },
+  {
+   "id": "VCGC-REQ342:ai-guide-hook",
+   "requirement": "VCGC-REQ342",
+   "state": "BLOCKED",
+   "reason": "改專案鉤子設定 · Ponytail 採用屬操作員裁定",
+   "next": "操作員裁定後:PreToolUse 只提示鉤子(不代跑)+ Ponytail 是否採用",
+   "owner": "AI",
+   "updated_at": "2026-12-04T03:50:00Z",
+   "registered_at": "2026-12-04T03:50:00Z"
+  },
+  {
+   "id": "VCGC-REQ343:boot-scope",
+   "requirement": "VCGC-REQ343",
+   "state": "PENDING",
+   "reason": "開機檢查沒涵蓋 NLP / LAYOUT / MARKDOWN / VRN",
+   "next": "VCGC_StartupEngine 新版:第 2 道加只讀探測(各系統自報 · SUP_MDL866 hub-status · 鎖冊工具)",
+   "owner": "AI",
+   "updated_at": "2026-12-04T03:50:00Z",
+   "registered_at": "2026-12-04T03:50:00Z"
   }
  ],
  "retired_files": {
