@@ -1,8 +1,8 @@
 {
  "schema": "VIA.VCGC.FunctionInventory.v1",
  "version": "v0412",
- "batch": "v0412 +C-mdl149-v0206 +C-mdl149-v0207 +C-mdl233-v0110",
- "ts": "2026-12-04T18:49:28Z",
+ "batch": "v0412 +C-vrn-sm-v0295(VRN-REQ043)",
+ "ts": "2026-12-04T18:28:17Z",
  "prior": "VIA_VCGC_FunctionInventory_SSOT_v0411.json",
  "req": "VCGC-REQ334",
  "why": "操作員 2026-11-20:簡單工具可驗證就不往重型;CPU/DRAM 承受範圍 3~6 道同步;不傷電腦;自動最佳化;通用 VDF。go 的 A 道原本叫管理器 launch --run,繞過了 VDF_MDL022 / VRN_MDL260 的監工;v0106 改走它們。",
@@ -11744,61 +11744,23 @@
    "updated_at": "2026-12-04T08:07:28Z"
   },
   {
-   "id": "C-mdl149-v0206",
-   "name": "交接案 C-mdl149-v0206(CGC_MDL149 v0206 --selftest;元件掃描同名兩份 intake 副本不當來源(VCGC-REQ347))",
+   "id": "C-vrn-sm-v0295",
+   "name": "交接案 C-vrn-sm-v0295(VRN_SystemManager v0295 --selftest;頁首印實跑尾版 · extract 頁每列 state / lamp / verdict / next)",
    "argv": [
     "run",
     "--family",
     "core",
-    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py",
+    "functional modules/VRN/VRN_SystemManager_v0295.py",
     "--selftest"
    ],
    "timeout": 900,
    "deps": [
-    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py",
-    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py",
-    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py",
-    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0203.py"
+    "functional modules/VRN/VRN_SystemManager_v0295.py",
+    "functional modules/VRN/VRN_SystemManager_v0294.py",
+    "functional modules/VRN/VRN_SystemManager_v0119.py"
    ],
-   "version": "v0206",
-   "updated_at": "2026-12-04T18:49:28Z"
-  },
-  {
-   "id": "C-mdl149-v0207",
-   "name": "交接案 C-mdl149-v0207(CGC_MDL149 v0207 --selftest;主控台起跑撤 PYTHONHOME(VCGC-REQ348))",
-   "argv": [
-    "run",
-    "--family",
-    "core",
-    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py",
-    "--selftest"
-   ],
-   "timeout": 900,
-   "deps": [
-    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py",
-    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py"
-   ],
-   "version": "v0207",
-   "updated_at": "2026-12-04T18:49:28Z"
-  },
-  {
-   "id": "C-mdl233-v0110",
-   "name": "交接案 C-mdl233-v0110(CGC_MDL233 v0110 --selftest;省 Token 步 MDL158 本體解析單次查詢內重用(VCGC-REQ349))",
-   "argv": [
-    "run",
-    "--family",
-    "core",
-    "supportive modules/registry/CGC_MDL233_ToolActivate_v0110.py",
-    "--selftest"
-   ],
-   "timeout": 1500,
-   "deps": [
-    "supportive modules/registry/CGC_MDL233_ToolActivate_v0110.py",
-    "supportive modules/registry/CGC_MDL233_ToolActivate_v0109.py",
-    "supportive modules/registry/CGC_MDL233_ToolActivate_v0108.py"
-   ],
-   "version": "v0110",
-   "updated_at": "2026-12-04T18:49:28Z"
+   "version": "v0295",
+   "updated_at": "2026-12-04T18:28:17Z"
   }
  ],
  "coverage": {
@@ -14476,17 +14438,9 @@
     "state": "COVERED",
     "by": "C-vdf-mdl012-v0115"
    },
-   "C-mdl149-v0206": {
+   "C-vrn-sm-v0295": {
     "state": "COVERED",
-    "by": "C-mdl149-v0206"
-   },
-   "C-mdl149-v0207": {
-    "state": "COVERED",
-    "by": "C-mdl149-v0207"
-   },
-   "C-mdl233-v0110": {
-    "state": "COVERED",
-    "by": "C-mdl233-v0110"
+    "by": "C-vrn-sm-v0295"
    }
   },
   "workflow": {
@@ -15610,5 +15564,5 @@
  "why_v0409": "加站 + coverage.case:C-vdf-mdl012-v0114 · C-vdf-mdl022-v0115(擷取依站分道;VDF-REQ080;VDF 自己的引擎,本冊只登站)",
  "why_v0410": "加站 + coverage.case:C-vdf-eng064-v0114 · C-vdf-eng066-v0106 · C-vdf-eng074-v0109(VDF-REQ081;VDF 自己的引擎,本冊只登站)",
  "why_v0411": "加站 + coverage.case:C-vdf-mdl004-v0105 · C-vdf-mdl012-v0115(VDF-REQ082 · REQ083;VDF 自己的引擎,本冊只登站)",
- "why_v0412": "加站 + coverage.case:C-mdl149-v0206 · C-mdl149-v0207 · C-mdl233-v0110(VCGC-REQ347 · REQ348 · REQ349;chain 案 ⑧ 實樹盤點 新 0 · 缺 0)"
+ "why_v0412": "加站 + coverage.case:C-vrn-sm-v0295(VRN_SystemManager v0295 頁首實跑尾版 · 擷取頁狀態燈;VRN-REQ043);其餘一字不動"
 }

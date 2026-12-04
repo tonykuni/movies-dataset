@@ -1,9 +1,8 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0417",
- "prior": "VIA_Requirements_SSOT_v0416.json",
- "batch": "v0416 +VCGC-REQ347(元件掃描同名兩份:intake 副本不當來源 · MDL149 v0206)",
- "ts": "2026-12-04T15:33:06Z",
+ "batch": "v0416 +VRN-REQ043(VRN_SystemManager v0295 頁首實跑尾版 · 擷取頁狀態燈 · 7 份空擷取查因)",
+ "ts": "2026-12-04T18:25:41Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
   "messages": 163,
@@ -11226,19 +11225,22 @@
    "updated_at": "2026-12-04T08:07:28Z"
   },
   {
-   "code": "VCGC-REQ347",
-   "subsystem": "VCGC",
-   "topic": "元件掃描同名兩份:intake 副本不當來源(CGC_MDL149 v0206)· 工作站與容器 registry-sync 結果一致",
-   "requirement": "操作員 2026-12-04「authorize you to place the orders … keep closing up vcgc … automatically」:照收尾範圍計畫 Queue A/B 自動收尾。實錄:工作站乾淨 worktree @ origin/main f2615a84b 上 registry-sync 乾跑 變更 885(容器同提交 0);885 列全是 source 一欄,同名檔一份在正本、一份在 functional modules/VRN/intake/…/pack/,v0142 _tail_files「先掃到的贏」受 NTFS / Linux 列舉順序左右 → 工作站一 --apply 就改 885 列、容器下一輪改回(重工)。做法:v0206 薄尾把 v0203 的 is_copy 擴到資料夾段 intake(檔名不算)、活元件快取換名、synchronizer 步驟執行檔改本檔;正本找法照 v0203。",
+   "code": "VRN-REQ043",
+   "subsystem": "VRN",
+   "topic": "擷取頁頁首印實跑尾版 · 每列帶狀態燈與理由 · 7 份空擷取查因",
+   "requirement": "操作員 2026-12-04「兩項都做,出 VRN 新版並查那 7 份」:① VRN_SystemManager 頁首印章要寫實際在跑的尾版(原本印 v0119 本身)② extract 頁每列帶 state(READ/TEXT_DOC/REVIEW/NODATA/ERROR)· lamp · verdict(why)· next ③ 查 1560 · 1590 · 3665 · 6669 與 3 份無代號報告為何空擷取。",
    "status": "PARTIAL",
    "homes": [
-    "VIA_Handoff_Continuity_SSOT(VCGC-REQ347:C-mdl149-v0206)"
+    "VIA_Handoff_Continuity_SSOT(VRN-REQ043:C-vrn-sm-v0295)"
    ],
    "modules": [
-    "CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py"
+    "VRN_SystemManager_v0295.py"
    ],
-   "evidence": "工作站(Windows 主機,乾淨 worktree):v0206 --selftest PASS ×3(9 檢 · 暫存夾造同名兩份);registry-sync 乾跑 變更 885 → 21(13 = SUP_MDL867_TempSpill 由 intake 副本改登正本 · 8 = 本版尾版換版;正本→intake 0);容器未重跑。",
-   "next": "handoff test C-mdl149-v0206 → registry-sync --apply + 編號 → 容器下一輪 registry-sync 乾跑應 變更 0"
+   "evidence": "容器 2026-12-04:ast + compile · --selftest 14/14 ×3 · 頁首印章改成實跑尾版 · extract 頁欄位 state/lamp/verdict/next;MQ-1560(2026-05-20)容器實測 = 4 頁各 1 張圖、0 字(iLovePDF 掃描件)→ NODATA,要 OCR;VRN 管理器還沒有 OCR 動詞。其餘 6 份只在主機,未在主機實跑。",
+   "next": "主機用 v0295 重跑 extract,看 6 份的 state / verdict;NODATA 的掃描件要不要接 OCR 動詞待操作員裁定。",
+   "hand": "AI",
+   "workflow": "VRN-WKF021",
+   "updated_at": "2026-12-04T18:25:41Z"
   }
  ],
  "non_requirements": [
@@ -11348,6 +11350,7 @@
    "reason": "提問;本批答覆:不用外部庫(純 CSS + 頁內小段 JS,離線 · 不裝套件);清單裡 Textual 是終端機 UI、Faiss / scikit-learn 是機器學習、Layout-Parser 是文件影像版面分析,都不是 HTML 排版庫;真要拖放式儀表板再評估 Gridstack.js(MIT,需經 VCGC 工具啟用 + 操作員許可)"
   }
  ],
+ "prior": "VIA_Requirements_SSOT_v0416.json",
  "why_v0104": "側線 i:操作員三則令(全部檢測 · SSOT 六族強化 · 全景上下單向;函式庫建議;盤點缺漏 · 省 Token 再升級 · AI 必用功能)入冊 VCGC-REQ077–083;舊 102 條一字不動",
  "why_v0105": "Codex #377 P1:v0104 已由 PR #376 併入 main,不得就地改;收尾追加的 VCGC-REQ078 範圍令(原話「註冊編號SSOT化更新全部SYNC ALL TO GITHUB」「既有範圍內註冊 不要擴張範圍」· 需求句補「只登本批範圍」· 證據改記範圍外列掛交接待辦)與 reviewed 144 → 149 改以本新版號發布;v0104 與其餘 108 條一字不動",
  "why_v0106": "側線 2026-09-30 a:操作員令重整編號 · 註冊 · SSOT 治理架構與風險 → VCGC-REQ084(PARTIAL:防線落地,對帳與對照表待辦);舊 109 條一字不動",
@@ -11787,5 +11790,6 @@
  "why_v0413": "+VDF-REQ079(操作員 2026-12-04「fix ENG057 trading daily stuck at 2018-07-17」);v0412 在 main,出新版;其餘條目一字不動",
  "why_v0414": "+VDF-REQ080(操作員 2026-12-04「依照你建議速度優化完整性 … 掛上原本排程優化引擎來進行優化」);v0413 在 main,出新版;其餘條目一字不動",
  "why_v0415": "+VDF-REQ081(操作員 2026-12-04「yfinance fred 最快化最佳化 · 參數 json 統一管理」);其餘條目一字不動",
- "why_v0416": "+VDF-REQ082 · VDF-REQ083(操作員 2026-12-04);其餘條目一字不動"
+ "why_v0416": "+VDF-REQ082 · VDF-REQ083(操作員 2026-12-04);其餘條目一字不動",
+ "why_v0417": "+VRN-REQ043(操作員 2026-12-04);其餘條目一字不動"
 }
