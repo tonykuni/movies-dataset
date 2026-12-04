@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-04T15:33:06Z",
+ "updated_at": "2026-12-04T18:01:20Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -9072,11 +9072,11 @@
    "success_marker": "[計] VIA_VCGC_ToolModules v0100 自測 OK 2 · FAIL 0",
    "scope": "supportive modules/toolmodules/(VCGC 補強工具模組:metrics · schema · module-check · registration-plan 新增;其餘與 MDL158 重疊,原生優先)",
    "dependencies": [
-    "supportive modules/toolmodules/**"
+    "supportive modules/toolmodules/**/*"
    ],
    "version": "v0100",
    "timeout_seconds": 600,
-   "updated_at": "2026-11-27T08:10:00Z",
+   "updated_at": "2026-12-04T18:01:20Z",
    "registered_at": "2026-11-27T08:10:00Z"
   },
   "C-sdd-validator-v0110": {
@@ -11956,6 +11956,43 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-04T15:33:06Z",
    "registered_at": "2026-12-04T15:33:06Z"
+  },
+  "C-mdl149-v0207": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py",
+    "--selftest"
+   ],
+   "success_marker": "[CGC_MDL149_VeritasCentralGovernanceConsole v0207] selftest PASS",
+   "scope": "CGC_MDL149 v0207:主控台起跑撤 PYTHONHOME(VCGC-REQ348)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py"
+   ],
+   "version": "v0207",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T18:01:20Z",
+   "registered_at": "2026-12-04T18:01:20Z"
+  },
+  "C-mdl233-v0110": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0110.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] CGC_MDL233_ToolActivate_v0109 selftest",
+   "scope": "CGC_MDL233 v0110:MDL158 本體解析單次查詢內重用(VCGC-REQ349)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0110.py",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0109.py",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0108.py"
+   ],
+   "version": "v0110",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-12-04T18:01:20Z",
+   "registered_at": "2026-12-04T18:01:20Z"
   }
  },
  "work_items": [
@@ -23054,12 +23091,37 @@
    "id": "VCGC-REQ347:C-mdl149-v0206",
    "requirement": "VCGC-REQ347",
    "case": "C-mdl149-v0206",
-   "state": "PENDING",
+   "state": "VERIFIED",
    "owner": "AI",
    "reason": "工作站 registry-sync 與容器不一致(885 列 source 受列舉順序左右)",
    "next": "handoff test C-mdl149-v0206 → registry-sync --apply + 編號",
-   "updated_at": "2026-12-04T15:33:06Z",
-   "registered_at": "2026-12-04T15:33:06Z"
+   "updated_at": "2026-12-04T18:01:20Z",
+   "registered_at": "2026-12-04T15:33:06Z",
+   "verified_at": "2026-12-04T18:01:20Z",
+   "receipt": "docs/handoff/evidence/C-mdl149-v0206.json",
+   "verified_why": "handoff test C-mdl149-v0206 rc 0 · marker 見(工作站);registry-sync 885 → 21 套用,編號 +10 · 遺失 0 · 改身分 0 · 重號 0"
+  },
+  {
+   "id": "VCGC-REQ348:C-mdl149-v0207",
+   "requirement": "VCGC-REQ348",
+   "case": "C-mdl149-v0207",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "家族子行程載錯版標準庫(SRE module mismatch)",
+   "next": "handoff test C-mdl149-v0207",
+   "updated_at": "2026-12-04T18:01:20Z",
+   "registered_at": "2026-12-04T18:01:20Z"
+  },
+  {
+   "id": "VCGC-REQ349:C-mdl233-v0110",
+   "requirement": "VCGC-REQ349",
+   "case": "C-mdl233-v0110",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "省 Token 步 MDL158 本體解析重複 ast.parse",
+   "next": "handoff test C-mdl233-v0110",
+   "updated_at": "2026-12-04T18:01:20Z",
+   "registered_at": "2026-12-04T18:01:20Z"
   }
  ],
  "retired_files": {
