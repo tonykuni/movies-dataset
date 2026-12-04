@@ -11799,6 +11799,23 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-04T07:05:00Z",
    "registered_at": "2026-12-04T07:05:00Z"
+  },
+  "C-vdf-eng057-v0114": {
+   "argv": [
+    "functional modules/VDF/engine/VDF_ENG057_TradingValueBackfill_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_ENG057_TradingValueBackfill v0114 自測 18/18 PASS",
+   "scope": "VDF_ENG057_TradingValueBackfill v0114:TWSE MI_INDEX / TPEX 挑戰頁(非 JSON)照參數冊重試(DENY 不重試 · 冊缺 run FAIL 零外呼 · 放棄的日×車道不記 done)(VDF-REQ079)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG057_TradingValueBackfill_v0114.py",
+    "functional modules/VDF/engine/VDF_ENG057_TradingValueBackfill_v0113.py",
+    "functional modules/VDF/VDF_Unified_Params_v0107.json"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T06:35:00Z",
+   "registered_at": "2026-12-04T06:35:00Z"
   }
  },
  "work_items": [
@@ -22780,6 +22797,20 @@
    "verified_at": "2026-12-04T07:10:00Z",
    "receipt": "docs/handoff/evidence/C-vdf-eng232-v0110.json",
    "verified_why": "handoff test C-vdf-eng232-v0110 rc 0 · marker 自測 15/15 PASS(容器;另自測 ×3 連過 · 直接前版 v0109 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ079:C-vdf-eng057-v0114",
+   "requirement": "VDF-REQ079",
+   "case": "C-vdf-eng057-v0114",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ079:tw_trading_daily 停在 2018-07-17(TWSE 挑戰頁當傳輸敗不重試 · 12-02 那輪被外部中斷);ENG057 薄尾 v0114 照參數冊重試",
+   "next": "handoff test C-vdf-eng057-v0114;容器補抓跑完驗 tw_trading_daily 兩市場最晚日;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-04T06:40:00Z",
+   "registered_at": "2026-12-04T06:35:00Z",
+   "verified_at": "2026-12-04T06:40:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-eng057-v0114.json",
+   "verified_why": "handoff test C-vdf-eng057-v0114 rc 0 · marker 自測 18/18 PASS(容器;另自測 ×3 連過 · 直接前版 v0113 PASS · 未在主機實跑)"
   }
  ],
  "retired_files": {
