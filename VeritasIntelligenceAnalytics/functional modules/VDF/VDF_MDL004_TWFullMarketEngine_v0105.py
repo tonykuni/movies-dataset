@@ -10,6 +10,8 @@ r"""VDF_MDL004_TWFullMarketEngine v0105 — 薄尾(v0100–v0104 一字不動):�
   ③ 畫面摘要表拿掉 SMA20 / SMA60 兩個空欄頭(前版每列只給 8 格、欄頭 10 個 → YTD% 值落在「SMA20」底下,一起修正)。
   ④ 歷史日線只抓今年:YF_HISTORY_PERIOD 1y → ytd;一年第 YF_HISTORY_EARLY_DAYS 天以內改抓 YF_HISTORY_PERIOD_EARLY。
 另:前版 run() 日誌兩行的 SMA 字樣照參數冊 LOG_REWRITE 換字。
+擷取系統(MDL008 子行程)裡:本體 BASE_DIR 設回 --home(v0102 的 BASE_DIR 由參數冊推,MDL008 的舊路徑改寫碰不到;PR #876 P1);
+擷取系統換上的網路替身往下交給前版鏈,v0102 本體 net_consent() 才讀得到(fixture 測試不靠真閘;PR #876 P2)。
 參數全在 VDF_Unified_Params 尾版 engine_params.VDF_MDL004_TWFullMarketEngine;缺任何一個 = 擷取不跑、rc 3(fail closed,VCGC-REQ339)。
 資料不離開本機;不碰 TA-Lib;不設同意閘(閘照前版:main_governed 閘沒開回 rc 4)。
 """
@@ -104,6 +106,32 @@ def _body():
 
 
 B = _body()
+
+
+def chain_modules() -> list:
+    """本版之下的前版鏈:v0104 → v0103 → v0102 本體(由上到下)。"""
+    out, m = [], PRIOR
+    while m is not None:
+        out.append(m)
+        m = None if m is B else vars(m).get("PRIOR")
+    return out
+
+
+# 擷取系統(VDF_MDL008 子行程)跑本檔時:先 chdir 到 --home、以 __name__ = "__vdf_fetch_body__" 執行本體。
+# v0100 的 BASE_DIR 是舊佈局絕對路徑,MDL008 的語法樹改寫把它換成 --home;v0102 本體的 BASE_DIR 改由參數冊推,
+# 改寫碰不到 → 本版在擷取子行程裡把本體 BASE_DIR 設回 --home(PR #876 Codex P1)。其他情境(直接跑 · 自測)不動。
+FETCH_BODY_NAME = "__vdf_fetch_body__"
+
+
+def apply_fetch_home(name: str, cwd: Path):
+    """name 是擷取子行程的本體名 → 本體 BASE_DIR = cwd(= --home)並回傳;否則回 None、不動。"""
+    if name != FETCH_BODY_NAME:
+        return None
+    vars(B)["BASE_DIR"] = str(cwd)
+    return cwd
+
+
+FETCH_HOME = apply_fetch_home(__name__, Path.cwd())
 _BASE_ENGINE = B.TWFullMarketEngine
 _BASE_CALC = B.SMAVolMcapCalculator
 _BASE_LOG = B._log
@@ -422,6 +450,32 @@ def selftest() -> int:
         CFG = keep_cfg
     chk("S9 冊不齊:main 回 rc 3 不建引擎 · 直接建引擎丟例外", rc3 == 3 and raised, (rc3, raised))
     src = Path(__file__).read_text(encoding="utf-8")
+    keep_base = vars(B)["BASE_DIR"]
+    with tempfile.TemporaryDirectory() as td:
+        try:
+            r_off = apply_fetch_home("__main__", Path(td))
+            same = vars(B)["BASE_DIR"] == keep_base
+            r_on = apply_fetch_home(FETCH_BODY_NAME, Path(td))
+            chk("S11 擷取子行程(__vdf_fetch_body__)裡本體 BASE_DIR = --home;直接跑不動(PR #876 P1)",
+                r_off is None and same and r_on == Path(td) and B.BASE_DIR == str(Path(td)) and FETCH_HOME is None, B.BASE_DIR)
+        finally:
+            vars(B)["BASE_DIR"] = keep_base
+    keep_net = {id(m): vars(m).get("_via_net") for m in chain_modules()}
+
+    class _Fake:
+        def gate_state(self):
+            return {"open": True}
+
+    fake = _Fake()
+    try:
+        n_same = forward_net(_OWN_VIA_NET)
+        n = forward_net(lambda: fake)
+        chk("S12 擷取系統換上的網路替身往下交到 v0102 本體:本體 net_consent() 讀到替身的開閘(PR #876 P2)· 沒換不動",
+            n_same == 0 and n >= 1 and B.net_consent() is True and len(chain_modules()) >= 3 and chain_modules()[-1] is B, n)
+    finally:
+        for m in chain_modules():
+            if keep_net.get(id(m)) is not None:
+                vars(m)["_via_net"] = keep_net[id(m)]
     chk("S10 加速器真的載到 · 第 3 行標記 · 網路橋在 · 不碰 TA-Lib · 不用 iterrows",
         VIA_ACCEL is not None and src.splitlines()[2] == "# [VIA:ACCEL-BRIDGE:v0111]" and VIA_NET_TOOL_PATH is not None
         and not re.search(r"^\s*(import|from)\s+talib", src, re.M) and ".iter" + "rows(" not in src)
@@ -437,7 +491,24 @@ def main(argv=None) -> int:
     if CFG is None:
         print(f"  [FAIL-CLOSED] {TAG}:參數冊不齊({CFG_BOOK or '—'} · {CFG_WHY});不建引擎、不發請求 · rc 3", flush=True)
         return 3
+    forward_net(globals().get("_via_net"))
     return PRIOR.main(args)
+
+
+def forward_net(fn) -> int:
+    """擷取系統把本檔的 _via_net 換成替身(fixture 測試)時,同一個替身往下交給前版鏈:閘況判定在 v0102 本體的
+    net_consent() 裡,它讀的是本體自己的 _via_net(PR #876 Codex P2)。沒被換 = 不動;回交出去的層數。"""
+    if fn is None or fn is _OWN_VIA_NET:
+        return 0
+    n = 0
+    for m in chain_modules():
+        if "_via_net" in vars(m):
+            vars(m)["_via_net"] = fn
+            n += 1
+    return n
+
+
+_OWN_VIA_NET = _via_net
 
 
 if __name__ == "__main__":

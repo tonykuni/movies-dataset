@@ -11189,7 +11189,7 @@
    "code": "VDF-REQ082",
    "subsystem": "VDF",
    "topic": "技術分析不出現 SMA:MDL004 全市場引擎拿掉 SMA 殘留(輸出改名 ytd_mcap · 表頭不列 SMA · 不再為 SMA 抓一年歷史)",
-   "requirement": "操作員 2026-12-04「技術分析不可出現 sma 刪掉」「SMA 刪掉 照你說的做」。病因:MDL004 v0102 本體的 SMAVolMcapCalculator 仍算 SMA20/SMA60 並輸出 1-4-TWFullMarket/sma_avgvol_mcap.parquet,歷史抓 1y 只為了 SMA60;範例表 10 欄表頭只有 8 個值(YTD% 落在 SMA20 欄下)。改法:VDF_MDL004_TWFullMarketEngine v0105 薄尾:YTDMcapCalculator 只算 YTD / 市值 / 均量;輸出改名 ytd_mcap;歷史期間 ytd(年初 early_days 天內抓 early 期,免 YTD 起點缺);日誌字樣改寫;表頭對齊。參數在 VDF_Unified_Params v0110 engine_params.VDF_MDL004_TWFullMarketEngine(冊缺 = 引擎不起 rc 3);擷取冊 v0129 列 004 改指 v0105、輸出路徑改名。",
+   "requirement": "操作員 2026-12-04「技術分析不可出現 sma 刪掉」「SMA 刪掉 照你說的做」。病因:MDL004 v0102 本體的 SMAVolMcapCalculator 仍算 SMA20/SMA60 並輸出 1-4-TWFullMarket/sma_avgvol_mcap.parquet,歷史抓 1y 只為了 SMA60;範例表 10 欄表頭只有 8 個值(YTD% 落在 SMA20 欄下)。改法:VDF_MDL004_TWFullMarketEngine v0105 薄尾:YTDMcapCalculator 只算 YTD / 市值 / 均量;輸出改名 ytd_mcap;歷史期間 ytd(年初 early_days 天內抓 early 期,免 YTD 起點缺);日誌字樣改寫;表頭對齊。參數在 VDF_Unified_Params v0110 engine_params.VDF_MDL004_TWFullMarketEngine(冊缺 = 引擎不起 rc 3);擷取冊 v0129 列 004 改指 v0105、輸出路徑改名。 PR #876 Codex P1/P2:擷取子行程裡本體 BASE_DIR 設回 --home;網路替身往下交到 v0102 本體。",
    "status": "PARTIAL",
    "homes": [
     "VIA_Workflow_VDF_SSOT · VDF-WKF031-STP010 · VDF-WKF031-TST014"
@@ -11199,11 +11199,11 @@
     "VDF_Unified_Params_v0110.json",
     "VDF_FetchSystem_SSOT_v0129.json"
    ],
-   "evidence": "自測 ×3:MDL004 v0105 10/10(含前版 v0104 PASS)· 容器",
+   "evidence": "自測 ×3:MDL004 v0105 12/12(含前版 v0104 PASS)· VDF_SystemManager fetch run 004 --mode fixture --home <暫存>(雙閘關):rc 0 · 輸出 4/4 在 --home(含 ytd_mcap.parquet);修前同指令 rc 4 · 0/4 · 容器",
    "next": "主機實跑 MDL004 一輪,看 1-4-TWFullMarket/ytd_mcap.parquet 產出、表頭無 SMA;舊 sma_avgvol_mcap.parquet 留著(只增不減),要刪照待裁定 2",
    "hand": "AI",
    "workflow": "VDF-WKF031",
-   "updated_at": "2026-12-04T08:07:28Z"
+   "updated_at": "2026-12-04T08:27:12Z"
   },
   {
    "code": "VDF-REQ083",
