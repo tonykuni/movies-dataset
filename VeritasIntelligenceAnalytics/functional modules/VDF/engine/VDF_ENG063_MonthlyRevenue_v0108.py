@@ -212,11 +212,32 @@ PRIOR.revenue_coverage = revenue_coverage
 PRIOR.MOPS_TPEX_CSV = OPENAPI[2][1]
 
 
+_SEAMS = ("DB_TW", "VIA", "_universe_owner", "_net", "os", "run_mops", "revenue_coverage")
+_MISSING = object()
+
+
+def _injected() -> dict:
+    """呼叫端(測試或上層)對本版模組設的接點:跟載入當下不同的才算,交給前版 run 用。"""
+    g = globals()
+    return {k: g[k] for k in _SEAMS if g.get(k, _MISSING) is not _SEAM_BASE.get(k, _MISSING)}
+
+
 def run(codes: list[str] | None = None) -> int:
     LAST_FETCH.clear()
-    rc = PRIOR.run(codes)
+    seams = _injected()
+    saved = {k: getattr(PRIOR, k, _MISSING) for k in seams}
+    for k, v in seams.items():
+        setattr(PRIOR, k, v)
+    try:
+        rc = PRIOR.run(codes)
+    finally:
+        for k, v in saved.items():
+            if v is _MISSING:
+                delattr(PRIOR, k)
+            else:
+                setattr(PRIOR, k, v)
     if LAST_FETCH:
-        rep = PRIOR.VIA / "VIA_Reports" / "monthly_revenue" / "COVERAGE_latest.json"
+        rep = seams.get("VIA", PRIOR.VIA) / "VIA_Reports" / "monthly_revenue" / "COVERAGE_latest.json"
         try:
             doc = json.loads(rep.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001 - 報表缺 / 壞就只寫本版這段
@@ -362,6 +383,8 @@ def selftest() -> int:
     print("[計] %s 本版 %d/%d · %s" % (TAG, sum(ok), len(ok), "PASS" if good else "FAIL"), flush=True)
     return 0 if good else 1
 
+
+_SEAM_BASE = {k: globals()[k] for k in _SEAMS if k in globals()}
 
 if __name__ == "__main__":
     raise SystemExit(main())
