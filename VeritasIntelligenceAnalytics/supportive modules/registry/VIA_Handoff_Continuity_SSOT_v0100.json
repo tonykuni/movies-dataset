@@ -11851,6 +11851,57 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-04T10:30:00Z",
    "registered_at": "2026-12-04T10:30:00Z"
+  },
+  "C-vdf-eng064-v0114": {
+   "argv": [
+    "functional modules/VDF/engine/VDF_ENG064_HistoryBackfill_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[selftest] VDF_ENG064_HistoryBackfill v0114 10/10 PASS",
+   "scope": "VDF_ENG064_HistoryBackfill v0114:yfinance 歷史回補 batch · workers · sub · pause_s 讀參數冊 engine_speed.e064(冊缺 run rc 3 零請求 · 只讀動詞照跑)(VDF-REQ081)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG064_HistoryBackfill_v0114.py",
+    "functional modules/VDF/engine/VDF_ENG064_HistoryBackfill_v0113.py",
+    "functional modules/VDF/VDF_Unified_Params_v0109.json"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T07:35:00Z",
+   "registered_at": "2026-12-04T07:35:00Z"
+  },
+  "C-vdf-eng066-v0106": {
+   "argv": [
+    "functional modules/VDF/engine/VDF_ENG066_GlobalUniverse_v0106.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_ENG066_GlobalUniverse v0106 自測 OK 14 · FAIL 0",
+   "scope": "VDF_ENG066_GlobalUniverse v0106:全球日價批內平行(engine_speed.e066 workers · batch · pause_s;DENY 整批照回 · 冊缺 rc 3 零請求)(VDF-REQ081)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG066_GlobalUniverse_v0106.py",
+    "functional modules/VDF/engine/VDF_ENG066_GlobalUniverse_v0105.py",
+    "functional modules/VDF/VDF_Unified_Params_v0109.json"
+   ],
+   "version": "v0106",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T07:35:00Z",
+   "registered_at": "2026-12-04T07:35:00Z"
+  },
+  "C-vdf-eng074-v0109": {
+   "argv": [
+    "functional modules/VDF/engine/VDF_ENG074_FredMacroSSOT_v0109.py",
+    "--selftest"
+   ],
+   "success_marker": "[selftest] VDF_ENG074_FredMacroSSOT v0109 10/10 PASS",
+   "scope": "VDF_ENG074_FredMacroSSOT v0109:FRED workers · rpm 讀參數冊 engine_speed.e074(rpm ≤ rpm_cap · 命令列旗標優先 · 冊缺 rc 3 零請求)(VDF-REQ081)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG074_FredMacroSSOT_v0109.py",
+    "functional modules/VDF/engine/VDF_ENG074_FredMacroSSOT_v0108.py",
+    "functional modules/VDF/VDF_Unified_Params_v0109.json"
+   ],
+   "version": "v0109",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T07:35:00Z",
+   "registered_at": "2026-12-04T07:35:00Z"
   }
  },
  "work_items": [
@@ -22874,6 +22925,48 @@
    "verified_at": "2026-12-04T10:45:00Z",
    "receipt": "docs/handoff/evidence/C-vdf-mdl022-v0115.json",
    "verified_why": "handoff test C-vdf-mdl022-v0115 rc 0 · marker 自測 9/9 PASS(容器;另自測 ×3 連過 · 直接前版 v0114 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ081:C-vdf-eng064-v0114",
+   "requirement": "VDF-REQ081",
+   "case": "C-vdf-eng064-v0114",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ081:yfinance / FRED 速度參數寫死在引擎檔(或命令列預設)→ 統一進 VDF 參數冊 engine_speed;全球日價批內平行",
+   "next": "handoff test C-vdf-eng064-v0114;主機實跑量耗時(未在主機實跑)",
+   "updated_at": "2026-12-04T07:45:00Z",
+   "registered_at": "2026-12-04T07:35:00Z",
+   "verified_at": "2026-12-04T07:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-eng064-v0114.json",
+   "verified_why": "handoff test C-vdf-eng064-v0114 rc 0 · marker 自測 10/10 PASS(容器;另自測 ×3 連過 · 直接前版 v0113 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ081:C-vdf-eng066-v0106",
+   "requirement": "VDF-REQ081",
+   "case": "C-vdf-eng066-v0106",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ081:yfinance / FRED 速度參數寫死在引擎檔(或命令列預設)→ 統一進 VDF 參數冊 engine_speed;全球日價批內平行",
+   "next": "handoff test C-vdf-eng066-v0106;主機實跑量耗時(未在主機實跑)",
+   "updated_at": "2026-12-04T07:45:00Z",
+   "registered_at": "2026-12-04T07:35:00Z",
+   "verified_at": "2026-12-04T07:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-eng066-v0106.json",
+   "verified_why": "handoff test C-vdf-eng066-v0106 rc 0 · marker 自測 14/14 PASS(容器;另自測 ×3 連過 · 直接前版 v0105 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ081:C-vdf-eng074-v0109",
+   "requirement": "VDF-REQ081",
+   "case": "C-vdf-eng074-v0109",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ081:yfinance / FRED 速度參數寫死在引擎檔(或命令列預設)→ 統一進 VDF 參數冊 engine_speed;全球日價批內平行",
+   "next": "handoff test C-vdf-eng074-v0109;主機實跑量耗時(未在主機實跑)",
+   "updated_at": "2026-12-04T07:45:00Z",
+   "registered_at": "2026-12-04T07:35:00Z",
+   "verified_at": "2026-12-04T07:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-eng074-v0109.json",
+   "verified_why": "handoff test C-vdf-eng074-v0109 rc 0 · marker 自測 10/10 PASS(容器;另自測 ×3 連過 · 直接前版 v0108 PASS · 未在主機實跑)"
   }
  ],
  "retired_files": {
