@@ -11953,6 +11953,23 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-04T18:27:07Z",
    "registered_at": "2026-12-04T18:27:07Z"
+  },
+  "C-vrn-sm-v0296": {
+   "argv": [
+    "functional modules/VRN/VRN_SystemManager_v0296.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_SystemManager v0296] selftest PASS · 13/13",
+   "scope": "VRN_SystemManager v0296:版本號衝突先統一換行再比(CRLF 工作樹 · LF main 不算衝突;VRN-REQ044)",
+   "dependencies": [
+    "functional modules/VRN/VRN_SystemManager_v0296.py",
+    "functional modules/VRN/VRN_SystemManager_v0295.py",
+    "functional modules/VRN/VRN_SystemManager_v0229.py"
+   ],
+   "version": "v0296",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T20:06:17Z",
+   "registered_at": "2026-12-04T20:06:17Z"
   }
  },
  "work_items": [
@@ -23060,6 +23077,20 @@
    "verified_at": "2026-12-04T18:27:40Z",
    "receipt": "docs/handoff/evidence/C-vrn-sm-v0295.json",
    "verified_why": "handoff test C-vrn-sm-v0295 rc 0 · marker selftest PASS · 14/14(容器;另自測 ×3 連過;MQ-1560 容器實測 NODATA 掃描件 · 未在主機實跑)"
+  },
+  {
+   "id": "VRN-REQ044:C-vrn-sm-v0296",
+   "requirement": "VRN-REQ044",
+   "case": "C-vrn-sm-v0296",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VRN-REQ044:主機 305 支版本號衝突是 CRLF 誤報(操作員 2026-12-04)",
+   "next": "handoff test C-vrn-sm-v0296;主機重跑 extract 看衝突數(未在主機實跑)",
+   "updated_at": "2026-12-04T20:06:49Z",
+   "registered_at": "2026-12-04T20:06:17Z",
+   "verified_at": "2026-12-04T20:06:49Z",
+   "receipt": "docs/handoff/evidence/C-vrn-sm-v0296.json",
+   "verified_why": "handoff test C-vrn-sm-v0296 rc 0 · marker selftest PASS · 13/13(容器;另自測 ×3 連過;暫存倉重現 CRLF 誤報並證明本版 0 · 未在主機實跑)"
   }
  ],
  "retired_files": {
