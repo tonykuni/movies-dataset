@@ -36,7 +36,7 @@ from pathlib import Path
 
 HERE = Path(globals().get("_PROBE_REGISTRY", Path(__file__).resolve().parent))
 FAMILY = "CGC_MDL233_ToolActivate"
-TOKEN_FAMILY = "CGC_MDL158_VIAPanoramaAuditRepair"
+PANO_FAMILY = "CGC_MDL158_VIAPanoramaAuditRepair"
 VERSION_RX = re.compile(r"_v(\d+)$")
 BODY_LINK = re.compile(r"""with_name\(\s*['"]([A-Za-z]+\.py)['"]""")
 MAX_FAST_FILES = 128
@@ -76,13 +76,13 @@ def _stamp(path):
 def token_body(path, prior):
     """Conservative fast path for a regular MDL158 family. All other cases use the native resolver."""
     path = Path(path)
-    if path.stem.rpartition("_v")[0] != TOKEN_FAMILY or path.suffix != ".py":
+    if path.stem.rpartition("_v")[0] != PANO_FAMILY or path.suffix != ".py":
         return prior._body_of(path)
     try:
         folder_state = _stamp(path.parent)
         version = _version(path)
         candidates = sorted(
-            (p for p in path.parent.glob(TOKEN_FAMILY + "_v*.py") if 0 <= _version(p) <= version),
+            (p for p in path.parent.glob(PANO_FAMILY + "_v*.py") if 0 <= _version(p) <= version),
             key=_version, reverse=True,
         )
         if not candidates or candidates[0] != path or len(candidates) > MAX_FAST_FILES:
@@ -135,7 +135,7 @@ def selftest():
     if current is None or _body_of(current) != _PRIOR._body_of(current):
         sys.stderr.write("FAIL: token body does not match the native resolver\n")
         return 1
-    for p in sorted(HERE.glob(TOKEN_FAMILY + "_v*.py")):         # 每一支現存版本都要與原解析器同答
+    for p in sorted(HERE.glob(PANO_FAMILY + "_v*.py")):         # 每一支現存版本都要與原解析器同答
         if _body_of(p) != _PRIOR._body_of(p):
             sys.stderr.write("FAIL: native resolver parity " + p.name + "\n")
             return 1
