@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-04T05:05:00Z",
+ "updated_at": "2026-12-04T07:10:00Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -11782,6 +11782,23 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-04T06:30:00Z",
    "registered_at": "2026-12-04T06:30:00Z"
+  },
+  "C-vdf-eng232-v0110": {
+   "argv": [
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0110.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_ENG232_TWIndexOfficial v0110 自測 15/15 PASS",
+   "scope": "VDF_ENG232_TWIndexOfficial v0110:TWSE 挑戰頁 / 非 JSON 照參數冊重試(DENY 不重試 · 冊缺 FAIL 零外呼 · GAP note 照實)(VDF-REQ078)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0110.py",
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0109.py",
+    "functional modules/VDF/VDF_Unified_Params_v0107.json"
+   ],
+   "version": "v0110",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T07:05:00Z",
+   "registered_at": "2026-12-04T07:05:00Z"
   }
  },
  "work_items": [
@@ -22749,6 +22766,20 @@
    "verified_at": "2026-12-04T06:45:00Z",
    "receipt": "docs/handoff/evidence/C-vrn-sm-v0294.json",
    "verified_why": "handoff test C-vrn-sm-v0294 rc 0 · marker selftest PASS · 10/10(容器;另自測 ×3 連過;dualtrack 實跑 rc 2 = 黃原樣回傳 · 鏈完整 · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ078:C-vdf-eng232-v0110",
+   "requirement": "VDF-REQ078",
+   "case": "C-vdf-eng232-v0110",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ078:加權 2018-10 被 TWSE 挑戰頁判成 GAP;ENG232 薄尾 v0110 照參數冊重試",
+   "next": "handoff test C-vdf-eng232-v0110;容器補抓跑完驗 tw_index_daily 加權最晚日;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-04T07:10:00Z",
+   "registered_at": "2026-12-04T07:05:00Z",
+   "verified_at": "2026-12-04T07:10:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-eng232-v0110.json",
+   "verified_why": "handoff test C-vdf-eng232-v0110 rc 0 · marker 自測 15/15 PASS(容器;另自測 ×3 連過 · 直接前版 v0109 PASS · 未在主機實跑)"
   }
  ],
  "retired_files": {
