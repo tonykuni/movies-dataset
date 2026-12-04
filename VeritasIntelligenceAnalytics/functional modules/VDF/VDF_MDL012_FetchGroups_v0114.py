@@ -183,15 +183,18 @@ class HostGate:
             self.sems[h].release()
 
 
-GATE = {"gate": None, "book": None, "why": None}
+GATE = {"gate": None, "book": None, "why": None, "loaded": False}
+_GATE_LOCK = threading.Lock()
 
 
 def _gate():
-    """每輪 run 讀一次參數冊尾版(冊換版不用重開行程);同一輪共用一把。"""
-    if GATE["gate"] is None:
-        sec, p, why = load_host_lanes()
-        GATE.update(gate=HostGate(sec) if sec else None, book=p.name if p else None, why=why)
-    return GATE["gate"]
+    """每輪 run 讀一次參數冊尾版(冊換版不用重開行程);同一輪共用一把。
+    各道工人可能同時第一次叫到這裡(--no-lists-first):查與建整段在鎖裡,只讀一次冊、只建一把(PR #874 Codex P2)。"""
+    with _GATE_LOCK:
+        if not GATE["loaded"]:
+            sec, p, why = load_host_lanes()
+            GATE.update(gate=HostGate(sec) if sec else None, book=p.name if p else None, why=why, loaded=True)
+        return GATE["gate"]
 
 
 def launch_child_v0114(mdl008, r, mode, home, logs, timeout, env, *a, **k):
@@ -313,7 +316,7 @@ def selftest() -> int:
     keep_prior, keep_gate = _LAUNCH_PRIOR, dict(GATE)
     try:
         _LAUNCH_PRIOR = fake
-        GATE.update(gate=HostGate(sec), book="fixture", why="OK")
+        GATE.update(gate=HostGate(sec), book="fixture", why="OK", loaded=True)
         ths = [threading.Thread(target=launch_child_v0114, args=(None, {"id": e}, "fixture", Path("."), Path("."), 30, {}))
                for e in ("a", "b", "c", "y1", "y2", "y3", "off", "zz")]
         t0 = time.time()
@@ -341,7 +344,7 @@ def selftest() -> int:
             pass
         chk("⑨ 子行程丟例外也還名額(不卡死後面的引擎)", g.busy["twse_www"] == 0 and g.sems["twse_www"].acquire(timeout=1), g.busy)
         g.sems["twse_www"].release()
-        GATE.update(gate=None, book=None, why=None)
+        GATE.update(gate=None, book=None, why=None, loaded=False)
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
             (td / "VDF_Unified_Params_v0101.json").write_text(json.dumps({"fetch": {}}), encoding="utf-8")
@@ -382,6 +385,26 @@ def selftest() -> int:
         and not re.search(r"^\s*(import|from)\s+talib", src, re.M)
         and not re.search(r"^\s*os\.environ\[[\"']VIA_(NET|SCRAPE)_CONSENT[\"']\]\s*=", src, re.M)
         and "www.twse.com.tw" not in src.split("def selftest", 1)[0].split('"""', 2)[-1])
+    keep_load, loads = globals()["load_host_lanes"], []
+
+    def slow_load(folder=HERE):
+        loads.append(1)
+        time.sleep(0.2)
+        return keep_load(folder)
+    globals()["load_host_lanes"] = slow_load
+    GATE.update(gate=None, book=None, why=None, loaded=False)
+    got = []
+    try:
+        ths = [threading.Thread(target=lambda: got.append(_gate())) for _ in range(8)]
+        for t in ths:
+            t.start()
+        for t in ths:
+            t.join(10)
+    finally:
+        globals()["load_host_lanes"] = keep_load
+        GATE.update(gate=None, book=None, why=None, loaded=False)
+    chk("⑯ 八道工人同時第一次取閘:冊只讀一次、拿到的是同一把(名額不會被各自的新閘繞過)",
+        len(got) == 8 and len(loads) == 1 and got[0] is not None and all(g is got[0] for g in got), (len(got), len(loads)))
     names = [n for n in vars(PRIOR) if not n.startswith("_")]
     chk("⑮ TAILAPI:前版公開名稱經本檔都拿得到", all(hasattr(sys.modules[__name__], n) for n in names), len(names))
     print(f"[selftest] {TAG} {sum(ok)}/{len(ok)} {'PASS' if all(ok) else 'FAIL'}", flush=True)
@@ -394,7 +417,7 @@ def main(argv=None) -> int:
         return selftest()
     if argv[:1] == ["hosts"]:
         return cmd_hosts(argv[1:])
-    GATE.update(gate=None, book=None, why=None)
+    GATE.update(gate=None, book=None, why=None, loaded=False)
     return PRIOR.main(argv)
 
 
