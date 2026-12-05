@@ -39,6 +39,7 @@
   [PASS] ⑤ 小殼:本窗沒有才定義 · Invoke-VIALegacy 開同一支 pwsh -NoProfile 點源 Register 尾版 · $VIARegister · 只有 ASCII
   [PASS] ⑭ 會改本窗的舊短令(換資料夾 · 設環境變數;含指到它的別名)改走 Invoke-VIALegacyHere:在本窗點源 Register 尾版再跑,不丟進子 pwsh(Codex P2:via-enter / via-path / via-entry)· 其餘照舊走子 pwsh
   [PASS] ⑮ 本窗點源 Register 鏈前記下已有的非小殼函式與別名,點源後被蓋的還原(中樞 via-ui · 使用者自訂不被舊鏈蓋;Codex P2)· 小殼照樣換成真的
+  [PASS] ⑯ 本窗點源後把鏈裡沒寫 global: 的函式 · 變數 · 別名升到全域(Invoke-VIAPython 等函式返回後還在;Codex P1),再還原中樞與使用者自訂 · 子 pwsh 把舊短令的 $LASTEXITCODE / 失敗帶回(Codex P2)
   [PASS] ⑥ 快取:過期判斷多一節 Register 尾版(PS 同式)· 小殼在函式後、VIAEmitStale=false 前 · 選單條件照舊在最後
   [PASS] ⑦ 快取狀態:同一份 = HIT · git pull 帶進新 Register 尾版 = STALE(下次開 PS 重生小殼)
   [PASS] ⑧ profile --emit 的 stdout(快取沒命中那條路)也帶小殼 · 數目 = 本倉 Register 鏈的舊短令數 · 中樞自己的 via-ui 不變殼
@@ -47,9 +48,6 @@
   [SKIP] ⑪ 小殼實跑(子 pwsh 載 Register 鏈 · 帶參數 · 不蓋本窗同名) · 沒有 pwsh → 黃,主機上跑本自測會實跑
   [SKIP] ⑫ 本倉真快取 PS 語法 · 沒有 pwsh → 黃,主機上跑本自測會實跑
   [PASS] ⑬ 直接前版 v0135 自測單獨跑過(裁定甲)
-[計] VCGC_CommandHub v0136 自測 PASS · 13/13 · SKIP 2(黃)
-  [同步] SDD 驗證 RED:X-REQ 需求代碼不合 ['VCGC-REQ 跳號'] · 歸屬指到不存在 [] · 工作流引用不存在的需求 [] → via-vcgc sdd check
-  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 16, 'stale': 0, 'expected': 25426, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[ui] 長期設定讀不到(JSONDecodeError)→ 用預設值;下次存設定會覆蓋 /tmp/tmpbec5x5wb/VIA/VIA_Reports/vcgc/ui/ui_preferences.json
-  [沿用] sync_check · 鑰匙 42b8f1545368b028 · 13s 前算的(--fresh 強制重算)
+[計] VCGC_CommandHub v0136 自測 PASS · 14/14 · SKIP 2(黃)
+[ui] 長期設定讀不到(JSONDecodeError)→ 用預設值;下次存設定會覆蓋 /tmp/tmppar60fcf/VIA/VIA_Reports/vcgc/ui/ui_preferences.json
 [監控] 背景全景監控中 pid 28141 · 觸碰 run --family · 交接閘 YELLOW · 落後 2 提交 · 快照 0.2h · 未推 1 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
