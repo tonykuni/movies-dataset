@@ -12081,6 +12081,44 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-04T18:01:20Z",
    "registered_at": "2026-12-04T18:01:20Z"
+  },
+  "C-rule-engine-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_UniversalRuleEngine_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_UniversalRuleEngine v0100 自測 13/13 · PASS",
+   "scope": "萬用規則測試引擎 v0100:規則冊尾版驅動(資料契約 · 公式不變量 · 模糊測試 · AST 守門)· 缺依賴 = 黃 · 目標不在本倉 = 灰 · 無 eval / exec(VCGC-REQ356)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_UniversalRuleEngine_v*.py",
+    "supportive modules/registry/VIA_UniversalTestRules_v*.json",
+    "tests/test_universal_rules_runner.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-05T16:32:06Z",
+   "registered_at": "2026-12-05T16:32:06Z"
+  },
+  "C-rework-guard-v0108": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_ReworkGuard_v0108.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_ReworkGuard v0108 本版 11/11 · PASS",
+   "scope": "重工守門 R14 接萬用規則引擎(pre-commit · CI 照尾版 glob 自動用到;違反 = 紅 · 缺依賴 = 黃 · 引擎不在 = 灰)(VCGC-REQ356)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_ReworkGuard_v*.py",
+    "docs/handoff/ai/VIA_UniversalRuleEngine_v*.py",
+    "docs/handoff/ai/VIA_ChangeSync_v0100.py"
+   ],
+   "version": "v0108",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-05T16:32:06Z",
+   "registered_at": "2026-12-05T16:32:06Z"
   }
  },
  "work_items": [
@@ -23501,6 +23539,28 @@
    "verified_at": "2026-12-04T18:53:39Z",
    "receipt": "docs/handoff/evidence/C-mdl149-v0207.json",
    "verified_why": "handoff test C-mdl149-v0207 rc 0 · marker 見(工作站);selftest ×3 on 3.13.7 與 via_core 3.12.12;修好後 V-vrn-eng112-v0100 · vdf_fetch_integration 主機轉綠"
+  },
+  {
+   "id": "VCGC-REQ356:C-rule-engine-v0100",
+   "requirement": "VCGC-REQ356",
+   "case": "C-rule-engine-v0100",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05 貼上萬用規則引擎稿並答「是」:接 pre-commit 與棘輪",
+   "next": "handoff test C-rule-engine-v0100;主機補裝 pandera · hypothesis(via-health → via-install)後 pytest 規則執行器(未在主機實跑)",
+   "updated_at": "2026-12-05T16:32:06Z",
+   "registered_at": "2026-12-05T16:32:06Z"
+  },
+  {
+   "id": "VCGC-REQ356:C-rework-guard-v0108",
+   "requirement": "VCGC-REQ356",
+   "case": "C-rework-guard-v0108",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05 貼上萬用規則引擎稿並答「是」:接 pre-commit 與棘輪",
+   "next": "handoff test C-rework-guard-v0108;主機補裝 pandera · hypothesis(via-health → via-install)後 pytest 規則執行器(未在主機實跑)",
+   "updated_at": "2026-12-05T16:32:06Z",
+   "registered_at": "2026-12-05T16:32:06Z"
   }
  ],
  "retired_files": {
