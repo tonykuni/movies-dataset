@@ -294,8 +294,10 @@ def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subpro
             got = re.findall(r"[\d.]+", mc.stdout or "")
             res["profile_ms"] = round(float(got[-1])) if got else None
             if res["cache"]["status"] != "ABSENT":
-                cc = _pwsh(which, "$VIAPy = %s; $global:VIAEmitStale = $true; (Measure-Command { . %s }).TotalMilliseconds; "
-                                  "Write-Output \"stale=$global:VIAEmitStale\"" % (_psq(py), _psq(cpath)), run, env=quiet)
+                # 跟 ProfileLoader 一樣先設 $VIAPy 與 $VIAHub(快取鍵含 $VIAHub.FullName;Codex P2:沒設就永遠判過期)
+                cc = _pwsh(which, "$VIAPy = %s; $VIAHub = Get-Item -LiteralPath %s; $global:VIAEmitStale = $true; "
+                                  "(Measure-Command { . %s }).TotalMilliseconds; Write-Output \"stale=$global:VIAEmitStale\""
+                           % (_psq(py), _psq(HUB_GIVEN), _psq(cpath)), run, env=quiet)
                 got = re.findall(r"^\s*([\d.]+)\s*$", cc.stdout or "", re.M)
                 res["cache"]["load_ms"] = round(float(got[-1])) if got else None
                 res["cache"]["ps_stale"] = "stale=True" in (cc.stdout or "")
@@ -508,10 +510,11 @@ def selftest() -> int:
         rec_txt = (via / UI_DIR / "PROFILE_CHECK_latest.json").read_text(encoding="utf-8")
         rec = json.loads(rec_txt)
         via_f = [x for x in rec["findings"] if x["what"].startswith("VIA")]
-        chk("⑪ profile-check --measure --segments:逐段進收據 · 快取命中但 PS 判過期 = 鍵不一致 = 黃 · VIA 那條是資訊 · 不帶原文 · 設定檔沒動",
+        chk("⑪ profile-check --measure --segments:逐段進收據 · 量快取前設 $VIAHub · 鍵不一致 = 黃 · VIA 那條是資訊 · 不帶原文 · 設定檔沒動",
             prof.read_bytes() == h0 and rec["writes"] == 0 and rec["segments"][0]["ms"] == 33.3 and rec["segments_ms_total"] == 33.3
             and rec["profile_ms"] == 812 and rec["cache"]["status"] == "HIT" and rec["cache"]["load_ms"] == 4
             and rec["cache"]["key_mismatch"] is True and rec["lamp"] == "YELLOW" and rc == 2
+            and any("VIAEmitStale" in c and "$VIAHub = Get-Item -LiteralPath %s;" % _psq(HUB_GIVEN) in c for c in seen)
             and (not via_f or all(x["info"] for x in via_f)) == ((loader_tail() is not None) and _vnum(loader_tail()) >= LOADER_CACHE_MIN)
             and "SELFTEST_FAKE_TOKEN" not in rec_txt + "\n".join(logs) and any("逐段計時:1 段" in x for x in logs),
             (rec.get("lamp"), rec.get("cache"), via_f))
