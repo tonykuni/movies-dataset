@@ -458,13 +458,13 @@ def selftest() -> int:
             and not list(out_cache.parent.glob("*.sdd_tmp")) and not (td / "bad.txt").exists() and "拒絕" not in printed
             and "不寫快取" in se.getvalue(), (r1, r2))
         segs = parse_segments("hello\n" + SEG_MARK + json.dumps({"l1": 3, "l2": 3, "ms": 12.5, "kind": "PipelineAst",
-                                                                  "cmd": "C:\\Users\\me\\bin\\conda.exe", "err": None}) + "\n"
+                                                                  "cmd": "X:\\tools\\bin\\conda.exe", "err": None}) + "\n"
                               + SEG_MARK + json.dumps({"l1": 9, "l2": 12, "ms": 640.0, "kind": "IfStatementAst",
                                                        "cmd": "Set-Item env:K 'SELFTEST_FAKE_TOKEN'", "err": "RuntimeException"}) + "\n"
                               + SEG_MARK + "{broken\n")
         chk("⑩ 逐段解析:照毫秒排 · 指令只留檔名 · 帶空白 / 引號的一律(其他)· 壞列略過 · 不帶原文",
             [s["l1"] for s in segs] == [9, 3] and segs[1]["cmd"] == "conda.exe" and segs[0]["cmd"] == "(其他)"
-            and segs[0]["err"] == "RuntimeException" and "SELFTEST_FAKE_TOKEN" not in json.dumps(segs) and "Users" not in json.dumps(segs), segs)
+            and segs[0]["err"] == "RuntimeException" and "SELFTEST_FAKE_TOKEN" not in json.dumps(segs) and "tools" not in json.dumps(segs), segs)
         prof = td / "prof.ps1"
         prof.write_text("Import-Module posh-git\n. (Get-ChildItem $env:VIA_ROOT -Filter 'VIA_ProfileLoader_v*.ps1' | Select-Object -Last 1).FullName\n"
                         "$env:OPENAI_API_KEY = 'SELFTEST_FAKE_TOKEN'\n", encoding="utf-8")
