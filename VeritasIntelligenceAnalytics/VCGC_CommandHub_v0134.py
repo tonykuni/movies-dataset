@@ -846,6 +846,27 @@ def _read_json(p: Path):
         return None
 
 
+def receipt_lamp(label: str, p: Path):
+    """收據燈照前版 part_receipts 的判法(Codex P2):VDF / VRN 沒有實跑證據(dry · 只寫環境燈)= 灰,紅照留;
+    all 收據看 rc;檔在卻讀不了 = 紅;沒檔 = 灰。回 (燈, 收據內容, 說明)。"""
+    if not p.is_file():
+        return "GRAY", None, "沒有收據(沒跑過)"
+    d = _read_json(p)
+    if d is None:
+        return "RED", None, "收據讀不了"
+    lamp = PRIOR._receipt_lamp(d)
+    note = ""
+    if label in ("VDF 啟動", "VRN 啟動"):
+        ran, why = PRIOR._executed(label, d)
+        if not ran:
+            note = "未驗證:" + why
+            if lamp != "RED":
+                lamp = "GRAY"
+    elif label == "all 收據":
+        lamp = PRIOR._lamp(d.get("rc"))
+    return lamp, d, note
+
+
 def container_cap(lamp: str, is_windows: bool) -> str:
     """容器 / 非 Windows 跑出的總燈最多黃(收尾成功只認主機實跑)。"""
     return "YELLOW" if (not is_windows and lamp == "GREEN") else lamp
@@ -900,9 +921,8 @@ def dashboard_doc(via: Path, probes: list, is_windows: bool | None = None) -> di
     add("ssot", "成功鎖定帳", "GREEN" if n_lock else "GRAY", "%d 列(只增不減)" % n_lock if n_lock else "沒有帳",
         ledger.name, "", section="OTHERS")
     for label, rel in PRIOR.RECEIPTS.items():
-        d = _read_json(via / "VIA_Reports" / rel)
-        lamp = PRIOR._receipt_lamp(d) if d else "GRAY"
-        add("ssot", "收據 · %s" % label, lamp, (d or {}).get("utc") or (d or {}).get("ts") or ("沒有收據" if not d else ""), rel,
+        lamp, d, note = receipt_lamp(label, via / "VIA_Reports" / rel)
+        add("ssot", "收據 · %s" % label, lamp, note or (d or {}).get("utc") or (d or {}).get("ts") or "", rel,
             {"VDF 啟動": "via-vdf", "VRN 啟動": "via-vrn"}.get(label, "via-all --plan"), section="OTHERS",
             sysname=label.split()[0] if label.split()[0] in ("VDF", "VRN") else "VCGC")
     for r in [r for r in rows if r["lamp"] in ("RED", "YELLOW")]:
@@ -1047,6 +1067,22 @@ def main(argv: list | None = None) -> int:
     return PRIOR.main(a)
 
 
+def _dry_receipts_gray(via: Path) -> bool:
+    """自測用:暫存夾造 VDF / VRN 的 dry 綠收據 + 一份讀不了的,收據燈要是 灰 / 灰 / 紅。"""
+    rep = via / "VIA_Reports"
+    vdf, vrn = rep / PRIOR.RECEIPTS["VDF 啟動"], rep / PRIOR.RECEIPTS["VRN 啟動"]
+    for f in (vdf, vrn):
+        f.parent.mkdir(parents=True, exist_ok=True)
+    vdf.write_text(json.dumps({"lamp": "GREEN", "rc": 0, "dry": True, "flows": []}), encoding="utf-8")
+    vrn.write_text(json.dumps({"lamp": "GREEN", "rc": 0, "args": {"dry": True}, "run": {"jobs": []}}), encoding="utf-8")
+    a, b = receipt_lamp("VDF 啟動", vdf)[0], receipt_lamp("VRN 啟動", vrn)[0]
+    vrn.write_text("{bad", encoding="utf-8")
+    c = receipt_lamp("VRN 啟動", vrn)[0]
+    for f in (vdf, vrn):
+        f.unlink()
+    return (a, b, c) == ("GRAY", "GRAY", "RED")
+
+
 def selftest() -> int:
     import contextlib
     import tempfile
@@ -1146,11 +1182,12 @@ def selftest() -> int:
             all(z in page for _, z in TABS) and all(s in page for s in SECTIONS) and 'data-f="ry"' in page and 'id="q"' in page
             and 'class="chip copy" data-cmd="via-ui --html --no-open' in page and "table-layout:auto" in page and "overflow-wrap:anywhere" in page
             and not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", layout), re.findall(r"#[0-9a-fA-F]{3,8}\b", layout)[:3])
-        chk("⑯ 錯誤頁籤只收紅黃 · 灰不算進百分比 · 容器總燈最多黃", all(r["lamp"] in ("RED", "YELLOW") for r in doc["rows"] if r["tab"] == "errors")
+        chk("⑯ 錯誤頁籤只收紅黃 · 灰不算進百分比 · 容器總燈最多黃 · dry 收據 = 灰", all(r["lamp"] in ("RED", "YELLOW") for r in doc["rows"] if r["tab"] == "errors")
             and doc["total"] == len([r for r in doc["rows"] if r["tab"] != "errors" and r["lamp"] != "GRAY"])
             and container_cap("GREEN", False) == "YELLOW" and container_cap("GREEN", True) == "GREEN"
             and container_cap("RED", False) == "RED"
-            and dashboard_doc(via, rows, is_windows=False)["lamp"] == container_cap(doc["lamp_raw"], False) != "GREEN")
+            and dashboard_doc(via, rows, is_windows=False)["lamp"] == container_cap(doc["lamp_raw"], False) != "GREEN"
+            and _dry_receipts_gray(via))
         prof = Path(td) / "prof.ps1"
         prof.write_text("Import-Module posh-git\n(& conda.exe shell.powershell hook) | Out-String | iex\n"
                         "& 'python' -X utf8 'hub.py' profile --emit --py python | Out-String | iex\n"
