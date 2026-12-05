@@ -37,6 +37,7 @@
   [PASS] ③ 前版 v0135 的公開名稱從本版都拿得到(TAILAPI)
   [PASS] ④ Register 鏈 = 尾版點名一路收(沒點名的 v0000 不算)· 舊短令 = 函式 + 別名 + 鏈載入的 .ps1(讀內容 / 經變數點源;只用 & 執行的不算)· 只收 via/vdf/… 開頭 · 去掉中樞已定義的(Codex P2)
   [PASS] ⑤ 小殼:本窗沒有才定義 · Invoke-VIALegacy 開同一支 pwsh -NoProfile 點源 Register 尾版 · $VIARegister · 只有 ASCII
+  [PASS] ⑭ 會改本窗的舊短令(換資料夾 · 設環境變數;含指到它的別名)改走 Invoke-VIALegacyHere:在本窗點源 Register 尾版再跑,不丟進子 pwsh(Codex P2:via-enter / via-path / via-entry)· 其餘照舊走子 pwsh
   [PASS] ⑥ 快取:過期判斷多一節 Register 尾版(PS 同式)· 小殼在函式後、VIAEmitStale=false 前 · 選單條件照舊在最後
   [PASS] ⑦ 快取狀態:同一份 = HIT · git pull 帶進新 Register 尾版 = STALE(下次開 PS 重生小殼)
   [PASS] ⑧ profile --emit 的 stdout(快取沒命中那條路)也帶小殼 · 數目 = 本倉 Register 鏈的舊短令數 · 中樞自己的 via-ui 不變殼
@@ -45,8 +46,8 @@
   [SKIP] ⑪ 小殼實跑(子 pwsh 載 Register 鏈 · 帶參數 · 不蓋本窗同名) · 沒有 pwsh → 黃,主機上跑本自測會實跑
   [SKIP] ⑫ 本倉真快取 PS 語法 · 沒有 pwsh → 黃,主機上跑本自測會實跑
   [PASS] ⑬ 直接前版 v0135 自測單獨跑過(裁定甲)
-[計] VCGC_CommandHub v0136 自測 PASS · 11/11 · SKIP 2(黃)
+[計] VCGC_CommandHub v0136 自測 PASS · 12/12 · SKIP 2(黃)
   [同步] SDD 驗證 RED:X-REQ 需求代碼不合 ['VCGC-REQ 跳號'] · 歸屬指到不存在 [] · 工作流引用不存在的需求 [] → via-vcgc sdd check
-  [同步] 樹有變 · 註冊冊待同步 {'new': 3, 'changed': 18, 'stale': 0, 'expected': 25425, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[ui] 長期設定讀不到(JSONDecodeError)→ 用預設值;下次存設定會覆蓋 /tmp/tmplxaazrfp/VIA/VIA_Reports/vcgc/ui/ui_preferences.json
-[監控] 背景全景監控中 pid 28141 · 觸碰 run --family · 交接閘 YELLOW · 落後 0 提交 · 快照 0.1h · 未推 1 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[ui] 長期設定讀不到(JSONDecodeError)→ 用預設值;下次存設定會覆蓋 /tmp/tmptae5ysa6/VIA/VIA_Reports/vcgc/ui/ui_preferences.json
+  [沿用] sync_check · 鑰匙 d041b48ac43257a2 · 11s 前算的(--fresh 強制重算)
+[監控] 背景全景監控中 pid 28141 · 觸碰 run --family · 交接閘 YELLOW · 落後 2 提交 · 快照 0.4h · 未推 2 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

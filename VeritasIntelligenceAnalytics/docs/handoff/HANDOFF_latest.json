@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-05T13:59:00+00:00",
+  "at": "2026-12-05T14:25:48+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -3493,6 +3493,186 @@
       "owner": "AI",
       "updated_at": "2026-12-04T03:50:00Z",
       "registered_at": "2026-12-04T03:50:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:disk-measure",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "缺口:沒有 VCGC 動詞回報產檔成長與輪替;最接近 = 全景 scan / SUP_MDL755 sweep(只清溢寫夾)",
+      "next": "CGC_SystemManager 新版掛只讀 disk 動詞",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:panorama-rotate",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "寫快照的監控沒有上限",
+      "next": "找寫入者(chain)→ 新版加輪替上限(照 5 份輪替規則)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:temp-outside",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "規則已有(第 5 節),啟動器還沒替子行程設",
+      "next": "StartupEngine / CGC_SystemManager launch 新版只替自己的子行程設這三項",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:ai-fullcopy",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "AI 作法造成;改用 git show / 稀疏簽出",
+      "next": "清掉本對話自己的暫存工作樹 + 寫進每日教訓帳",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:version-sprawl",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "刪除受待裁定 2 / 9 三條件約束",
+      "next": "chain 逐家族列 N-2 以外候選與大檔;刪除另開 PR 逐檔附三條件證據",
+      "owner": "操作員裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:accel-libs",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "主機四境未量;AI 不代裝",
+      "next": "主機逐境跑 activate 報缺件 → via-health → via-install --plan-check → via-install --from-plan --yes(操作員的手)",
+      "owner": "操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:net-libs",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "主機未量;playwright 只進隔離境",
+      "next": "併入 accel-libs 同一份安裝計畫",
+      "owner": "操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:accel-use",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "容器已有引擎矩陣 accel / net 兩欄;主機未跑",
+      "next": "主機跑各系統 engine-matrix,點名標記在、載不到的",
+      "owner": "AI + 操作員",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:threads",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "沒有量測就改 = 違反「慢要先量再說」",
+      "next": "同一批工作分「空庫從頭 / 平常增量」兩種配額實測後再定",
+      "owner": "待裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:vacuous",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "全景已報 SWALLOW / BAREEXC 位置;沒有按系統的清單與收據列數門檻",
+      "next": "按系統出 SWALLOW 清單 + 擷取 / 識別收據強制帶列數(0 列 = 黃)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:req-case",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "沒有一行查得到的對照",
+      "next": "需求冊 × 交接冊 × 盤點冊對照報告(只讀)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:tail-loss",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "工具已有;兩日內的新尾版沒逐一核過",
+      "next": "逐一核 12-03 → 12-05 的新尾版,缺的出新版補",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:testpack",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "上傳檔沒有加速器橋、沒有號",
+      "next": "加橋 · 自測 ×3 · 工具候選號 · 鎖冊候選列",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:localcheck",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "只能在主機跑;上傳檔沒有加速器橋",
+      "next": "加橋 · 容器跑它的非 Windows 拒絕路徑 · 主機交一行",
+      "owner": "AI + 操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:ps-to-py",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "既有:StartupEngine 降壓 / 防休眠 / 三道 · CGC_SystemManager launch · ReworkGuard pre-commit · ssot panorama",
+      "next": "出對照表;既有動作沒有的才登缺口",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:graphify",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "已有 via-graph build --sys",
+      "next": "launch 第 2 道已探測;核對圖過期時先重建",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:omniroute",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "裁定 11:不進任何引擎或 VCGC 動詞的執行路徑",
+      "next": "照裁定;容器探測 localhost:20128 拒絕連線 = 照實紅",
+      "owner": "照裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:ponytail-agentmem",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "REQ304:記憶工具採用前不接;本容器 agent-memory 連線失敗",
+      "next": "操作員裁定採不採用;裁定前只讀規則檔",
+      "owner": "操作員裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
     }
   ],
   "reusable_successes": [
@@ -4901,7 +5081,7 @@
     },
     "VCGC-REQ353:C-hub-v0136": {
       "path": "docs/handoff/evidence/C-hub-v0136.json",
-      "sha256": "45cfbb6ef81747f8245e5eddc230a881047bf8d5024770c1cecb8509164ba1b5"
+      "sha256": "47ab30560628db14f32b117bf0a1eb511bef251be9601effadbc135a6f4bb7c6"
     }
   },
   "state": {
@@ -5230,7 +5410,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0420.json": "42845d439fbc1c8d2d74e48745985396811e6cf9134acb2c0435682ef6c462a6",
       "supportive modules/registry/VIA_Requirements_SSOT_v0422.json": "f290a3f60d105832e977d4fd785535f67b18ac2c6323ef1659e99f44e72894e2",
       "supportive modules/registry/VIA_Requirements_SSOT_v0423.json": "93d1adb727687455409aa287ba395c1c67cc1fa66fb9215deb9b29f11e8970d6",
-      "supportive modules/registry/VIA_Requirements_SSOT_v0424.json": "3876a2f1c59e29581b71483e5b1dd88464b84cce041d3936f97ea0dd101364d1",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0424.json": "a9b799ce1a286dddff0dcfdc85cf0cc35e24b5960d42338a9a8c3050d087a9dd",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -5411,7 +5591,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "feb397bdec87e30cfd623c5dd5e7d633af1b50d550d24230e3b863ad4daddfbf",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "89410a1688db9d5c8654504c928fba5bac5385e723a039f8203c55ec2a251eb6",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "99ce3eeb4cffa75511334f04089918da428a6552d690882b24a8aa6975751338",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -13638,6 +13818,16 @@
         "homes": [
           "VIA_Handoff_Continuity_SSOT(VCGC-REQ353:C-hub-v0136)",
           "VIA_VCGC_FunctionInventory_SSOT(C-hub-v0136)"
+        ]
+      },
+      "VCGC-REQ354": {
+        "definition": "9e7fda6b027e9e0342bd35b12cca089e8d0dc3fbc9452470c98131d6099103d7",
+        "status": "RECORDED",
+        "next": "依清單順序做:容量三項(AI)→ tail-loss / vacuous / req-case → testpack / localcheck / ps-to-py;主機兩項交一行指令",
+        "owner": null,
+        "topic": "12-05 三病灶檢查清單:容量瞬間不夠 · 速度與加速器 / 網路工具覆蓋 · 假成功與新版丟舊要求;指令 PY 化並用 VCGC 省 Token · Graphify · OmniRoute · Ponytail · agent-mem(先註冊清單)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ354:*)"
         ]
       }
     }
@@ -24918,7 +25108,7 @@
       "next": "handoff test C-mdl233-v0111;工作站 A/B 在乾淨 worktree 重量(未在主機實跑)",
       "updated_at": "2026-12-05T13:49:55Z",
       "registered_at": "2026-12-05T13:30:40Z",
-      "verified_at": "2026-12-05T13:49:55Z",
+      "verified_at": "2026-12-05T14:20:00Z",
       "receipt": "docs/handoff/evidence/C-mdl233-v0111.json",
       "verified_why": "handoff test C-mdl233-v0111 rc 0 · marker 見(容器;另 --selftest ×3 rc 0:逐版與原解析器同答 · 加速器執行時載到 · 前版自測;工作站 A/B 未在主機重量)"
     },
@@ -24934,13 +25124,193 @@
       "registered_at": "2026-12-05T13:30:40Z",
       "verified_at": "2026-12-05T13:49:55Z",
       "receipt": "docs/handoff/evidence/C-hub-v0136.json",
-      "verified_why": "handoff test C-hub-v0136 rc 0 · marker 自測 11/11 PASS(容器;另自測 ×3 連過 · SKIP 2 黃 = 容器無 pwsh 時小殼實跑與快取 Parser 檢查 · 未在主機實跑)"
+      "verified_why": "handoff test C-hub-v0136 rc 0 · marker 自測 12/12 PASS(Codex P2:改當前視窗的舊短令走 Invoke-VIALegacyHere · 容器;另自測 ×3 連過 · SKIP 2 黃 = 容器無 pwsh 時小殼實跑與快取 Parser 檢查 · 未在主機實跑)"
+    },
+    "VCGC-REQ354:disk-measure": {
+      "id": "VCGC-REQ354:disk-measure",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "缺口:沒有 VCGC 動詞回報產檔成長與輪替;最接近 = 全景 scan / SUP_MDL755 sweep(只清溢寫夾)",
+      "next": "CGC_SystemManager 新版掛只讀 disk 動詞",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:panorama-rotate": {
+      "id": "VCGC-REQ354:panorama-rotate",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "寫快照的監控沒有上限",
+      "next": "找寫入者(chain)→ 新版加輪替上限(照 5 份輪替規則)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:temp-outside": {
+      "id": "VCGC-REQ354:temp-outside",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "規則已有(第 5 節),啟動器還沒替子行程設",
+      "next": "StartupEngine / CGC_SystemManager launch 新版只替自己的子行程設這三項",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:ai-fullcopy": {
+      "id": "VCGC-REQ354:ai-fullcopy",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "AI 作法造成;改用 git show / 稀疏簽出",
+      "next": "清掉本對話自己的暫存工作樹 + 寫進每日教訓帳",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:version-sprawl": {
+      "id": "VCGC-REQ354:version-sprawl",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "刪除受待裁定 2 / 9 三條件約束",
+      "next": "chain 逐家族列 N-2 以外候選與大檔;刪除另開 PR 逐檔附三條件證據",
+      "owner": "操作員裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:accel-libs": {
+      "id": "VCGC-REQ354:accel-libs",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "主機四境未量;AI 不代裝",
+      "next": "主機逐境跑 activate 報缺件 → via-health → via-install --plan-check → via-install --from-plan --yes(操作員的手)",
+      "owner": "操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:net-libs": {
+      "id": "VCGC-REQ354:net-libs",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "主機未量;playwright 只進隔離境",
+      "next": "併入 accel-libs 同一份安裝計畫",
+      "owner": "操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:accel-use": {
+      "id": "VCGC-REQ354:accel-use",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "容器已有引擎矩陣 accel / net 兩欄;主機未跑",
+      "next": "主機跑各系統 engine-matrix,點名標記在、載不到的",
+      "owner": "AI + 操作員",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:threads": {
+      "id": "VCGC-REQ354:threads",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "沒有量測就改 = 違反「慢要先量再說」",
+      "next": "同一批工作分「空庫從頭 / 平常增量」兩種配額實測後再定",
+      "owner": "待裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:vacuous": {
+      "id": "VCGC-REQ354:vacuous",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "全景已報 SWALLOW / BAREEXC 位置;沒有按系統的清單與收據列數門檻",
+      "next": "按系統出 SWALLOW 清單 + 擷取 / 識別收據強制帶列數(0 列 = 黃)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:req-case": {
+      "id": "VCGC-REQ354:req-case",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "沒有一行查得到的對照",
+      "next": "需求冊 × 交接冊 × 盤點冊對照報告(只讀)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:tail-loss": {
+      "id": "VCGC-REQ354:tail-loss",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "工具已有;兩日內的新尾版沒逐一核過",
+      "next": "逐一核 12-03 → 12-05 的新尾版,缺的出新版補",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:testpack": {
+      "id": "VCGC-REQ354:testpack",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "上傳檔沒有加速器橋、沒有號",
+      "next": "加橋 · 自測 ×3 · 工具候選號 · 鎖冊候選列",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:localcheck": {
+      "id": "VCGC-REQ354:localcheck",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "只能在主機跑;上傳檔沒有加速器橋",
+      "next": "加橋 · 容器跑它的非 Windows 拒絕路徑 · 主機交一行",
+      "owner": "AI + 操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:ps-to-py": {
+      "id": "VCGC-REQ354:ps-to-py",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "既有:StartupEngine 降壓 / 防休眠 / 三道 · CGC_SystemManager launch · ReworkGuard pre-commit · ssot panorama",
+      "next": "出對照表;既有動作沒有的才登缺口",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:graphify": {
+      "id": "VCGC-REQ354:graphify",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "已有 via-graph build --sys",
+      "next": "launch 第 2 道已探測;核對圖過期時先重建",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:omniroute": {
+      "id": "VCGC-REQ354:omniroute",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "裁定 11:不進任何引擎或 VCGC 動詞的執行路徑",
+      "next": "照裁定;容器探測 localhost:20128 拒絕連線 = 照實紅",
+      "owner": "照裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:ponytail-agentmem": {
+      "id": "VCGC-REQ354:ponytail-agentmem",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "REQ304:記憶工具採用前不接;本容器 agent-memory 連線失敗",
+      "next": "操作員裁定採不採用;裁定前只讀規則檔",
+      "owner": "操作員裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
     }
   },
   "summary": {
-    "requirements": 484,
+    "requirements": 485,
     "watched_files": 3389,
-    "pending": 412,
+    "pending": 430,
     "reusable": 281,
     "findings": 0,
     "frozen_material_exempt": 0,
