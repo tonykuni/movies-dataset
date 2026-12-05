@@ -62,6 +62,10 @@ ALIAS_RX = re.compile(r"(?im)\b(?:Set|New)-Alias\s+(?:-Name\s+)?['\"]?([A-Za-z][
 EMIT_DEF = re.compile(r"function\s+global:([A-Za-z][\w-]*)")
 SLOW_PROFILE_MS = 3000
 LEGACY_FN = "Invoke-VIALegacy"
+HERE_FN = "Invoke-VIALegacyHere"   # 會改本窗(資料夾 · PATH · 環境變數 · $global:)的舊短令:在本窗載 Register 鏈再跑(Codex P2)
+MUTATE_RX = re.compile(r"(?im)\b(?:Set-Location|Push-Location|Pop-Location|cd|chdir|sl)\b|\$env:\w+\s*\+?=|Set-Item\s+(?:-Path\s+)?['\"]?env:"
+                       r"|SetEnvironmentVariable|\$global:\w+\s*\+?=|Set-Variable\b[^\n]*-Scope\s+Global|Import-Module|Activate\.ps1|conda\s+activate")
+ALIAS_TO = re.compile(r"(?im)\b(?:Set|New)-Alias\s+(?:-Name\s+)?['\"]?([A-Za-z][\w-]*)['\"]?\s+(?:-Value\s+)?['\"]?([A-Za-z][\w-]*)")
 
 
 def _vnum(p) -> int:
@@ -173,6 +177,22 @@ def legacy_names(folder: Path = HERE, emitted=()) -> list:
     return sorted(out.values(), key=str.lower)
 
 
+def session_names(folder: Path = HERE) -> set:
+    """會改呼叫端視窗的舊短令(小寫):函式本體(到下一個 function 為止)有換資料夾 / 設環境變數 / PATH / $global: / 匯入模組 / 啟動虛擬環境;
+    別名指到這種函式的也算。寧可多判(多判只是改在本窗跑,結果一樣),不漏判。"""
+    out, alias = set(), {}
+    for p in register_sources(folder):
+        text = p.read_text(encoding="utf-8-sig", errors="replace")
+        hits = list(DEF_RX.finditer(text))
+        for i, m in enumerate(hits):
+            body = text[m.end(): hits[i + 1].start() if i + 1 < len(hits) else len(text)]
+            if MUTATE_RX.search(body):
+                out.add(m.group(1).lower())
+        for a, t in ALIAS_TO.findall(text):
+            alias[a.lower()] = t.lower()
+    return out | {a for a, t in alias.items() if t in out}
+
+
 def legacy_block(folder: Path = HERE, emitted=()) -> list:
     """PS 程式碼(只有 ASCII):$VIARegister · Invoke-VIALegacy(子 pwsh 點源 Register 尾版再跑)· 每個舊短令一個小殼(本窗沒有才定義)。"""
     names = legacy_names(folder, emitted)
@@ -189,9 +209,19 @@ def legacy_block(folder: Path = HERE, emitted=()) -> list:
         "  Write-Host \"[VIA] $n -> child pwsh loads the Register chain first (~20 s). Whole window: . `$VIARegister\" -ForegroundColor DarkGray",
         "  & (Get-Process -Id $PID).Path -NoLogo -NoProfile -Command { param($r, $n, $a) . $r; & $n @a } -args $r, $n, $rest",
         "}",
+        # 會改本窗的舊短令:在本函式這一層點源 Register 尾版(連帶它載入的 .ps1)再跑 → Set-Location / $env: / PATH / $global: 留在呼叫端視窗
+        "function global:%s {" % HERE_FN,
+        "  $__viaN = [string]$args[0]; $__viaRest = @($args | Select-Object -Skip 1); $__viaR = %s" % tail,
+        "  if (-not $__viaR) { Write-Host '[VIA] Register-VIA-Commands-v*.ps1 not found (git pull?)' -ForegroundColor Yellow; return }",
+        "  Write-Host \"[VIA] $__viaN changes this window -> loads the Register chain here first (~20 s).\" -ForegroundColor DarkGray",
+        "  . $__viaR",
+        "  & $__viaN @__viaRest",
+        "}",
         "$__viaHave = @{}; foreach ($__viaI in @(Get-ChildItem -Path function:, alias:)) { $__viaHave[$__viaI.Name] = 1 }",
     ]
-    lines += ["if (-not $__viaHave[%s]) { function global:%s { %s %s @args } }" % (_psq(n), n, LEGACY_FN, _psq(n)) for n in names]
+    here = session_names(folder)
+    lines += ["if (-not $__viaHave[%s]) { function global:%s { %s %s @args } }"
+              % (_psq(n), n, HERE_FN if n.lower() in here else LEGACY_FN, _psq(n)) for n in names]
     lines.append("Remove-Variable __viaHave, __viaI -ErrorAction Ignore")
     return lines
 
@@ -464,6 +494,7 @@ def selftest() -> int:
         (reg / "Register-VIA-Commands-v0002.ps1").write_text(
             ". (Join-Path $PSScriptRoot \"Register-VIA-Commands-v0001.ps1\")\nfunction global:vdf-c { Write-Output 'C' }\n"
             "  function activate_vdf { 'D' }\n"
+            "function via-enter { Set-Location -LiteralPath $args[0]; $env:VIA_SELFTEST_ENTER = 'in-window' }\nSet-Alias -Name via-e -Value via-enter\n"
             "$cm = \"$VIA\\sub\\M.ps1\"; if (Test-Path -LiteralPath $cm) { $t = Get-Content -LiteralPath $cm -Raw }\n"
             "$pp = Join-Path $VIA \"sub\\P.ps1\"; if (Test-Path -LiteralPath $pp) { . $pp }\n"
             "$xx = \"$VIA\\sub\\X.ps1\"; if (Test-Path -LiteralPath $xx) { & $xx }\n", encoding="utf-8")
@@ -477,7 +508,7 @@ def selftest() -> int:
         chk("④ Register 鏈 = 尾版點名一路收(沒點名的 v0000 不算)· 舊短令 = 函式 + 別名 + 鏈載入的 .ps1(讀內容 / 經變數點源;只用 & 執行的不算)"
             "· 只收 via/vdf/… 開頭 · 去掉中樞已定義的(Codex P2)",
             chain == ["Register-VIA-Commands-v0001.ps1", "Register-VIA-Commands-v0002.ps1"]
-            and names == ["activate_vdf", "vdf-c", "via-a", "via-b", "via-m", "vrn-p"], (chain, names))
+            and names == ["activate_vdf", "vdf-c", "via-a", "via-b", "via-e", "via-enter", "via-m", "vrn-p"], (chain, names))
         blk = legacy_block(reg, emitted={"via-ui"})
         btxt = "\n".join(blk)
         chk("⑤ 小殼:本窗沒有才定義 · Invoke-VIALegacy 開同一支 pwsh -NoProfile 點源 Register 尾版 · $VIARegister · 只有 ASCII",
@@ -485,6 +516,15 @@ def selftest() -> int:
             and "(Get-Process -Id $PID).Path -NoLogo -NoProfile -Command" in btxt and "$global:VIARegister = " in btxt
             and "Register-VIA-Commands-v*.ps1" in btxt and "via-ui" not in btxt and "via-z" not in btxt and btxt.isascii()
             and legacy_block(td / "none") == [], btxt[:200])
+        sess = session_names(reg)
+        chk("⑭ 會改本窗的舊短令(換資料夾 · 設環境變數;含指到它的別名)改走 Invoke-VIALegacyHere:在本窗點源 Register 尾版再跑,"
+            "不丟進子 pwsh(Codex P2:via-enter / via-path / via-entry)· 其餘照舊走子 pwsh",
+            sess == {"via-enter", "via-e"}
+            and "if (-not $__viaHave['via-enter']) { function global:via-enter { Invoke-VIALegacyHere 'via-enter' @args } }" in blk
+            and "if (-not $__viaHave['via-e']) { function global:via-e { Invoke-VIALegacyHere 'via-e' @args } }" in blk
+            and "if (-not $__viaHave['via-a']) { function global:via-a { Invoke-VIALegacy 'via-a' @args } }" in blk
+            and "function global:Invoke-VIALegacyHere {" in btxt and "  . $__viaR" in btxt and "-Command { param" not in
+            btxt.split("function global:Invoke-VIALegacyHere {")[1].split("\n}")[0], (sorted(sess),))
         via, hubs = td / "VIA", td / "hubs"
         (via / "supportive modules").mkdir(parents=True)
         hubs.mkdir()
@@ -511,7 +551,7 @@ def selftest() -> int:
         so = buf.getvalue()
         real = legacy_names(HERE, set(EMIT_DEF.findall(PRIOR.PRIOR.emit_profile("python", HUB_GIVEN, "check", "False", ""))))
         chk("⑧ profile --emit 的 stdout(快取沒命中那條路)也帶小殼 · 數目 = 本倉 Register 鏈的舊短令數 · 中樞自己的 via-ui 不變殼",
-            rc == 0 and so.count("{ %s '" % LEGACY_FN) == len(real) and "function global:via-ui " in so
+            rc == 0 and so.count("{ %s '" % LEGACY_FN) + so.count("{ %s '" % HERE_FN) == len(real) and "function global:via-ui " in so
             and "Invoke-VIALegacy 'via-ui'" not in so and (register_tail() is None or len(real) > 0), (rc, len(real)))
         prof = td / "prof.ps1"
         prof.write_text(". (Get-ChildItem \"$HOME\\x\\Register-VIA-Commands-v*.ps1\" | Sort-Object Name | Select-Object -Last 1).FullName\n"
@@ -549,12 +589,15 @@ def selftest() -> int:
             stub = td / "stub.ps1"
             stub.write_text("\n".join(legacy_block(reg, emitted={"via-ui"})) + "\n", encoding="utf-8")
             cp = subprocess.run([pw, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
-                                 "function via-b { 'MINE' }; . %s; via-a 'x y' z; vdf-c; via-b; $VIARegister" % _psq(stub)],
+                                 "function via-b { 'MINE' }; . %s; via-a 'x y' z; vdf-c; via-b; $VIARegister; "
+                                 "via-enter $env:TEMP *> $null; 'LOC=' + ((Get-Location).Path -eq (Get-Item $env:TEMP).FullName) + "
+                                 "' ENV=' + $env:VIA_SELFTEST_ENTER" % _psq(stub)],
                                 capture_output=True, text=True, timeout=180)
             out = cp.stdout.replace("\r", "")
-            chk("⑪ (pwsh 實跑)小殼開子 pwsh 載 Register 鏈 → 帶參數跑舊短令 · 本窗已有的同名函式不蓋 · $VIARegister 指尾版",
+            chk("⑪ (pwsh 實跑)小殼開子 pwsh 載 Register 鏈 → 帶參數跑舊短令 · 本窗已有的同名函式不蓋 · $VIARegister 指尾版"
+                "· via-enter 換的資料夾與環境變數留在呼叫端視窗",
                 cp.returncode == 0 and "A:x y|z" in out and "\nC\n" in "\n" + out and "MINE" in out
-                and "Register-VIA-Commands-v0002.ps1" in out, (cp.returncode, out[-300:], cp.stderr[-300:]))
+                and "Register-VIA-Commands-v0002.ps1" in out and "LOC=True ENV=in-window" in out, (cp.returncode, out[-300:], cp.stderr[-300:]))
             pe = PRIOR.ps_parse_errors(cf)
             chk("⑫ (pwsh 實跑)本倉真快取 PS 語法 0 錯", pe == 0, pe)
         else:

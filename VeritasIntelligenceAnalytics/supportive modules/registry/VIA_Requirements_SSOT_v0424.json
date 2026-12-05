@@ -1,7 +1,7 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0424",
- "batch": "v0423 +VCGC-REQ349(CGC_MDL233 v0111 = 草稿 #879 的 v0110 移植)· +VCGC-REQ353(CommandHub v0136 舊短令小殼 · profile-check Register / 慢設定檔黃)",
+ "batch": "v0423 +VCGC-REQ349(CGC_MDL233 v0111 = 草稿 #879 的 v0110 移植)· +VCGC-REQ353(CommandHub v0136 舊短令小殼 · profile-check Register / 慢設定檔黃) · +VCGC-REQ354(12-05 三病灶檢查清單 18 項)",
  "ts": "2026-12-05T13:30:40Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
@@ -138,7 +138,7 @@
  "status_rule": "COVERED = 有正主執行(律 / 引擎 / 工作流步);RECORDED = 常設令已入冊有代碼,由 AI 程序遵守;PARTIAL / MISSING = 附 next 與 hand(誰的手)",
  "code_rule": "<子系統>-REQ<三碼>(ALL 歸 VCGC 中樞);只增,舊號不改不刪;編號冊全名加 VIA- 前綴",
  "tally": {
-  "RECORDED": 42,
+  "RECORDED": 43,
   "COVERED": 145,
   "PARTIAL": 296,
   "MISSING": 1
@@ -11357,7 +11357,7 @@
    "modules": [
     "VCGC_CommandHub_v0136.py"
    ],
-   "evidence": "容器:v0136 --selftest 11/11 ×3(SKIP 2 = 黃:容器沒有 pwsh,小殼實跑與快取 Parser 語法由主機自測驗);本倉 Register 鏈 60 檔 + 鏈載入的 5 支 .ps1(點源 · Import-Module · 讀內容做 scriptblock;Codex P2:例 VIA-CmdMatrix 的 via-matrix / via-probe / via-ingest)· 中樞 57 個指令 · 小殼 213 個;鏈收集只跟尾版點名(沒點名的舊版不算)· 小殼只有 ASCII · 新 Register 尾版 = 快取過期 · profile-check 收據不帶原文。未在主機實跑。",
+   "evidence": "容器:v0136 --selftest 12/12 ×3(SKIP 2 = 黃:容器沒有 pwsh,小殼實跑與快取 Parser 語法由主機自測驗);本倉 Register 鏈 60 檔 + 鏈載入的 5 支 .ps1(點源 · Import-Module · 讀內容做 scriptblock;Codex P2:例 VIA-CmdMatrix 的 via-matrix / via-probe / via-ingest)· 中樞 57 個指令 · 小殼 213 個;鏈收集只跟尾版點名(沒點名的舊版不算)· 會改本窗的舊短令(換資料夾 · 設環境變數 · PATH · $global: · 匯入模組;含指到它的別名,寧多判不漏判)改走 Invoke-VIALegacyHere 在本窗點源 Register 尾版再跑,不進子 pwsh(Codex P2 on #884:via-enter / via-path / via-entry)· 小殼只有 ASCII · 新 Register 尾版 = 快取過期 · profile-check 收據不帶原文。未在主機實跑。",
    "next": "主機:git pull → python VCGC_CommandHub_v0136.py --selftest(pwsh 實跑小殼)→ via-setup → 開新 PS → via-ui profile-check --measure --segments",
    "registered_at": "2026-12-05T13:30:40Z",
    "updated_at": "2026-12-05T13:30:40Z",
@@ -11365,6 +11365,155 @@
     {
      "ts": "2026-12-05",
      "text": "Build v0109 (Recommended)"
+    }
+   ]
+  },
+  {
+   "code": "VCGC-REQ354",
+   "subsystem": "VCGC",
+   "topic": "12-05 三病灶檢查清單:容量瞬間不夠 · 速度與加速器 / 網路工具覆蓋 · 假成功與新版丟舊要求;指令 PY 化並用 VCGC 省 Token · Graphify · OmniRoute · Ponytail · agent-mem(先註冊清單)",
+   "requirement": "操作員 2026-12-05:「這兩天最大的問題就是在進行系統建構…會有大量的檔案產生,造成容量瞬間不夠」「速度不夠快…確認一下加速器裡面所有的工具都有下載 網路工具裡面所有的工具都有下載並使用到每一個細節」「一直有發生成功的狀況…新的版本又不小心丟了舊的版本的要求」「指令PY化 用VCGC TOKEN-SAVING TOOLS GRAPHIFY OMNIROUTE PONYTAIL AGENT-MEM去完成所有功能導入VCGC 並先註冊檢查清單」。附件(VIA_AST_TestPack_v0100 · VIA_Local_Check_v0100 · 驗收矩陣)與貼上的外部對話稿只收不違反現行裁定的部分:不新增 PS 啟動器、不改 $PROFILE、不另立 universal_ledger / C:\\VIA_State、不刪薄尾前版、AI 不代裝套件、OmniRoute 只探測、記憶工具採用前不接。清單 18 項逐項登交接冊 work_items(VCGC-REQ354:<項>),只能帶理由轉態。",
+   "status": "RECORDED",
+   "homes": [
+    "VIA_Handoff_Continuity_SSOT(VCGC-REQ354:*)"
+   ],
+   "modules": [],
+   "checklist": [
+    {
+     "key": "disk-measure",
+     "item": "容量:VCGC 只讀量測產檔來源(各夾大小 · 檔數 · 輪替上限 · 違規點名)",
+     "gap": "缺口:沒有 VCGC 動詞回報產檔成長與輪替;最接近 = 全景 scan / SUP_MDL755 sweep(只清溢寫夾)",
+     "next": "CGC_SystemManager 新版掛只讀 disk 動詞",
+     "owner": "AI"
+    },
+    {
+     "key": "panorama-rotate",
+     "item": "容量:背景全景監控快照 panorama_pan-* 沒有輪替(容器 2,227 個 · 1.2 GB)",
+     "gap": "寫快照的監控沒有上限",
+     "next": "找寫入者(chain)→ 新版加輪替上限(照 5 份輪替規則)",
+     "owner": "AI"
+    },
+    {
+     "key": "temp-outside",
+     "item": "容量:測試 / 暫存只寫 TEMP(OneDrive 與倉外)· PYTHONDONTWRITEBYTECODE=1 · pytest --basetemp 在 TEMP",
+     "gap": "規則已有(第 5 節),啟動器還沒替子行程設",
+     "next": "StartupEngine / CGC_SystemManager launch 新版只替自己的子行程設這三項",
+     "owner": "AI"
+    },
+    {
+     "key": "ai-fullcopy",
+     "item": "容量:AI 不再為審查整倉複製(容器一份工作樹 5.7 GB)",
+     "gap": "AI 作法造成;改用 git show / 稀疏簽出",
+     "next": "清掉本對話自己的暫存工作樹 + 寫進每日教訓帳",
+     "owner": "AI"
+    },
+    {
+     "key": "version-sprawl",
+     "item": "容量:版號檔 7,491 個 · 收尾包 zip 每版約 8 MB 進倉 → 只列退役候選,不刪",
+     "gap": "刪除受待裁定 2 / 9 三條件約束",
+     "next": "chain 逐家族列 N-2 以外候選與大檔;刪除另開 PR 逐檔附三條件證據",
+     "owner": "操作員裁定"
+    },
+    {
+     "key": "accel-libs",
+     "item": "速度:加速器 VeritasCeleritas_v1141 函式庫逐境到位(容器 106 個中 27 個可用、缺 79)",
+     "gap": "主機四境未量;AI 不代裝",
+     "next": "主機逐境跑 activate 報缺件 → via-health → via-install --plan-check → via-install --from-plan --yes(操作員的手)",
+     "owner": "操作員(主機)"
+    },
+    {
+     "key": "net-libs",
+     "item": "速度:網路工具 VeritasAegisNexus_v1652 外部庫(cloudscraper · curl_cffi · playwright · requests;容器缺 cloudscraper · playwright)",
+     "gap": "主機未量;playwright 只進隔離境",
+     "next": "併入 accel-libs 同一份安裝計畫",
+     "owner": "操作員(主機)"
+    },
+    {
+     "key": "accel-use",
+     "item": "速度:「用到每個細節」= 每個引擎橋在 + 執行時載到(假加速 = 黃)",
+     "gap": "容器已有引擎矩陣 accel / net 兩欄;主機未跑",
+     "next": "主機跑各系統 engine-matrix,點名標記在、載不到的",
+     "owner": "AI + 操作員"
+    },
+    {
+     "key": "threads",
+     "item": "速度:執行緒配額先量再改(貼文 OMP=1 對上加速器 maxsafe 的 OMP=8)",
+     "gap": "沒有量測就改 = 違反「慢要先量再說」",
+     "next": "同一批工作分「空庫從頭 / 平常增量」兩種配額實測後再定",
+     "owner": "待裁定"
+    },
+    {
+     "key": "vacuous",
+     "item": "假成功:0 列 · SKIP · 被吞的例外都不得綠",
+     "gap": "全景已報 SWALLOW / BAREEXC 位置;沒有按系統的清單與收據列數門檻",
+     "next": "按系統出 SWALLOW 清單 + 擷取 / 識別收據強制帶列數(0 列 = 黃)",
+     "owner": "AI"
+    },
+    {
+     "key": "req-case",
+     "item": "假成功:每條進行中的需求都要有交接案或盤點站,缺的點名",
+     "gap": "沒有一行查得到的對照",
+     "next": "需求冊 × 交接冊 × 盤點冊對照報告(只讀)",
+     "owner": "AI"
+    },
+    {
+     "key": "tail-loss",
+     "item": "版本遺失:新尾版不得少前版公開名稱(TAILAPI 0)· 前版自測一起跑(裁定甲)· 新冊版不少 base 的列(ReworkGuard R2)",
+     "gap": "工具已有;兩日內的新尾版沒逐一核過",
+     "next": "逐一核 12-03 → 12-05 的新尾版,缺的出新版補",
+     "owner": "AI"
+    },
+    {
+     "key": "testpack",
+     "item": "指令 PY 化:上傳的 VIA_AST_TestPack_v0100 收成 VCGC 工具候選(pytest 失敗卡 ≤ 300 位元組 · 本機收據)",
+     "gap": "上傳檔沒有加速器橋、沒有號",
+     "next": "加橋 · 自測 ×3 · 工具候選號 · 鎖冊候選列",
+     "owner": "AI"
+    },
+    {
+     "key": "localcheck",
+     "item": "指令 PY 化:上傳的 VIA_Local_Check_v0100(Windows 四槽環境稽核 · 收據 zip)收成 VCGC 主機檢查候選",
+     "gap": "只能在主機跑;上傳檔沒有加速器橋",
+     "next": "加橋 · 容器跑它的非 Windows 拒絕路徑 · 主機交一行",
+     "owner": "AI + 操作員(主機)"
+    },
+    {
+     "key": "ps-to-py",
+     "item": "指令 PY 化:貼文的 PS(降壓 · 全景並行 · 設定檔快捷 · pre-commit 安裝 · 筆記 SSOT 掃描)對到既有 Python 動作,不另立 PS、不改 $PROFILE",
+     "gap": "既有:StartupEngine 降壓 / 防休眠 / 三道 · CGC_SystemManager launch · ReworkGuard pre-commit · ssot panorama",
+     "next": "出對照表;既有動作沒有的才登缺口",
+     "owner": "AI"
+    },
+    {
+     "key": "graphify",
+     "item": "工具:Graphify 只跑本機 AST、只查局部(≤ 15 鄰居)",
+     "gap": "已有 via-graph build --sys",
+     "next": "launch 第 2 道已探測;核對圖過期時先重建",
+     "owner": "AI"
+    },
+    {
+     "key": "omniroute",
+     "item": "工具:OmniRoute 只探測 ONLINE、寫收據",
+     "gap": "裁定 11:不進任何引擎或 VCGC 動詞的執行路徑",
+     "next": "照裁定;容器探測 localhost:20128 拒絕連線 = 照實紅",
+     "owner": "照裁定"
+    },
+    {
+     "key": "ponytail-agentmem",
+     "item": "工具:Ponytail 專案規則 · agent-mem / memsearch",
+     "gap": "REQ304:記憶工具採用前不接;本容器 agent-memory 連線失敗",
+     "next": "操作員裁定採不採用;裁定前只讀規則檔",
+     "owner": "操作員裁定"
+    }
+   ],
+   "evidence": "容器量測 2026-12-05(標「容器」,未在主機實跑):倉追蹤 58,488 檔 · 版號檔 7,491 · .git 1.9 GB · VIA_Reports 2.4 GB(panorama 1.2 GB = 2,227 個快照)· 本對話暫存 7.2 GB(其中整倉工作樹 5.7 GB)· 加速器 libs 27/106 · 能力 16/46 · 網路工具外部庫 2/4。用到的 VCGC 動作:token 卡 · tools · read · activate。",
+   "next": "依清單順序做:容量三項(AI)→ tail-loss / vacuous / req-case → testpack / localcheck / ps-to-py;主機兩項交一行指令",
+   "registered_at": "2026-12-05T16:00:00Z",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "quotes": [
+    {
+     "ts": "2026-12-05",
+     "text": "指令PY化 用VCGC TOKEN-SAVING TOOLS GRAPHIFY OMNIROUTE PONYTAIL AGENT-MEM去完成所有功能導入VCGC 並先註冊檢查清單"
     }
    ]
   }
