@@ -255,10 +255,11 @@ def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subpro
         before = path.stat().st_mtime_ns
         text = path.read_text(encoding="utf-8-sig", errors="replace")
         cached = res["profile_uses_cache"] = profile_uses_cache(text, lt)
+        rows = text.split("\n")                       # 跟行號同一把尺(只認 \n)
         for rx, what, fix in SLOW:
             for m in rx.finditer(text):
                 lno = text.count("\n", 0, m.start()) + 1
-                if text.splitlines()[lno - 1].lstrip().startswith("#"):
+                if rows[lno - 1].lstrip().startswith("#"):
                     continue                           # 註解掉的行(含 via-setup 停用的)不算
                 via_f = what.startswith("VIA")
                 res["findings"].append({"line": lno, "what": what, "info": cached and via_f,
