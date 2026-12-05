@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-05T16:30:52+00:00",
+  "at": "2026-12-05T16:45:56+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1448,6 +1448,13 @@
       "owner": "AI",
       "next": "主機:git pull → python VCGC_CommandHub_v0136.py --selftest(pwsh 實跑小殼)→ via-setup → 開新 PS → via-ui profile-check --measure --segments",
       "topic": "PS 開機 20 秒:舊短令用到才載(CommandHub v0136 小殼)· 快取鍵含 Register 尾版 · profile-check 抓 Register 鏈與慢設定檔"
+    },
+    {
+      "id": "VCGC-REQ356",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "主機:via-install --plan-check(pandera · hypothesis)→ --from-plan --yes → pytest VeritasIntelligenceAnalytics/tests/test_universal_rules_runner.py --tb=line -q",
+      "topic": "萬用規則測試引擎:規則冊 JSON 驅動(資料契約 · 公式不變量 · 模糊測試 · AST 守門)· pytest 執行器 · 接 pre-commit 與棘輪(ReworkGuard v0108 R14)"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -3687,6 +3694,28 @@
       "owner": "操作員裁定",
       "updated_at": "2026-12-05T16:00:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ356:C-rule-engine-v0100",
+      "requirement": "VCGC-REQ356",
+      "case": "C-rule-engine-v0100",
+      "state": "PENDING",
+      "owner": "AI",
+      "reason": "操作員 2026-12-05 貼上萬用規則引擎稿並答「是」:接 pre-commit 與棘輪",
+      "next": "handoff test C-rule-engine-v0100;主機補裝 pandera · hypothesis(via-health → via-install)後 pytest 規則執行器(未在主機實跑)",
+      "updated_at": "2026-12-05T16:32:06Z",
+      "registered_at": "2026-12-05T16:32:06Z"
+    },
+    {
+      "id": "VCGC-REQ356:C-rework-guard-v0108",
+      "requirement": "VCGC-REQ356",
+      "case": "C-rework-guard-v0108",
+      "state": "PENDING",
+      "owner": "AI",
+      "reason": "操作員 2026-12-05 貼上萬用規則引擎稿並答「是」:接 pre-commit 與棘輪",
+      "next": "handoff test C-rework-guard-v0108;主機補裝 pandera · hypothesis(via-health → via-install)後 pytest 規則執行器(未在主機實跑)",
+      "updated_at": "2026-12-05T16:32:06Z",
+      "registered_at": "2026-12-05T16:32:06Z"
     }
   ],
   "reusable_successes": [
@@ -3857,7 +3886,6 @@
     "VCGC-REQ286:C-lake-matrix-v0102",
     "VCGC-REQ287:C-viaunified-v0100",
     "VCGC-REQ288:C-vcgc-startup-engine-v0201",
-    "VCGC-REQ291:C-rework-guard-v0107",
     "VCGC-REQ293:C-vcgc-startup-engine-v0202",
     "VCGC-REQ294:C-changesync-v0101",
     "VCGC-REQ296:C-nlp-sup866-v0112",
@@ -3924,11 +3952,11 @@
     },
     "VCGC-REQ085:inventory": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "424f58aee9a1977aac1d8723b603b65e23cc03897ad8e268e12d2d8be76c9b8d"
+      "sha256": "7c84df46751915fc01253aaf29858d6ec0977ac8b400fe3fb843e65f3ccc8110"
     },
     "VCGC-REQ085:ps-entry": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "424f58aee9a1977aac1d8723b603b65e23cc03897ad8e268e12d2d8be76c9b8d"
+      "sha256": "7c84df46751915fc01253aaf29858d6ec0977ac8b400fe3fb843e65f3ccc8110"
     },
     "VCGC-REQ085:backup-stale": {
       "path": "docs/handoff/evidence/backup.json",
@@ -4048,7 +4076,7 @@
     },
     "VCGC-REQ129:parallel-test": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "424f58aee9a1977aac1d8723b603b65e23cc03897ad8e268e12d2d8be76c9b8d"
+      "sha256": "7c84df46751915fc01253aaf29858d6ec0977ac8b400fe3fb843e65f3ccc8110"
     },
     "VCGC-REQ129:lessons-lock": {
       "path": "docs/handoff/evidence/lessons_lock.json",
@@ -4068,7 +4096,7 @@
     },
     "VCGC-REQ132:ps-entries": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "424f58aee9a1977aac1d8723b603b65e23cc03897ad8e268e12d2d8be76c9b8d"
+      "sha256": "7c84df46751915fc01253aaf29858d6ec0977ac8b400fe3fb843e65f3ccc8110"
     },
     "VCGC-REQ132:github-panorama-case": {
       "path": "docs/handoff/evidence/github_panorama.json",
@@ -4272,7 +4300,7 @@
     },
     "VCGC-REQ180:ps_station_chain": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "424f58aee9a1977aac1d8723b603b65e23cc03897ad8e268e12d2d8be76c9b8d"
+      "sha256": "7c84df46751915fc01253aaf29858d6ec0977ac8b400fe3fb843e65f3ccc8110"
     },
     "VCGC-REQ182:vcgc_1a_matrix": {
       "path": "docs/handoff/evidence/health_matrix_v0115.json",
@@ -4569,10 +4597,6 @@
     "VCGC-REQ288:C-vcgc-startup-engine-v0201": {
       "path": "docs/handoff/evidence/C-vcgc-startup-engine-v0201.json",
       "sha256": "f1885854530d741c9fc537a4d063303cd260495e5fcaaf4615aa2015c8f8695f"
-    },
-    "VCGC-REQ291:C-rework-guard-v0107": {
-      "path": "docs/handoff/evidence/C-rework-guard-v0107.json",
-      "sha256": "5306c8da44fc9ab5959c7f651ddd8f59ec5a313168c8137a5e5669dc3106878b"
     },
     "VCGC-REQ293:C-vcgc-startup-engine-v0202": {
       "path": "docs/handoff/evidence/C-vcgc-startup-engine-v0202.json",
@@ -5071,6 +5095,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0423.json": "93d1adb727687455409aa287ba395c1c67cc1fa66fb9215deb9b29f11e8970d6",
       "supportive modules/registry/VIA_Requirements_SSOT_v0424.json": "a9b799ce1a286dddff0dcfdc85cf0cc35e24b5960d42338a9a8c3050d087a9dd",
       "supportive modules/registry/VIA_Requirements_SSOT_v0425.json": "f69f6002f1768ba054b9c9a6d4eece8f5f92b9d6cf9980c690dafea2aaec0bdb",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0426.json": "c943ecceccc496cc7dcc5cfeb786306a105bafda793d60cbf9419acd8f2eaa47",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -5251,7 +5276,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "65bd198ca34b2466383ac93882d12db4759e4f053d850436aad13d52f8f84c50",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "130632bdf428d77a0bd21a02033ab7de23a38e1b90df028e76cbbc6aed922939",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "99ce3eeb4cffa75511334f04089918da428a6552d690882b24a8aa6975751338",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -8127,6 +8152,7 @@
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0417.json": "f532898538af5d94ad321edb9113114ab476786e0c2ec5b475e3f33a8e77cf90",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0418.json": "b61fb614bbbcd7c6ba3139b41a00f2dd87dd0594b7a94126f61c97e5f8c61ef5",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0419.json": "66c89aebf577aa4b4bc989ee6655dbf099972611202c1749d2543987c58a1985",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0420.json": "173851e70bca5be8fd049f6661e8c69c24c0525c05ce3c445a56d57023d39ecd",
       "functional modules/VQG/VQG_AllInOne_v0104.py": "d2a5ca07fa4d29435584c111095a31951075ab585b51cc74b14b22ef48ca1d02",
       "functional modules/VQG/VQG_AllInOne_v0105.py": "cc050f0fe42786f7113dbf0dd920d954feaf0b020e216456f336ce0d30801619",
       "functional modules/VQG/VQG_AllInOne_v0106.py": "e3fb9d7d8dc843e51414667f002191297445026601f532caabf367257a638d6f",
@@ -13522,6 +13548,27 @@
         "topic": "12-05 三病灶檢查清單:容量瞬間不夠 · 速度與加速器 / 網路工具覆蓋 · 假成功與新版丟舊要求;指令 PY 化並用 VCGC 省 Token · Graphify · OmniRoute · Ponytail · agent-mem(先註冊清單)",
         "homes": [
           "VIA_Handoff_Continuity_SSOT(VCGC-REQ354:*)"
+        ]
+      },
+      "VCGC-REQ355": {
+        "definition": "4a9456d80df19b0a3ded4693490d90f288d46851ceafcacfd9218535fe45bd86",
+        "status": "RECORDED",
+        "next": "tools 清單補四家 → 全景 VCGC + VDF(本機 AST)→ chain 找重複 → 分批(≤5 檔)併入本體新版號 → Function Map",
+        "owner": null,
+        "topic": "啟用省 Token 協作工具並登錄(Graphify · OmniRoute 探測 · Ponytail · agent-mem/memsearch)· 全景 VCGC + VDF · AST 模組化分批(每批 ≤5 檔)· 掛到各系統 SystemManager · 之後更新 VIA Function Map",
+        "homes": [
+          "VIA_Requirements_SSOT(VCGC-REQ355)"
+        ]
+      },
+      "VCGC-REQ356": {
+        "definition": "67dc236e92feb9296f8c236dcf061e6bf17fa2d4a052b13404037ce3372f6bbc",
+        "status": "PARTIAL",
+        "next": "主機:via-install --plan-check(pandera · hypothesis)→ --from-plan --yes → pytest VeritasIntelligenceAnalytics/tests/test_universal_rules_runner.py --tb=line -q",
+        "owner": null,
+        "topic": "萬用規則測試引擎:規則冊 JSON 驅動(資料契約 · 公式不變量 · 模糊測試 · AST 守門)· pytest 執行器 · 接 pre-commit 與棘輪(ReworkGuard v0108 R14)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ356:C-rule-engine-v0100 · C-guard-v0108)",
+          "VIA_VCGC_FunctionInventory_SSOT(C-rule-engine-v0100 · C-guard-v0108)"
         ]
       }
     }
@@ -25046,13 +25093,35 @@
       "verified_at": "2026-12-04T18:53:39Z",
       "receipt": "docs/handoff/evidence/C-mdl149-v0207.json",
       "verified_why": "handoff test C-mdl149-v0207 rc 0 · marker 見(工作站);selftest ×3 on 3.13.7 與 via_core 3.12.12;修好後 V-vrn-eng112-v0100 · vdf_fetch_integration 主機轉綠"
+    },
+    "VCGC-REQ356:C-rule-engine-v0100": {
+      "id": "VCGC-REQ356:C-rule-engine-v0100",
+      "requirement": "VCGC-REQ356",
+      "case": "C-rule-engine-v0100",
+      "state": "PENDING",
+      "owner": "AI",
+      "reason": "操作員 2026-12-05 貼上萬用規則引擎稿並答「是」:接 pre-commit 與棘輪",
+      "next": "handoff test C-rule-engine-v0100;主機補裝 pandera · hypothesis(via-health → via-install)後 pytest 規則執行器(未在主機實跑)",
+      "updated_at": "2026-12-05T16:32:06Z",
+      "registered_at": "2026-12-05T16:32:06Z"
+    },
+    "VCGC-REQ356:C-rework-guard-v0108": {
+      "id": "VCGC-REQ356:C-rework-guard-v0108",
+      "requirement": "VCGC-REQ356",
+      "case": "C-rework-guard-v0108",
+      "state": "PENDING",
+      "owner": "AI",
+      "reason": "操作員 2026-12-05 貼上萬用規則引擎稿並答「是」:接 pre-commit 與棘輪",
+      "next": "handoff test C-rework-guard-v0108;主機補裝 pandera · hypothesis(via-health → via-install)後 pytest 規則執行器(未在主機實跑)",
+      "updated_at": "2026-12-05T16:32:06Z",
+      "registered_at": "2026-12-05T16:32:06Z"
     }
   },
   "summary": {
-    "requirements": 488,
-    "watched_files": 3393,
-    "pending": 432,
-    "reusable": 210,
+    "requirements": 490,
+    "watched_files": 3395,
+    "pending": 435,
+    "reusable": 209,
     "findings": 0,
     "frozen_material_exempt": 0,
     "family_registered": 3,
@@ -25061,7 +25130,7 @@
     "retired_files": 0,
     "version_history": 1,
     "retired_by_manifest": 0,
-    "ignored_old": 318,
+    "ignored_old": 319,
     "out_of_scope": 90,
     "scope_ruling": "操作員 2026-11-28:舊案不計入現況燈;收尾範圍只算 VCGC 與 VDF(VCGC-REQ283)",
     "peer_findings": 119,
@@ -26549,10 +26618,10 @@
       "detail": {
         "id": "VCGC-REQ255:C-rework-guard-v0100",
         "why": [
-          "dependency set changed: +3 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "dependency set changed: +4 new / -0 gone VIA_ReworkGuard_v0108.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
-      "why_moved": "案指名測 v0100,家族尾版是 v0107"
+      "why_moved": "案指名測 v0100,家族尾版是 v0108"
     },
     {
       "lamp": "RED",
@@ -26560,10 +26629,10 @@
       "detail": {
         "id": "VCGC-REQ256:C-rework-guard-v0100",
         "why": [
-          "dependency set changed: +3 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "dependency set changed: +4 new / -0 gone VIA_ReworkGuard_v0108.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
-      "why_moved": "案指名測 v0100,家族尾版是 v0107"
+      "why_moved": "案指名測 v0100,家族尾版是 v0108"
     },
     {
       "lamp": "RED",
@@ -26571,10 +26640,10 @@
       "detail": {
         "id": "VCGC-REQ255:C-rework-guard-v0101",
         "why": [
-          "dependency set changed: +3 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "dependency set changed: +4 new / -0 gone VIA_ReworkGuard_v0108.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
-      "why_moved": "案指名測 v0101,家族尾版是 v0107"
+      "why_moved": "案指名測 v0101,家族尾版是 v0108"
     },
     {
       "lamp": "RED",
@@ -26582,10 +26651,10 @@
       "detail": {
         "id": "VCGC-REQ255:C-rework-guard-v0102",
         "why": [
-          "dependency set changed: +3 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "dependency set changed: +4 new / -0 gone VIA_ReworkGuard_v0108.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
-      "why_moved": "案指名測 v0102,家族尾版是 v0107"
+      "why_moved": "案指名測 v0102,家族尾版是 v0108"
     },
     {
       "lamp": "RED",
@@ -26824,10 +26893,10 @@
       "detail": {
         "id": "VCGC-REQ256:C-rework-guard-v0103",
         "why": [
-          "dependency set changed: +3 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "dependency set changed: +4 new / -0 gone VIA_ReworkGuard_v0108.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
-      "why_moved": "案指名測 v0103,家族尾版是 v0107"
+      "why_moved": "案指名測 v0103,家族尾版是 v0108"
     },
     {
       "lamp": "RED",
@@ -27336,6 +27405,17 @@
         ]
       },
       "why_moved": "案指名測 v0100,家族尾版是 v0101"
+    },
+    {
+      "lamp": "RED",
+      "rule": "EVIDENCE_INVALID",
+      "detail": {
+        "id": "VCGC-REQ291:C-rework-guard-v0107",
+        "why": [
+          "dependency set changed: +1 new / -0 gone VIA_ReworkGuard_v0108.py"
+        ]
+      },
+      "why_moved": "案指名測 v0107,家族尾版是 v0108"
     },
     {
       "lamp": "RED",
