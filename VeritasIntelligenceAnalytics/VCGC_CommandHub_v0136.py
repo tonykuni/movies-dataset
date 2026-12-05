@@ -291,6 +291,12 @@ def legacy_block(folder: Path = HERE, emitted=()) -> list:
         "  foreach ($__viaK in @($__viaKeepA.Keys)) {",
         "    if ((Get-Alias -Name $__viaK -Scope Global -ErrorAction Ignore).Definition -ne $__viaKeepA[$__viaK]) {",
         "      Set-Alias -Name $__viaK -Value $__viaKeepA[$__viaK] -Scope Global -Force -ErrorAction Ignore } }",
+        # 載完還是小殼(鏈沒定義它:選配模組關著,例 VIA_GROK_MATRIX=0)→ 報原因、rc 1,不再呼叫自己(否則無限重載;Codex P2)
+        "  $__viaC = Get-Command -Name $__viaN -ErrorAction Ignore",
+        "  if ($__viaC -and $__viaC.CommandType -eq 'Alias') { $__viaC = $__viaC.ResolvedCommand }",
+        "  if (-not $__viaC -or ($__viaC.CommandType -eq 'Function' -and $__viaC.Definition -match '^\\s*Invoke-VIALegacy(Here)?\\s')) {",
+        "    Write-Host \"[VIA] $__viaN is not defined by the Register chain (optional module off? e.g. VIA_GROK_MATRIX=0)\" -ForegroundColor Yellow",
+        "    $global:LASTEXITCODE = 1; return }",
         "  & $__viaN @__viaRest",
         "}",
         "$__viaHave = @{}; foreach ($__viaI in @(Get-ChildItem -Path function:, alias:)) { $__viaHave[$__viaI.Name] = 1 }",
@@ -300,6 +306,19 @@ def legacy_block(folder: Path = HERE, emitted=()) -> list:
               % (_psq(n), n, HERE_FN if n.lower() in here else LEGACY_FN, _psq(n)) for n in names]
     lines.append("Remove-Variable __viaHave, __viaI -ErrorAction Ignore")
     return lines
+
+
+def _stub_guard_ok(btxt: str) -> bool:
+    """自測用:Invoke-VIALegacyHere 在 `& $__viaN` 之前查「載完還是小殼 / 找不到」就報原因 rc 1 返回(Codex P2:via-matrix 在
+    VIA_GROK_MATRIX=0 時無限重載);判小殼的式子要真的認得小殼本體、不誤認一般函式。"""
+    body = btxt.split("function global:Invoke-VIALegacyHere {")[1].split("\n}")[0]
+    i_chk, i_run = body.find("$__viaC = Get-Command -Name $__viaN"), body.find("  & $__viaN @__viaRest")
+    m = re.search(r"-match '([^']+)'", body[i_chk:i_run]) if 0 <= i_chk < i_run else None
+    if not m:
+        return False
+    rx = re.compile(m.group(1))   # PowerShell -match 的 .NET 式;這裡只用 ^ \s * ( )? ,與 Python re 同義
+    return (bool(rx.search(" Invoke-VIALegacyHere 'via-m' @args ")) and bool(rx.search(" Invoke-VIALegacy 'via-a' @args "))
+            and not rx.search(" Set-Location $args[0] ") and "$global:LASTEXITCODE = 1; return }" in body[i_chk:i_run])
 
 
 def _with_legacy(text: str, folder: Path) -> str:
@@ -612,6 +631,7 @@ def selftest() -> int:
             and "if (-not $__viaHave['via-enter']) { function global:via-enter { Invoke-VIALegacyHere 'via-enter' @args } }" in blk
             and "if (-not $__viaHave['via-e']) { function global:via-e { Invoke-VIALegacyHere 'via-e' @args } }" in blk
             and "if (-not $__viaHave['via-a']) { function global:via-a { Invoke-VIALegacy 'via-a' @args } }" in blk
+            and _stub_guard_ok(btxt)
             and "function global:Invoke-VIALegacyHere {" in btxt and "  . $__viaR" in btxt and "-Command { param" not in
             btxt.split("function global:Invoke-VIALegacyHere {")[1].split("\n}")[0], (sorted(sess),))
         here_body = btxt.split("function global:Invoke-VIALegacyHere {")[1].split("\n}")[0]
