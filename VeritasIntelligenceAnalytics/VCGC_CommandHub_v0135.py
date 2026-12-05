@@ -60,6 +60,7 @@ LOADER_FAMILY = "VIA_ProfileLoader"
 LOADER_CACHE_MIN = 108                     # 從 VIA_ProfileLoader_v0108 起讀快取
 NET_EPOCH_TICKS = 621355968000000000       # .NET DateTime.Ticks 的 1970-01-01T00:00:00Z
 SEG_MARK = "@@VIASEG "
+SEG_END = "@@VIASEG-END "          # 跑完全部段落才印(帶段數);沒印 / 段數不符 = 量測中斷(Codex P2)
 SEG_TOP = 5
 
 
@@ -220,7 +221,8 @@ def seg_script(path: Path) -> str:
         "  Write-Output (%s + (@{ l1 = $__viaX.Extent.StartLineNumber; l2 = $__viaX.Extent.EndLineNumber; "
         "ms = [math]::Round($__viaW.Elapsed.TotalMilliseconds, 1); kind = $__viaX.GetType().Name; cmd = $__viaN; err = $__viaR } "
         "| ConvertTo-Json -Compress))" % _psq(SEG_MARK),
-        "}"])
+        "}",
+        "Write-Output (%s + $__viaS.Count)" % _psq(SEG_END)])
 
 
 def _safe_name(s):
@@ -247,6 +249,18 @@ def parse_segments(stdout: str) -> list:
 
 SLOW = [((rx, "VIA:emit 快取命中時不叫 Python(ProfileLoader v0108 起);沒命中才叫中樞並重生快取",
           "看下面的快取狀態;git pull 後第一次開 PS 會重生一次") if "VIA" in what else (rx, what, fix)) for rx, what, fix in PRIOR.SLOW]
+
+
+def seg_complete(stdout: str, rc, segs: list) -> str | None:
+    """逐段量測有沒有跑完:rc 非 0、沒有結尾行、結尾段數跟收到的段數不同 → 回原因(收據照列,燈轉黃);跑完回 None。"""
+    ends = [ln[len(SEG_END):].strip() for ln in (stdout or "").splitlines() if ln.startswith(SEG_END)]
+    if rc not in (0, None):
+        return "pwsh rc %s" % rc
+    if not ends:
+        return "沒有結尾行(設定檔中途結束了量測行程,例如 exit)"
+    if not ends[-1].isdigit() or int(ends[-1]) != len(segs):
+        return "段數不符(應 %s · 收到 %d)" % (ends[-1][:12], len(segs))
+    return None
 
 
 def _pwsh(which, code: str, run, env=None, timeout=300):
@@ -304,8 +318,12 @@ def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subpro
                 res["cache"]["key_mismatch"] = res["cache"]["status"] == "HIT" and res["cache"]["ps_stale"]
         if "--segments" in args:
             if which("pwsh"):
-                sc = _pwsh(which, seg_script(path), run, env=quiet, timeout=600)
-                segs = parse_segments(sc.stdout)
+                try:
+                    sc = _pwsh(which, seg_script(path), run, env=quiet, timeout=600)
+                    segs = parse_segments(sc.stdout)
+                    res["segments_fail"] = seg_complete(sc.stdout, sc.returncode, segs)
+                except subprocess.TimeoutExpired:
+                    segs, res["segments_fail"] = [], "逾時 600 秒"
                 res["segments"], res["segments_ms_total"] = segs, round(sum(s["ms"] for s in segs), 1)
             else:
                 res["segments"] = None
@@ -313,7 +331,8 @@ def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subpro
         pe, ee, ce = res.get("parse_errors"), res.get("emit_parse_errors"), res.get("cache_parse_errors")
         warn = [f for f in res["findings"] if not f["info"]]
         res["lamp"] = ("RED" if res["writes"] or any(x not in (None, 0) for x in (pe, ee, ce)) or cp.returncode
-                       else "YELLOW" if None in (pe, ee) or warn or res["cache"].get("key_mismatch") or res.get("segments", 0) is None
+                       else "YELLOW" if (None in (pe, ee) or warn or res["cache"].get("key_mismatch")
+                                         or res.get("segments", 0) is None or res.get("segments_fail"))
                        else "GREEN")
         log("  設定檔 %s · 唯讀(寫入 %d 次)" % (path, res["writes"]))
         log("  本中樞 profile --emit:%s 毫秒 · rc %s · via-ui 函式 %s" % (res["emit_ms"], cp.returncode, "在" if res.get("emit_has_via_ui") else "不在"))
@@ -335,6 +354,8 @@ def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subpro
             if res["segments"] is None:
                 log("  [黃] 逐段計時 SKIP(沒有 pwsh)")
             else:
+                if res.get("segments_fail"):
+                    log("  [黃] 逐段計時沒跑完:%s → 下面只是已量到的部分,不當完整結果" % res["segments_fail"])
                 log("  逐段計時:%d 段 · 合計 %s 毫秒 · 最慢 %d 段:" % (len(res["segments"]), res["segments_ms_total"], min(SEG_TOP, len(res["segments"]))))
                 for s in res["segments"][:SEG_TOP]:
                     log("    第 %d–%d 行 · %8.1f 毫秒 · %s%s%s" % (s["l1"], s["l2"], s["ms"], s["kind"] or "?",
@@ -496,7 +517,7 @@ def selftest() -> int:
                 return subprocess.CompletedProcess(cmd, 0, "function global:via-ui { x }\n", "")
             if SEG_MARK.strip() in code:
                 return subprocess.CompletedProcess(cmd, 0, SEG_MARK + json.dumps({"l1": 2, "l2": 2, "ms": 33.3, "kind": "PipelineAst",
-                                                                                  "cmd": ".", "err": None}) + "\n", "")
+                                                                                  "cmd": ".", "err": None}) + "\n" + SEG_END + "1\n", "")
             if "VIAEmitStale" in code:
                 return subprocess.CompletedProcess(cmd, 0, "4.2\nstale=True\n", "")
             if "Measure-Command" in code:
@@ -526,8 +547,23 @@ def selftest() -> int:
         rc_s = cmd_profile_check(["--path", str(prof), "--segments"], via=via, log=lambda *_: None, run=fake_ok,
                                  which=lambda _n: None, cache=cache_file, env={})
         rec2 = json.loads((via / UI_DIR / "PROFILE_CHECK_latest.json").read_text(encoding="utf-8"))
-        chk("⑫ 乾淨設定檔 + 鍵一致 + pwsh 在 = 綠 · 沒有 pwsh 的 --segments = 黃(SKIP 不冒充綠)",
-            rc_g == 0 and rc_s == 2 and rec2["segments"] is None and rec2["lamp"] == "YELLOW", (rc_g, rc_s))
+        fails = []
+        for out_s, rc_p in (("", 1), (SEG_MARK + json.dumps({"l1": 1, "l2": 1, "ms": 5.0}) + "\n", 0),
+                            (SEG_MARK + json.dumps({"l1": 1, "l2": 1, "ms": 5.0}) + "\n" + SEG_END + "3\n", 0), (None, 0)):
+            def fake_cut(cmd, out_s=out_s, rc_p=rc_p, **k):
+                if SEG_MARK.strip() in str(cmd[-1]):
+                    if out_s is None:
+                        raise subprocess.TimeoutExpired(cmd, 600)
+                    return subprocess.CompletedProcess(cmd, rc_p, out_s, "")
+                return fake_ok(cmd, **k)
+            rc_c = cmd_profile_check(["--path", str(prof), "--segments"], via=via, log=lambda *_: None, run=fake_cut,
+                                     which=lambda _n: "/fake/pwsh", cache=cache_file, env={})
+            rc3 = json.loads((via / UI_DIR / "PROFILE_CHECK_latest.json").read_text(encoding="utf-8"))
+            fails.append((rc_c, rc3["lamp"], bool(rc3.get("segments_fail"))))
+        chk("⑫ 乾淨設定檔 + 鍵一致 + pwsh 在 = 綠 · 沒有 pwsh 的 --segments = 黃(SKIP 不冒充綠)"
+            " · 量測 rc 非 0 / 沒結尾行 / 段數不符 / 逾時 = 黃",
+            rc_g == 0 and rc_s == 2 and rec2["segments"] is None and rec2["lamp"] == "YELLOW"
+            and fails == [(2, "YELLOW", True)] * 4, (rc_g, rc_s, fails))
     lt = loader_tail()
     lt_text = lt.read_text(encoding="utf-8") if lt else ""
     prof_l = PRIOR.ps_profile(lt_text) if lt else {"kind": "MISSING"}
