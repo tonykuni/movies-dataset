@@ -34,14 +34,16 @@
   [via-vcgc run] [流程] 政策過 · VCGC_StartupEngine_v0204.py(家族 core)
 [links] 三系統入口頁沒產出:portal rc 3 · boom
 
-[PASS] v0204 T1 什麼都沒有 → Ponytail ABSENT · agent-mem ABSENT(不假造) — ({'status': 'ABSENT', 'in_use': 'ABSENT', 'found': []}, {'status': 'ABSENT', 'found': [], 'in_use': 'ABSENT', 'adopted': False, 'last_write': None, 'why': '採用依 REQ350 Stage 2(Claude Code 外掛 agent-memory;只存治理狀態與程式結構,不存研報 / 市場資料)'})
+[PASS] v0204 T1 什麼都沒有 → Ponytail ABSENT · agent-mem ABSENT(不假造) — ({'status': 'ABSENT', 'in_use': 'ABSENT', 'found': []}, {'status': 'ABSENT', 'found': [], 'in_use': 'ABSENT', 'adopted': False, 'enabled': None, 'last_write': None, 'why': '採用依 REQ350 Stage 2(Claude Code 外掛 agent-memory;只存治理狀態與程式結構,不存研報 / 市
 [PASS] v0204 T2 Ponytail 外掛在但沒啟用 = INSTALLED_DISABLED;settings 啟用 = ENABLED — ({'status': 'PRESENT', 'in_use': 'INSTALLED_DISABLED', 'found': ['cache/ponytail/ponytail/1.0.0']}, {'status': 'PRESENT', 'in_use': 'ENABLED', 'found': ['cache/ponytail/ponytail/1.0.0']})
 [PASS] v0204 T3 agent-memory 外掛 + 7 天內有寫 = ACTIVE;30 天沒寫 = INSTALLED(不算在用) — ('ACTIVE', 'INSTALLED')
+[PASS] v0204 T9 agent-memory 外掛在 settings 明寫停用 → 資料檔 2 天內有寫也是 INSTALLED_DISABLED(不算在用、留修法、燈不綠) — ('INSTALLED_DISABLED', '3/4 在用')
 [PASS] v0204 T4 inventory 四列(Graphify · OmniRoute · agent-mem · Ponytail)都有 為何不見;有缺 → YELLOW + 修法;四樣在用 → GREEN — ('1/4 在用', '4/4 在用')
 [PASS] v0204 T5 修法不叫 AI 裝:不直接 pip / npm install(安裝由操作員的手) — ['—', '沒裝:先列進安裝計畫,照安裝閘 via-health → via-install --plan-check → via-install --from-plan --yes(操作員在主機下;不直接 pip / npm) → 啟動 → 再跑 inventory', '操作員在 Claude Code 啟用 agent-memory 外掛(只存治理狀態與程式結構)→ 再跑 inventory', '操作員本機 Claude Code:/plugin install p
 [PASS] v0204 T6 開機第 2 道改用本版清點(三道子行程跑本檔);自測結束後仍是本版 — 
 [PASS] v0204 T7 尾版保有前版公開名稱(TAILAPI)· 前版靠 glob(不釘檔名) — 7 支
 [PASS] v0204 T8 第 3 行標記 · 加速器真匯入且載到(VIA_ACCEL is not None)· 零網路匯入 · 不用 TA-Lib · 不設同意閘 — 
-[計] VCGC_StartupEngine v0204 本版 8/8 · 前版 VCGC_StartupEngine_v0203 107/107
-115/115
-[監控] 背景全景監控中 pid 5870 · 觸碰 run --family · 交接閘 YELLOW · 落後 4 提交 · 快照 0.5h · 未推 1 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[計] VCGC_StartupEngine v0204 本版 9/9 · 前版 VCGC_StartupEngine_v0203 107/107
+116/116
+  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 8, 'stale': 0, 'expected': 25488, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 5870 · 觸碰 run --family · 交接閘 YELLOW · 落後 1 提交 · 快照 0.2h · 未推 1 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
