@@ -1,5 +1,5 @@
 [第一步 · 省Token] 已啟用 6/6(鎖版 v0125 · NLP v0112)· AI 先用:read → slice → digest · --if-etag 免重讀 · pack 整夾 · --brief 長文(via-vcgc token 看整張卡)
-[政策] 第二步 整冊已讀、不倒文 · 律 130 · lessons 362 · 節 9 · VIA_Policy_Laws_SSOT_v0125.json
+[政策] 第二步 整冊已讀、不倒文 · 律 130 · lessons 610 · 節 9 · VIA_Policy_Laws_SSOT_v0126.json
   [分群] 69 群 · 130 律全入群
   治理8 環境8 架構6 紀律6 交接5 治理 / 入口4 測試4 資料4 SSOT3 指標3 整合3 治理 / 編號3
   稽核3 PS 模板2 U/I2 VRN 第一頁邏輯2 中央派送2 介面2 價格2 全景稽核2 工序2 整合去重2 治理 / 工具2 版本2
@@ -10,7 +10,7 @@
   [不衝突] 最先命中 1=L103 2=L50 3=L102 · ACTIVE 44 · 被取代 3 · 未標 83
   [不衝突] 通過。rank 各一條,被取代的沒有 rank,key 不重疊。
   [不衝突] 不另裝 OPA、Casbin、Cedar。冊做決策,既有引擎做執行。冊上沒有 allow/deny,不做假的拒絕優先。
-  [靜態] 第三步 律文 127 · lesson 362 · 冗餘律 0 · 冗餘 lesson 0
+  [靜態] 第三步 律文 127 · lesson 610 · 冗餘律 0 · 冗餘 lesson 0
   [靜態] 通過。沒有兩條活律或兩條 lesson 寫成同一句。
   [靜態] 冊上沒有 allow/deny,不做語意矛盾的假判定。
   [位階] 1 L103 **【最高政策】三條,缺一不可:PY 導入加速器 · VDF 導入網路工具 · PS 導入模板工具。**
@@ -24,24 +24,53 @@
   [環境計畫] 自測通過才裝該裝的。刪除段只印命令,不自動砍境。
   [回覆] AI 用全景讀倉,不讀整檔。下一動只執行貼回裡 NEXT: 那一行。
   [衝突] L08 L12 L13 L19 L24 L32 L82 L84 L88 L107
-  [衝突] 現況 RED · 2026-11-30T18:17:36
+  [衝突] 現況 RED · 2026-12-03T16:38:11
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
-  [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 13
-[政策] L50 全景 · 尾版 745 · import 0 · 提及 175 · 已裝 False · GREEN
+  [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 17
+[政策] L50 全景 · 尾版 749 · import 0 · 提及 177 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
-  [via-vcgc run] [流程] 政策過 · VDF_MDL012_FetchGroups_v0113.py(家族 vdf)
-=== VDF_MDL012_FetchGroups v0113 · 薄尾自測(暫存夾;不讀本機資料家)===
+  [via-vcgc run] [流程] 政策過 · VDF_MDL012_FetchGroups_v0115.py(家族 vdf)
+[selftest] VDF_MDL012_FetchGroups v0115(零網路 · 暫存夾 · 合成子行程)
+=== VDF_MDL012_FetchGroups v0114 · 薄尾自測(暫存夾 · 替身子行程;零網路)===
   [OK] ① 加速器真的載到(VIA_ACCEL is not None)
   [OK] ② 網路工具橋在位(載入不出網)
-  [OK] ③ 已換裝:本體 default_home 指到本版
-  [OK] ④ env VIA_VDF_FETCH_HOME 照舊最優先
-  [OK] ⑤ 沒設 → 資料家冊上第一個在的家(底下有 output_hub)· 不在的家跳過
-  [OK] ⑥ env VIA_VDF_DB_HOME 給 via_database 一層 → 自動找到底下 vdf_database
-  [OK] ⑦ 都沒有 → 照前版擷取冊 home_default(倉內暫存)並寫明原因
-  [OK] ⑧ 本體 _ctx 走本版 default_home(實際生效,不是只有標記)
-  [OK] ⑨ 前版鏈自測在本版下的結果 = 單獨跑 v0112 的結果(本版不讓前版變壞)
-  [OK] ⑩ 檔面:第 3 行加速器標記 · 雙橋 · glob 取前版 · 零 TA-Lib · 不設同意閘
-[selftest] VDF_MDL012_FetchGroups v0113 10/10 PASS
-[監控] 背景全景監控中 pid 475 · 觸碰 run VDF_MDL012_FetchGroups · 交接閘 YELLOW · 落後 9 提交 · 快照 3.3h · 未推 25 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [OK] ③ 已換裝:並行道 LAUNCH = 本版 · 前版 LAUNCH 在下一層
+  [OK] ④ 同站上限 1:twse_www 的 a · b 從不同時
+  [OK] ⑤ 多站一次拿:b 要 twse_www + tpex,跟 c(tpex)不同時、也不互卡(全部收完)
+  [OK] ⑥ 上限 2:yahoo 三支最多兩支同時 · 不同站照樣平行(全體 < 串跑時間)
+  [OK] ⑦ 沒登的引擎自成一站 _unmapped · [] 不出網不拿名額
+  [OK] ⑧ 結果帶站名與等候秒數(交回道報表)
+  [OK] ⑨ 子行程丟例外也還名額(不卡死後面的引擎)
+  [OK] ⑩ 參數冊缺段 / 上限 0 / 冊不在 = None(fail closed)· 取尾版
+  [OK] ⑪ 缺段時不起子行程:rc 3 並寫明原因
+  [OK] ⑫ 本倉參數冊尾版有 host_lanes · 擷取冊每支引擎都登了站
+  [OK] ⑬ 直接前版 v0113 自測(裁定甲):在本版下與單獨跑同結果且為綠
+  [OK] ⑭ 檔面:第 3 行加速器標記 · 雙橋 · glob 取前版 · 零 TA-Lib · 不設同意閘 · 站表不寫死
+  [OK] ⑯ 八道工人同時第一次取閘:冊只讀一次、拿到的是同一把(名額不會被各自的新閘繞過)
+  [OK] ⑮ TAILAPI:前版公開名稱經本檔都拿得到
+[selftest] VDF_MDL012_FetchGroups v0114 16/16 PASS
+  [OK] ⓪ 直接前版 v0114 自測 PASS(本版卸下時跑)
+  [OK] ① 參數冊尾版 lane_schedule:lpt · 三道 · 近 5 次 · 預設 120s · 帳名
+  [OK] ② fail closed:沒冊 · 缺鍵 · 帳名帶路徑 都回 None
+  [OK] ③ 預估:最近 3 次 live · rc 0 中位數(a = 30)· 失敗與 fixture 不算(b 沒預估)· c = 300
+  [OK] ④ LPT:預估合計由長到短(c 300 → b100+a30 130 → x 100 → a 30)
+  [OK] ⑤ 牆鐘(合成):2 道同時 · 快的先起 400 → LPT 300(慢的先起、快的補空檔)
+  [時] e1       開始 16:25:58
+  [時] e1       結束 16:25:58 · rc 0 · 跑 1.5s · 含等站名額 0.0s
+  [時] e2       開始 16:25:58
+  [時] e2       結束 16:25:58 · rc 0 · 跑 1.5s · 含等站名額 0.0s
+  [OK] ⑥ 計時:每支起跑寫一列(開始 · 結束 · 秒 · rc · 等名額)· 回傳帶 wall_s · 冊不齊不起子行程 rc 3
+[排程] 快慢搭配(LPT 最長先起)· 道 2 · 同時 3 道 · 有實測秒數 3/3 支(其餘預估 120s)· 帳 /tmp/mdl012_115_kssmvu8i/_fetch_groups/VDF_EngineTiming_v0100.jsonl
+   1. 道 Ls                     預估    400.0s · 引擎 s1
+   2. 道 Lf                     預估     11.0s · 引擎 f1 · f2
+[時] 最慢 1 支(這次 / 預估):
+  s1          401.0s /   400.0s · rc 0 · 道 Ls
+  [OK] ⑦ run_parallel:讀計時帳(壞列略過)→ 慢道先交出去 · 空道排最後 · 結果帶排程摘要
+  [OK] ⑧ 掛在 run_parallel 本體所在那一層(不是 v0108 副本)· LAUNCH · run_parallel · _auto_jobs 都是本版 · --jobs auto = 3
+  [OK] ⑪ 前版各層接成一條:本版 → v0114 站名額 → v0112 列 env → v0109 串流(不再落到不串流的原始版)
+  [OK] ⑨ TAILAPI:前版公開名稱經本檔都拿得到
+  [OK] ⑩ 加速器真的載到 · 第 3 行標記 · 網路橋在 · 不碰 TA-Lib
+[selftest] VDF_MDL012_FetchGroups v0115 12/12 PASS
+[監控] 背景全景監控中 pid 28141 · 觸碰 run VDF_MDL012_FetchGroups · 交接閘 YELLOW · 落後 3 提交 · 快照 0.7h · 未推 24 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

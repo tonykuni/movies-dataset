@@ -1,0 +1,173 @@
+{
+ "schema_version": "1.0.0",
+ "engine_name": "VCGC_UNIVERSAL_RULE_ENGINE",
+ "_meta": {
+  "family": "VIA_UniversalTestRules",
+  "version": "v0100",
+  "owner": "VCGC",
+  "req": "VCGC-REQ356",
+  "source": "操作員 2026-12-05 貼上 universal_test_rules.json(四條規則原文照收;只改兩處:Hypothesis 例子庫改系統暫存夾下的相對名稱 · 模糊測試目標改 self:builtin_safe_normalize)",
+  "engine": "docs/handoff/ai/VIA_UniversalRuleEngine 尾版",
+  "lamps": "紅 = 規則違反 · 黃 = 缺依賴沒跑 · 灰 = 目標不在本倉 · 綠",
+  "extend": "新增規則 = 出本冊新版號(前版一字不動),在 rules 陣列加一條;不必寫新測試程式"
+ },
+ "defaults": {
+  "min_rows": 1,
+  "max_reject_rate": 0.05,
+  "fuzz_max_examples": 100,
+  "hypothesis_db_dir": "via_hypothesis"
+ },
+ "rules": [
+  {
+   "rule_id": "RULE-SCHEMA-TW-TICKER-01",
+   "rule_type": "SCHEMA_AND_REGEX",
+   "enabled": true,
+   "description": "台股四碼非零正則與必填欄位契約驗證（含反面案例負向測試）",
+   "min_rows": 2,
+   "max_reject_rate": 0.0,
+   "columns": {
+    "ticker": {
+     "dtype": "str",
+     "pattern": "^[1-9][0-9]{3}$",
+     "forbid_null": true
+    },
+    "bloomberg_code": {
+     "dtype": "str",
+     "pattern": "^[1-9][0-9]{3} TT$",
+     "forbid_null": true
+    },
+    "as_ratio": {
+     "dtype": "float",
+     "min_value": 0.0,
+     "max_value": 1.0,
+     "forbid_null": true
+    }
+   },
+   "sample_records": [
+    {
+     "ticker": "2330",
+     "bloomberg_code": "2330 TT",
+     "as_ratio": 0.145
+    },
+    {
+     "ticker": "2454",
+     "bloomberg_code": "2454 TT",
+     "as_ratio": 0.082
+    }
+   ],
+   "negative_cases": [
+    {
+     "ticker": "0050",
+     "bloomberg_code": "0050 TT",
+     "as_ratio": 0.05
+    },
+    {
+     "ticker": "2330",
+     "bloomberg_code": "2330 TT Equity",
+     "as_ratio": 0.14
+    },
+    {
+     "ticker": "2330",
+     "bloomberg_code": "2330 TT",
+     "as_ratio": -0.2
+    }
+   ]
+  },
+  {
+   "rule_id": "RULE-FORMULA-AS-LIQUIDITY-02",
+   "rule_type": "FORMULA_INVARIANT",
+   "enabled": true,
+   "description": "乾淨資金流動性比率（AS）排除當沖與台積電非當沖成交值數學不變量",
+   "non_vacuous": true,
+   "min_rows": 2,
+   "sample_records": [
+    {
+     "stock_val": 100.0,
+     "stock_dt": 20.0,
+     "mkt_val": 1000.0,
+     "mkt_dt": 200.0,
+     "tsmc_val": 300.0,
+     "tsmc_dt": 100.0,
+     "as_ratio": 0.13333333333333333
+    },
+    {
+     "stock_val": 50.0,
+     "stock_dt": 10.0,
+     "mkt_val": 900.0,
+     "mkt_dt": 100.0,
+     "tsmc_val": 250.0,
+     "tsmc_dt": 50.0,
+     "as_ratio": 0.06666666666666667
+    }
+   ],
+   "invariants": [
+    "no_nan_in_output(as_ratio)",
+    "as_ratio >= 0.0 and as_ratio <= 1.0",
+    "abs(as_ratio - ((stock_val - stock_dt) / (mkt_val - mkt_dt - (tsmc_val - tsmc_dt)))) < 1e-9"
+   ]
+  },
+  {
+   "rule_id": "RULE-FUZZ-NORM-BOUNDARY-03",
+   "rule_type": "PROPERTY_FUZZ",
+   "enabled": true,
+   "description": "Hypothesis 自動生成百組極端浮點數邊界測試（防 NaN 與長度漂移）",
+   "target_callable": "self:builtin_safe_normalize",
+   "max_examples": 100,
+   "input_schema": {
+    "values": {
+     "type": "list[float]",
+     "min_size": 1,
+     "max_size": 40,
+     "min_value": -1000000.0,
+     "max_value": 1000000.0,
+     "allow_nan": false,
+     "allow_infinity": false
+    },
+    "scale": {
+     "type": "float",
+     "min_value": 0.1,
+     "max_value": 1000.0,
+     "allow_nan": false,
+     "allow_infinity": false
+    }
+   },
+   "invariants": [
+    "no_nan_in_output(output)",
+    "len(output) == len(values)",
+    "all_finite(output)"
+   ]
+  },
+  {
+   "rule_id": "RULE-AST-OPS-BOUNDARY-04",
+   "rule_type": "AST_BOUNDARY",
+   "enabled": true,
+   "description": "強制 ops/ 目錄禁止裸 I/O、禁止標準庫 json、強制完整型別標註與 ANCHOR 座標",
+   "target_dirs": [
+    "unified_engine/ops"
+   ],
+   "forbidden_calls": [
+    "open",
+    "print",
+    "eval",
+    "exec"
+   ],
+   "forbidden_imports": [
+    "sqlite3",
+    "duckdb",
+    "requests",
+    "httpx",
+    "urllib",
+    "json"
+   ],
+   "forbidden_methods": [
+    "apply",
+    "iterrows",
+    "itertuples"
+   ],
+   "require_type_hints": true,
+   "require_docstrings": true,
+   "require_filename_anchor": true,
+   "forbid_silent_except": true
+  }
+ ]
+}
