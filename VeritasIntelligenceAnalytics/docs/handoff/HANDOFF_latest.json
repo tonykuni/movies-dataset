@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-05T21:55:55+00:00",
+  "at": "2026-12-05T22:13:33+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -3772,8 +3772,11 @@
     "VCGC-REQ086:closeout-own-page",
     "VCGC-REQ088:via_panorama",
     "VRN-REQ008:dataframe_lock",
+    "VDF-REQ014:vdf_lists",
+    "VRN-REQ008:synonym_union_r34",
     "VCGC-REQ088:ledger_union",
     "VCGC-REQ088:merge_medic",
+    "VRN-REQ013:field_rulers",
     "VCGC-REQ094:vdf_chain_runner",
     "VCGC-REQ094:eng079-pk",
     "VCGC-REQ097:progress-journal",
@@ -3786,6 +3789,12 @@
     "VCGC-REQ104:monitor",
     "VCGC-REQ105:monitor",
     "VCGC-REQ106:monitor",
+    "VDF-REQ015:vdf_incgate_catalog",
+    "VDF-REQ015:vdf_consensus_fixture",
+    "VDF-REQ015:vdf_storyrot_nodata",
+    "VDF-REQ015:vdf_finstmt_gate2",
+    "VDF-REQ017:manager_parity",
+    "VDF-REQ014:etf_registry_resolve",
     "VCGC-REQ110:ticker_regex_scope",
     "VCGC-REQ122:onepage",
     "VCGC-REQ126:vrn-ocr-ladder",
@@ -3866,13 +3875,31 @@
     "VCGC-REQ214:C-parquet-lake-v0101",
     "VCGC-REQ216:C-lake-console-v0101",
     "VCGC-REQ217:C-desktop-four-blocks-v0101",
+    "VDF-REQ023:V-vdf-macro-hierarchy-v0102",
+    "VDF-REQ024:V-vdf-macro-crosscheck-v0102",
+    "VDF-REQ018:V-vdf-workstation-sync-v0103",
+    "VDF-REQ025:V-vdf-userkeys-v0100",
+    "VDF-REQ026:V-vdf-active-etf-list-v0101",
+    "VDF-REQ022:V-vdf-threecode-v0101",
+    "VDF-REQ027:V-vdf-universe-share-v0100",
+    "VDF-REQ028:V-vdf-dbmatrix-v0100",
+    "VDF-REQ029:V-vdf-dbmatrix-v0100",
+    "VDF-REQ029:V-vrn2-reportsdb-dryrun",
+    "VDF-REQ033:V-vdf-finperiod-v0101",
+    "VDF-REQ034:V-vdf-finperiod-v0101",
     "VDF-REQ025:C-vdf-eng089-v0110",
     "SUP-REQ001:nlp-pin-integrate",
     "VCGC-REQ230:C-mutual-monitor-v0101",
+    "VDF-REQ014:vdf_tickerclass",
     "VCGC-REQ228:flow-page-stamp",
     "VCGC-REQ243:C-vcgc-statusdisplay-v0109",
     "VDF-REQ037:C-netunified-v0120",
+    "VDF-REQ038:C-vdf-ssotsync-v0104",
+    "VDF-REQ039:C-vdf-stocklist-v0105",
     "VDF-REQ040:C-vdf-akshare-v0105",
+    "VDF-REQ041:C-vdf-globaluniverse-v0103",
+    "VDF-REQ042:C-vdf-reconcile-v0100",
+    "VDF-REQ042:C-vdf-reconcile-v0101",
     "VCGC-REQ243:C-cov-mdl075-v0107",
     "VCGC-REQ243:C-cov-mdl221-v0101",
     "VCGC-REQ243:C-cov-mdl246-v0102",
@@ -3950,6 +3977,7 @@
     "VCGC-REQ313:C-sourcelane-v0104",
     "VCGC-REQ314:C-vcgc-startup-engine-v0203",
     "VDF-REQ074:C-vdf-dataplane-v0108",
+    "VDF-REQ075:C-vdf-manager-v0214",
     "VCGC-REQ315:C-vcgc-pf-runner-v0311-r0101",
     "VCGC-REQ315:C-vcgc-pf-runner-v0312-r0102",
     "VCGC-REQ316:C-mdl280-v0103",
@@ -3964,15 +3992,19 @@
     "VCGC-REQ329:C-params-central-v0113",
     "VCGC-REQ336:C-roster-v0102",
     "VCGC-REQ333:C-bridge-sweeper-v0108",
+    "VRN-REQ039:C-vrn2-roundall-v0138",
     "VCGC-REQ338:C-hostcloseout-v0100",
     "VCGC-REQ344:C-mdl124-v0115",
     "VCGC-REQ345:C-cgc-sm-v0130",
     "VCGC-REQ346:C-cgc-sm-v0130",
     "VDF-REQ078:C-vdf-eng232-v0110",
     "VDF-REQ079:C-vdf-eng057-v0114",
+    "VDF-REQ080:C-vdf-mdl022-v0115",
     "VDF-REQ081:C-vdf-eng064-v0114",
     "VDF-REQ081:C-vdf-eng066-v0106",
     "VDF-REQ081:C-vdf-eng074-v0109",
+    "VDF-REQ082:C-vdf-mdl004-v0105",
+    "VDF-REQ083:C-vdf-mdl012-v0115",
     "VCGC-REQ349:C-mdl233-v0111",
     "VCGC-REQ353:C-hub-v0136",
     "VCGC-REQ347:C-mdl149-v0206",
@@ -4048,6 +4080,14 @@
       "path": "docs/handoff/evidence/dataframe_lock.json",
       "sha256": "4e192ddb88662186ab2a72e226234d7bafe63f96c3ab7d34273d5bb3524b098b"
     },
+    "VDF-REQ014:vdf_lists": {
+      "path": "docs/handoff/evidence/vdf_lists.json",
+      "sha256": "154c843fcd193a5bf765fa25ae8a928ed93e69ca07958144178ebdcbd71369fc"
+    },
+    "VRN-REQ008:synonym_union_r34": {
+      "path": "docs/handoff/evidence/synonym_union_r34.json",
+      "sha256": "98e2f2dbac58aa51d41e81d78f71a96dc06130608ccaa9c7314f4fc7730c8e98"
+    },
     "VCGC-REQ088:ledger_union": {
       "path": "docs/handoff/evidence/ledger_union.json",
       "sha256": "16d55eb0f640924cdf3f6b0851702a6033a5d38d7b3fd7a636bfed668898333f"
@@ -4055,6 +4095,10 @@
     "VCGC-REQ088:merge_medic": {
       "path": "docs/handoff/evidence/merge_medic.json",
       "sha256": "f39d0f020adc94d9fcd76abeb23c7a59e43f8dfec8676490e269726858bd8c2f"
+    },
+    "VRN-REQ013:field_rulers": {
+      "path": "docs/handoff/evidence/field_rulers.json",
+      "sha256": "fee78602e7047fa77ec23757f098514b107e3e6998950077a9c4627d83978b27"
     },
     "VCGC-REQ094:vdf_chain_runner": {
       "path": "docs/handoff/evidence/vdf_chain_runner.json",
@@ -4103,6 +4147,30 @@
     "VCGC-REQ106:monitor": {
       "path": "docs/handoff/evidence/monitor.json",
       "sha256": "972a8fb39d4bcc0b73149f352d6431fbef8fc9e9d067351dd1abc26605f8dc18"
+    },
+    "VDF-REQ015:vdf_incgate_catalog": {
+      "path": "docs/handoff/evidence/vdf_incgate_catalog.json",
+      "sha256": "f92b980841e2035914d99d759470fff64fa45be753031c1e01a02b5ddf3c8e00"
+    },
+    "VDF-REQ015:vdf_consensus_fixture": {
+      "path": "docs/handoff/evidence/vdf_consensus_fixture.json",
+      "sha256": "606dc8587abcc4c1a495ac383570802c34b9c143f940a3e607a7a92cf3a62c92"
+    },
+    "VDF-REQ015:vdf_storyrot_nodata": {
+      "path": "docs/handoff/evidence/vdf_storyrot_nodata.json",
+      "sha256": "d32ba7d62f2440c5cd8113b4937929072b8a27ed7dd823001a22f3572ca4f4ca"
+    },
+    "VDF-REQ015:vdf_finstmt_gate2": {
+      "path": "docs/handoff/evidence/vdf_finstmt_gate2.json",
+      "sha256": "a3d66f302abef3e184746292e33ff4049d9afeed2d891ef95fe5e3a1c8c7b400"
+    },
+    "VDF-REQ017:manager_parity": {
+      "path": "docs/handoff/evidence/manager_parity.json",
+      "sha256": "167e73833a3f0d323e2fe745684be245eaaf85a7c4986b3c2e84724efc40ac48"
+    },
+    "VDF-REQ014:etf_registry_resolve": {
+      "path": "docs/handoff/evidence/etf_registry_resolve.json",
+      "sha256": "3b50bf452b0a5f5ee15844c89932040cde6a61d71a355cd6aa143b4a6fb950a6"
     },
     "VCGC-REQ110:ticker_regex_scope": {
       "path": "docs/handoff/evidence/ticker_regex_scope.json",
@@ -4424,6 +4492,54 @@
       "path": "docs/handoff/evidence/C-desktop-four-blocks-v0101.json",
       "sha256": "e8d14ff4bca10cdb25f011d5773e82c0f97a7d86521ca781e5561e6835bd8a52"
     },
+    "VDF-REQ023:V-vdf-macro-hierarchy-v0102": {
+      "path": "docs/handoff/evidence/V-vdf-macro-hierarchy-v0102.json",
+      "sha256": "519f71a48543529c520d5b1707d41f87a8c5acca625bdbd653d95ef712787036"
+    },
+    "VDF-REQ024:V-vdf-macro-crosscheck-v0102": {
+      "path": "docs/handoff/evidence/V-vdf-macro-crosscheck-v0102.json",
+      "sha256": "8669933dc7a20407b062183d5cf85dedb22ce75ccace69e89131518de4ae7180"
+    },
+    "VDF-REQ018:V-vdf-workstation-sync-v0103": {
+      "path": "docs/handoff/evidence/V-vdf-workstation-sync-v0103.json",
+      "sha256": "2c08e09d392bcbe8bb6522939ab028b12b70fb70eed45f17573092297e8f506d"
+    },
+    "VDF-REQ025:V-vdf-userkeys-v0100": {
+      "path": "docs/handoff/evidence/V-vdf-userkeys-v0100.json",
+      "sha256": "eb2c779a2131fe78542f16ada5aeb4162700d377bf624e5b43dfa9ff027c70d1"
+    },
+    "VDF-REQ026:V-vdf-active-etf-list-v0101": {
+      "path": "docs/handoff/evidence/V-vdf-active-etf-list-v0101.json",
+      "sha256": "37d0c594d1d1de8eabae13eb829512bb4cdf3098a6929d1a20470c78d20c7e5c"
+    },
+    "VDF-REQ022:V-vdf-threecode-v0101": {
+      "path": "docs/handoff/evidence/V-vdf-threecode-v0101.json",
+      "sha256": "b6670075dd9df49cdb775a79bbd18d04c63b0776ef0a2ebac3b721464f9b72ae"
+    },
+    "VDF-REQ027:V-vdf-universe-share-v0100": {
+      "path": "docs/handoff/evidence/V-vdf-universe-share-v0100.json",
+      "sha256": "06b8dd8e9c32c23052a1b0245c5a6ba0e2c71e2d139f303bb9646bb03ec135ee"
+    },
+    "VDF-REQ028:V-vdf-dbmatrix-v0100": {
+      "path": "docs/handoff/evidence/V-vdf-dbmatrix-v0100.json",
+      "sha256": "c948012d69ab422f59b995e437123c9fdda78a69f9c258746d159e310e07c488"
+    },
+    "VDF-REQ029:V-vdf-dbmatrix-v0100": {
+      "path": "docs/handoff/evidence/V-vdf-dbmatrix-v0100.json",
+      "sha256": "c948012d69ab422f59b995e437123c9fdda78a69f9c258746d159e310e07c488"
+    },
+    "VDF-REQ029:V-vrn2-reportsdb-dryrun": {
+      "path": "docs/handoff/evidence/V-vrn2-reportsdb-dryrun.json",
+      "sha256": "80405abc077d63ecdd8b1afc79d90a98fcd2df62bd2c476ccc3c8f06d9f6caff"
+    },
+    "VDF-REQ033:V-vdf-finperiod-v0101": {
+      "path": "docs/handoff/evidence/V-vdf-finperiod-v0101.json",
+      "sha256": "d11b8ad151c54dd0c2a05c8e5bb419c78cf61fa8e8cd87aaefb96e99c8e0225a"
+    },
+    "VDF-REQ034:V-vdf-finperiod-v0101": {
+      "path": "docs/handoff/evidence/V-vdf-finperiod-v0101.json",
+      "sha256": "d11b8ad151c54dd0c2a05c8e5bb419c78cf61fa8e8cd87aaefb96e99c8e0225a"
+    },
     "VDF-REQ025:C-vdf-eng089-v0110": {
       "path": "docs/handoff/evidence/C-vdf-eng089-v0110.json",
       "sha256": "a14925731e6e3605b13cf6eb0b3553b9b7c478766f617869451ce77d08c4095d"
@@ -4435,6 +4551,10 @@
     "VCGC-REQ230:C-mutual-monitor-v0101": {
       "path": "docs/handoff/evidence/C-mutual-monitor-v0101.json",
       "sha256": "55b392634c6ecb719173cb68b54f917c4735165dc14667d0df85421e14ae5406"
+    },
+    "VDF-REQ014:vdf_tickerclass": {
+      "path": "docs/handoff/evidence/vdf_tickerclass.json",
+      "sha256": "65e234003af7c8ebe92db038631ca80c9242064d9df8a8f3dde562c6180df5fc"
     },
     "VCGC-REQ228:flow-page-stamp": {
       "path": "docs/handoff/evidence/flow_gate_v0103.json",
@@ -4448,9 +4568,29 @@
       "path": "docs/handoff/evidence/C-netunified-v0120.json",
       "sha256": "e87d127d9cb7c68bfb21466fd7ea509cff139192db03b86169e8722aed2e5a14"
     },
+    "VDF-REQ038:C-vdf-ssotsync-v0104": {
+      "path": "docs/handoff/evidence/C-vdf-ssotsync-v0104.json",
+      "sha256": "92d44321f4e9449a427bbc7bbd93b8a51100ec9b726fed5add718f2f87005a18"
+    },
+    "VDF-REQ039:C-vdf-stocklist-v0105": {
+      "path": "docs/handoff/evidence/C-vdf-stocklist-v0105.json",
+      "sha256": "6a06b986774d0c0e36d30bde5d171bd8a00f791e6055d77affc7073b9763110b"
+    },
     "VDF-REQ040:C-vdf-akshare-v0105": {
       "path": "docs/handoff/evidence/C-vdf-akshare-v0105.json",
       "sha256": "bd2c16f324e23daf638535259fccc1c85365612a35e1c484c38b4fc8dbd81b17"
+    },
+    "VDF-REQ041:C-vdf-globaluniverse-v0103": {
+      "path": "docs/handoff/evidence/C-vdf-globaluniverse-v0103.json",
+      "sha256": "5f9e8c84b42a65352b8c98482a4fcfde1617c6b4f675523fffef9919e90a4d73"
+    },
+    "VDF-REQ042:C-vdf-reconcile-v0100": {
+      "path": "docs/handoff/evidence/C-vdf-reconcile-v0100.json",
+      "sha256": "c0e32738696ed625fa4b919d74f43646faf8498480108571cfb02330b09d3a6e"
+    },
+    "VDF-REQ042:C-vdf-reconcile-v0101": {
+      "path": "docs/handoff/evidence/C-vdf-reconcile-v0101.json",
+      "sha256": "d1c8f510e634edac30241a2def342dd808bb8db232bb99c7c9243dd7d32f42a4"
     },
     "VCGC-REQ243:C-cov-mdl075-v0107": {
       "path": "docs/handoff/evidence/C-cov-mdl075-v0107.json",
@@ -4760,6 +4900,10 @@
       "path": "docs/handoff/evidence/C-vdf-dataplane-v0108.json",
       "sha256": "68b73e9db30d5638343ca5d2521f10e3b4a679ca1915f025fab9bf23db7e3902"
     },
+    "VDF-REQ075:C-vdf-manager-v0214": {
+      "path": "docs/handoff/evidence/C-vdf-manager-v0214.json",
+      "sha256": "1e214a626214246057a7e453a721fcb8d6ce241d79efb0614913e9b7e273b4ce"
+    },
     "VCGC-REQ315:C-vcgc-pf-runner-v0311-r0101": {
       "path": "docs/handoff/evidence/C-vcgc-pf-runner-v0311-r0101.json",
       "sha256": "c92b0b3319b86f70cf644732c4c331162680b2bd0f75525625126c4ad773da2c"
@@ -4816,6 +4960,10 @@
       "path": "docs/handoff/evidence/C-bridge-sweeper-v0108.json",
       "sha256": "63d566fc33e4bf55f5207768742a1a10de333efa7fb47e741e75c9128e03f706"
     },
+    "VRN-REQ039:C-vrn2-roundall-v0138": {
+      "path": "docs/handoff/evidence/C-vrn2-roundall-v0138.json",
+      "sha256": "17394b67ff9bf087f785400ac478133143399e1513259d6dd2a33493f14fbcd0"
+    },
     "VCGC-REQ338:C-hostcloseout-v0100": {
       "path": "docs/handoff/evidence/C-hostcloseout-v0100.json",
       "sha256": "3ed1bff4695a0318deed380e6a7ae79756c076a41f401daaa535e0a9c83faf22"
@@ -4840,6 +4988,10 @@
       "path": "docs/handoff/evidence/C-vdf-eng057-v0114.json",
       "sha256": "8cdeb957262b0b9c9b48398f90a625549078f961f0e886bb44a27d2fe21c7068"
     },
+    "VDF-REQ080:C-vdf-mdl022-v0115": {
+      "path": "docs/handoff/evidence/C-vdf-mdl022-v0115.json",
+      "sha256": "40cc1c880357ae4e51f018a9af5237790a15d4b518b505de1fd56821d1a2beb8"
+    },
     "VDF-REQ081:C-vdf-eng064-v0114": {
       "path": "docs/handoff/evidence/C-vdf-eng064-v0114.json",
       "sha256": "8ebb1ae02fbd8cf44d38855568ef787b1e39302285f5c73e56746c8bb7ed0bb5"
@@ -4851,6 +5003,14 @@
     "VDF-REQ081:C-vdf-eng074-v0109": {
       "path": "docs/handoff/evidence/C-vdf-eng074-v0109.json",
       "sha256": "a5f07ebcce84d06c72b92d6dda8cd4381bc8871f45130fb26ff22f116737d90a"
+    },
+    "VDF-REQ082:C-vdf-mdl004-v0105": {
+      "path": "docs/handoff/evidence/C-vdf-mdl004-v0105.json",
+      "sha256": "d4cd5aec67271cbef2975e2e6da61717dc8ad1c8f24fc149131581642fc7524e"
+    },
+    "VDF-REQ083:C-vdf-mdl012-v0115": {
+      "path": "docs/handoff/evidence/C-vdf-mdl012-v0115.json",
+      "sha256": "0ed6bbf2f36805cbf9eb6fb07757be1edc5b4b0deb27d2b4e8c8d0d2dfab378c"
     },
     "VCGC-REQ349:C-mdl233-v0111": {
       "path": "docs/handoff/evidence/C-mdl233-v0111.json",
@@ -25280,19 +25440,19 @@
     "requirements": 491,
     "watched_files": 3401,
     "pending": 439,
-    "reusable": 223,
+    "reusable": 255,
     "findings": 0,
     "frozen_material_exempt": 0,
     "family_registered": 3,
     "z281_handover": 0,
-    "superseded": 16,
+    "superseded": 19,
     "retired_files": 0,
     "version_history": 1,
     "retired_by_manifest": 0,
-    "ignored_old": 320,
+    "ignored_old": 314,
     "out_of_scope": 90,
     "scope_ruling": "操作員 2026-11-28:舊案不計入現況燈;收尾範圍只算 VCGC 與 VDF(VCGC-REQ283)",
-    "peer_findings": 105,
+    "peer_findings": 72,
     "peer_pending": 146
   },
   "frozen_material_exempt": [],
@@ -25349,6 +25509,30 @@
       "successor": "VCGC-REQ141:vdf_fetch_integration",
       "why": "VDF_MDL008 v0107 是舊版;擷取系統尾版已到 v0115(交接閘 vdf_fetch_integration 驗整合測試)。v0107 的判決行在 v0115 補上擷取家改寫後不再印同一行(rc 0 · 標記沒見到)。依裁定甲由 vdf_fetch_integration 接手",
       "at": "2026-11-28T14:10:00Z",
+      "from_state": "VERIFIED"
+    },
+    {
+      "id": "VCGC-REQ150:vdf_fetch_groups_v0100",
+      "case": "vdf_fetch_groups_v0100",
+      "successor": "VDF-REQ083:C-vdf-mdl012-v0115",
+      "why": "照操作員 2026-11-19 22:10 裁定甲(VCGC-REQ281 前例):本案跑家族尾版自測,宣告的成功字樣停在舊版;整合 #879 後主控台 v0206 / v0207 使依賴集合變動,重跑 rc 照過或只差字樣(VDF_MDL012_FetchGroups v0115(尾版) 自測 PASS,容器)。由 VDF-REQ083:C-vdf-mdl012-v0115(測現在的尾版,此刻有效綠)接手。不改字樣、不改判法、不刪工作項",
+      "at": "2026-12-05T16:29:15Z",
+      "from_state": "VERIFIED"
+    },
+    {
+      "id": "VCGC-REQ151:vdf_fetch_groups_v0101",
+      "case": "vdf_fetch_groups_v0101",
+      "successor": "VDF-REQ083:C-vdf-mdl012-v0115",
+      "why": "照操作員 2026-11-19 22:10 裁定甲(VCGC-REQ281 前例):本案跑家族尾版自測,宣告的成功字樣停在舊版;整合 #879 後主控台 v0206 / v0207 使依賴集合變動,重跑 rc 照過或只差字樣(VDF_MDL012_FetchGroups v0115(尾版) 自測 PASS,容器)。由 VDF-REQ083:C-vdf-mdl012-v0115(測現在的尾版,此刻有效綠)接手。不改字樣、不改判法、不刪工作項",
+      "at": "2026-12-05T16:29:15Z",
+      "from_state": "VERIFIED"
+    },
+    {
+      "id": "VCGC-REQ154:vdf_fetch_groups_v0103",
+      "case": "vdf_fetch_groups_v0103",
+      "successor": "VDF-REQ083:C-vdf-mdl012-v0115",
+      "why": "照操作員 2026-11-19 22:10 裁定甲(VCGC-REQ281 前例):本案跑家族尾版自測,宣告的成功字樣停在舊版;整合 #879 後主控台 v0206 / v0207 使依賴集合變動,重跑 rc 照過或只差字樣(VDF_MDL012_FetchGroups v0115(尾版) 自測 PASS,容器)。由 VDF-REQ083:C-vdf-mdl012-v0115(測現在的尾版,此刻有效綠)接手。不改字樣、不改判法、不刪工作項",
+      "at": "2026-12-05T16:29:15Z",
       "from_state": "VERIFIED"
     },
     {
@@ -28054,26 +28238,8 @@
     {
       "lamp": "RED",
       "rule": "CHANGED_CODE_WITHOUT_TEST",
-      "detail": "functional modules/VDF/engine/VDF_ENG087_MarketListGovernance_v0106.py",
-      "why_moved": "前版(家族尾版是 v0107)"
-    },
-    {
-      "lamp": "RED",
-      "rule": "CHANGED_CODE_WITHOUT_TEST",
-      "detail": "functional modules/VDF/engine/VDF_ENG089_IncrementalFetchGate_v0108.py",
-      "why_moved": "前版(家族尾版是 v0110)"
-    },
-    {
-      "lamp": "RED",
-      "rule": "CHANGED_CODE_WITHOUT_TEST",
       "detail": "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0100.py",
       "why_moved": "前版(家族尾版是 v0110)"
-    },
-    {
-      "lamp": "RED",
-      "rule": "CHANGED_CODE_WITHOUT_TEST",
-      "detail": "supportive modules/registry/CGC_MDL182_ReportFieldRulers_v0101.py",
-      "why_moved": "前版(家族尾版是 v0102)"
     },
     {
       "lamp": "RED",
@@ -28395,38 +28561,8 @@
       "lamp": "RED",
       "rule": "SUPERSEDED_SUCCESSOR_INVALID",
       "detail": {
-        "id": "VCGC-REQ150:vdf_fetch_groups_v0100",
-        "successor": "VDF-REQ083:C-vdf-mdl012-v0115",
-        "why": "接手者收據此刻失效(先重跑它的案)"
-      },
-      "why_moved": "工作項已登記被取代(舊案);接手者失效由接手者那一列承擔"
-    },
-    {
-      "lamp": "RED",
-      "rule": "SUPERSEDED_SUCCESSOR_INVALID",
-      "detail": {
-        "id": "VCGC-REQ151:vdf_fetch_groups_v0101",
-        "successor": "VDF-REQ083:C-vdf-mdl012-v0115",
-        "why": "接手者收據此刻失效(先重跑它的案)"
-      },
-      "why_moved": "工作項已登記被取代(舊案);接手者失效由接手者那一列承擔"
-    },
-    {
-      "lamp": "RED",
-      "rule": "SUPERSEDED_SUCCESSOR_INVALID",
-      "detail": {
         "id": "VCGC-REQ154:ui_engine_v0101",
         "successor": "VCGC-REQ236:ui_engine_v0109",
-        "why": "接手者收據此刻失效(先重跑它的案)"
-      },
-      "why_moved": "工作項已登記被取代(舊案);接手者失效由接手者那一列承擔"
-    },
-    {
-      "lamp": "RED",
-      "rule": "SUPERSEDED_SUCCESSOR_INVALID",
-      "detail": {
-        "id": "VCGC-REQ154:vdf_fetch_groups_v0103",
-        "successor": "VDF-REQ083:C-vdf-mdl012-v0115",
         "why": "接手者收據此刻失效(先重跑它的案)"
       },
       "why_moved": "工作項已登記被取代(舊案);接手者失效由接手者那一列承擔"
@@ -29851,19 +29987,7 @@
       "detail": {
         "id": "VDF-REQ032:V-vdf-eng053-v0104",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ014:vdf_lists",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -29874,41 +29998,7 @@
       "detail": {
         "id": "VDF-REQ014:vdf_etf_metrics",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VRN-REQ008:synonym_union_r34",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VRN"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VRN-REQ013:field_rulers",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VRN"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ015:vdf_incgate_catalog",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -29919,41 +30009,7 @@
       "detail": {
         "id": "VDF-REQ015:vdf_fred_clock",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ015:vdf_consensus_fixture",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ015:vdf_storyrot_nodata",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ015:vdf_finstmt_gate2",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -29964,8 +30020,7 @@
       "detail": {
         "id": "VDF-REQ016:vdf_index_official",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -29976,30 +30031,7 @@
       "detail": {
         "id": "VDF-REQ017:vdf_index_incr",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ017:manager_parity",
-        "why": [
-          "dependency set changed: +4 new / -0 gone VRN_SystemManager_v0295.py VRN_SystemManager_v0296.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ014:etf_registry_resolve",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30606,65 +30638,9 @@
       "lamp": "RED",
       "rule": "EVIDENCE_INVALID",
       "detail": {
-        "id": "VDF-REQ023:V-vdf-macro-hierarchy-v0102",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ024:V-vdf-macro-crosscheck-v0102",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ018:V-vdf-workstation-sync-v0103",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ025:V-vdf-userkeys-v0100",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
         "id": "VDF-REQ018:V-vdf-activate-v0119",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ026:V-vdf-active-etf-list-v0101",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30675,30 +30651,7 @@
       "detail": {
         "id": "VDF-REQ026:V-vdf-fetchsystem-book-v0109",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ022:V-vdf-threecode-v0101",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ027:V-vdf-universe-share-v0100",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30709,19 +30662,7 @@
       "detail": {
         "id": "VDF-REQ027:V-vdf-fetchsystem-book-v0110",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ028:V-vdf-dbmatrix-v0100",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30732,30 +30673,7 @@
       "detail": {
         "id": "VDF-REQ028:V-vdf-manager-v0182",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ029:V-vdf-dbmatrix-v0100",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ029:V-vrn2-reportsdb-dryrun",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30766,8 +30684,7 @@
       "detail": {
         "id": "VDF-REQ030:V-vdf-dataplane-v0100",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30778,8 +30695,7 @@
       "detail": {
         "id": "VDF-REQ030:V-vdf-manager-v0183",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30790,8 +30706,7 @@
       "detail": {
         "id": "VDF-REQ031:V-vdf-dataplane-v0101",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30802,8 +30717,7 @@
       "detail": {
         "id": "VDF-REQ032:V-vdf-dataplane-v0102",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30814,30 +30728,7 @@
       "detail": {
         "id": "VDF-REQ033:V-vdf-finperiod-v0100",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ033:V-vdf-finperiod-v0101",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ034:V-vdf-finperiod-v0101",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30858,43 +30749,9 @@
       "lamp": "RED",
       "rule": "EVIDENCE_INVALID",
       "detail": {
-        "id": "VDF-REQ014:vdf_tickerclass",
-        "why": [
-          "dependency set changed: +5 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0203.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
         "id": "VDF-REQ036:C-vdf-launch-v0106",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ038:C-vdf-ssotsync-v0104",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ039:C-vdf-stocklist-v0105",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30905,8 +30762,7 @@
       "detail": {
         "id": "VDF-REQ039:C-vdf-fetchgroups-v0111",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30917,8 +30773,7 @@
       "detail": {
         "id": "VDF-REQ040:C-vdf-fetchsystem-v0111",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30929,19 +30784,7 @@
       "detail": {
         "id": "VDF-REQ041:C-vdf-twindex-v0107",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ041:C-vdf-globaluniverse-v0103",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30952,19 +30795,7 @@
       "detail": {
         "id": "VDF-REQ041:C-vdf-launch-v0107",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ042:C-vdf-reconcile-v0100",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30975,8 +30806,7 @@
       "detail": {
         "id": "VDF-REQ042:C-vdf-tradingvalue-v0113",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30987,8 +30817,7 @@
       "detail": {
         "id": "VDF-REQ042:C-vdf-launch-v0108",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -30999,8 +30828,7 @@
       "detail": {
         "id": "VDF-REQ042:C-vdf-fetchgroups-v0112",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -31011,19 +30839,7 @@
       "detail": {
         "id": "VDF-REQ042:C-vdf-fetchsystem-v0112",
         "why": [
-          "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ042:C-vdf-reconcile-v0101",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "test did not prove target success"
         ]
       },
       "owner": "VDF"
@@ -31032,68 +30848,6 @@
       "lamp": "RED",
       "rule": "INVALID_WORK_STATE",
       "detail": "VDF-REQ073:vdf_fetch_integration",
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ075:C-vdf-manager-v0214",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VRN-REQ039:C-vrn2-roundall-v0138",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VRN"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ080:C-vdf-mdl022-v0115",
-        "why": [
-          "dependency changed: functional modules/VDF/VDF_MDL012_FetchGroups_v0114.py",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ082:C-vdf-mdl004-v0105",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ083:C-vdf-mdl012-v0115",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "CHANGED_CODE_WITHOUT_TEST",
-      "detail": "functional modules/VDF/engine/VDF_ENG072_StoryRotationBridge_v0105.py",
       "owner": "VDF"
     }
   ],
@@ -32258,21 +32012,20 @@
   "peer": {
     "VDF": {
       "lamp": "RED",
-      "rows": 101,
+      "rows": 71,
       "pending": 89,
       "by_rule": {
-        "EVIDENCE_INVALID": 99,
-        "INVALID_WORK_STATE": 1,
-        "CHANGED_CODE_WITHOUT_TEST": 1
+        "EVIDENCE_INVALID": 70,
+        "INVALID_WORK_STATE": 1
       },
       "note": "他系統 · 只讀:由 VDF 自己的 SYSTEM MANAGER 處理,VCGC 不代修"
     },
     "VRN": {
       "lamp": "RED",
-      "rows": 4,
+      "rows": 1,
       "pending": 57,
       "by_rule": {
-        "EVIDENCE_INVALID": 4
+        "EVIDENCE_INVALID": 1
       },
       "note": "他系統 · 只讀:由 VRN 自己的 SYSTEM MANAGER 處理,VCGC 不代修"
     }
