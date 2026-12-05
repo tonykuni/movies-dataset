@@ -282,12 +282,12 @@ def graph_fresh(via: Path, system: str, repo: Path, head: str):
     b = built_commit(g)
     if not b:
         return None
-    st = git(repo, "status", "--porcelain", "-z", "--untracked-files=all")      # 建圖讀工作樹:有沒提交的程式檔就重建
+    st = git(repo, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all")   # 建圖讀工作樹:有沒提交的程式檔就重建
     if st.returncode != 0 or any(e.lower().endswith(CODE_EXT) for e in st.stdout.split("\0") if e):
         return None
     if head.startswith(b) or b.startswith(head):
         return f"圖建於同一提交 {b[:8]}"
-    r = git(repo, "diff", "--name-only", "-z", b, head)                         # -z:非 ASCII 檔名不加引號
+    r = git(repo, "diff", "--name-only", "-z", "--no-renames", b, head)         # -z:非 ASCII 檔名不加引號 · --no-renames:改名兩邊都列(.py → .txt 也算動到程式)
     if r.returncode != 0:
         return None
     files = [x for x in r.stdout.split("\0") if x]
@@ -766,6 +766,16 @@ def selftest() -> int:
             f7 = graph_fresh(via, "VDF", repo, h3)
             chk("⑦b 工作樹有未提交的 .py → 重建 · 未追蹤的 .py → 重建 · 提交了非 ASCII 檔名的 .py → 重建(Codex P2 ×2)",
                 bool(f4) and f5 is None and f6 is None and f7 is None, (f4, f5, f6, f7))
+            git(repo, "config", "diff.renames", "true")
+            git(repo, "config", "status.renames", "true")
+            (gdir / "graph.json").write_text(json.dumps({"built_at_commit": h3}), encoding="utf-8")
+            f8 = graph_fresh(via, "VDF", repo, h3)
+            mv = git(repo, "mv", str(via / "functional modules" / "VDF" / "新引擎.py"), str(via / "functional modules" / "VDF" / "新引擎.txt"))
+            f9 = graph_fresh(via, "VDF", repo, h3)
+            h4 = _commit(repo, "rename code to txt")
+            f10 = graph_fresh(via, "VDF", repo, h4)
+            chk("⑦c 改名把 .py 改成 .txt(diff.renames 開著)· 暫存中 → 重建 · 已提交 → 重建(Codex P2 第三則)",
+                mv.returncode == 0 and bool(f8) and f9 is None and f10 is None, (mv.stderr[-120:], f8, f9, f10))
 
             os.environ["LOCALAPPDATA"] = str(td / "local")
             out = td / "local" / "bk"
