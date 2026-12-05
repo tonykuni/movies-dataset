@@ -12156,6 +12156,23 @@
    "timeout_seconds": 1500,
    "updated_at": "2026-12-05T17:28:29Z",
    "registered_at": "2026-12-05T17:28:29Z"
+  },
+  "C-daily-backup-v0106": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_DailyBackup_v0106.py",
+    "--selftest"
+   ],
+   "success_marker": "VIA_DailyBackup v0106 selftest 19/19",
+   "scope": "VIA_DailyBackup v0106(VCGC-REQ357 · full 加速 · CODE.zip 與三閘同時打包 / 同 HEAD 沿用 · 圖沿用 · 20 格動態進度條)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_DailyBackup_v*.py"
+   ],
+   "version": "v0106",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-05T21:50:00Z",
+   "registered_at": "2026-12-05T21:30:00Z"
   }
  },
  "work_items": [
@@ -23523,10 +23540,10 @@
    "id": "VCGC-REQ354:graphify",
    "requirement": "VCGC-REQ354",
    "state": "PENDING",
-   "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE",
-   "next": "主機跑 VIA_DailyBackup full(Q2 Mode C 會逐系統 graph build)後再跑 inventory 看全 FRESH",
+   "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE。主機 2026-12-05 `VIA_DailyBackup_v0105 full --keep 5 --no-install`(操作員貼回):G1 Graphify GREEN(VCGC · VDF · VRN 逐系統建圖)· G2 doctor YELLOW · G3 tools YELLOW · 備份 YELLOW · 890 檔 · 9 系統 zip · git via-hostrun@07afb8fc · extras CODE.zip 3,286,638,270 B(sha fdeab2068052)· BOOKS · BOOKS_FRAMES · GRAPHIFY 22,075,353 B · GATES · 總計 2170 秒;快照在主機備份根(倉外,倉內無收據檔)",
+   "next": "主機跑 inventory 看 VRN 是否轉 FRESH(VRN_Shared · VQG · AOS 不在備份 --sys 預設三系統);下一輪備份用 v0106(VCGC-REQ357)比耗時",
    "owner": "AI",
-   "updated_at": "2026-12-05T20:00:00Z",
+   "updated_at": "2026-12-05T21:45:00Z",
    "registered_at": "2026-12-05T16:00:00Z"
   },
   {
@@ -23620,6 +23637,20 @@
    "next": "handoff test C-mdl233-v0112(容器;主機 inventory 已 4/4 GREEN)",
    "updated_at": "2026-12-05T20:00:00Z",
    "registered_at": "2026-12-05T17:28:29Z"
+  },
+  {
+   "id": "VCGC-REQ357:C-daily-backup-v0106",
+   "requirement": "VCGC-REQ357",
+   "case": "C-daily-backup-v0106",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05 備份加速 + 動態進度條;容器自測 17/17 ×3",
+   "next": "主機實跑 full 比耗時(上一輪 2170 秒)",
+   "updated_at": "2026-12-05T21:40:00Z",
+   "registered_at": "2026-12-05T21:30:00Z",
+   "receipt": "docs/handoff/evidence/C-daily-backup-v0106.json",
+   "verified_at": "2026-12-05T21:40:00Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器)"
   }
  ],
  "retired_files": {

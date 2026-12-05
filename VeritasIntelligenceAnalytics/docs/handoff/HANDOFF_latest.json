@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-05T20:32:49+00:00",
+  "at": "2026-12-05T21:55:55+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1462,6 +1462,13 @@
       "owner": "AI",
       "next": "主機:via-install --plan-check(pandera · hypothesis)→ --from-plan --yes → pytest VeritasIntelligenceAnalytics/tests/test_universal_rules_runner.py --tb=line -q",
       "topic": "萬用規則測試引擎:規則冊 JSON 驅動(資料契約 · 公式不變量 · 模糊測試 · AST 守門)· pytest 執行器 · 接 pre-commit 與棘輪(ReworkGuard v0108 R14)"
+    },
+    {
+      "id": "VCGC-REQ357",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "核對正主需求與證據後補齊驗收",
+      "topic": "每日備份 full 加速 + 20 格動態進度條百分比(VIA_DailyBackup v0106)"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -3676,10 +3683,10 @@
       "id": "VCGC-REQ354:graphify",
       "requirement": "VCGC-REQ354",
       "state": "PENDING",
-      "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE",
-      "next": "主機跑 VIA_DailyBackup full(Q2 Mode C 會逐系統 graph build)後再跑 inventory 看全 FRESH",
+      "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE。主機 2026-12-05 `VIA_DailyBackup_v0105 full --keep 5 --no-install`(操作員貼回):G1 Graphify GREEN(VCGC · VDF · VRN 逐系統建圖)· G2 doctor YELLOW · G3 tools YELLOW · 備份 YELLOW · 890 檔 · 9 系統 zip · git via-hostrun@07afb8fc · extras CODE.zip 3,286,638,270 B(sha fdeab2068052)· BOOKS · BOOKS_FRAMES · GRAPHIFY 22,075,353 B · GATES · 總計 2170 秒;快照在主機備份根(倉外,倉內無收據檔)",
+      "next": "主機跑 inventory 看 VRN 是否轉 FRESH(VRN_Shared · VQG · AOS 不在備份 --sys 預設三系統);下一輪備份用 v0106(VCGC-REQ357)比耗時",
       "owner": "AI",
-      "updated_at": "2026-12-05T20:00:00Z",
+      "updated_at": "2026-12-05T21:45:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
     },
     {
@@ -3859,10 +3866,13 @@
     "VCGC-REQ214:C-parquet-lake-v0101",
     "VCGC-REQ216:C-lake-console-v0101",
     "VCGC-REQ217:C-desktop-four-blocks-v0101",
+    "VDF-REQ025:C-vdf-eng089-v0110",
     "SUP-REQ001:nlp-pin-integrate",
     "VCGC-REQ230:C-mutual-monitor-v0101",
     "VCGC-REQ228:flow-page-stamp",
     "VCGC-REQ243:C-vcgc-statusdisplay-v0109",
+    "VDF-REQ037:C-netunified-v0120",
+    "VDF-REQ040:C-vdf-akshare-v0105",
     "VCGC-REQ243:C-cov-mdl075-v0107",
     "VCGC-REQ243:C-cov-mdl221-v0101",
     "VCGC-REQ243:C-cov-mdl246-v0102",
@@ -3882,7 +3892,6 @@
     "VCGC-REQ260:C-vcgc-startup-engine-v0101",
     "VCGC-REQ264:C-mdl127-v0104",
     "VCGC-REQ273:C-mdl158-v0125",
-    "VCGC-REQ273:C-daily-backup-v0105",
     "VCGC-REQ245:C-reposafesync-v0107",
     "VCGC-REQ265:C-toolmodules-v0100",
     "VCGC-REQ278:C-toolprobe-v0108",
@@ -3916,13 +3925,17 @@
     "VCGC-REQ287:C-viaunified-v0100",
     "VCGC-REQ288:C-vcgc-startup-engine-v0201",
     "VCGC-REQ293:C-vcgc-startup-engine-v0202",
+    "VDF-REQ063:C-vdf-eng240-datascope-v0101",
     "VCGC-REQ294:C-changesync-v0101",
     "VCGC-REQ296:C-nlp-sup866-v0112",
+    "VDF-REQ065:C-vdf-eng094-attribution-v0105",
+    "VDF-REQ068:C-vdf-eng244-asof-v0102",
     "VCGC-REQ298:C-vcgc-desktopvalidate-v0101",
     "VCGC-REQ298:C-vcgc-nearcompletelock-v0102",
     "VCGC-REQ298:C-vcgc-toolmatrix-v0101",
     "VCGC-REQ299:C-vcgc-telemetry-actionhook-v0100",
     "VCGC-REQ299:C-vcgc-mdl140-speed-v0114",
+    "VDF-REQ072:C-vdf-eng078-retry-v0117",
     "VCGC-REQ300:C-vcgc-installgate-baseline-v0108",
     "VCGC-REQ303:C-vcgc-mdl114-healthscope-v0101",
     "VCGC-REQ304:C-vcgc-operatorrules-v0101",
@@ -3931,10 +3944,12 @@
     "VCGC-REQ307:C-vcgc-telemetry-bottleneck-v0101",
     "VCGC-REQ308:C-mdl279-v0108",
     "VCGC-REQ307:C-telemetry-accelrunner-v0102",
+    "VDF-REQ051:C-vdf-eng241-v0102",
     "VCGC-REQ311:C-ctxorch-v0100",
     "VCGC-REQ312:C-mdl156-v0119",
     "VCGC-REQ313:C-sourcelane-v0104",
     "VCGC-REQ314:C-vcgc-startup-engine-v0203",
+    "VDF-REQ074:C-vdf-dataplane-v0108",
     "VCGC-REQ315:C-vcgc-pf-runner-v0311-r0101",
     "VCGC-REQ315:C-vcgc-pf-runner-v0312-r0102",
     "VCGC-REQ316:C-mdl280-v0103",
@@ -3953,10 +3968,16 @@
     "VCGC-REQ344:C-mdl124-v0115",
     "VCGC-REQ345:C-cgc-sm-v0130",
     "VCGC-REQ346:C-cgc-sm-v0130",
+    "VDF-REQ078:C-vdf-eng232-v0110",
+    "VDF-REQ079:C-vdf-eng057-v0114",
+    "VDF-REQ081:C-vdf-eng064-v0114",
+    "VDF-REQ081:C-vdf-eng066-v0106",
+    "VDF-REQ081:C-vdf-eng074-v0109",
     "VCGC-REQ349:C-mdl233-v0111",
     "VCGC-REQ353:C-hub-v0136",
     "VCGC-REQ347:C-mdl149-v0206",
-    "VCGC-REQ348:C-mdl149-v0207"
+    "VCGC-REQ348:C-mdl149-v0207",
+    "VCGC-REQ357:C-daily-backup-v0106"
   ],
   "receipts": {
     "VCGC-REQ087:V-vcgc-mdl278-v0101": {
@@ -3981,11 +4002,11 @@
     },
     "VCGC-REQ085:inventory": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "cd21a70fc7f6f614daefa38e9a12290b53a4f9140e8bdf4c7a786a8b97e8c70a"
+      "sha256": "c4dc8b406b9d5b5c6558f408d45594fee8ca7a113628f33c64507b655f9fea08"
     },
     "VCGC-REQ085:ps-entry": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "cd21a70fc7f6f614daefa38e9a12290b53a4f9140e8bdf4c7a786a8b97e8c70a"
+      "sha256": "c4dc8b406b9d5b5c6558f408d45594fee8ca7a113628f33c64507b655f9fea08"
     },
     "VCGC-REQ085:backup-stale": {
       "path": "docs/handoff/evidence/backup.json",
@@ -4105,7 +4126,7 @@
     },
     "VCGC-REQ129:parallel-test": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "cd21a70fc7f6f614daefa38e9a12290b53a4f9140e8bdf4c7a786a8b97e8c70a"
+      "sha256": "c4dc8b406b9d5b5c6558f408d45594fee8ca7a113628f33c64507b655f9fea08"
     },
     "VCGC-REQ129:lessons-lock": {
       "path": "docs/handoff/evidence/lessons_lock.json",
@@ -4125,7 +4146,7 @@
     },
     "VCGC-REQ132:ps-entries": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "cd21a70fc7f6f614daefa38e9a12290b53a4f9140e8bdf4c7a786a8b97e8c70a"
+      "sha256": "c4dc8b406b9d5b5c6558f408d45594fee8ca7a113628f33c64507b655f9fea08"
     },
     "VCGC-REQ132:github-panorama-case": {
       "path": "docs/handoff/evidence/github_panorama.json",
@@ -4329,7 +4350,7 @@
     },
     "VCGC-REQ180:ps_station_chain": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "cd21a70fc7f6f614daefa38e9a12290b53a4f9140e8bdf4c7a786a8b97e8c70a"
+      "sha256": "c4dc8b406b9d5b5c6558f408d45594fee8ca7a113628f33c64507b655f9fea08"
     },
     "VCGC-REQ182:vcgc_1a_matrix": {
       "path": "docs/handoff/evidence/health_matrix_v0115.json",
@@ -4403,6 +4424,10 @@
       "path": "docs/handoff/evidence/C-desktop-four-blocks-v0101.json",
       "sha256": "e8d14ff4bca10cdb25f011d5773e82c0f97a7d86521ca781e5561e6835bd8a52"
     },
+    "VDF-REQ025:C-vdf-eng089-v0110": {
+      "path": "docs/handoff/evidence/C-vdf-eng089-v0110.json",
+      "sha256": "a14925731e6e3605b13cf6eb0b3553b9b7c478766f617869451ce77d08c4095d"
+    },
     "SUP-REQ001:nlp-pin-integrate": {
       "path": "docs/handoff/evidence/C-vcgc-integrate-v0101.json",
       "sha256": "df6d925ab6a697aedeeb588bc912169b8684c7ef3fad38b4c3d74916f4142da4"
@@ -4418,6 +4443,14 @@
     "VCGC-REQ243:C-vcgc-statusdisplay-v0109": {
       "path": "docs/handoff/evidence/C-vcgc-statusdisplay-v0109.json",
       "sha256": "c7b7169a0384c2e5ea5203a5be2d66c296d1e2d18bf0ef0fd0ce079b7b05a483"
+    },
+    "VDF-REQ037:C-netunified-v0120": {
+      "path": "docs/handoff/evidence/C-netunified-v0120.json",
+      "sha256": "e87d127d9cb7c68bfb21466fd7ea509cff139192db03b86169e8722aed2e5a14"
+    },
+    "VDF-REQ040:C-vdf-akshare-v0105": {
+      "path": "docs/handoff/evidence/C-vdf-akshare-v0105.json",
+      "sha256": "bd2c16f324e23daf638535259fccc1c85365612a35e1c484c38b4fc8dbd81b17"
     },
     "VCGC-REQ243:C-cov-mdl075-v0107": {
       "path": "docs/handoff/evidence/C-cov-mdl075-v0107.json",
@@ -4494,10 +4527,6 @@
     "VCGC-REQ273:C-mdl158-v0125": {
       "path": "docs/handoff/evidence/C-mdl158-v0125.json",
       "sha256": "70656289fbc48e65002174b362aeb48220b118db7716322108419805745ecc3e"
-    },
-    "VCGC-REQ273:C-daily-backup-v0105": {
-      "path": "docs/handoff/evidence/C-daily-backup-v0105.json",
-      "sha256": "46011d9e9276f7e141fea8c49474b277fed4b16ca9f312f89b288a9c42598faf"
     },
     "VCGC-REQ245:C-reposafesync-v0107": {
       "path": "docs/handoff/evidence/C-reposafesync-v0107.json",
@@ -4631,6 +4660,10 @@
       "path": "docs/handoff/evidence/C-vcgc-startup-engine-v0202.json",
       "sha256": "514ef3cfba708e352a4a82dea5602a50781d9745b9ff0af0c876f7b43b5a64e0"
     },
+    "VDF-REQ063:C-vdf-eng240-datascope-v0101": {
+      "path": "docs/handoff/evidence/C-vdf-eng240-datascope-v0101.json",
+      "sha256": "7e5bbcfc602df4bbf6579f1341e3b3d2143a9ad917e57c714ce55c4c3c8f196e"
+    },
     "VCGC-REQ294:C-changesync-v0101": {
       "path": "docs/handoff/evidence/C-changesync-v0101.json",
       "sha256": "f94796c715ce6d5d4da0da20af1b6d7649d5833ada7b40e2439321a15e17cf0d"
@@ -4638,6 +4671,14 @@
     "VCGC-REQ296:C-nlp-sup866-v0112": {
       "path": "docs/handoff/evidence/C-nlp-sup866-v0112.json",
       "sha256": "4d1ea88deee3d9a494baed1ff0898b30bb536fccca8360ad2abd8b184acac866"
+    },
+    "VDF-REQ065:C-vdf-eng094-attribution-v0105": {
+      "path": "docs/handoff/evidence/C-vdf-eng094-attribution-v0105.json",
+      "sha256": "9dd45e081a6772ed4c6ea27d9574acd475a7a030ffde047cdc3fff97370bc8ed"
+    },
+    "VDF-REQ068:C-vdf-eng244-asof-v0102": {
+      "path": "docs/handoff/evidence/C-vdf-eng244-asof-v0102.json",
+      "sha256": "133d1804156b4147626e8947c39b55cb30c1366eff1b2761d4e60003ed42e437"
     },
     "VCGC-REQ298:C-vcgc-desktopvalidate-v0101": {
       "path": "docs/handoff/evidence/C-vcgc-desktopvalidate-v0101.json",
@@ -4659,6 +4700,10 @@
       "path": "docs/handoff/evidence/C-vcgc-mdl140-speed-v0114.json",
       "sha256": "203d1a5a4c2cfc3596cfceb2bed1cf3c64300f2913d2700f05261b48b5d30980"
     },
+    "VDF-REQ072:C-vdf-eng078-retry-v0117": {
+      "path": "docs/handoff/evidence/C-vdf-eng078-retry-v0117.json",
+      "sha256": "336e0c48a4c0c8874ad96715632e740e3ab9f4042511db0cf1bc3a211e1e0378"
+    },
     "VCGC-REQ300:C-vcgc-installgate-baseline-v0108": {
       "path": "docs/handoff/evidence/C-vcgc-installgate-baseline-v0108.json",
       "sha256": "2e8a511abfe03913f714c229b0a9112754970a243020e71a1010aac96b73c641"
@@ -4669,7 +4714,7 @@
     },
     "VCGC-REQ304:C-vcgc-operatorrules-v0101": {
       "path": "docs/handoff/evidence/C-vcgc-operatorrules-v0101.json",
-      "sha256": "dae56fd050221a47c4dc6b11df0de2615a8ec85896cfee2b33be7e90b40919fc"
+      "sha256": "ec34511b102a17e8f9f46988c67c82bf203c406982a81824f75adf7b866c0d3f"
     },
     "VCGC-REQ305:C-vcgc-toolboard-map-v0103": {
       "path": "docs/handoff/evidence/C-vcgc-toolboard-map-v0103.json",
@@ -4691,6 +4736,10 @@
       "path": "docs/handoff/evidence/C-telemetry-accelrunner-v0102.json",
       "sha256": "11bba9ec1b78c9bec82b99f85138afd135c0f8dbd506a982f1da01942839e023"
     },
+    "VDF-REQ051:C-vdf-eng241-v0102": {
+      "path": "docs/handoff/evidence/C-vdf-eng241-v0102.json",
+      "sha256": "73be24f45c4a840fd2617bb5415c982a0de5dac171f05e5c69069216c82ba95c"
+    },
     "VCGC-REQ311:C-ctxorch-v0100": {
       "path": "docs/handoff/evidence/C-ctxorch-v0100.json",
       "sha256": "83d85f391ff53e5a7daa3a38ebc77c2e95552ab6d9250d2a6009fc37f061ca28"
@@ -4706,6 +4755,10 @@
     "VCGC-REQ314:C-vcgc-startup-engine-v0203": {
       "path": "docs/handoff/evidence/C-vcgc-startup-engine-v0203.json",
       "sha256": "530a20d60e6be26feb08790423b504f14a4b364ef8aad40526d1d90543783b10"
+    },
+    "VDF-REQ074:C-vdf-dataplane-v0108": {
+      "path": "docs/handoff/evidence/C-vdf-dataplane-v0108.json",
+      "sha256": "68b73e9db30d5638343ca5d2521f10e3b4a679ca1915f025fab9bf23db7e3902"
     },
     "VCGC-REQ315:C-vcgc-pf-runner-v0311-r0101": {
       "path": "docs/handoff/evidence/C-vcgc-pf-runner-v0311-r0101.json",
@@ -4779,6 +4832,26 @@
       "path": "docs/handoff/evidence/C-cgc-sm-v0130.json",
       "sha256": "f45e3ea2838fd0a07f8f12396c9e61363d661775e17ce223ff57447e120a23d6"
     },
+    "VDF-REQ078:C-vdf-eng232-v0110": {
+      "path": "docs/handoff/evidence/C-vdf-eng232-v0110.json",
+      "sha256": "a69917ad80ca71f86a15fad1d2761483133b3e16d85158ac2ee168c8f2aa3da7"
+    },
+    "VDF-REQ079:C-vdf-eng057-v0114": {
+      "path": "docs/handoff/evidence/C-vdf-eng057-v0114.json",
+      "sha256": "8cdeb957262b0b9c9b48398f90a625549078f961f0e886bb44a27d2fe21c7068"
+    },
+    "VDF-REQ081:C-vdf-eng064-v0114": {
+      "path": "docs/handoff/evidence/C-vdf-eng064-v0114.json",
+      "sha256": "8ebb1ae02fbd8cf44d38855568ef787b1e39302285f5c73e56746c8bb7ed0bb5"
+    },
+    "VDF-REQ081:C-vdf-eng066-v0106": {
+      "path": "docs/handoff/evidence/C-vdf-eng066-v0106.json",
+      "sha256": "f7074e6989cd22898a44659a86ea05eb7d5d5903fa25d0baa00ba048083bb5a1"
+    },
+    "VDF-REQ081:C-vdf-eng074-v0109": {
+      "path": "docs/handoff/evidence/C-vdf-eng074-v0109.json",
+      "sha256": "a5f07ebcce84d06c72b92d6dda8cd4381bc8871f45130fb26ff22f116737d90a"
+    },
     "VCGC-REQ349:C-mdl233-v0111": {
       "path": "docs/handoff/evidence/C-mdl233-v0111.json",
       "sha256": "cecdbcfcfd763b7a864f3ad0af2b8dd72cc706b94be57311f9992d7b3af74dab"
@@ -4794,6 +4867,10 @@
     "VCGC-REQ348:C-mdl149-v0207": {
       "path": "docs/handoff/evidence/C-mdl149-v0207.json",
       "sha256": "73af621272558ee6ffe21fd37410cb619d4f772b16f37718422f6563a5a1a828"
+    },
+    "VCGC-REQ357:C-daily-backup-v0106": {
+      "path": "docs/handoff/evidence/C-daily-backup-v0106.json",
+      "sha256": "e2f1aa06696b3c780bfc36ab9f2f48b1c943f5f3265d067dc66fa0ad990a6113"
     }
   },
   "state": {
@@ -5126,6 +5203,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0425.json": "f69f6002f1768ba054b9c9a6d4eece8f5f92b9d6cf9980c690dafea2aaec0bdb",
       "supportive modules/registry/VIA_Requirements_SSOT_v0426.json": "c943ecceccc496cc7dcc5cfeb786306a105bafda793d60cbf9419acd8f2eaa47",
       "supportive modules/registry/VIA_Requirements_SSOT_v0427.json": "e6787c051a192c4fbf31d998205c10be99cfc6bf2f8641042fa4c06e6da4340d",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0428.json": "8327e4fcc5b1183394fb23baff9c965b4c4580ee6e16139a011cd412febf793c",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -5306,7 +5384,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "ec64775f480115c33fcf7a9c8f239aafdfa8e41685f777e8021f47afa3d7cfa1",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "4c8426a6bc8eab301a6062b6c8623e936510f69bc4231755decf6b6b81ec82e2",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "44ccf045a4f032a3eebabf232a1baa2c1cf7aadebbef7069679669a4b3f5f15b",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -8186,6 +8264,7 @@
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0419.json": "66c89aebf577aa4b4bc989ee6655dbf099972611202c1749d2543987c58a1985",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0420.json": "173851e70bca5be8fd049f6661e8c69c24c0525c05ce3c445a56d57023d39ecd",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0421.json": "c4eadc71370a30b72ca4684557da0a79d04823f55fa2f16c51697780f84fdc45",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0422.json": "9b5c5ab5d2fbc43bdd7c6744523848509d59fe799629f56d82ea885f2896a71a",
       "functional modules/VQG/VQG_AllInOne_v0104.py": "d2a5ca07fa4d29435584c111095a31951075ab585b51cc74b14b22ef48ca1d02",
       "functional modules/VQG/VQG_AllInOne_v0105.py": "cc050f0fe42786f7113dbf0dd920d954feaf0b020e216456f336ce0d30801619",
       "functional modules/VQG/VQG_AllInOne_v0106.py": "e3fb9d7d8dc843e51414667f002191297445026601f532caabf367257a638d6f",
@@ -13602,6 +13681,17 @@
         "homes": [
           "VIA_Handoff_Continuity_SSOT(VCGC-REQ356:C-rule-engine-v0100 · C-guard-v0108)",
           "VIA_VCGC_FunctionInventory_SSOT(C-rule-engine-v0100 · C-guard-v0108)"
+        ]
+      },
+      "VCGC-REQ357": {
+        "definition": "ba3e536ec4cddb3db4f0e93f2a1d92b4a009c09aba6a4d8b35163bb709f95244",
+        "status": "PARTIAL",
+        "next": null,
+        "owner": null,
+        "topic": "每日備份 full 加速 + 20 格動態進度條百分比(VIA_DailyBackup v0106)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT_v0100.json",
+          "VIA_Numbering_SSOT_v0100.json"
         ]
       }
     }
@@ -25073,10 +25163,10 @@
       "id": "VCGC-REQ354:graphify",
       "requirement": "VCGC-REQ354",
       "state": "PENDING",
-      "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE",
-      "next": "主機跑 VIA_DailyBackup full(Q2 Mode C 會逐系統 graph build)後再跑 inventory 看全 FRESH",
+      "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE。主機 2026-12-05 `VIA_DailyBackup_v0105 full --keep 5 --no-install`(操作員貼回):G1 Graphify GREEN(VCGC · VDF · VRN 逐系統建圖)· G2 doctor YELLOW · G3 tools YELLOW · 備份 YELLOW · 890 檔 · 9 系統 zip · git via-hostrun@07afb8fc · extras CODE.zip 3,286,638,270 B(sha fdeab2068052)· BOOKS · BOOKS_FRAMES · GRAPHIFY 22,075,353 B · GATES · 總計 2170 秒;快照在主機備份根(倉外,倉內無收據檔)",
+      "next": "主機跑 inventory 看 VRN 是否轉 FRESH(VRN_Shared · VQG · AOS 不在備份 --sys 預設三系統);下一輪備份用 v0106(VCGC-REQ357)比耗時",
       "owner": "AI",
-      "updated_at": "2026-12-05T20:00:00Z",
+      "updated_at": "2026-12-05T21:45:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
     },
     "VCGC-REQ354:omniroute": {
@@ -25170,13 +25260,27 @@
       "next": "handoff test C-mdl233-v0112(容器;主機 inventory 已 4/4 GREEN)",
       "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T17:28:29Z"
+    },
+    "VCGC-REQ357:C-daily-backup-v0106": {
+      "id": "VCGC-REQ357:C-daily-backup-v0106",
+      "requirement": "VCGC-REQ357",
+      "case": "C-daily-backup-v0106",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員 2026-12-05 備份加速 + 動態進度條;容器自測 17/17 ×3",
+      "next": "主機實跑 full 比耗時(上一輪 2170 秒)",
+      "updated_at": "2026-12-05T21:40:00Z",
+      "registered_at": "2026-12-05T21:30:00Z",
+      "receipt": "docs/handoff/evidence/C-daily-backup-v0106.json",
+      "verified_at": "2026-12-05T21:40:00Z",
+      "verified_why": "handoff test rc 0 · 標記已見(容器)"
     }
   },
   "summary": {
-    "requirements": 490,
-    "watched_files": 3399,
-    "pending": 438,
-    "reusable": 209,
+    "requirements": 491,
+    "watched_files": 3401,
+    "pending": 439,
+    "reusable": 223,
     "findings": 0,
     "frozen_material_exempt": 0,
     "family_registered": 3,
@@ -25185,10 +25289,10 @@
     "retired_files": 0,
     "version_history": 1,
     "retired_by_manifest": 0,
-    "ignored_old": 319,
+    "ignored_old": 320,
     "out_of_scope": 90,
     "scope_ruling": "操作員 2026-11-28:舊案不計入現況燈;收尾範圍只算 VCGC 與 VDF(VCGC-REQ283)",
-    "peer_findings": 119,
+    "peer_findings": 105,
     "peer_pending": 146
   },
   "frozen_material_exempt": [],
@@ -25952,7 +26056,7 @@
           "dependency set changed: +4 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
-      "why_moved": "案指名測 v0100,家族尾版是 v0105"
+      "why_moved": "案指名測 v0100,家族尾版是 v0106"
     },
     {
       "lamp": "RED",
@@ -26662,10 +26766,10 @@
       "detail": {
         "id": "VCGC-REQ253:C-daily-backup-v0102",
         "why": [
-          "dependency set changed: +4 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "dependency set changed: +5 new / -0 gone VIA_DailyBackup_v0106.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py"
         ]
       },
-      "why_moved": "案指名測 v0102,家族尾版是 v0105"
+      "why_moved": "案指名測 v0102,家族尾版是 v0106"
     },
     {
       "lamp": "RED",
@@ -26981,10 +27085,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-daily-backup-v0103",
         "why": [
-          "dependency set changed: +4 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "dependency set changed: +5 new / -0 gone VIA_DailyBackup_v0106.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py"
         ]
       },
-      "why_moved": "案指名測 v0103,家族尾版是 v0105"
+      "why_moved": "案指名測 v0103,家族尾版是 v0106"
     },
     {
       "lamp": "RED",
@@ -27130,6 +27234,17 @@
         ]
       },
       "why_moved": "案指名測 v0124,家族尾版是 v0125"
+    },
+    {
+      "lamp": "RED",
+      "rule": "EVIDENCE_INVALID",
+      "detail": {
+        "id": "VCGC-REQ273:C-daily-backup-v0105",
+        "why": [
+          "dependency set changed: +1 new / -0 gone VIA_DailyBackup_v0106.py"
+        ]
+      },
+      "why_moved": "案指名測 v0105,家族尾版是 v0106"
     },
     {
       "lamp": "RED",
@@ -30731,17 +30846,6 @@
       "lamp": "RED",
       "rule": "EVIDENCE_INVALID",
       "detail": {
-        "id": "VDF-REQ025:C-vdf-eng089-v0110",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
         "id": "VDF-REQ025:eng236-cache-test",
         "why": [
           "test did not prove target success",
@@ -30768,17 +30872,6 @@
         "id": "VDF-REQ036:C-vdf-launch-v0106",
         "why": [
           "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ037:C-netunified-v0120",
-        "why": [
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
@@ -30825,17 +30918,6 @@
         "id": "VDF-REQ040:C-vdf-fetchsystem-v0111",
         "why": [
           "test did not prove target success",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ040:C-vdf-akshare-v0105",
-        "why": [
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
@@ -30948,74 +31030,8 @@
     },
     {
       "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ063:C-vdf-eng240-datascope-v0101",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ065:C-vdf-eng094-attribution-v0105",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ068:C-vdf-eng244-asof-v0102",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ072:C-vdf-eng078-retry-v0117",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ051:C-vdf-eng241-v0102",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
       "rule": "INVALID_WORK_STATE",
       "detail": "VDF-REQ073:vdf_fetch_integration",
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ074:C-vdf-dataplane-v0108",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
       "owner": "VDF"
     },
     {
@@ -31044,64 +31060,9 @@
       "lamp": "RED",
       "rule": "EVIDENCE_INVALID",
       "detail": {
-        "id": "VDF-REQ078:C-vdf-eng232-v0110",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ079:C-vdf-eng057-v0114",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
         "id": "VDF-REQ080:C-vdf-mdl022-v0115",
         "why": [
           "dependency changed: functional modules/VDF/VDF_MDL012_FetchGroups_v0114.py",
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ081:C-vdf-eng064-v0114",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ081:C-vdf-eng066-v0106",
-        "why": [
-          "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
-        ]
-      },
-      "owner": "VDF"
-    },
-    {
-      "lamp": "RED",
-      "rule": "EVIDENCE_INVALID",
-      "detail": {
-        "id": "VDF-REQ081:C-vdf-eng074-v0109",
-        "why": [
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
@@ -32297,10 +32258,10 @@
   "peer": {
     "VDF": {
       "lamp": "RED",
-      "rows": 115,
+      "rows": 101,
       "pending": 89,
       "by_rule": {
-        "EVIDENCE_INVALID": 113,
+        "EVIDENCE_INVALID": 99,
         "INVALID_WORK_STATE": 1,
         "CHANGED_CODE_WITHOUT_TEST": 1
       },
