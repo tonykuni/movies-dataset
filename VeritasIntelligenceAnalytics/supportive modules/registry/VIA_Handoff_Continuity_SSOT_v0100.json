@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-05T10:03:54Z",
+ "updated_at": "2026-12-05T11:52:51Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -11989,6 +11989,24 @@
    "timeout_seconds": 3000,
    "updated_at": "2026-12-05T10:03:54Z",
    "registered_at": "2026-12-05T10:03:54Z"
+  },
+  "C-hub-v0135": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0135.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0135 自測 PASS",
+   "scope": "VCGC_CommandHub v0135:emit 快取(--cache-out · 過期判斷 · 選單條件)· profile-check --segments 逐段計時不帶原文 · ProfileLoader v0108 薄殼(VCGC-REQ352)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py",
+    "VIA_ProfileLoader_v*.ps1"
+   ],
+   "version": "v0135",
+   "timeout_seconds": 3000,
+   "updated_at": "2026-12-05T11:35:32Z",
+   "registered_at": "2026-12-05T11:35:32Z"
   }
  },
  "work_items": [
@@ -23126,6 +23144,20 @@
    "verified_at": "2026-12-05T10:08:55Z",
    "receipt": "docs/handoff/evidence/C-hub-v0134.json",
    "verified_why": "handoff test C-hub-v0134 rc 0 · marker 自測 17/17 PASS(容器;另自測 ×3 連過 · SKIP 1 黃 = 容器無 pwsh 時的 Parser 檢查 · 未在主機實跑)"
+  },
+  {
+   "id": "VCGC-REQ352:C-hub-v0135",
+   "requirement": "VCGC-REQ352",
+   "case": "C-hub-v0135",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05「兩個都做」:emit 快取 + profile-check 逐段計時",
+   "next": "handoff test C-hub-v0135;主機 via-ui profile-check --measure --segments(未在主機實跑)",
+   "updated_at": "2026-12-05T11:52:51Z",
+   "registered_at": "2026-12-05T11:35:32Z",
+   "verified_at": "2026-12-05T11:52:51Z",
+   "receipt": "docs/handoff/evidence/C-hub-v0135.json",
+   "verified_why": "handoff test C-hub-v0135 rc 0 · marker 自測 14/14 PASS(容器;含 Codex P2 修正:每份倉各一份快取;另自測 ×3 連過 · SKIP 2 黃 = 容器無 pwsh 時快取檔 / v0108 的 Parser 檢查 · 未在主機實跑)"
   }
  ],
  "retired_files": {
