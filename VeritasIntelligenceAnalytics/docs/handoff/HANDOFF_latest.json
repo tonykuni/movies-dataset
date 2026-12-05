@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-05T21:30:05+00:00",
+  "at": "2026-12-05T21:31:03+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -3683,10 +3683,10 @@
       "id": "VCGC-REQ354:graphify",
       "requirement": "VCGC-REQ354",
       "state": "PENDING",
-      "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE",
-      "next": "主機跑 VIA_DailyBackup full(Q2 Mode C 會逐系統 graph build)後再跑 inventory 看全 FRESH",
+      "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE。主機 2026-12-05 `VIA_DailyBackup_v0105 full --keep 5 --no-install`(操作員貼回):G1 Graphify GREEN(VCGC · VDF · VRN 逐系統建圖)· G2 doctor YELLOW · G3 tools YELLOW · 備份 YELLOW · 890 檔 · 9 系統 zip · git via-hostrun@07afb8fc · extras CODE.zip 3,286,638,270 B(sha fdeab2068052)· BOOKS · BOOKS_FRAMES · GRAPHIFY 22,075,353 B · GATES · 總計 2170 秒;快照在主機備份根(倉外,倉內無收據檔)",
+      "next": "主機跑 inventory 看 VRN 是否轉 FRESH(VRN_Shared · VQG · AOS 不在備份 --sys 預設三系統);下一輪備份用 v0106(VCGC-REQ357)比耗時",
       "owner": "AI",
-      "updated_at": "2026-12-05T20:00:00Z",
+      "updated_at": "2026-12-05T21:45:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
     },
     {
@@ -5314,7 +5314,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "9e5d9e90ff42a0bd283634bb8da279e4771d182ae9e3f73a910b5e143bd25cc0",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "282963a30a65240673195c22dc44fd94aaa92ad05b1ba6458058eb16959b2cce",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "44ccf045a4f032a3eebabf232a1baa2c1cf7aadebbef7069679669a4b3f5f15b",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -25093,10 +25093,10 @@
       "id": "VCGC-REQ354:graphify",
       "requirement": "VCGC-REQ354",
       "state": "PENDING",
-      "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE",
-      "next": "主機跑 VIA_DailyBackup full(Q2 Mode C 會逐系統 graph build)後再跑 inventory 看全 FRESH",
+      "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE。主機 2026-12-05 `VIA_DailyBackup_v0105 full --keep 5 --no-install`(操作員貼回):G1 Graphify GREEN(VCGC · VDF · VRN 逐系統建圖)· G2 doctor YELLOW · G3 tools YELLOW · 備份 YELLOW · 890 檔 · 9 系統 zip · git via-hostrun@07afb8fc · extras CODE.zip 3,286,638,270 B(sha fdeab2068052)· BOOKS · BOOKS_FRAMES · GRAPHIFY 22,075,353 B · GATES · 總計 2170 秒;快照在主機備份根(倉外,倉內無收據檔)",
+      "next": "主機跑 inventory 看 VRN 是否轉 FRESH(VRN_Shared · VQG · AOS 不在備份 --sys 預設三系統);下一輪備份用 v0106(VCGC-REQ357)比耗時",
       "owner": "AI",
-      "updated_at": "2026-12-05T20:00:00Z",
+      "updated_at": "2026-12-05T21:45:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
     },
     "VCGC-REQ354:omniroute": {
