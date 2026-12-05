@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-05T13:39:50+00:00",
+  "at": "2026-12-05T13:50:53+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1425,7 +1425,7 @@
       "id": "VCGC-REQ349",
       "state": "PARTIAL",
       "owner": "AI",
-      "next": "handoff test C-mdl233-v0110 · 工作站 compare(乾淨 worktree)",
+      "next": "handoff test C-mdl233-v0111 · 工作站 compare(乾淨 worktree)",
       "topic": "省 Token 步提速:MDL158 本體解析同一次查詢每支前版只解析一次(CGC_MDL233 v0110)"
     },
     {
@@ -3493,28 +3493,6 @@
       "owner": "AI",
       "updated_at": "2026-12-04T03:50:00Z",
       "registered_at": "2026-12-04T03:50:00Z"
-    },
-    {
-      "id": "VCGC-REQ349:C-mdl233-v0110",
-      "requirement": "VCGC-REQ349",
-      "case": "C-mdl233-v0110",
-      "state": "PENDING",
-      "owner": "AI",
-      "reason": "操作員 2026-12-05「Port v0110 alone」:省 Token 步 MDL158 本體解析單次查詢內重用(自草稿 #879 同位元組移植)",
-      "next": "handoff test C-mdl233-v0110;工作站 A/B 在乾淨 worktree 重量(未在主機實跑)",
-      "updated_at": "2026-12-05T13:30:40Z",
-      "registered_at": "2026-12-05T13:30:40Z"
-    },
-    {
-      "id": "VCGC-REQ353:C-hub-v0136",
-      "requirement": "VCGC-REQ353",
-      "case": "C-hub-v0136",
-      "state": "PENDING",
-      "owner": "AI",
-      "reason": "操作員 2026-12-05「Build v0109」:PS 開機 20 秒 · 舊短令用到才載 · profile-check 誤報綠",
-      "next": "handoff test C-hub-v0136;主機 v0136 --selftest(pwsh 實跑)→ via-setup → via-ui profile-check --measure --segments(未在主機實跑)",
-      "updated_at": "2026-12-05T13:30:40Z",
-      "registered_at": "2026-12-05T13:30:40Z"
     }
   ],
   "reusable_successes": [
@@ -3796,7 +3774,9 @@
     "VDF-REQ082:C-vdf-mdl004-v0105",
     "VDF-REQ083:C-vdf-mdl012-v0115",
     "VRN-REQ043:C-vrn-sm-v0295",
-    "VRN-REQ044:C-vrn-sm-v0296"
+    "VRN-REQ044:C-vrn-sm-v0296",
+    "VCGC-REQ349:C-mdl233-v0111",
+    "VCGC-REQ353:C-hub-v0136"
   ],
   "receipts": {
     "VCGC-REQ087:V-vcgc-mdl278-v0101": {
@@ -3813,15 +3793,15 @@
     },
     "VCGC-REQ084:activation": {
       "path": "docs/handoff/evidence/activation.json",
-      "sha256": "36e49518c1bb66c4952176234928903d4c485a4bdb45b76eb3ea384854968c10"
+      "sha256": "a3ca1cbc2aec045a294bc6ba3ab184d1616f983e7a28b0e7b70f402aaa2e4203"
     },
     "VCGC-REQ085:inventory": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "d73ee7152d11e0842fe68f4349c95006683f6a07737e73601c56a08518f583e2"
+      "sha256": "3aa9f1aff86dff401f6bfc3651e5144ad79781e3460d8cc8b22c19f1b510a437"
     },
     "VCGC-REQ085:ps-entry": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "d73ee7152d11e0842fe68f4349c95006683f6a07737e73601c56a08518f583e2"
+      "sha256": "3aa9f1aff86dff401f6bfc3651e5144ad79781e3460d8cc8b22c19f1b510a437"
     },
     "VCGC-REQ085:backup-stale": {
       "path": "docs/handoff/evidence/backup.json",
@@ -3841,7 +3821,7 @@
     },
     "VCGC-REQ084:codex378-activation": {
       "path": "docs/handoff/evidence/activation.json",
-      "sha256": "36e49518c1bb66c4952176234928903d4c485a4bdb45b76eb3ea384854968c10"
+      "sha256": "a3ca1cbc2aec045a294bc6ba3ab184d1616f983e7a28b0e7b70f402aaa2e4203"
     },
     "VCGC-REQ086:own-page": {
       "path": "docs/handoff/evidence/fullcheck.json",
@@ -3977,7 +3957,7 @@
     },
     "VCGC-REQ129:parallel-test": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "d73ee7152d11e0842fe68f4349c95006683f6a07737e73601c56a08518f583e2"
+      "sha256": "3aa9f1aff86dff401f6bfc3651e5144ad79781e3460d8cc8b22c19f1b510a437"
     },
     "VCGC-REQ129:lessons-lock": {
       "path": "docs/handoff/evidence/lessons_lock.json",
@@ -3997,7 +3977,7 @@
     },
     "VCGC-REQ132:ps-entries": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "d73ee7152d11e0842fe68f4349c95006683f6a07737e73601c56a08518f583e2"
+      "sha256": "3aa9f1aff86dff401f6bfc3651e5144ad79781e3460d8cc8b22c19f1b510a437"
     },
     "VCGC-REQ132:github-panorama-case": {
       "path": "docs/handoff/evidence/github_panorama.json",
@@ -4005,7 +3985,7 @@
     },
     "VCGC-REQ134:pdfplumber-ocr-locked": {
       "path": "docs/handoff/evidence/tool_activate_ocr.json",
-      "sha256": "15f2d1cb5ef76b21771078a81f9e8134862e150de835e3cdd7cdfaf56f522e78"
+      "sha256": "8cc66a53fbedc566a3d49487073a3c48fc74c6f1e611afba96b22d3841150224"
     },
     "VCGC-REQ139:numbering-optional": {
       "path": "docs/handoff/evidence/numbering_optional.json",
@@ -4225,7 +4205,7 @@
     },
     "VCGC-REQ180:ps_station_chain": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "d73ee7152d11e0842fe68f4349c95006683f6a07737e73601c56a08518f583e2"
+      "sha256": "3aa9f1aff86dff401f6bfc3651e5144ad79781e3460d8cc8b22c19f1b510a437"
     },
     "VCGC-REQ182:vcgc_1a_matrix": {
       "path": "docs/handoff/evidence/health_matrix_v0115.json",
@@ -4914,6 +4894,14 @@
     "VRN-REQ044:C-vrn-sm-v0296": {
       "path": "docs/handoff/evidence/C-vrn-sm-v0296.json",
       "sha256": "406c87b334bac6badb2e168a65e95cf3bad37441beff6ad00dae7b56d3b63f12"
+    },
+    "VCGC-REQ349:C-mdl233-v0111": {
+      "path": "docs/handoff/evidence/C-mdl233-v0111.json",
+      "sha256": "441d3fb4f764d30f6bccbd08fbabc0848ba56d1adc79aae62cc97d599adf7e0e"
+    },
+    "VCGC-REQ353:C-hub-v0136": {
+      "path": "docs/handoff/evidence/C-hub-v0136.json",
+      "sha256": "a679ed3dccd601186b6a6df9a9d8adad2e7eec1fb7b47dbb5ec7d9d9b4984136"
     }
   },
   "state": {
@@ -5242,7 +5230,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0420.json": "42845d439fbc1c8d2d74e48745985396811e6cf9134acb2c0435682ef6c462a6",
       "supportive modules/registry/VIA_Requirements_SSOT_v0422.json": "f290a3f60d105832e977d4fd785535f67b18ac2c6323ef1659e99f44e72894e2",
       "supportive modules/registry/VIA_Requirements_SSOT_v0423.json": "93d1adb727687455409aa287ba395c1c67cc1fa66fb9215deb9b29f11e8970d6",
-      "supportive modules/registry/VIA_Requirements_SSOT_v0424.json": "b11a6b2d3c420e6ceab1d6f690465644c7f456b3b950f52421d86764309e20a2",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0424.json": "5ab2c55a151c19aa686403be8d5e889f7b3f2c3d980e0ad270cdab19daf20c63",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -5423,7 +5411,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "3c6cb04d187e626fdedcfa276cb91a63da50e3260ae424b742eef3bf0726c4fb",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "feb397bdec87e30cfd623c5dd5e7d633af1b50d550d24230e3b863ad4daddfbf",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "99ce3eeb4cffa75511334f04089918da428a6552d690882b24a8aa6975751338",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -7583,7 +7571,7 @@
       "supportive modules/registry/CGC_MDL233_ToolActivate_v0107.py": "7f4be09bc348163b7f2835b976a85b71305d9ce4c1cf571f057e783f7109cfce",
       "supportive modules/registry/CGC_MDL233_ToolActivate_v0108.py": "c34dbd00ea91cf812ad0782a41b96e647f4bdcdd252a474248e4d6905a012bd9",
       "supportive modules/registry/CGC_MDL233_ToolActivate_v0109.py": "20040237c7b66b36f511b26466eea6b5811f3327a907598cd5cdb04a2ee5fe60",
-      "supportive modules/registry/CGC_MDL233_ToolActivate_v0110.py": "9ce1ffa570ffffd4f5e33d56fad3a1232791f7cdcc30a4b4263f653aec5df282",
+      "supportive modules/registry/CGC_MDL233_ToolActivate_v0111.py": "6a814beb36ff25b69bab7f34e4736fab400f10fc85eb659b90ea228dcdcbe62b",
       "supportive modules/registry/CGC_MDL234_RenameResidueProbe_v0100.py": "5a89eed35376e68eeb394459a4f813eb2208f3696c351afee0abd2ce75672b32",
       "supportive modules/registry/CGC_MDL234_RenameResidueProbe_v0101.py": "ac381470b071a8b269d13f6418f31417f063715ccf2916ff3babb09159ef6bd9",
       "supportive modules/registry/CGC_MDL235_EngineVersionLedger_v0100.py": "7bd57efab8c4a1c8caa0811b2ba3413a870bce027d0c11ebdd4e2110004be509",
@@ -8295,7 +8283,7 @@
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0414.json": "6895a8f71ed86d090e86c702db09100e956e0666c09ce503552d42c45b7e3e05",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0416.json": "7390084acf3bd927c7c5d2e8345ece9c98cefe3cf933ecc5b746c934fc03a0fa",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0417.json": "f532898538af5d94ad321edb9113114ab476786e0c2ec5b475e3f33a8e77cf90",
-      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0418.json": "39710af6d297138bf4e9ca9c82a89c81600a200263ff4a8753835d31671363db",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0418.json": "b61fb614bbbcd7c6ba3139b41a00f2dd87dd0594b7a94126f61c97e5f8c61ef5",
       "functional modules/VQG/VQG_AllInOne_v0104.py": "d2a5ca07fa4d29435584c111095a31951075ab585b51cc74b14b22ef48ca1d02",
       "functional modules/VQG/VQG_AllInOne_v0105.py": "cc050f0fe42786f7113dbf0dd920d954feaf0b020e216456f336ce0d30801619",
       "functional modules/VQG/VQG_AllInOne_v0106.py": "e3fb9d7d8dc843e51414667f002191297445026601f532caabf367257a638d6f",
@@ -13632,13 +13620,13 @@
         ]
       },
       "VCGC-REQ349": {
-        "definition": "865d92d8973cb57a8caa0c87604e1549c7746528df9720ee3e673f73b912c22e",
+        "definition": "c38964b82341102659ec7868a86bf1669cb6f71fb1b7e1cf857ebed6ade36929",
         "status": "PARTIAL",
-        "next": "handoff test C-mdl233-v0110 · 工作站 compare(乾淨 worktree)",
+        "next": "handoff test C-mdl233-v0111 · 工作站 compare(乾淨 worktree)",
         "owner": null,
         "topic": "省 Token 步提速:MDL158 本體解析同一次查詢每支前版只解析一次(CGC_MDL233 v0110)",
         "homes": [
-          "VIA_Handoff_Continuity_SSOT(VCGC-REQ349:C-mdl233-v0110)"
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ349:C-mdl233-v0111)"
         ]
       },
       "VCGC-REQ353": {
@@ -24910,35 +24898,55 @@
       "id": "VCGC-REQ349:C-mdl233-v0110",
       "requirement": "VCGC-REQ349",
       "case": "C-mdl233-v0110",
-      "state": "PENDING",
+      "state": "SUPERSEDED",
       "owner": "AI",
       "reason": "操作員 2026-12-05「Port v0110 alone」:省 Token 步 MDL158 本體解析單次查詢內重用(自草稿 #879 同位元組移植)",
-      "next": "handoff test C-mdl233-v0110;工作站 A/B 在乾淨 worktree 重量(未在主機實跑)",
-      "updated_at": "2026-12-05T13:30:40Z",
-      "registered_at": "2026-12-05T13:30:40Z"
+      "superseded_from_state": "PENDING",
+      "superseded_by": "VCGC-REQ349:C-mdl233-v0111",
+      "superseded_at": "2026-12-05T13:49:41Z",
+      "superseded_why": "操作員 2026-12-05「Port v0110 alone」先以 v0110 檔名落地;開著的草稿 #879 也新增同檔名,CI ReworkGuard R2 紅(撞版號)→ 同內容改發 v0111(兩邊最大號之上)。v0110 檔只在本分支存在過、從未進 main;本工作項不刪,記成被 C-mdl233-v0111 接手。",
+      "registered_at": "2026-12-05T13:30:40Z",
+      "updated_at": "2026-12-05T13:49:41Z"
+    },
+    "VCGC-REQ349:C-mdl233-v0111": {
+      "id": "VCGC-REQ349:C-mdl233-v0111",
+      "requirement": "VCGC-REQ349",
+      "case": "C-mdl233-v0111",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員 2026-12-05「Port v0110 alone」:省 Token 步 MDL158 本體解析單次查詢內重用(自草稿 #879 同位元組移植)",
+      "next": "handoff test C-mdl233-v0111;工作站 A/B 在乾淨 worktree 重量(未在主機實跑)",
+      "updated_at": "2026-12-05T13:49:55Z",
+      "registered_at": "2026-12-05T13:30:40Z",
+      "verified_at": "2026-12-05T13:49:55Z",
+      "receipt": "docs/handoff/evidence/C-mdl233-v0111.json",
+      "verified_why": "handoff test C-mdl233-v0111 rc 0 · marker 見(容器;另 --selftest ×3 rc 0:逐版與原解析器同答 · 加速器執行時載到 · 前版自測;工作站 A/B 未在主機重量)"
     },
     "VCGC-REQ353:C-hub-v0136": {
       "id": "VCGC-REQ353:C-hub-v0136",
       "requirement": "VCGC-REQ353",
       "case": "C-hub-v0136",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "owner": "AI",
       "reason": "操作員 2026-12-05「Build v0109」:PS 開機 20 秒 · 舊短令用到才載 · profile-check 誤報綠",
       "next": "handoff test C-hub-v0136;主機 v0136 --selftest(pwsh 實跑)→ via-setup → via-ui profile-check --measure --segments(未在主機實跑)",
-      "updated_at": "2026-12-05T13:30:40Z",
-      "registered_at": "2026-12-05T13:30:40Z"
+      "updated_at": "2026-12-05T13:49:55Z",
+      "registered_at": "2026-12-05T13:30:40Z",
+      "verified_at": "2026-12-05T13:49:55Z",
+      "receipt": "docs/handoff/evidence/C-hub-v0136.json",
+      "verified_why": "handoff test C-hub-v0136 rc 0 · marker 自測 11/11 PASS(容器;另自測 ×3 連過 · SKIP 2 黃 = 容器無 pwsh 時小殼實跑與快取 Parser 檢查 · 未在主機實跑)"
     }
   },
   "summary": {
     "requirements": 484,
     "watched_files": 3389,
-    "pending": 414,
-    "reusable": 279,
+    "pending": 412,
+    "reusable": 281,
     "findings": 0,
     "frozen_material_exempt": 0,
     "family_registered": 3,
     "z281_handover": 0,
-    "superseded": 31,
+    "superseded": 32,
     "retired_files": 0,
     "version_history": 1,
     "retired_by_manifest": 0,
@@ -25203,6 +25211,14 @@
       "why": "v0108 照 REQ315 前例(清冊鎖原件經 runner 網橋)關掉 ⑤ 網路 56/58;原件不是只連本機,所以沒列豁免",
       "at": "2026-12-03T09:30:00Z",
       "from_state": "BLOCKED"
+    },
+    {
+      "id": "VCGC-REQ349:C-mdl233-v0110",
+      "case": "C-mdl233-v0110",
+      "successor": "VCGC-REQ349:C-mdl233-v0111",
+      "why": "操作員 2026-12-05「Port v0110 alone」先以 v0110 檔名落地;開著的草稿 #879 也新增同檔名,CI ReworkGuard R2 紅(撞版號)→ 同內容改發 v0111(兩邊最大號之上)。v0110 檔只在本分支存在過、從未進 main;本工作項不刪,記成被 C-mdl233-v0111 接手。",
+      "at": "2026-12-05T13:49:41Z",
+      "from_state": "PENDING"
     }
   ],
   "retired_files": [],
@@ -26255,7 +26271,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0108,家族尾版是 v0110"
+      "why_moved": "案指名測 v0108,家族尾版是 v0111"
     },
     {
       "lamp": "RED",

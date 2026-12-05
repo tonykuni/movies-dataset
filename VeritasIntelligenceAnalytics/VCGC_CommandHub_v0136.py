@@ -116,11 +116,56 @@ def register_chain(tail: Path | None) -> list:
     return sorted(seen.values(), key=lambda p: p.name)
 
 
+_PS1_PATH = r"""["']([^"'\n]*?[\w.-]+\.ps1)["']"""
+_ASSIGN = re.compile(r"\$(\w+)\s*=\s*(?:Join-Path\s+\S+\s+)?" + _PS1_PATH, re.I)
+_LOADVAR = re.compile(r"(?:(?:^|[\s;{(])\.\s+\(?|Import-Module\s+(?:-Name\s+)?|Get-Content\s+(?:-LiteralPath\s+|-Path\s+)?)\$(\w+)\b", re.I | re.M)
+_LOADLIT = re.compile(r"(?:(?:^|[\s;{(])\.\s+\(?|Import-Module\s+(?:-Name\s+)?)" + _PS1_PATH, re.I | re.M)
+_ROOTVAR = re.compile(r"^(?:\$\{?[\w:]+\}?|\(.*?\))[\\/]", re.I)
+
+
+def _resolve_ps1(text: str, base: Path, root: Path) -> Path | None:
+    """PS 路徑字串 → 檔:開頭的 $VIA / $PSScriptRoot / $env:… 換成倉的 VIA 根(或本檔夾);找不到 = None(不猜)。"""
+    rel = text.replace("\\", "/")
+    rest = _ROOTVAR.sub("", rel) if _ROOTVAR.match(rel) else rel
+    for b in (root, base):
+        p = (b / rest) if not Path(rest).is_absolute() else None
+        if p is not None and p.is_file():
+            return p
+    return None
+
+
+def loaded_scripts(p: Path, root: Path = HERE) -> list:
+    """Register 檔在 session 裡載入的其他 .ps1(點源 · Import-Module · 讀內容做 scriptblock;直接或經變數)。只用 & 執行的不算(它的函式不留在窗裡)。"""
+    text = p.read_text(encoding="utf-8-sig", errors="replace")
+    loaded = {v.lower() for v in _LOADVAR.findall(text)}
+    paths = [s for v, s in _ASSIGN.findall(text) if v.lower() in loaded] + _LOADLIT.findall(text)
+    out = []
+    for s in paths:
+        if REG_REF.search(s):
+            continue
+        f = _resolve_ps1(s, p.parent, root)
+        if f is not None and f not in out:
+            out.append(f)
+    return out
+
+
+def register_sources(folder: Path = HERE) -> list:
+    """Register 鏈 + 鏈上各檔(遞迴)載入的 .ps1:開 PS 點源 Register 尾版後,定義留在窗裡的指令都來自這些檔。"""
+    seen, todo = {}, list(register_chain(register_tail(folder)))
+    while todo:
+        p = todo.pop(0)
+        if p in seen:
+            continue
+        seen[p] = 1
+        todo.extend(f for f in loaded_scripts(p, Path(folder)) if f not in seen)
+    return list(seen)
+
+
 def legacy_names(folder: Path = HERE, emitted=()) -> list:
-    """Register 鏈裡定義的舊短令(函式 + 別名),去掉本中樞已經定義的;只收 via / vdf / vrn / vcgc / vqg / vap / activate 開頭。"""
+    """Register 鏈(含它載入的 .ps1)定義的舊短令(函式 + 別名),去掉本中樞已經定義的;只收 via / vdf / vrn / vcgc / vqg / vap / activate 開頭。"""
     have = {n.lower() for n in emitted}
     out = {}
-    for p in register_chain(register_tail(folder)):
+    for p in register_sources(folder):
         text = p.read_text(encoding="utf-8-sig", errors="replace")
         for n in DEF_RX.findall(text) + ALIAS_RX.findall(text):
             if LEGACY_NAME.fullmatch(n) and n.lower() not in have:
@@ -418,13 +463,21 @@ def selftest() -> int:
             "function via-ui { 'old' }\n", encoding="utf-8")
         (reg / "Register-VIA-Commands-v0002.ps1").write_text(
             ". (Join-Path $PSScriptRoot \"Register-VIA-Commands-v0001.ps1\")\nfunction global:vdf-c { Write-Output 'C' }\n"
-            "  function activate_vdf { 'D' }\n", encoding="utf-8")
+            "  function activate_vdf { 'D' }\n"
+            "$cm = \"$VIA\\sub\\M.ps1\"; if (Test-Path -LiteralPath $cm) { $t = Get-Content -LiteralPath $cm -Raw }\n"
+            "$pp = Join-Path $VIA \"sub\\P.ps1\"; if (Test-Path -LiteralPath $pp) { . $pp }\n"
+            "$xx = \"$VIA\\sub\\X.ps1\"; if (Test-Path -LiteralPath $xx) { & $xx }\n", encoding="utf-8")
+        (reg / "sub").mkdir()
+        (reg / "sub" / "M.ps1").write_text("function via-m { 'M' }\n", encoding="utf-8")       # 讀內容做 scriptblock 載入
+        (reg / "sub" / "P.ps1").write_text("function global:vrn-p { 'P' }\n", encoding="utf-8")  # 經變數點源
+        (reg / "sub" / "X.ps1").write_text("function via-x { 'X' }\n", encoding="utf-8")       # 只用 & 執行:函式不留在窗裡
         (reg / "Register-VIA-Commands-v0000.ps1").write_text("function via-z { 'Z' }\n", encoding="utf-8")
         chain = [p.name for p in register_chain(register_tail(reg))]
         names = legacy_names(reg, emitted={"via-ui"})
-        chk("④ Register 鏈 = 尾版點名一路收(沒點名的 v0000 不算)· 舊短令 = 函式 + 別名 · 只收 via/vdf/… 開頭 · 去掉中樞已定義的",
+        chk("④ Register 鏈 = 尾版點名一路收(沒點名的 v0000 不算)· 舊短令 = 函式 + 別名 + 鏈載入的 .ps1(讀內容 / 經變數點源;只用 & 執行的不算)"
+            "· 只收 via/vdf/… 開頭 · 去掉中樞已定義的(Codex P2)",
             chain == ["Register-VIA-Commands-v0001.ps1", "Register-VIA-Commands-v0002.ps1"]
-            and names == ["activate_vdf", "vdf-c", "via-a", "via-b"], (chain, names))
+            and names == ["activate_vdf", "vdf-c", "via-a", "via-b", "via-m", "vrn-p"], (chain, names))
         blk = legacy_block(reg, emitted={"via-ui"})
         btxt = "\n".join(blk)
         chk("⑤ 小殼:本窗沒有才定義 · Invoke-VIALegacy 開同一支 pwsh -NoProfile 點源 Register 尾版 · $VIARegister · 只有 ASCII",
