@@ -780,7 +780,7 @@ def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subpro
         for rx, what, fix in SLOW:
             for m in rx.finditer(text):
                 ln = text.count("\n", 0, m.start()) + 1
-                res["findings"].append({"line": ln, "what": what, "fix": fix, "text": text.splitlines()[ln - 1].strip()[:120]})
+                res["findings"].append({"line": ln, "what": what, "fix": fix})  # 不存原文:設定檔那一行可能帶金鑰(只留行號與類別)
         t0 = time.perf_counter()
         cp = run([sys.executable, "-X", "utf8", str(Path(__file__).resolve()), "profile", "--emit", "--host", "check"],
                  capture_output=True, text=True, timeout=300)
@@ -846,7 +846,12 @@ def _read_json(p: Path):
         return None
 
 
-def dashboard_doc(via: Path, probes: list) -> dict:
+def container_cap(lamp: str, is_windows: bool) -> str:
+    """容器 / 非 Windows 跑出的總燈最多黃(收尾成功只認主機實跑)。"""
+    return "YELLOW" if (not is_windows and lamp == "GREEN") else lamp
+
+
+def dashboard_doc(via: Path, probes: list, is_windows: bool | None = None) -> dict:
     rows = []
 
     def add(tab, name, lamp, status, evidence="", cmd="", section=None, sysname=None):
@@ -905,8 +910,10 @@ def dashboard_doc(via: Path, probes: list) -> dict:
     lamps = [r["lamp"] for r in rows if r["tab"] != "errors" and r["lamp"] != "GRAY"]
     green = sum(1 for x in lamps if x == "GREEN")
     worst = PRIOR._worst(lamps) if lamps else "GRAY"
-    where = "主機 " + platform.node() if os.name == "nt" else "容器 / 非 Windows(%s)" % platform.node()
-    return {"tag": TAG, "utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "where": where, "lamp": worst,
+    win = (os.name == "nt") if is_windows is None else is_windows
+    where = "主機 " + platform.node() if win else "容器 / 非 Windows(%s)" % platform.node()
+    return {"tag": TAG, "utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "where": where,
+            "lamp": container_cap(worst, win), "lamp_raw": worst,
             "green": green, "total": len(lamps), "rows": rows}
 
 
@@ -1139,19 +1146,26 @@ def selftest() -> int:
             all(z in page for _, z in TABS) and all(s in page for s in SECTIONS) and 'data-f="ry"' in page and 'id="q"' in page
             and 'class="chip copy" data-cmd="via-ui --html --no-open' in page and "table-layout:auto" in page and "overflow-wrap:anywhere" in page
             and not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", layout), re.findall(r"#[0-9a-fA-F]{3,8}\b", layout)[:3])
-        chk("⑯ 錯誤頁籤只收紅黃 · 灰不算進百分比", all(r["lamp"] in ("RED", "YELLOW") for r in doc["rows"] if r["tab"] == "errors")
-            and doc["total"] == len([r for r in doc["rows"] if r["tab"] != "errors" and r["lamp"] != "GRAY"]))
+        chk("⑯ 錯誤頁籤只收紅黃 · 灰不算進百分比 · 容器總燈最多黃", all(r["lamp"] in ("RED", "YELLOW") for r in doc["rows"] if r["tab"] == "errors")
+            and doc["total"] == len([r for r in doc["rows"] if r["tab"] != "errors" and r["lamp"] != "GRAY"])
+            and container_cap("GREEN", False) == "YELLOW" and container_cap("GREEN", True) == "GREEN"
+            and container_cap("RED", False) == "RED"
+            and dashboard_doc(via, rows, is_windows=False)["lamp"] == container_cap(doc["lamp_raw"], False) != "GREEN")
         prof = Path(td) / "prof.ps1"
         prof.write_text("Import-Module posh-git\n(& conda.exe shell.powershell hook) | Out-String | iex\n"
-                        "& 'python' -X utf8 'hub.py' profile --emit --py python | Out-String | iex\n", encoding="utf-8")
+                        "& 'python' -X utf8 'hub.py' profile --emit --py python | Out-String | iex\n"
+                        "Invoke-RestMethod https://example.invalid -Headers @{Authorization='Bearer SELFTEST_FAKE_TOKEN'}\n",
+                        encoding="utf-8")
         h0 = prof.read_bytes()
         out_logs = []
         fake = lambda cmd, **k: subprocess.CompletedProcess(cmd, 0, "function global:via-ui { x }\n", "")  # noqa: E731
         rcp = cmd_profile_check(["--path", str(prof)], via=via, log=out_logs.append, run=fake, which=lambda _n: None)
         got = json.loads((via / UI_DIR / "PROFILE_CHECK_latest.json").read_text(encoding="utf-8"))
         whats = {f["what"] for f in got["findings"]}
-        chk("⑰ profile-check:找到 Import-Module · conda · VIA emit 三段 · 設定檔一個位元都沒動 · 沒有 pwsh = 黃",
-            prof.read_bytes() == h0 and got["writes"] == 0 and len(whats) == 3 and got["lamp"] == "YELLOW" and rcp == 2, (whats, got["lamp"]))
+        raw = (via / UI_DIR / "PROFILE_CHECK_latest.json").read_text(encoding="utf-8") + "\n".join(map(str, out_logs))
+        chk("⑰ profile-check:找到 Import-Module · conda · VIA emit · 連網四段 · 收據與畫面不帶原文(金鑰不落檔)· 設定檔一個位元都沒動 · 沒有 pwsh = 黃",
+            prof.read_bytes() == h0 and got["writes"] == 0 and len(whats) == 4 and got["lamp"] == "YELLOW" and rcp == 2
+            and "SELFTEST_FAKE_TOKEN" not in raw and all("text" not in f for f in got["findings"]), (whats, got["lamp"]))
     with contextlib.redirect_stdout(io.StringIO()) as pout:
         prc = PRIOR.selftest()
     chk("⑱ 直接前版 v0133 自測單獨跑過(裁定甲)", prc == 0, pout.getvalue().strip().splitlines()[-1:] if pout.getvalue() else prc)
