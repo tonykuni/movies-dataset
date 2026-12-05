@@ -70,6 +70,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # R14 的萬用規則引擎要 pydantic v2(引擎缺它 = R14 黃,不是綠);只裝這一件、釘版,只在 CI runner(不碰操作員的 via_* 境)。
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Provision the R14 rule-engine dependency (pinned)
+        run: python3 -m pip install --disable-pip-version-check -q "pydantic==2.13.5"
       - name: Load the rework guard from the base revision
         run: |
           mkdir -p "$RUNNER_TEMP/rework"
@@ -81,6 +87,14 @@ jobs:
             git show "$SRC:$f" > "$RUNNER_TEMP/rework/$(basename "$f")"
           done
           ls "$RUNNER_TEMP/rework/" | sort | tail -1 > "$RUNNER_TEMP/rework/TAIL"
+          # R14(v0108 起):萬用規則引擎與規則冊也只取 base 上的,不退回 PR 帶的(PR 的程式不在這個 job 執行;base 沒有 → R14 灰)
+          BASE="origin/${{ github.base_ref }}"
+          { git ls-tree --name-only "$BASE" "$D/" | grep 'VIA_UniversalRuleEngine_v[0-9]*\.py$'
+            git ls-tree --name-only "$BASE" "VeritasIntelligenceAnalytics/supportive modules/registry/" | grep 'VIA_UniversalTestRules_v[0-9]*\.json$'
+          } | while IFS= read -r f; do
+            git show "$BASE:$f" > "$RUNNER_TEMP/rework/$(basename "$f")"
+          done
+          ls "$RUNNER_TEMP/rework/" | grep -E 'UniversalRuleEngine|UniversalTestRules' || echo "base 上還沒有萬用規則引擎 / 冊 → R14 灰(只有引入它的那一支 PR 會走這裡)"
           for f in .github/scripts/pr_guard.py; do
             if git cat-file -e "origin/${{ github.base_ref }}:$f" 2>/dev/null; then
               git show "origin/${{ github.base_ref }}:$f" > "$RUNNER_TEMP/rework/$(basename "$f")"

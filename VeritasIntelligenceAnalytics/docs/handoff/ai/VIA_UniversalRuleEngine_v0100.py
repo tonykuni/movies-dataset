@@ -398,22 +398,31 @@ def execute_schema_and_regex_rule(rule: UniversalRuleSpec, repo_root: Path) -> R
     if rule.non_vacuous and len(records) < rule.min_rows:
         violations.append(f"[VACUOUS_GUARD] Output rows={len(records)} < min_rows={rule.min_rows}.")
     invalid_rows = 0
+    row_errs: list[str] = []
     for idx, row in enumerate(records):
         errs = _validate_single_record_schema(idx, row, rule.columns)
         if errs:
             invalid_rows += 1
-            violations.extend(errs)
+            row_errs.extend(errs)
+    tolerated = ""
     if records and invalid_rows / len(records) > rule.max_reject_rate:
+        violations.extend(row_errs)
         violations.append(f"reject_rate={invalid_rows / len(records):.2%} ({invalid_rows}/{len(records)}) > max_reject_rate={rule.max_reject_rate:.2%}")
+    elif row_errs:
+        # 在容忍率內:列錯不致命,記在 note(反面案例漏過 · 列數不足仍各自致命)
+        tolerated = (f"reject_rate={invalid_rows / len(records):.2%} ({invalid_rows}/{len(records)}) ≤ max_reject_rate="
+                     f"{rule.max_reject_rate:.2%}:" + " | ".join(row_errs[:3]))
     if records and invalid_rows == 0:
         violations.extend(_validate_with_pandera_polars(records, rule.columns))
     for neg_idx, neg_row in enumerate(rule.negative_cases):
         if not _validate_single_record_schema(neg_idx, neg_row, rule.columns):
             violations.append(f"[NEGATIVE_CASE_LEAK] negative_cases[{neg_idx}] unexpectedly passed schema: {neg_row}")
     rep = _report(rule, len(records) + len(rule.negative_cases), violations)
-    if rep.lamp == "GREEN" and pa_pl is None and rule.columns:
+    if rep.lamp == "GREEN" and pa_pl is None and rule.columns and not tolerated:
         return RuleExecutionReport(rep.rule_id, rep.rule_type, True, rep.checked_items, [], "YELLOW",
                                    "逐列契約與反面案例過;pandera 不在本境 → 向量化複核未跑(黃)")
+    if tolerated and rep.lamp == "GREEN":
+        return RuleExecutionReport(rep.rule_id, rep.rule_type, True, rep.checked_items, [], "GREEN", tolerated)
     return rep
 
 
@@ -663,14 +672,23 @@ def repo_root_of(start: Path) -> Path:
     return start
 
 
-def run_all(repo_root: Path, rules_path: Path | None = None, only: str | None = None) -> dict:
-    """跑規則冊每條啟用的規則 → {lamp, rules, book, counts}。冊不在 = 紅(fail closed)。"""
+def imports_repo_code(rule: UniversalRuleSpec) -> bool:
+    """規則會不會匯入倉內程式(target_op · target_callable 不是 self:)。"""
+    return bool(rule.target_op) or bool(rule.target_callable and not rule.target_callable.strip().startswith("self:"))
+
+
+def run_all(repo_root: Path, rules_path: Path | None = None, only: str | None = None, allow_repo_import: bool = True) -> dict:
+    """跑規則冊每條啟用的規則 → {lamp, rules, book, counts}。冊不在 = 紅(fail closed)。
+
+    allow_repo_import=False(CI 守門:只讀 PR、不執行 PR 程式):會匯入倉內程式的規則不跑,記黃。"""
     book = Path(rules_path) if rules_path else find_rules_book(repo_root)
     if book is None or not book.exists():
         return {"tool": TAG, "lamp": "RED", "book": str(book or ""), "rules": [], "counts": {},
                 "why": "規則冊 %s_v*.json 不在(fail closed)" % RULES_STEM}
     cfg = load_universal_rules(book)
-    reps = [run_universal_rule(r, repo_root, cfg.defaults) for r in cfg.rules if only in (None, r.rule_id)]
+    reps = [_not_run(r, "YELLOW", "會匯入倉內程式(%s)→ 只讀模式不執行,本機 pre-commit 跑" % (r.target_op or r.target_callable))
+            if r.enabled and not allow_repo_import and imports_repo_code(r) else run_universal_rule(r, repo_root, cfg.defaults)
+            for r in cfg.rules if only in (None, r.rule_id)]
     counts = {k: sum(1 for r in reps if r.lamp == k) for k in ("GREEN", "YELLOW", "GRAY", "RED")}
     lamp = max((r.lamp for r in reps), key=lambda x: LAMP_ORDER[x], default="GREEN")
     lamp = "GREEN" if lamp == "GRAY" else lamp
@@ -746,6 +764,17 @@ def selftest() -> int:
         chk("⑤ 契約:正例過 · 反面案例被擋 → 綠(pandera 不在則黃)", lamps.get("S-OK") in ("GREEN", "YELLOW"), lamps)
         chk("⑥ 反面案例漏過(正則太鬆)→ 紅 NEGATIVE_CASE_LEAK", lamps.get("S-LEAK") == "RED"
             and any("NEGATIVE_CASE_LEAK" in v for r in res["rules"] if r["rule_id"] == "S-LEAK" for v in r["violations"]), lamps)
+        tol = {"rule_id": "S-TOL", "rule_type": "SCHEMA_AND_REGEX", "min_rows": 1, "max_reject_rate": 0.05,
+               "columns": {"ticker": {"dtype": "str", "pattern": "^[1-9][0-9]{3}$"}},
+               "sample_records": [{"ticker": "2330"}] * 19 + [{"ticker": "x"}]}
+        tb = root / "tol.json"
+        tb.write_text(json.dumps({"schema_version": "1.0.0", "rules": [tol]}), encoding="utf-8")
+        t1 = run_all(root, tb)["rules"][0]
+        tol["sample_records"] = [{"ticker": "2330"}] * 18 + [{"ticker": "x"}] * 2
+        tb.write_text(json.dumps({"schema_version": "1.0.0", "rules": [tol]}), encoding="utf-8")
+        t2 = run_all(root, tb)["rules"][0]
+        chk("⑥b 容忍率:1/20 壞列 ≤ 5% → 不紅(記 note)· 2/20 > 5% → 紅", t1["lamp"] != "RED" and "reject_rate" in t1["note"]
+            and t2["lamp"] == "RED", (t1["lamp"], t1["note"][:80], t2["lamp"]))
         chk("⑦ 公式不變量:對的綠 · 錯的與列數不足都紅", lamps.get("F-OK") == "GREEN" and lamps.get("F-BAD") == "RED"
             and sum("VACUOUS_GUARD" in v for r in res["rules"] if r["rule_id"] == "F-BAD" for v in r["violations"]) == 1, lamps)
         chk("⑧ 模糊測試:hypothesis 在 → 綠;不在 → 黃(SKIP 不是綠)", lamps.get("Z-FUZZ") == ("GREEN" if st is not None else "YELLOW"), lamps)
@@ -761,6 +790,12 @@ def selftest() -> int:
              "MISSING_ANCHOR", "SILENT_EXCEPT"} <= codes and a_bad["lamp"] == "RED", sorted(codes))
         chk("⑪ 總燈:有紅就紅 · 冊不在 → 紅(fail closed)· --rule 指名不存在 → 紅",
             res["lamp"] == "RED" and run_all(root, root / "missing.json")["lamp"] == "RED" and run_all(root, bp, only="NO-SUCH")["lamp"] == "RED")
+        book["rules"].append({"rule_id": "R-IMP", "rule_type": "FORMULA_INVARIANT", "target_callable": "not_a_real_pkg.mod:f",
+                              "invariants": ["x == 1"]})
+        bp.write_text(json.dumps(book), encoding="utf-8")
+        ro = run_all(root, bp, only="R-IMP", allow_repo_import=False)["rules"][0]
+        chk("⑪b 只讀模式:會匯入倉內程式的規則不執行 → 黃(不匯入、不算綠)", ro["lamp"] == "YELLOW" and "只讀" in ro["note"]
+            and "not_a_real_pkg" not in sys.modules, ro)
         chk("⑫ Hypothesis 例子庫只在系統暫存夾(冊寫 C:/... 也只取最後一節)",
             hypothesis_db_path({"hypothesis_db_dir": "C:/VIA_Temp/hypothesis"}) == Path(tempfile.gettempdir()) / "hypothesis")
     real = find_rules_book(repo_root_of(HERE.parent))
