@@ -65,6 +65,8 @@ LEGACY_FN = "Invoke-VIALegacy"
 HERE_FN = "Invoke-VIALegacyHere"   # 會改本窗(資料夾 · PATH · 環境變數 · $global:)的舊短令:在本窗載 Register 鏈再跑(Codex P2)
 MUTATE_RX = re.compile(r"(?im)\b(?:Set-Location|Push-Location|Pop-Location|cd|chdir|sl)\b|\$env:\w+\s*\+?=|Set-Item\s+(?:-Path\s+)?['\"]?env:"
                        r"|SetEnvironmentVariable|\$global:\w+\s*\+?=|Set-Variable\b[^\n]*-Scope\s+Global|Import-Module|Activate\.ps1|conda\s+activate")
+# 本窗擁有的非同步工作:背景 runspace / 事件訂閱 / 工作 / 非模態視窗 —— 子 pwsh 一結束就跟著消失,也要在本窗跑(Codex P2:via-matrix 的 WPF BeginInvoke)
+ASYNC_RX = re.compile(r"(?i)\.BeginInvoke\s*\(|Register-(?:Object|Engine|Wmi)Event\b|Start-(?:Thread)?Job\b|RunspaceFactory|\.Show\s*\(\s*\)")
 ALIAS_TO = re.compile(r"(?im)\b(?:Set|New)-Alias\s+(?:-Name\s+)?['\"]?([A-Za-z][\w-]*)['\"]?\s+(?:-Value\s+)?['\"]?([A-Za-z][\w-]*)")
 
 
@@ -178,7 +180,8 @@ def legacy_names(folder: Path = HERE, emitted=()) -> list:
 
 
 def session_names(folder: Path = HERE) -> set:
-    """會改呼叫端視窗的舊短令(小寫):函式本體(到下一個 function 為止)有換資料夾 / 設環境變數 / PATH / $global: / 匯入模組 / 啟動虛擬環境;
+    """會改呼叫端視窗的舊短令(小寫):函式本體(到下一個 function 為止)有換資料夾 / 設環境變數 / PATH / $global: / 匯入模組 / 啟動虛擬環境,
+    或開本窗擁有的非同步工作(BeginInvoke · 事件訂閱 · Start-Job · 非模態 .Show();子 pwsh 一結束就消失);
     別名指到這種函式的也算。寧可多判(多判只是改在本窗跑,結果一樣),不漏判。"""
     out, alias = set(), {}
     for p in register_sources(folder):
@@ -186,7 +189,7 @@ def session_names(folder: Path = HERE) -> set:
         hits = list(DEF_RX.finditer(text))
         for i, m in enumerate(hits):
             body = text[m.end(): hits[i + 1].start() if i + 1 < len(hits) else len(text)]
-            if MUTATE_RX.search(body):
+            if MUTATE_RX.search(body) or ASYNC_RX.search(body):
                 out.add(m.group(1).lower())
         for a, t in ALIAS_TO.findall(text):
             alias[a.lower()] = t.lower()
@@ -530,7 +533,8 @@ def selftest() -> int:
             "$xx = \"$VIA\\sub\\X.ps1\"; if (Test-Path -LiteralPath $xx) { & $xx }\n", encoding="utf-8")
         (reg / "sub").mkdir()
         (reg / "sub" / "M.ps1").write_text("function via-m { 'M' }\n", encoding="utf-8")       # 讀內容做 scriptblock 載入
-        (reg / "sub" / "P.ps1").write_text("function global:vrn-p { 'P' }\n", encoding="utf-8")  # 經變數點源
+        (reg / "sub" / "P.ps1").write_text(  # 經變數點源;本體開非同步 runspace(子 pwsh 一結束就消失 → 本窗跑)
+            "function global:vrn-p { $ps = [powershell]::Create(); $null = $ps.AddScript({ 1 }).BeginInvoke(); 'P' }\n", encoding="utf-8")
         (reg / "sub" / "X.ps1").write_text("function via-x { 'X' }\n", encoding="utf-8")       # 只用 & 執行:函式不留在窗裡
         (reg / "Register-VIA-Commands-v0000.ps1").write_text("function via-z { 'Z' }\n", encoding="utf-8")
         chain = [p.name for p in register_chain(register_tail(reg))]
@@ -548,8 +552,9 @@ def selftest() -> int:
             and legacy_block(td / "none") == [], btxt[:200])
         sess = session_names(reg)
         chk("⑭ 會改本窗的舊短令(換資料夾 · 設環境變數;含指到它的別名)改走 Invoke-VIALegacyHere:在本窗點源 Register 尾版再跑,"
-            "不丟進子 pwsh(Codex P2:via-enter / via-path / via-entry)· 其餘照舊走子 pwsh",
-            sess == {"via-enter", "via-e"}
+            "不丟進子 pwsh(Codex P2:via-enter / via-path / via-entry)· 開非同步 runspace 的(vrn-p;Codex P2:via-matrix)也在本窗 · 其餘照舊走子 pwsh",
+            sess == {"via-enter", "via-e", "vrn-p"}
+            and "if (-not $__viaHave['vrn-p']) { function global:vrn-p { Invoke-VIALegacyHere 'vrn-p' @args } }" in blk
             and "if (-not $__viaHave['via-enter']) { function global:via-enter { Invoke-VIALegacyHere 'via-enter' @args } }" in blk
             and "if (-not $__viaHave['via-e']) { function global:via-e { Invoke-VIALegacyHere 'via-e' @args } }" in blk
             and "if (-not $__viaHave['via-a']) { function global:via-a { Invoke-VIALegacy 'via-a' @args } }" in blk
