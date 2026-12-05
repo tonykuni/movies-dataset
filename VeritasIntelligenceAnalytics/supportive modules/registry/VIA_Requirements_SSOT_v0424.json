@@ -1,7 +1,7 @@
 {
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0424",
- "batch": "v0423 +VCGC-REQ349(CGC_MDL233 v0110 移植自草稿 #879)· +VCGC-REQ353(CommandHub v0136 舊短令小殼 · profile-check Register / 慢設定檔黃)",
+ "batch": "v0423 +VCGC-REQ349(CGC_MDL233 v0111 = 草稿 #879 的 v0110 移植)· +VCGC-REQ353(CommandHub v0136 舊短令小殼 · profile-check Register / 慢設定檔黃)",
  "ts": "2026-12-05T13:30:40Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
@@ -11328,13 +11328,13 @@
    "requirement": "操作員 2026-12-05「IMPLEMENT THIS」(VIA_VCGC_Startup_Fix_20261205 + Audit HTML):容器 A/B token --json 中位數 1,689 → 679 ms、ast.parse 101 → 14。收進倉的只有啟用器 v0110(與上傳候選差一處:加速器改標準 graceful 橋);vcgc/accel_runtime 與 VIA_VCGC_Startup / Verify 量測工具不進倉(待裁定 16:不另立 vcgc.* 套件)。 本倉主線由 claude/sweet-hamilton-gei01h 單獨移植(操作員 2026-12-05「Port v0110 alone」;同位元組 SHA-256 9ce1ffa5…,草稿 #879 不動)。",
    "status": "PARTIAL",
    "homes": [
-    "VIA_Handoff_Continuity_SSOT(VCGC-REQ349:C-mdl233-v0110)"
+    "VIA_Handoff_Continuity_SSOT(VCGC-REQ349:C-mdl233-v0111)"
    ],
    "modules": [
-    "CGC_MDL233_ToolActivate_v0110.py"
+    "CGC_MDL233_ToolActivate_v0111.py"
    ],
-   "evidence": "容器:ast+compile 過 · ruff 過 · --selftest rc 0 ×3(逐版與原解析器同答 + 加速器執行時載到 + 前版自測);#879 工作站證據照錄:工作站:ast+compile 過;--selftest rc 0(逐版與原解析器同答 + 加速器執行時載到 + 前版 v0109/v0108 自測);工作站 A/B 待無背景寫入時在乾淨 worktree 重量(操作員 2026-12-05 PS 在 OneDrive 倉跑 compare rc 2「file changed while hashing」= 風險 06 生效)。 未在主機重量 A/B。",
-   "next": "handoff test C-mdl233-v0110 · 工作站 compare(乾淨 worktree)",
+   "evidence": "落地為 CGC_MDL233_ToolActivate_v0111.py(內容與 #879 的 v0110 同,只改檔頭版號:#879 開著且同檔名,ReworkGuard R2 要求發兩邊最大號之上)。容器:ast+compile 過 · ruff 過 · --selftest rc 0 ×3(逐版與原解析器同答 + 加速器執行時載到 + 前版自測);#879 工作站證據照錄:工作站:ast+compile 過;--selftest rc 0(逐版與原解析器同答 + 加速器執行時載到 + 前版 v0109/v0108 自測);工作站 A/B 待無背景寫入時在乾淨 worktree 重量(操作員 2026-12-05 PS 在 OneDrive 倉跑 compare rc 2「file changed while hashing」= 風險 06 生效)。 未在主機重量 A/B。",
+   "next": "handoff test C-mdl233-v0111 · 工作站 compare(乾淨 worktree)",
    "registered_at": "2026-12-04T18:01:20Z",
    "updated_at": "2026-12-05T13:30:40Z",
    "quotes": [

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # [VIA:ACCEL-BRIDGE:v0111]
-"""CGC_MDL233_ToolActivate v0110 — 薄尾(v0109 一字不動):省 Token 步的 MDL158 本體解析,同一次查詢內每支前版只解析一次
+"""CGC_MDL233_ToolActivate v0111 — 薄尾(v0109 一字不動):省 Token 步的 MDL158 本體解析,同一次查詢內每支前版只解析一次
 
 來源:操作員 2026-12-05 上傳 VIA_VCGC_Startup_Fix_20261205(容器 A/B:token --json 七組中位數 1,689.31 → 678.61 ms;ast.parse 101 → 14)。
 做法:CGC_MDL226_StepMatrix 經 act._body_of(pano) 找 MDL158 本體;本版對「正常的 MDL158 家族」用 lru_cache 讓每支前版只讀一次、
