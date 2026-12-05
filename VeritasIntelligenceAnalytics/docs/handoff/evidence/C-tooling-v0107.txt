@@ -24,11 +24,11 @@
   [環境計畫] 自測通過才裝該裝的。刪除段只印命令,不自動砍境。
   [回覆] AI 用全景讀倉,不讀整檔。下一動只執行貼回裡 NEXT: 那一行。
   [衝突] L08 L12 L13 L19 L24 L32 L82 L84 L88 L107
-  [衝突] 現況 NODATA 先 via-envgov eight-hub
+  [衝突] 現況 RED · 2026-12-03T16:38:11
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
-  [還原] 最佳點 NODATA 沒有過關紀錄,不新建假的 · 歷史 0
-[政策] L50 全景 · 尾版 749 · import 0 · 提及 178 · 已裝 False · GREEN
+  [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 17
+[政策] L50 全景 · 尾版 749 · import 0 · 提及 177 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
   [via-vcgc run] [流程] 政策過 · CGC_MDL253_ToolingInventory_v0107.py(家族 core)
@@ -39,16 +39,15 @@
   [OK] ④ ENGINE_SPEC 多了 VCGC(supportive modules/registry 的 CGC_MDL*)· VDF / VRN 原樣
   [OK] ⑤ 卡 → 欄:必填旗標標 * · --selftest 不列 · 子令 · 同意閘 · ABSENT 冊照標 · 輸出 = 表 + 檔 · 工具帶鎖版號
   [OK] ⑥ 版面依寬度自動選:200 → wide 九欄 · 130 → medium 六欄 · 80 → narrow 兩欄;清單上限 4 / 3 / 2,超過收成 +N
-  [教訓] 重複出錯:run CGC_MDL253_ToolingInventory · rc=1 · ModuleNotFoundError: No module named 'rich' · 第 4 次 · 帳本 CGC_MDL058(via-lessons)
+  [OK] ⑦ Rich 實畫三種寬度:每行都不超過終端寬度(自動摺行)· 紅 → 黃 → 綠 排序 · 總表三數 4 · 4 · 0 · 寬版有「啟動」欄
+  [OK] ⑧ --cached 讀上一輪落檔不重掃 · --lamp 只留紅黃(應列 4 · 已列 3 · 略過 1)· --json 可機讀
+  [OK] ⑨ 讀不到引擎卡 → 照實印原因、rc 1(不冒充空表是綠)· 不認得的系統 rc 2
+  [OK] ⑩ 這個境沒裝 rich:表格照實 rc 1 並指 --json 退路(不自己裝)· --json 照樣出
+  [OK] ⑩c VCGC 列短令用家族全名(VCGC run 只解 <stem>_v*.py):via-vcgc run CGC_MDL149_… status / --selftest · VDF 列照舊用引擎號
+  [OK] ⑩b 本版沒有覆寫管理器的 engine 動詞(VDF 的 engine matrix 是 VDF 自己的引擎矩陣)
+  [OK] ⑪ 前版 v0106 的公開名稱從本版都拿得到(TAILAPI)
+  [OK] ⑫ 加速器橋在第 3 行且執行時載到 · 不碰 TA-Lib · 不出網 · 不設同意閘
+  [計] CGC_MDL253_ToolingInventory v0107 本版 14/14 · 直接前版 v0106 PASS · 合計 PASS
 <unknown>:6: SyntaxWarning: invalid escape sequence '\C'
 <unknown>:6: SyntaxWarning: invalid escape sequence '\C'
-Traceback (most recent call last):
-  File "/home/user/movies-dataset/VeritasIntelligenceAnalytics/supportive modules/registry/CGC_MDL253_ToolingInventory_v0107.py", line 423, in <module>
-    raise SystemExit(main())
-                     ~~~~^^
-  File "/home/user/movies-dataset/VeritasIntelligenceAnalytics/supportive modules/registry/CGC_MDL253_ToolingInventory_v0107.py", line 280, in main
-    return selftest()
-  File "/home/user/movies-dataset/VeritasIntelligenceAnalytics/supportive modules/registry/CGC_MDL253_ToolingInventory_v0107.py", line 352, in selftest
-    from rich.console import Console
-ModuleNotFoundError: No module named 'rich'
-[監控] 背景全景監控中 pid 527 · 觸碰 run CGC_MDL253_ToolingInventory · 交接閘 YELLOW · 落後 2 提交 · 快照 0.8h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[監控] 背景全景監控中 pid 28141 · 觸碰 run CGC_MDL253_ToolingInventory · 交接閘 YELLOW · 落後 3 提交 · 快照 0.6h · 未推 24 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
