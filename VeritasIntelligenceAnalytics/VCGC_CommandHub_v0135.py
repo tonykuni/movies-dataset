@@ -263,6 +263,20 @@ def seg_complete(stdout: str, rc, segs: list) -> str | None:
     return None
 
 
+LOADER_REF = re.compile(r"VIA_ProfileLoader_v(\d{4}|[*?]+)", re.I)
+DIRECT_HUB = re.compile(r"profile\s+--emit|Invoke-ViaHub", re.I)
+NOT_CACHED_FIX = "設定檔指定了舊版 ProfileLoader 或直接叫中樞 → 改成載 VIA_ProfileLoader_v*.ps1(取尾版,v0108 起讀快取)"
+
+
+def profile_uses_cache(text: str, lt) -> bool:
+    """設定檔真的會走讀快取的 loader 嗎(Codex P2:倉裡有 v0108 不代表設定檔載的是它)。
+    要:倉裡尾版 >= v0108 · 設定檔有指到 ProfileLoader · 每個指法都是萬用字元(取尾版)或明寫 >= v0108 · 沒有直接叫中樞。"""
+    if lt is None or _vnum(lt) < LOADER_CACHE_MIN or DIRECT_HUB.search(text or ""):
+        return False
+    refs = LOADER_REF.findall(text or "")
+    return bool(refs) and all(not r.isdigit() or int(r) >= LOADER_CACHE_MIN for r in refs)
+
+
 def _pwsh(which, code: str, run, env=None, timeout=300):
     return run([which("pwsh"), "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", code],
                capture_output=True, text=True, timeout=timeout, env=env)
@@ -274,7 +288,7 @@ def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subpro
     env = dict(os.environ if env is None else env)
     path = Path(_arg(args, "--path")) if "--path" in args else next(iter(PRIOR.default_profile_paths()), None)
     lt = loader_tail()
-    cached = lt is not None and _vnum(lt) >= LOADER_CACHE_MIN
+    cached = False
     res = {"tag": TAG, "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "where": platform.node(),
            "path": str(path) if path else None, "findings": [], "writes": 0, "loader_tail": lt.name if lt else None}
     if path is None or not path.is_file():
@@ -283,10 +297,13 @@ def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subpro
     else:
         before = path.stat().st_mtime_ns
         text = path.read_text(encoding="utf-8-sig", errors="replace")
+        cached = res["profile_uses_cache"] = profile_uses_cache(text, lt)
         for rx, what, fix in SLOW:
             for m in rx.finditer(text):
-                info = cached and what.startswith("VIA")
-                res["findings"].append({"line": text.count("\n", 0, m.start()) + 1, "what": what, "fix": fix, "info": info})
+                via_f = what.startswith("VIA")
+                res["findings"].append({"line": text.count("\n", 0, m.start()) + 1, "what": what, "info": cached and via_f,
+                                        "fix": NOT_CACHED_FIX if via_f and not cached and lt is not None
+                                        and _vnum(lt) >= LOADER_CACHE_MIN else fix})
         t0 = time.perf_counter()
         cp = run([sys.executable, "-X", "utf8", str(Path(__file__).resolve()), "profile", "--emit", "--host", "check"],
                  capture_output=True, text=True, timeout=300)
@@ -343,7 +360,9 @@ def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subpro
                                        "UNREADABLE": "讀不了(下次開 PS 重生)"}[c["status"]], c["path"],
                                       " · 載入 %s 毫秒" % c["load_ms"] if c.get("load_ms") is not None else "",
                                       " · [黃] PS 算的鍵跟 Python 不同 → 每次開機都重生" if c.get("key_mismatch") else ""))
-        log("  ProfileLoader 尾版:%s%s" % (res["loader_tail"], "(讀快取)" if cached else "(不讀快取:git pull 拿 v0108)"))
+        log("  ProfileLoader 尾版:%s%s" % (res["loader_tail"], "(設定檔走它 · 讀快取)" if cached
+                                           else "(設定檔沒走讀快取的 loader:改載 VIA_ProfileLoader_v*.ps1)"
+                                           if lt is not None and _vnum(lt) >= LOADER_CACHE_MIN else "(不讀快取:git pull 拿 v0108)"))
         if res.get("profile_ms") is not None:
             log("  實測載入整份設定檔 %s 毫秒" % res["profile_ms"])
         for f in res["findings"]:
@@ -536,9 +555,27 @@ def selftest() -> int:
             and rec["profile_ms"] == 812 and rec["cache"]["status"] == "HIT" and rec["cache"]["load_ms"] == 4
             and rec["cache"]["key_mismatch"] is True and rec["lamp"] == "YELLOW" and rc == 2
             and any("VIAEmitStale" in c and "$VIAHub = Get-Item -LiteralPath %s;" % _psq(HUB_GIVEN) in c for c in seen)
-            and (not via_f or all(x["info"] for x in via_f)) == ((loader_tail() is not None) and _vnum(loader_tail()) >= LOADER_CACHE_MIN)
+            and (not via_f or all(x["info"] for x in via_f)) == profile_uses_cache(prof.read_text(encoding="utf-8"), loader_tail())
             and "SELFTEST_FAKE_TOKEN" not in rec_txt + "\n".join(logs) and any("逐段計時:1 段" in x for x in logs),
             (rec.get("lamp"), rec.get("cache"), via_f))
+        lt8, lt7 = Path("VIA_ProfileLoader_v0108.ps1"), Path("VIA_ProfileLoader_v0107.ps1")
+        cases = {"glob": (". (gci -Filter 'VIA_ProfileLoader_v*.ps1' | select -Last 1).FullName", lt8, True),
+                 "v0108": (". $r\\VIA_ProfileLoader_v0108.ps1", lt8, True),
+                 "pin-v0107": (". $r\\VIA_ProfileLoader_v0107.ps1", lt8, False),
+                 "glob+v0107": ("# VIA_ProfileLoader_v*.ps1\n. $r\\VIA_ProfileLoader_v0107.ps1", lt8, False),
+                 "direct": ("iex ((python hub.py profile --emit) -join \"`n\")", lt8, False),
+                 "no-ref": ("Import-Module x", lt8, False), "old-tail": ("VIA_ProfileLoader_v*.ps1", lt7, False),
+                 "no-tail": ("VIA_ProfileLoader_v*.ps1", None, False)}
+        got_c = {k: profile_uses_cache(t, lt) for k, (t, lt, _w) in cases.items()}
+        prof7 = td / "prof7.ps1"
+        prof7.write_text(". $r\\VIA_ProfileLoader_v0107.ps1\n", encoding="utf-8")
+        cmd_profile_check(["--path", str(prof7)], via=via, log=lambda *_: None, run=fake, which=lambda _n: "/fake/pwsh",
+                          cache=cache_file, env={})
+        rec7 = json.loads((via / UI_DIR / "PROFILE_CHECK_latest.json").read_text(encoding="utf-8"))
+        v7 = [x for x in rec7["findings"] if x["what"].startswith("VIA")]
+        chk("⑪b 設定檔真的走讀快取的 loader 才降成資訊:釘 v0107 / 直接叫中樞 / 沒指 loader = 照常警告(黃)",
+            got_c == {k: w for k, (_t, _l, w) in cases.items()} and v7 and not any(x["info"] for x in v7)
+            and rec7["profile_uses_cache"] is False and rec7["lamp"] == "YELLOW", (got_c, rec7.get("lamp")))
         fake_ok = lambda cmd, **k: (subprocess.CompletedProcess(cmd, 0, "4.0\nstale=False\n", "") if "VIAEmitStale" in str(cmd[-1])  # noqa: E731
                                     else fake(cmd, **k))
         prof.write_text("$x = 1\n", encoding="utf-8")
