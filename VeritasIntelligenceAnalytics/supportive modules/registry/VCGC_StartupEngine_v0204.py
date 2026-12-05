@@ -149,13 +149,15 @@ def agent_mem_probe(home: Path | None = None, plugins: dict | None = None, now: 
     fresh = newest is not None and now - newest <= ACTIVE_DAYS * 86400
     if dbs:
         found.append("data:" + dbs[0].parent.name + "/memory.db")
-    if e.get("installed") and fresh:
+    if e.get("installed") and e.get("enabled") is False:
+        in_use = "INSTALLED_DISABLED"                   # settings.json 明寫停用:資料檔再新也不算在用
+    elif e.get("installed") and fresh:
         in_use = "ACTIVE"
     elif e.get("installed"):
         in_use = "INSTALLED"
     else:
         in_use = "NOT_ADOPTED" if found else "ABSENT"
-    return {"status": "PRESENT" if found else "ABSENT", "found": found, "in_use": in_use, "adopted": bool(e.get("installed")),
+    return {"status": "PRESENT" if found else "ABSENT", "found": found, "in_use": in_use, "adopted": bool(e.get("installed")), "enabled": e.get("enabled"),
             "last_write": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(newest)) if newest else None,
             "why": "採用依 REQ350 Stage 2(Claude Code 外掛 agent-memory;只存治理狀態與程式結構,不存研報 / 市場資料)"}
 
@@ -277,6 +279,16 @@ def selftest() -> list:
         m2 = agent_mem_probe(home, now=now)
         row("T3 agent-memory 外掛 + 7 天內有寫 = ACTIVE;30 天沒寫 = INSTALLED(不算在用)",
             m1["in_use"] == "ACTIVE" and m1["adopted"] and m2["in_use"] == "INSTALLED", (m1["in_use"], m2["in_use"]))
+        os.utime(db, (now - 2 * 86400, now - 2 * 86400))
+        (home / ".claude" / "settings.json").write_text(json.dumps({"enabledPlugins": {"agent-memory@x": False}}), encoding="utf-8")
+        m3 = agent_mem_probe(home, now=now)
+        off = inventory(home.parent, {"tool": "READY", "status": "FRESH", "systems": {"VCGC": "FRESH"}, "fix": ""},
+                        {"status": "ONLINE", "url": "x"}, m3, p2, write=False, home=home)
+        mrow = [r for r in off["rows"] if r["tool"] == "agent-mem"][0]
+        row("T9 agent-memory 外掛在 settings 明寫停用 → 資料檔 2 天內有寫也是 INSTALLED_DISABLED(不算在用、留修法、燈不綠)",
+            m3["in_use"] == "INSTALLED_DISABLED" and m3["enabled"] is False and mrow["fix"] and off["lamp"] == "YELLOW",
+            (m3["in_use"], off["summary"]))
+        (home / ".claude" / "settings.json").write_text(json.dumps({"enabledPlugins": {"ponytail@ponytail": True}}), encoding="utf-8")
         graph = {"tool": "READY", "status": "FRESH", "systems": {"VCGC": "FRESH"}, "fix": ""}
         inv = inventory(home.parent, graph, {"status": "OFFLINE", "url": "http://127.0.0.1:9/v1"}, m2, p1, write=False, home=home)
         full = inventory(home.parent, graph, {"status": "ONLINE", "url": "x"}, m1, p2, write=False, home=home)
