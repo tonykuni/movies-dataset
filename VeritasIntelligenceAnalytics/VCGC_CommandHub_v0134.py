@@ -1169,7 +1169,8 @@ def selftest() -> int:
     with contextlib.redirect_stdout(io.StringIO()) as pout:
         prc = PRIOR.selftest()
     chk("⑱ 直接前版 v0133 自測單獨跑過(裁定甲)", prc == 0, pout.getvalue().strip().splitlines()[-1:] if pout.getvalue() else prc)
-    print("[計] %s 自測 %d/%d %s%s" % (TAG, ok, ok + fail, "PASS" if not fail else "FAIL", " · SKIP %d(黃)" % skip if skip else ""))
+    # 判決字放在數字前:交接標記「[計] <TAG> 自測 PASS」不隨選配檢查(rich · pwsh)多寡改變
+    print("[計] %s 自測 %s · %d/%d%s" % (TAG, "PASS" if not fail else "FAIL", ok, ok + fail, " · SKIP %d(黃)" % skip if skip else ""))
     return 0 if not fail else 1
 
 
