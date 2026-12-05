@@ -1,0 +1,522 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# [VIA:ACCEL-BRIDGE:v0111]
+"""VCGC_CommandHub v0136 — 薄尾(v0135 以前一字不動):舊短令用到才載 · profile-check 抓 Register 鏈與慢設定檔
+
+操作員 2026-12-05 主機實測(v0135 profile-check --measure --segments):整份設定檔 16–29 秒,第 2 行一段就 20–25 秒——
+那行點源 Register-VIA-Commands 尾版,而每一版又先點源前一版,一開 PS 就載整條鏈(60 檔以上)。中樞 emit 只定義 57 個
+指令,Register 鏈定義 226 個;直接拿掉那行會少約 200 個舊短令。操作員選「Build v0109(Recommended)」:
+  舊短令用到才載    本中樞 emit(stdout 與 emit 快取兩條路一樣)在函式定義後面加一段:Register 鏈裡定義、本中樞沒定義的
+                    via / vdf / vrn / vcgc / vqg / vap / activate 開頭的指令,各給一個小殼 function global:<名> {
+                    Invoke-VIALegacy '<名>' @args }。只有本窗還沒有這個名字時才定義(設定檔自己的 vrn 等函式照留)。
+                    Invoke-VIALegacy 開一個子 pwsh(同一支 pwsh · -NoProfile),點源 Register 尾版再跑那個指令(約 20 秒,
+                    只有用到的那一次)。要整窗都用舊短令:在提示字元打 . $VIARegister(全域點源,跟舊設定檔一樣)。
+  快取鍵            多一節:Register 尾版的 名稱:長度:Ticks(PS 端同式)。git pull 帶進新 Register 尾版 → 下次開 PS 重生。
+  ProfileLoader     不用新版:v0108 已經是「讀快取 → 沒命中叫中樞」,小殼跟著快取走。(原本講的 loader v0109 不需要。)
+  設定檔怎麼改      用既有的 via-setup(v0102 起):先備份 $PROFILE、Register 那行改註解(不刪)、檔尾加 loader 區塊、
+                    前後各量一次「新開 pwsh 錯誤數 · 載入毫秒」,錯誤變多就自動還原;要復原 via-setup --unslim。本中樞不寫 $PROFILE。
+  ui profile-check  多抓兩件事轉黃:(1) 設定檔還在點源 Register-VIA-Commands(每開 PS 載整條鏈)→ 指向 via-setup;
+                    (2) --measure 量到整份設定檔超過 3000 毫秒。v0135 在 29 秒時還報綠(只看得到中樞那條),這版照實轉黃。
+                    收據多 legacy_stubs(小殼個數)。
+不改任何系統的檔與冊 · 不寫 $PROFILE · 不開同意閘 · 不安裝 · 快取只寫在使用者本機 LocalApplicationData\\VIA\\profile_cache\\。
+"""
+from __future__ import annotations
+
+# ===== [VIA:ACCEL-BRIDGE:v0100] SuperAccel 加速器橋(批102 全樹導入令;graceful 零行為變更) =====
+try:
+    import sys as _sa_sys
+    from pathlib import Path as _sa_Path
+    _sa_p = _sa_Path(__file__).resolve()
+    while _sa_p.parent != _sa_p:
+        if (_sa_p / "supportive modules" / "VIA_SuperAccel_Module.py").exists():
+            _sa_sys.path.insert(0, str(_sa_p / "supportive modules"))
+            break
+        _sa_p = _sa_p.parent
+    import VIA_SuperAccel_Module as VIA_ACCEL  # noqa: N816
+except Exception:  # noqa: BLE001
+    VIA_ACCEL = None  # graceful:加速器缺席零影響
+# ===== [VIA:ACCEL-BRIDGE:END] =====
+
+import importlib.util
+import io
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+HUB_GIVEN = Path(os.path.abspath(__file__))  # 跟 ProfileLoader 的 $VIAHub.FullName 同一個寫法(不解 symlink / junction)
+_STEM = "VCGC_CommandHub"
+TAG = "VCGC_CommandHub v0136"
+REG_FAMILY = "Register-VIA-Commands"
+REG_REF = re.compile(r"Register-VIA-Commands-v(\d{4})\.ps1", re.I)
+LEGACY_NAME = re.compile(r"(?i)(?:via|vdf|vrn|vcgc|vqg|vap|activate)(?:[-_][A-Za-z0-9_-]+)?")
+DEF_RX = re.compile(r"(?im)^\s*function\s+(?:global:|script:)?([A-Za-z][\w-]*)")
+ALIAS_RX = re.compile(r"(?im)\b(?:Set|New)-Alias\s+(?:-Name\s+)?['\"]?([A-Za-z][\w-]*)")
+EMIT_DEF = re.compile(r"function\s+global:([A-Za-z][\w-]*)")
+SLOW_PROFILE_MS = 3000
+LEGACY_FN = "Invoke-VIALegacy"
+
+
+def _vnum(p) -> int:
+    m = re.search(r"_v(\d+)$", Path(p).stem)
+    return int(m.group(1)) if m else -1
+
+
+PRIOR_PATH = max((p for p in HERE.glob(_STEM + "_v*.py") if 0 <= _vnum(p) < _vnum(__file__)), key=_vnum)
+if PRIOR_PATH.stem in sys.modules:
+    PRIOR = sys.modules[PRIOR_PATH.stem]
+else:
+    _spec = importlib.util.spec_from_file_location(PRIOR_PATH.stem, PRIOR_PATH)
+    PRIOR = importlib.util.module_from_spec(_spec)
+    sys.modules[PRIOR_PATH.stem] = PRIOR
+    _spec.loader.exec_module(PRIOR)
+
+
+def __getattr__(name):
+    if name.startswith("__"):
+        raise AttributeError(name)
+    return getattr(PRIOR, name)
+
+
+CMD_HOME, TAIL_HOME = PRIOR.CMD_HOME, PRIOR.TAIL_HOME
+UI_DIR, ZH = PRIOR.UI_DIR, PRIOR.ZH
+atomic_write, load_prefs, prefs_path, _arg = PRIOR.atomic_write, PRIOR.load_prefs, PRIOR.prefs_path, PRIOR._arg
+_psq, ps_ticks, via_root, menu_cond = PRIOR._psq, PRIOR.ps_ticks, PRIOR.via_root, PRIOR.menu_cond
+KEY_RX, default_cache_path, loader_tail = PRIOR.KEY_RX, PRIOR.default_cache_path, PRIOR.loader_tail
+LOADER_CACHE_MIN, NOT_CACHED_FIX, profile_uses_cache = PRIOR.LOADER_CACHE_MIN, PRIOR.NOT_CACHED_FIX, PRIOR.profile_uses_cache
+_HUB_ROUTE_PREV = CMD_HOME.main
+
+
+# ---------------------------------------------------------------- Register 鏈:尾版 · 整條鏈 · 舊短令名單
+def register_tail(folder: Path = HERE) -> Path | None:
+    """跟 PS 的 Get-ChildItem -Filter 'Register-VIA-Commands-v*.ps1' | Sort-Object Name | Select-Object -Last 1 同一支。"""
+    got = sorted(Path(folder).glob(REG_FAMILY + "-v*.ps1"), key=lambda p: p.name)
+    return got[-1] if got else None
+
+
+def register_chain(tail: Path | None) -> list:
+    """從尾版起,檔裡點名的 Register-VIA-Commands-vNNNN.ps1(同夾)一路收:= 開 PS 點源尾版時實際會載的那些檔。"""
+    if tail is None:
+        return []
+    seen, todo = {}, [Path(tail)]
+    while todo:
+        p = todo.pop()
+        if p.name in seen or not p.is_file():
+            continue
+        seen[p.name] = p
+        text = p.read_text(encoding="utf-8-sig", errors="replace")
+        todo.extend(p.parent / ("%s-v%s.ps1" % (REG_FAMILY, n)) for n in REG_REF.findall(text))
+    return sorted(seen.values(), key=lambda p: p.name)
+
+
+def legacy_names(folder: Path = HERE, emitted=()) -> list:
+    """Register 鏈裡定義的舊短令(函式 + 別名),去掉本中樞已經定義的;只收 via / vdf / vrn / vcgc / vqg / vap / activate 開頭。"""
+    have = {n.lower() for n in emitted}
+    out = {}
+    for p in register_chain(register_tail(folder)):
+        text = p.read_text(encoding="utf-8-sig", errors="replace")
+        for n in DEF_RX.findall(text) + ALIAS_RX.findall(text):
+            if LEGACY_NAME.fullmatch(n) and n.lower() not in have:
+                out.setdefault(n.lower(), n)
+    return sorted(out.values(), key=str.lower)
+
+
+def legacy_block(folder: Path = HERE, emitted=()) -> list:
+    """PS 程式碼(只有 ASCII):$VIARegister · Invoke-VIALegacy(子 pwsh 點源 Register 尾版再跑)· 每個舊短令一個小殼(本窗沒有才定義)。"""
+    names = legacy_names(folder, emitted)
+    if not names:
+        return []
+    d = _psq(Path(folder))
+    tail = ("(Get-ChildItem -LiteralPath %s -Filter %s -File -ErrorAction Ignore | Sort-Object Name | Select-Object -Last 1).FullName"
+            % (d, _psq(REG_FAMILY + "-v*.ps1")))
+    lines = [
+        "$global:VIARegister = %s" % tail,
+        "function global:%s {" % LEGACY_FN,
+        "  $n = [string]$args[0]; $rest = @($args | Select-Object -Skip 1); $r = %s" % tail,
+        "  if (-not $r) { Write-Host '[VIA] Register-VIA-Commands-v*.ps1 not found (git pull?)' -ForegroundColor Yellow; return }",
+        "  Write-Host \"[VIA] $n -> child pwsh loads the Register chain first (~20 s). Whole window: . `$VIARegister\" -ForegroundColor DarkGray",
+        "  & (Get-Process -Id $PID).Path -NoLogo -NoProfile -Command { param($r, $n, $a) . $r; & $n @a } -args $r, $n, $rest",
+        "}",
+        "$__viaHave = @{}; foreach ($__viaI in @(Get-ChildItem -Path function:, alias:)) { $__viaHave[$__viaI.Name] = 1 }",
+    ]
+    lines += ["if (-not $__viaHave[%s]) { function global:%s { %s %s @args } }" % (_psq(n), n, LEGACY_FN, _psq(n)) for n in names]
+    lines.append("Remove-Variable __viaHave, __viaI -ErrorAction Ignore")
+    return lines
+
+
+def _with_legacy(text: str, folder: Path) -> str:
+    """emit 的函式定義 + 舊短令小殼;最後一行若是開選單的 via / via-ui,小殼插在它前面。"""
+    lines = text.rstrip("\n").split("\n")
+    tailcmd = [lines.pop()] if lines and lines[-1] in ("via", "via-ui") else []
+    emitted = set(EMIT_DEF.findall(text))
+    return "\n".join(lines + legacy_block(folder, emitted) + tailcmd) + "\n"
+
+
+# ---------------------------------------------------------------- emit 快取:鍵多一節 Register 尾版
+def reg_sig(folder: Path) -> str:
+    t = register_tail(folder)
+    return "%s:%d:%d" % (t.name, t.stat().st_size, ps_ticks(t)) if t else ""
+
+
+def cache_key(hub_dir: Path, prefs_file: Path, py: str, hub_id=None) -> str:
+    """v0135 的鍵 + '|' + Register 尾版 名稱:長度:Ticks(沒有 = 空字串)。"""
+    return PRIOR.cache_key(hub_dir, prefs_file, py, hub_id or HUB_GIVEN) + "|" + reg_sig(hub_dir)
+
+
+def ps_key_expr(hub_dir: Path, prefs_file: Path) -> str:
+    return (PRIOR.ps_key_expr(hub_dir, prefs_file)
+            + " + '|' + (Get-ChildItem -LiteralPath %s -Filter %s -File -ErrorAction Ignore | Sort-Object Name | Select-Object -Last 1 | "
+              "ForEach-Object { '{0}:{1}:{2}' -f $_.Name, $_.Length, $_.LastWriteTimeUtc.Ticks })"
+            % (_psq(hub_dir), _psq(REG_FAMILY + "-v*.ps1")))
+
+
+def emit_cache(py: str, hub: Path, via: Path | None = None, hub_dir: Path | None = None) -> str:
+    """v0135 同一份:過期判斷 → 函式 → 舊短令小殼 → VIAEmitStale = false → 選單條件。只有 ASCII。"""
+    via = Path(via or via_root())
+    hub_dir = Path(hub_dir or Path(hub).parent)
+    pf = prefs_path(via)
+    funcs_text = PRIOR.PRIOR.emit_profile(py, hub, "cache", "False", "", env={}, via=via)
+    funcs = _with_legacy(funcs_text, hub_dir).rstrip("\n").split("\n")
+    if funcs and funcs[-1] in ("via", "via-ui"):
+        funcs.pop()
+    mode = load_prefs(via).get("default_mode", "menu")
+    lines = ["# VIA emit cache - %s - %s - delete this file to force a rebuild"
+             % (TAG, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")),
+             "if ((%s) -ne %s) { return }" % (ps_key_expr(hub_dir, pf), _psq(cache_key(hub_dir, pf, py, hub))),
+             *funcs,
+             "$global:VIAEmitStale = $false"]
+    if mode in ("menu", "ui"):
+        lines.append("if (%s) { %s }" % (menu_cond(), "via" if mode == "menu" else "via-ui"))
+    return "\n".join(lines) + "\n"
+
+
+def cache_status(path: Path, py: str, via: Path | None = None, hub_dir: Path | None = None, hub=None) -> str:
+    """HIT · STALE · ABSENT · UNREADABLE(鍵用本版的,含 Register 尾版)。只讀。"""
+    path = Path(path)
+    if not path.is_file():
+        return "ABSENT"
+    try:
+        head = path.read_text(encoding="utf-8").split("\n", 2)[1]
+    except (OSError, ValueError, IndexError):
+        return "UNREADABLE"
+    m = KEY_RX.search(head)
+    if not m:
+        return "UNREADABLE"
+    want = cache_key(Path(hub_dir or HERE), prefs_path(Path(via or via_root())), py, hub)
+    return "HIT" if m.group(1).replace("''", "'") == want else "STALE"
+
+
+def cmd_profile(args: list) -> int:
+    if "--emit" not in args:
+        return PRIOR.cmd_profile(args)
+    py, hub = _arg(args, "--py", "python"), HUB_GIVEN
+    if "--cache-out" in args:
+        out = _arg(args, "--cache-out")
+        if not out.lower().endswith(".ps1"):           # 錯形路徑當場拒絕、零寫入
+            print("[profile] --cache-out 要給 .ps1 檔路徑(收到 %r)→ 不寫快取" % out, file=sys.stderr)
+        else:
+            try:
+                atomic_write(Path(out), emit_cache(py, hub), keep=0)
+            except OSError as ex:                      # 寫不了:這次照舊直接執行,下次再試(照實說)
+                print("[profile] 快取寫不了(%s)→ 這次照舊直接執行" % type(ex).__name__, file=sys.stderr)
+    text = PRIOR.PRIOR.emit_profile(py, hub, _arg(args, "--host"), _arg(args, "--interactive", "False"), _arg(args, "--cmdline"))
+    sys.stdout.write(_with_legacy(text, HUB_GIVEN.parent))
+    return 0
+
+
+# ---------------------------------------------------------------- profile-check:Register 鏈 · 慢設定檔
+REG_SLOW = (re.compile(r"Register-VIA-Commands", re.I),
+            "Register 短令鏈:每開一個 PS 就點源 Register 尾版,而每一版先載前一版(整條鏈)",
+            "跑 via-setup:先備份 $PROFILE、這行改註解(不刪)、改載 VIA_ProfileLoader 尾版;舊短令用到才在子 pwsh 載"
+            "(v0136 起);要復原 via-setup --unslim")
+SLOW = [REG_SLOW] + list(PRIOR.SLOW)
+
+
+def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subprocess.run, which=shutil.which,
+                      cache: Path | None = None, env=None) -> int:
+    via = Path(via or via_root())
+    env = dict(os.environ if env is None else env)
+    path = Path(_arg(args, "--path")) if "--path" in args else next(iter(PRIOR.default_profile_paths()), None)
+    lt = loader_tail()
+    cached = False
+    res = {"tag": TAG, "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "where": platform.node(),
+           "path": str(path) if path else None, "findings": [], "writes": 0, "loader_tail": lt.name if lt else None}
+    if path is None or not path.is_file():
+        log("  [灰] 找不到 PS 設定檔(用 --path 指定)")
+        res["lamp"] = "GRAY"
+    else:
+        before = path.stat().st_mtime_ns
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        cached = res["profile_uses_cache"] = profile_uses_cache(text, lt)
+        for rx, what, fix in SLOW:
+            for m in rx.finditer(text):
+                lno = text.count("\n", 0, m.start()) + 1
+                if text.splitlines()[lno - 1].lstrip().startswith("#"):
+                    continue                           # 註解掉的行(含 via-setup 停用的)不算
+                via_f = what.startswith("VIA")
+                res["findings"].append({"line": lno, "what": what, "info": cached and via_f,
+                                        "fix": NOT_CACHED_FIX if via_f and not cached and lt is not None
+                                        and _vnum(lt) >= LOADER_CACHE_MIN else fix})
+        t0 = time.perf_counter()
+        cp = run([sys.executable, "-X", "utf8", str(Path(__file__).resolve()), "profile", "--emit", "--host", "check"],
+                 capture_output=True, text=True, timeout=300)
+        res["emit_ms"], res["emit_rc"] = round((time.perf_counter() - t0) * 1000), cp.returncode
+        res["parse_errors"] = PRIOR.ps_parse_errors(path, run=run, which=which)
+        if cp.returncode == 0:
+            tmp = atomic_write(via / UI_DIR / "_emit_check.ps1", cp.stdout, keep=0)
+            res["emit_parse_errors"] = PRIOR.ps_parse_errors(tmp, run=run, which=which)
+            res["emit_has_via_ui"] = "function global:via-ui " in cp.stdout
+            res["legacy_stubs"] = cp.stdout.count("{ %s '" % LEGACY_FN)
+        py = env.get("VIA_PY") or "python"
+        cpath = Path(cache or default_cache_path("ConsoleHost", env))
+        res["cache"] = {"path": str(cpath), "status": cache_status(cpath, py, via=via)}
+        if cp.returncode == 0:
+            ck = atomic_write(via / UI_DIR / "_emit_cache_check.ps1", emit_cache(py, HUB_GIVEN, via=via), keep=0)
+            res["cache_parse_errors"] = PRIOR.ps_parse_errors(ck, run=run, which=which)
+        quiet = dict(env, VIA_NO_MENU="1")
+        if "--measure" in args and which("pwsh"):
+            mc = PRIOR._pwsh(which, "(Measure-Command { . %s }).TotalMilliseconds" % _psq(path), run, env=quiet)
+            got = re.findall(r"[\d.]+", mc.stdout or "")
+            res["profile_ms"] = round(float(got[-1])) if got else None
+            if res["cache"]["status"] != "ABSENT":
+                cc = PRIOR._pwsh(which, "$VIAPy = %s; $VIAHub = Get-Item -LiteralPath %s; $global:VIAEmitStale = $true; "
+                                        "(Measure-Command { . %s }).TotalMilliseconds; Write-Output \"stale=$global:VIAEmitStale\""
+                                 % (_psq(py), _psq(HUB_GIVEN), _psq(cpath)), run, env=quiet)
+                got = re.findall(r"^\s*([\d.]+)\s*$", cc.stdout or "", re.M)
+                res["cache"]["load_ms"] = round(float(got[-1])) if got else None
+                res["cache"]["ps_stale"] = "stale=True" in (cc.stdout or "")
+                res["cache"]["key_mismatch"] = res["cache"]["status"] == "HIT" and res["cache"]["ps_stale"]
+        res["slow_profile"] = (res.get("profile_ms") or 0) > SLOW_PROFILE_MS
+        if "--segments" in args:
+            if which("pwsh"):
+                try:
+                    sc = PRIOR._pwsh(which, PRIOR.seg_script(path), run, env=quiet, timeout=600)
+                    segs = PRIOR.parse_segments(sc.stdout)
+                    res["segments_fail"] = PRIOR.seg_complete(sc.stdout, sc.returncode, segs)
+                except subprocess.TimeoutExpired:
+                    segs, res["segments_fail"] = [], "逾時 600 秒"
+                res["segments"], res["segments_ms_total"] = segs, round(sum(s["ms"] for s in segs), 1)
+            else:
+                res["segments"] = None
+        res["writes"] = int(path.stat().st_mtime_ns != before)
+        pe, ee, ce = res.get("parse_errors"), res.get("emit_parse_errors"), res.get("cache_parse_errors")
+        warn = [f for f in res["findings"] if not f["info"]]
+        res["lamp"] = ("RED" if res["writes"] or any(x not in (None, 0) for x in (pe, ee, ce)) or cp.returncode
+                       else "YELLOW" if (None in (pe, ee) or warn or res["cache"].get("key_mismatch") or res["slow_profile"]
+                                         or res.get("segments", 0) is None or res.get("segments_fail"))
+                       else "GREEN")
+        log("  設定檔 %s · 唯讀(寫入 %d 次)" % (path, res["writes"]))
+        log("  本中樞 profile --emit:%s 毫秒 · rc %s · via-ui 函式 %s · 舊短令小殼 %s 個"
+            % (res["emit_ms"], cp.returncode, "在" if res.get("emit_has_via_ui") else "不在", res.get("legacy_stubs", "?")))
+        log("  語法(Parser):設定檔 %s · emit 產生的 %s · 快取 %s" % tuple(
+            "SKIP(沒有 pwsh)" if x is None else "%d 錯" % x for x in (pe, ee, ce)))
+        c = res["cache"]
+        log("  emit 快取:%s · %s%s%s" % ({"HIT": "命中", "STALE": "過期(下次開 PS 重生)", "ABSENT": "還沒有(下次開 PS 產生)",
+                                       "UNREADABLE": "讀不了(下次開 PS 重生)"}[c["status"]], c["path"],
+                                      " · 載入 %s 毫秒" % c["load_ms"] if c.get("load_ms") is not None else "",
+                                      " · [黃] PS 算的鍵跟 Python 不同 → 每次開機都重生" if c.get("key_mismatch") else ""))
+        log("  ProfileLoader 尾版:%s%s" % (res["loader_tail"], "(設定檔走它 · 讀快取)" if cached
+                                           else "(設定檔沒走讀快取的 loader:跑 via-setup 或改載 VIA_ProfileLoader_v*.ps1)"
+                                           if lt is not None and _vnum(lt) >= LOADER_CACHE_MIN else "(不讀快取:git pull 拿 v0108)"))
+        if res.get("profile_ms") is not None:
+            log("  實測載入整份設定檔 %s 毫秒%s" % (res["profile_ms"], " · [黃] 超過 %d 毫秒" % SLOW_PROFILE_MS if res["slow_profile"] else ""))
+        for f in res["findings"]:
+            log("  第 %4d 行 · %s%s → %s" % (f["line"], "[資訊] " if f["info"] else "", f["what"], f["fix"]))
+        if not res["findings"]:
+            log("  靜態掃描沒找到常見的慢段落")
+        if "--segments" in args:
+            if res["segments"] is None:
+                log("  [黃] 逐段計時 SKIP(沒有 pwsh)")
+            else:
+                if res.get("segments_fail"):
+                    log("  [黃] 逐段計時沒跑完:%s → 下面只是已量到的部分,不當完整結果" % res["segments_fail"])
+                log("  逐段計時:%d 段 · 合計 %s 毫秒 · 最慢 %d 段:" % (len(res["segments"]), res["segments_ms_total"],
+                                                             min(PRIOR.SEG_TOP, len(res["segments"]))))
+                for s in res["segments"][:PRIOR.SEG_TOP]:
+                    log("    第 %d–%d 行 · %8.1f 毫秒 · %s%s%s" % (s["l1"], s["l2"], s["ms"], s["kind"] or "?",
+                                                          " · %s" % s["cmd"] if s["cmd"] else "", " · 例外 %s" % s["err"] if s["err"] else ""))
+    out = via / UI_DIR / "PROFILE_CHECK_latest.json"
+    atomic_write(out, json.dumps(res, ensure_ascii=False, indent=1) + "\n", keep=0)
+    log("  [%s] 收據 %s" % (ZH[res["lamp"]], out))
+    return PRIOR._rc_of(res["lamp"]) if res["lamp"] != "GRAY" else 2
+
+
+def cmd_ui(args: list, **kw) -> int:
+    if args[:1] == ["profile-check"]:
+        return cmd_profile_check(args[1:], via=kw.get("via"), log=kw.get("log", print), run=kw.get("run", subprocess.run))
+    return PRIOR.cmd_ui(args, **kw)
+
+
+# ---------------------------------------------------------------- 接線
+def hub_route(argv: list | None = None) -> int:
+    a = list(sys.argv[1:] if argv is None else argv)
+    if a[:1] == ["profile"]:
+        return cmd_profile(a[1:])
+    if a[:2] == ["ui", "profile-check"]:
+        rc = PRIOR.accel_gate(a)
+        return rc if rc is not None else cmd_ui(a[1:])
+    return _HUB_ROUTE_PREV(a)
+
+
+def install() -> None:
+    CMD_HOME.main = hub_route
+
+
+install()
+
+
+def main(argv: list | None = None) -> int:
+    a = list(sys.argv[1:] if argv is None else argv)
+    if a[:1] in (["--selftest"], ["selftest"]):
+        return selftest()
+    if a[:1] == ["profile"]:                  # 開 PS 叫的:不經閘、不印 [accel] 行(stdout 是 PS 程式碼)
+        return cmd_profile(a[1:])
+    if a[:2] == ["ui", "profile-check"]:
+        ident = PRIOR.accel_identity()
+        print(PRIOR._accel_line(ident), file=sys.stderr, flush=True)
+        rc = PRIOR.accel_gate(a, ident)
+        return rc if rc is not None else cmd_ui(a[1:])
+    return PRIOR.main(a)
+
+
+def selftest() -> int:
+    import contextlib
+    import tempfile
+    ok = fail = skip = 0
+
+    def chk(name, cond, note=""):
+        nonlocal ok, fail
+        ok, fail = (ok + 1, fail) if cond else (ok, fail + 1)
+        print("  [%s] %s%s" % ("PASS" if cond else "FAIL", name, "" if cond else "  ← %s" % (note,)))
+
+    def skipped(name):
+        nonlocal skip
+        skip += 1
+        print("  [SKIP] %s · 沒有 pwsh → 黃,主機上跑本自測會實跑" % name)
+
+    chk("① 加速器執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None)
+    chk("② 鏈頭 = 本版 · 前版 = v0135 · 經 dispatch 走得到本版 hub_route", TAG.endswith("v0136") and PRIOR_PATH.stem.endswith("v0135")
+        and CMD_HOME.main is hub_route, PRIOR_PATH.name)
+    me = sys.modules.get(__name__)
+    pub = [k for k, v in vars(PRIOR).items() if not k.startswith("_") and callable(v)]
+    chk("③ 前版 v0135 的公開名稱從本版都拿得到(TAILAPI)", bool(pub) and all(hasattr(me, k) for k in pub), len(pub))
+    pw = shutil.which("pwsh")
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        reg = td / "reg"
+        reg.mkdir()
+        (reg / "Register-VIA-Commands-v0001.ps1").write_text(
+            "function via-a { Write-Output ('A:' + ($args -join '|')) }\nfunction Helper-X { 1 }\nSet-Alias -Name via-b -Value via-a\n"
+            "function via-ui { 'old' }\n", encoding="utf-8")
+        (reg / "Register-VIA-Commands-v0002.ps1").write_text(
+            ". (Join-Path $PSScriptRoot \"Register-VIA-Commands-v0001.ps1\")\nfunction global:vdf-c { Write-Output 'C' }\n"
+            "  function activate_vdf { 'D' }\n", encoding="utf-8")
+        (reg / "Register-VIA-Commands-v0000.ps1").write_text("function via-z { 'Z' }\n", encoding="utf-8")
+        chain = [p.name for p in register_chain(register_tail(reg))]
+        names = legacy_names(reg, emitted={"via-ui"})
+        chk("④ Register 鏈 = 尾版點名一路收(沒點名的 v0000 不算)· 舊短令 = 函式 + 別名 · 只收 via/vdf/… 開頭 · 去掉中樞已定義的",
+            chain == ["Register-VIA-Commands-v0001.ps1", "Register-VIA-Commands-v0002.ps1"]
+            and names == ["activate_vdf", "vdf-c", "via-a", "via-b"], (chain, names))
+        blk = legacy_block(reg, emitted={"via-ui"})
+        btxt = "\n".join(blk)
+        chk("⑤ 小殼:本窗沒有才定義 · Invoke-VIALegacy 開同一支 pwsh -NoProfile 點源 Register 尾版 · $VIARegister · 只有 ASCII",
+            "if (-not $__viaHave['via-a']) { function global:via-a { Invoke-VIALegacy 'via-a' @args } }" in blk
+            and "(Get-Process -Id $PID).Path -NoLogo -NoProfile -Command" in btxt and "$global:VIARegister = " in btxt
+            and "Register-VIA-Commands-v*.ps1" in btxt and "via-ui" not in btxt and "via-z" not in btxt and btxt.isascii()
+            and legacy_block(td / "none") == [], btxt[:200])
+        via, hubs = td / "VIA", td / "hubs"
+        (via / "supportive modules").mkdir(parents=True)
+        hubs.mkdir()
+        (hubs / ("%s_v0001.py" % _STEM)).write_text("# v0001", encoding="utf-8")
+        (hubs / "Register-VIA-Commands-v0001.ps1").write_text("function via-q { 'Q' }\n", encoding="utf-8")
+        PRIOR.PRIOR.save_prefs(dict(PRIOR.PRIOR.PREFS_DEFAULT, default_mode="menu"), via)
+        ctext = emit_cache("python", HUB_GIVEN, via=via, hub_dir=hubs)
+        cl = ctext.rstrip("\n").split("\n")
+        i_stub = next((i for i, x in enumerate(cl) if "function global:via-q " in x), -1)
+        i_stale = cl.index("$global:VIAEmitStale = $false") if "$global:VIAEmitStale = $false" in cl else -1
+        chk("⑥ 快取:過期判斷多一節 Register 尾版(PS 同式)· 小殼在函式後、VIAEmitStale=false 前 · 選單條件照舊在最後",
+            "Register-VIA-Commands-v*.ps1" in cl[1] and cl[1].endswith("{ return }") and 1 < i_stub < i_stale
+            and cl[-1].startswith("if (") and ctext.isascii(), (i_stub, i_stale, cl[-1][:40]))
+        cf = td / "c" / "emit_ConsoleHost.ps1"
+        atomic_write(cf, ctext, keep=0)
+        st_hit = cache_status(cf, "python", via=via, hub_dir=hubs, hub=HUB_GIVEN)
+        (hubs / "Register-VIA-Commands-v0002.ps1").write_text("function via-q2 { 'Q2' }\n", encoding="utf-8")
+        st_new = cache_status(cf, "python", via=via, hub_dir=hubs, hub=HUB_GIVEN)
+        chk("⑦ 快取狀態:同一份 = HIT · git pull 帶進新 Register 尾版 = STALE(下次開 PS 重生小殼)",
+            st_hit == "HIT" and st_new == "STALE", (st_hit, st_new))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = cmd_profile(["--emit", "--py", "python", "--host", "check"])
+        so = buf.getvalue()
+        real = legacy_names(HERE, set(EMIT_DEF.findall(PRIOR.PRIOR.emit_profile("python", HUB_GIVEN, "check", "False", ""))))
+        chk("⑧ profile --emit 的 stdout(快取沒命中那條路)也帶小殼 · 數目 = 本倉 Register 鏈的舊短令數 · 中樞自己的 via-ui 不變殼",
+            rc == 0 and so.count("{ %s '" % LEGACY_FN) == len(real) and "function global:via-ui " in so
+            and "Invoke-VIALegacy 'via-ui'" not in so and (register_tail() is None or len(real) > 0), (rc, len(real)))
+        prof = td / "prof.ps1"
+        prof.write_text(". (Get-ChildItem \"$HOME\\x\\Register-VIA-Commands-v*.ps1\" | Sort-Object Name | Select-Object -Last 1).FullName\n"
+                        "# . 'x\\Register-VIA-Commands-v0001.ps1'\n$env:OPENAI_API_KEY = 'SELFTEST_FAKE_TOKEN'\n", encoding="utf-8")
+
+        def fake(cmd, **k):
+            code = cmd[-1] if cmd else ""
+            if "profile" in cmd and "--emit" in cmd:
+                return subprocess.CompletedProcess(cmd, 0, "function global:via-ui { x }\nfunction global:via-k { Invoke-VIALegacy 'via-k' @args }\n", "")
+            if "VIAEmitStale" in str(code):
+                return subprocess.CompletedProcess(cmd, 0, "4.0\nstale=False\n", "")
+            if "Measure-Command" in str(code):
+                return subprocess.CompletedProcess(cmd, 0, "5200\n", "")
+            return subprocess.CompletedProcess(cmd, 0, "0\n", "")         # ParseFile 錯誤數
+        logs = []
+        rc1 = cmd_profile_check(["--path", str(prof), "--measure"], via=via, log=logs.append, run=fake,
+                                which=lambda _n: "/fake/pwsh", cache=cf, env={})
+        rec_txt = (via / UI_DIR / "PROFILE_CHECK_latest.json").read_text(encoding="utf-8")
+        rec = json.loads(rec_txt)
+        regf = [f for f in rec["findings"] if f["what"].startswith("Register")]
+        chk("⑨ profile-check:設定檔點源 Register 鏈 = 黃並指向 via-setup(註解掉的那行不算)· 5200 毫秒 > 3000 = 黃 · 小殼數進收據 · 不帶原文",
+            rc1 == 2 and rec["lamp"] == "YELLOW" and len(regf) == 1 and regf[0]["line"] == 1 and not regf[0]["info"]
+            and "via-setup" in regf[0]["fix"] and rec["slow_profile"] is True and rec["legacy_stubs"] == 1
+            and "SELFTEST_FAKE_TOKEN" not in rec_txt + "\n".join(logs) and any("超過 3000" in x for x in logs), (rec.get("lamp"), regf))
+        fast = lambda cmd, **k: (subprocess.CompletedProcess(cmd, 0, "900\n", "")  # noqa: E731
+                                 if "Measure-Command" in str(cmd[-1]) and "VIAEmitStale" not in str(cmd[-1]) else fake(cmd, **k))
+        prof.write_text("# . 'x\\Register-VIA-Commands-v0001.ps1'\n$x = 1\n", encoding="utf-8")
+        atomic_write(cf, emit_cache("python", HUB_GIVEN, via=via, hub_dir=HERE), keep=0)
+        rc2 = cmd_profile_check(["--path", str(prof), "--measure"], via=via, log=lambda *_: None, run=fast,
+                                which=lambda _n: "/fake/pwsh", cache=cf, env={})
+        rec2 = json.loads((via / UI_DIR / "PROFILE_CHECK_latest.json").read_text(encoding="utf-8"))
+        chk("⑩ 設定檔不點源 Register(那行已被 via-setup 註解)+ 900 毫秒 + 快取命中 = 綠",
+            rc2 == 0 and rec2["lamp"] == "GREEN" and not rec2["findings"] and rec2["slow_profile"] is False, (rc2, rec2.get("lamp")))
+        if pw:
+            stub = td / "stub.ps1"
+            stub.write_text("\n".join(legacy_block(reg, emitted={"via-ui"})) + "\n", encoding="utf-8")
+            cp = subprocess.run([pw, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
+                                 "function via-b { 'MINE' }; . %s; via-a 'x y' z; vdf-c; via-b; $VIARegister" % _psq(stub)],
+                                capture_output=True, text=True, timeout=180)
+            out = cp.stdout.replace("\r", "")
+            chk("⑪ (pwsh 實跑)小殼開子 pwsh 載 Register 鏈 → 帶參數跑舊短令 · 本窗已有的同名函式不蓋 · $VIARegister 指尾版",
+                cp.returncode == 0 and "A:x y|z" in out and "\nC\n" in "\n" + out and "MINE" in out
+                and "Register-VIA-Commands-v0002.ps1" in out, (cp.returncode, out[-300:], cp.stderr[-300:]))
+            pe = PRIOR.ps_parse_errors(cf)
+            chk("⑫ (pwsh 實跑)本倉真快取 PS 語法 0 錯", pe == 0, pe)
+        else:
+            skipped("⑪ 小殼實跑(子 pwsh 載 Register 鏈 · 帶參數 · 不蓋本窗同名)")
+            skipped("⑫ 本倉真快取 PS 語法")
+    CMD_HOME.main = PRIOR.hub_route            # 前版自測驗「dispatch 走到前版 hub_route」:跑它時把接線還給前版,跑完接回本版
+    try:
+        with contextlib.redirect_stdout(io.StringIO()) as pout:
+            prc = PRIOR.selftest()
+    finally:
+        CMD_HOME.main = hub_route
+    chk("⑬ 直接前版 v0135 自測單獨跑過(裁定甲)", prc == 0, pout.getvalue().strip().splitlines()[-1:] if pout.getvalue() else prc)
+    # 判決字放在數字前:交接標記「[計] <TAG> 自測 PASS」不隨選配檢查(pwsh)多寡改變
+    print("[計] %s 自測 %s · %d/%d%s" % (TAG, "PASS" if not fail else "FAIL", ok, ok + fail, " · SKIP %d(黃)" % skip if skip else ""))
+    return 0 if not fail else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

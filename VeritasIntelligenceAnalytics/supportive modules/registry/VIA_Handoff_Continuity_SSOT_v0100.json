@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-05T11:52:51Z",
+ "updated_at": "2026-12-05T13:30:40Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -12007,6 +12007,42 @@
    "timeout_seconds": 3000,
    "updated_at": "2026-12-05T11:35:32Z",
    "registered_at": "2026-12-05T11:35:32Z"
+  },
+  "C-mdl233-v0110": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0110.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] CGC_MDL233_ToolActivate_v0109 selftest",
+   "scope": "CGC_MDL233 v0110:MDL158 本體解析單次查詢內重用(VCGC-REQ349)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0110.py",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0109.py",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0108.py"
+   ],
+   "version": "v0110",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-12-05T13:30:40Z",
+   "registered_at": "2026-12-05T13:30:40Z"
+  },
+  "C-hub-v0136": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0136.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0136 自測 PASS",
+   "scope": "VCGC_CommandHub v0136:Register 鏈舊短令小殼(stdout 與 emit 快取)· 快取鍵含 Register 尾版 · profile-check Register 鏈 / 慢設定檔轉黃(VCGC-REQ353)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py"
+   ],
+   "version": "v0136",
+   "timeout_seconds": 3000,
+   "updated_at": "2026-12-05T13:30:40Z",
+   "registered_at": "2026-12-05T13:30:40Z"
   }
  },
  "work_items": [
@@ -23158,6 +23194,28 @@
    "verified_at": "2026-12-05T11:52:51Z",
    "receipt": "docs/handoff/evidence/C-hub-v0135.json",
    "verified_why": "handoff test C-hub-v0135 rc 0 · marker 自測 14/14 PASS(容器;含 Codex P2 修正:每份倉各一份快取;另自測 ×3 連過 · SKIP 2 黃 = 容器無 pwsh 時快取檔 / v0108 的 Parser 檢查 · 未在主機實跑)"
+  },
+  {
+   "id": "VCGC-REQ349:C-mdl233-v0110",
+   "requirement": "VCGC-REQ349",
+   "case": "C-mdl233-v0110",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05「Port v0110 alone」:省 Token 步 MDL158 本體解析單次查詢內重用(自草稿 #879 同位元組移植)",
+   "next": "handoff test C-mdl233-v0110;工作站 A/B 在乾淨 worktree 重量(未在主機實跑)",
+   "updated_at": "2026-12-05T13:30:40Z",
+   "registered_at": "2026-12-05T13:30:40Z"
+  },
+  {
+   "id": "VCGC-REQ353:C-hub-v0136",
+   "requirement": "VCGC-REQ353",
+   "case": "C-hub-v0136",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05「Build v0109」:PS 開機 20 秒 · 舊短令用到才載 · profile-check 誤報綠",
+   "next": "handoff test C-hub-v0136;主機 v0136 --selftest(pwsh 實跑)→ via-setup → via-ui profile-check --measure --segments(未在主機實跑)",
+   "updated_at": "2026-12-05T13:30:40Z",
+   "registered_at": "2026-12-05T13:30:40Z"
   }
  ],
  "retired_files": {
