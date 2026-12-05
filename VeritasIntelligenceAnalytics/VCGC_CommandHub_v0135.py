@@ -38,6 +38,7 @@ except Exception:  # noqa: BLE001
     VIA_ACCEL = None  # graceful:加速器缺席零影響
 # ===== [VIA:ACCEL-BRIDGE:END] =====
 
+import hashlib
 import importlib.util
 import io
 import json
@@ -52,6 +53,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+HUB_GIVEN = Path(os.path.abspath(__file__))  # 跟 ProfileLoader 的 $VIAHub.FullName 同一個寫法(不解 symlink / junction)
 _STEM = "VCGC_CommandHub"
 TAG = "VCGC_CommandHub v0135"
 LOADER_FAMILY = "VIA_ProfileLoader"
@@ -103,12 +105,13 @@ def ps_ticks(p: Path) -> int:
     return Path(p).stat().st_mtime_ns // 100 + NET_EPOCH_TICKS
 
 
-def cache_key(hub_dir: Path, prefs_file: Path, py: str) -> str:
-    """中樞家族每個檔 名稱:長度:Ticks(照名稱排序,; 相接)| 長期設定 Ticks(沒有 = 0)| $VIAPy。PS 端照同一式子算。"""
+def cache_key(hub_dir: Path, prefs_file: Path, py: str, hub_id=None) -> str:
+    """中樞家族每個檔 名稱:長度:Ticks(照名稱排序,; 相接)| 長期設定 Ticks(沒有 = 0)| $VIAPy | 中樞路徑($VIAHub.FullName)。
+    PS 端照同一式子算;最後一節讓別份 checkout 的快取對不上(Codex P2:兩份倉不共用快取)。"""
     files = sorted(Path(hub_dir).glob(_STEM + "_v*.py"), key=lambda p: p.name)
     hub = ";".join("%s:%d:%d" % (p.name, p.stat().st_size, ps_ticks(p)) for p in files)
     pref = ps_ticks(prefs_file) if Path(prefs_file).is_file() else 0
-    return "%s|%d|%s" % (hub, pref, py)
+    return "%s|%d|%s|%s" % (hub, pref, py, hub_id or HUB_GIVEN)
 
 
 def ps_key_expr(hub_dir: Path, prefs_file: Path) -> str:
@@ -116,7 +119,7 @@ def ps_key_expr(hub_dir: Path, prefs_file: Path) -> str:
     d, pf = _psq(hub_dir), _psq(prefs_file)
     return ("((Get-ChildItem -LiteralPath %s -Filter %s -File -ErrorAction Ignore | Sort-Object Name | "
             "ForEach-Object { '{0}:{1}:{2}' -f $_.Name, $_.Length, $_.LastWriteTimeUtc.Ticks }) -join ';') + '|' + "
-            "$(if (Test-Path -LiteralPath %s) { (Get-Item -LiteralPath %s).LastWriteTimeUtc.Ticks } else { 0 }) + '|' + $VIAPy"
+            "$(if (Test-Path -LiteralPath %s) { (Get-Item -LiteralPath %s).LastWriteTimeUtc.Ticks } else { 0 }) + '|' + $VIAPy + '|' + $VIAHub.FullName"
             % (d, _psq(_STEM + "_v*.py"), pf, pf))
 
 
@@ -138,7 +141,7 @@ def emit_cache(py: str, hub: Path, via: Path | None = None, hub_dir: Path | None
     mode = load_prefs(via).get("default_mode", "menu")
     lines = ["# VIA emit cache - %s - %s - delete this file to force a rebuild"
              % (TAG, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")),
-             "if ((%s) -ne %s) { return }" % (ps_key_expr(hub_dir, pf), _psq(cache_key(hub_dir, pf, py))),
+             "if ((%s) -ne %s) { return }" % (ps_key_expr(hub_dir, pf), _psq(cache_key(hub_dir, pf, py, hub))),
              *funcs,
              "$global:VIAEmitStale = $false"]
     if mode in ("menu", "ui"):
@@ -149,14 +152,19 @@ def emit_cache(py: str, hub: Path, via: Path | None = None, hub_dir: Path | None
 KEY_RX = re.compile(r"-ne '((?:[^']|'')*)'\) \{ return \}")
 
 
-def default_cache_path(host: str = "ConsoleHost", env=None) -> Path:
-    """跟 ProfileLoader v0108 同一個位置:[Environment]::GetFolderPath('LocalApplicationData')\\VIA\\profile_cache\\emit_<host>.ps1。"""
+def repo_tag(root=None) -> str:
+    """ProfileLoader 所在夾的身分:SHA-256(小寫路徑)前 12 碼大寫 = PS 的 [Convert]::ToHexString(SHA256 HashData).Substring(0, 12)。"""
+    return hashlib.sha256(str(root or HUB_GIVEN.parent).lower().encode("utf-8")).hexdigest()[:12].upper()
+
+
+def default_cache_path(host: str = "ConsoleHost", env=None, root=None) -> Path:
+    """跟 ProfileLoader v0108 同一個位置:LocalApplicationData\\VIA\\profile_cache\\emit_<host>_<夾身分>.ps1(每份倉各一份)。"""
     env = os.environ if env is None else env
     base = env.get("LOCALAPPDATA") or env.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
-    return Path(base) / "VIA" / "profile_cache" / ("emit_%s.ps1" % re.sub(r"\W", "_", host))
+    return Path(base) / "VIA" / "profile_cache" / ("emit_%s_%s.ps1" % (re.sub(r"\W", "_", host), repo_tag(root)))
 
 
-def cache_status(path: Path, py: str, via: Path | None = None, hub_dir: Path | None = None) -> str:
+def cache_status(path: Path, py: str, via: Path | None = None, hub_dir: Path | None = None, hub=None) -> str:
     """HIT(鍵對得上)· STALE(下次開 PS 會重生)· ABSENT · UNREADABLE。只讀。"""
     path = Path(path)
     if not path.is_file():
@@ -168,7 +176,7 @@ def cache_status(path: Path, py: str, via: Path | None = None, hub_dir: Path | N
     m = KEY_RX.search(head)
     if not m:
         return "UNREADABLE"
-    want = cache_key(Path(hub_dir or HERE), prefs_path(Path(via or via_root())), py)
+    want = cache_key(Path(hub_dir or HERE), prefs_path(Path(via or via_root())), py, hub)
     return "HIT" if m.group(1).replace("''", "'") == want else "STALE"
 
 
@@ -180,7 +188,7 @@ def loader_tail(folder: Path = HERE) -> Path | None:
 def cmd_profile(args: list) -> int:
     if "--emit" not in args:
         return PRIOR.cmd_profile(args)
-    py, hub = _arg(args, "--py", "python"), Path(__file__).resolve()
+    py, hub = _arg(args, "--py", "python"), HUB_GIVEN
     if "--cache-out" in args:
         out = _arg(args, "--cache-out")
         if not out.lower().endswith(".ps1"):           # 錯形路徑當場拒絕、零寫入
@@ -278,7 +286,7 @@ def cmd_profile_check(args: list, via: Path | None = None, log=print, run=subpro
         cpath = Path(cache or default_cache_path("ConsoleHost", env))
         res["cache"] = {"path": str(cpath), "status": cache_status(cpath, py, via=via)}
         if cp.returncode == 0:
-            ck = atomic_write(via / UI_DIR / "_emit_cache_check.ps1", emit_cache(py, Path(__file__).resolve(), via=via), keep=0)
+            ck = atomic_write(via / UI_DIR / "_emit_cache_check.ps1", emit_cache(py, HUB_GIVEN, via=via), keep=0)
             res["cache_parse_errors"] = PRIOR.ps_parse_errors(ck, run=run, which=which)
         quiet = dict(env, VIA_NO_MENU="1")
         if "--measure" in args and which("pwsh"):
@@ -410,14 +418,14 @@ def selftest() -> int:
         hubs.mkdir()
         for v in ("v0001", "v0002"):
             (hubs / ("%s_%s.py" % (_STEM, v))).write_text("# " + v, encoding="utf-8")
-        hub = Path(__file__).resolve()
+        hub = HUB_GIVEN
         texts = {}
         for mode in ("menu", "ui", "shell"):
             PRIOR.save_prefs(dict(PRIOR.PREFS_DEFAULT, default_mode=mode), via)
             texts[mode] = emit_cache("C:\\Py's\\python.exe", hub, via=via, hub_dir=hubs)
         t = texts["menu"].rstrip("\n").split("\n")
         chk("⑤ 快取:第二行過期判斷 → 函式(Invoke-ViaHub 指本版 · via-ui 在)→ VIAEmitStale=false → 選單條件;只有 ASCII",
-            t[1].startswith("if ((") and t[1].endswith("{ return }") and "VCGC_CommandHub_v*.py" in t[1]
+            t[1].startswith("if ((") and t[1].endswith("{ return }") and "VCGC_CommandHub_v*.py" in t[1] and "$VIAHub.FullName" in t[1]
             and any(x.startswith("function global:Invoke-ViaHub") and hub.name in x for x in t)
             and "function global:via-ui { Invoke-ViaHub x 'via-ui' @args }" in t and t[-2] == "$global:VIAEmitStale = $false"
             and t[-1].startswith("if ($Host.Name -eq 'ConsoleHost'") and t[-1].endswith("{ via }")
@@ -435,13 +443,21 @@ def selftest() -> int:
         s2 = cache_status(cp, py, via=via, hub_dir=hubs)
         atomic_write(cp, emit_cache(py, hub, via=via, hub_dir=hubs), keep=0)
         s3 = cache_status(cp, py, via=via, hub_dir=hubs)
+        s_other = cache_status(cp, py, via=via, hub_dir=hubs, hub=Path("/other/checkout") / hub.name)
         (hubs / ("%s_v0003.py" % _STEM)).write_text("# v0003", encoding="utf-8")
         s4 = cache_status(cp, py, via=via, hub_dir=hubs)
         cp.write_text("garbage\n", encoding="utf-8")
         s5 = cache_status(cp, py, via=via, hub_dir=hubs)
         s6 = cache_status(td / "none.ps1", py, via=via, hub_dir=hubs)
-        chk("⑦ 快取狀態:剛寫 = 命中 · 換 VIA_PY / 改長期設定 / 多一個中樞版 = 過期 · 壞檔 = 讀不了 · 沒有 = ABSENT(鍵含單引號也對得上)",
-            (s1, s_py, s2, s3, s4, s5, s6) == ("HIT", "STALE", "STALE", "HIT", "STALE", "UNREADABLE", "ABSENT"), (s1, s_py, s2, s3, s4, s5, s6))
+        chk("⑦ 快取狀態:剛寫 = 命中 · 換 VIA_PY / 改長期設定 / 別份 checkout 的中樞 / 多一個中樞版 = 過期 · 壞檔 = 讀不了 · 沒有 = ABSENT",
+            (s1, s_py, s2, s3, s_other, s4, s5, s6) == ("HIT", "STALE", "STALE", "HIT", "STALE", "STALE", "UNREADABLE", "ABSENT"),
+            (s1, s_py, s2, s3, s_other, s4, s5, s6))
+        a1 = default_cache_path("ConsoleHost", {"LOCALAPPDATA": str(td)}, root="C:\\Repo\\A\\VeritasIntelligenceAnalytics")
+        a2 = default_cache_path("ConsoleHost", {"LOCALAPPDATA": str(td)}, root="c:\\repo\\a\\veritasintelligenceanalytics")
+        b1 = default_cache_path("ConsoleHost", {"LOCALAPPDATA": str(td)}, root="C:\\Repo\\B\\VeritasIntelligenceAnalytics")
+        chk("⑦b 每份倉各一份快取:夾身分 = SHA-256(小寫路徑)前 12 碼 · 大小寫不同同一份 · 別份倉不同檔(Codex P2)",
+            a1 == a2 != b1 and re.fullmatch(r"emit_ConsoleHost_[0-9A-F]{12}\.ps1", a1.name) is not None
+            and repo_tag("abc") == hashlib.sha256(b"abc").hexdigest()[:12].upper(), (a1.name, b1.name))
         PRIOR.save_prefs(dict(PRIOR.PREFS_DEFAULT), via)
         if PRIOR.ps_parse_errors(cp) is None:
             skipped("⑧ 快取檔 PS 語法(Parser::ParseFile)")
@@ -515,6 +531,7 @@ def selftest() -> int:
     chk("⑬ ProfileLoader 尾版 v0108:薄殼(PS 普查同一把尺)· 先讀快取 · 沒命中照 v0107 叫中樞 + --cache-out · 不設同意閘",
         lt is not None and _vnum(lt) >= LOADER_CACHE_MIN and prof_l["kind"] == "THIN" and "--cache-out" in lt_text
         and "VIAEmitStale" in lt_text and "Invoke-Expression" in lt_text and "GetFolderPath('LocalApplicationData')" in lt_text
+        and "SHA256]::HashData" in lt_text and "$PSScriptRoot.ToLowerInvariant()" in lt_text
         and not re.search(r"\$env:VIA_(NET|SCRAPE)_CONSENT\s*=", lt_text), (lt and lt.name, prof_l))
     rec = PRIOR.ps_parse_errors(lt) if lt else None
     if rec is None:
