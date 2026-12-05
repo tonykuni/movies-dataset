@@ -28,15 +28,15 @@
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
   [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 17
-[政策] L50 全景 · 尾版 749 · import 0 · 提及 179 · 已裝 False · GREEN
+[政策] L50 全景 · 尾版 750 · import 0 · 提及 177 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
   [via-vcgc run] [流程] 政策過 · VDF_MDL032_TWPriceReconcile_v0101.py(家族 vdf)
 === VDF_MDL032_TWPriceReconcile v0100 · 自測(暫存庫 · 零網路 · 不碰真庫)===
   [OK] ① 乾跑分類:休市佔位 1(量 0 那列)· 不符 7(1111 整段 6 + 2222 零星 1)· 缺 1(3333 01-08)· 乾跑零寫入
-[VDF_MDL032_TWPriceReconcile v0100] 備份 → /tmp/mdl032_35vj9a1o/dict/_backup/tw_price_reconcile/20261204T143410Z_vdf_tw_market.duckdb
+[VDF_MDL032_TWPriceReconcile v0100] 備份 → /tmp/mdl032_n6zkf4_x/dict/_backup/tw_price_reconcile/20261205T220112Z_vdf_tw_market.duckdb
 [VDF_MDL032_TWPriceReconcile v0100] GREEN · 刪休市佔位 1 · 改官方 7(整段 6 · 零星 1) · 補缺 1 · 列 19 → 19 · 寫後剩:佔位 0 · 不符 0 · 缺 0 · 重複鍵 0
-{"before": {"holiday": 1, "holiday_days": ["2025-01-04"], "mismatch": 7, "mismatch_segment": 6, "mismatch_isolated": 1, "missing": 1, "missing_top_days": [["2025-01-08", 1]], "dup_keys": 0, "rows": 19}, "after": {"holiday": 0, "holiday_days": [], "mismatch": 0, "mismatch_segment": 0, "mismatch_isolated": 0, "missing": 0, "missing_top_days": [], "dup_keys": 0, "rows": 19}, "run_id": "REC_20261204T143410Z", "ok": true, "backup": "/tmp/mdl032_35vj9a1o/dict/_backup/tw_price_reconcile/20261204T143410Z_vdf_tw_market.duckdb"}
+{"before": {"holiday": 1, "holiday_days": ["2025-01-04"], "mismatch": 7, "mismatch_segment": 6, "mismatch_isolated": 1, "missing": 1, "missing_top_days": [["2025-01-08", 1]], "dup_keys": 0, "rows": 19}, "after": {"holiday": 0, "holiday_days": [], "mismatch": 0, "mismatch_segment": 0, "mismatch_isolated": 0, "missing": 0, "missing_top_days": [], "dup_keys": 0, "rows": 19}, "run_id": "REC_20261205T220112Z", "ok": true, "backup": "/tmp/mdl032_n6zkf4_x/dict/_backup/tw_price_reconcile/20261205T220112Z_vdf_tw_market.duckdb"}
   [OK] ② apply rc 0 · 寫前整檔備份 1 份
   [OK] ③ 整段調整(1111):開高低收改官方 13 / 13.5 / 12.5 / 13 · adj_close 保留 5.85(因子 0.45 = 配股 0.5 × 配息 0.9)
   [OK] ④ 零星錯值(2222 01-07):收 21.5 → 官方 20 · adj_close × 20/21.5 → 16(因子照前後 0.8)
@@ -55,12 +55,13 @@
   [OK] ③ 對照:前版 v0100 同一份庫會把 01-07 當休市刪
   [OK] ④ 指數庫不在 → 一列都不刪 · holiday_unverified 照實報
   [OK] ⑤ 指數日曆在那天之後沒有日子(不完整)→ 不刪
-[VDF_MDL032_TWPriceReconcile v0100] 備份 → /tmp/mdl032_v0101_rl289kad/apply/_backup/tw_price_reconcile/20261204T143411Z_vdf_tw_market.duckdb
+[VDF_MDL032_TWPriceReconcile v0100] 備份 → /tmp/mdl032_v0101_ykmikxie/apply/_backup/tw_price_reconcile/20261205T220113Z_vdf_tw_market.duckdb
 [VDF_MDL032_TWPriceReconcile v0100] GREEN · 刪休市佔位 1 · 改官方 5(整段 5 · 零星 0) · 補缺 1 · 列 19 → 19 · 寫後剩:佔位 0 · 不符 0 · 缺 0 · 重複鍵 0
-{"before": {"holiday": 1, "holiday_days": ["2025-01-04"], "mismatch": 5, "mismatch_segment": 5, "mismatch_isolated": 0, "missing": 1, "missing_top_days": [["2025-01-08", 1]], "dup_keys": 0, "rows": 19, "holiday_unverified": 1, "index_calendar_days": 6}, "after": {"holiday": 0, "holiday_days": [], "mismatch": 0, "mismatch_segment": 0, "mismatch_isolated": 0, "missing": 0, "missing_top_days": [], "dup_keys": 0, "rows": 19, "holiday_unverified": 1, "index_calendar_days": 6}, "run_id": "REC_20261204T143411Z", "ok": true, "backup": "/tmp/mdl032_v0101_rl289kad/apply/_backup/tw_price_reconcile/20261204T143411Z_vdf_tw_market.duckdb"}
+{"before": {"holiday": 1, "holiday_days": ["2025-01-04"], "mismatch": 5, "mismatch_segment": 5, "mismatch_isolated": 0, "missing": 1, "missing_top_days": [["2025-01-08", 1]], "dup_keys": 0, "rows": 19, "holiday_unverified": 1, "index_calendar_days": 6}, "after": {"holiday": 0, "holiday_days": [], "mismatch": 0, "mismatch_segment": 0, "mismatch_isolated": 0, "missing": 0, "missing_top_days": [], "dup_keys": 0, "rows": 19, "holiday_unverified": 1, "index_calendar_days": 6}, "run_id": "REC_20261205T220113Z", "ok": true, "backup": "/tmp/mdl032_v0101_ykmikxie/apply/_backup/tw_price_reconcile/20261205T220113Z_vdf_tw_market.duckdb"}
   [OK] ⑥ apply 走本版判法:01-07 合法列留著 · 01-04 佔位刪掉 · rc 0
   [OK] ⑦ 換裝:v0100 的 _views / plan = 本版
   [OK] ⑧ 加速器橋 · 網路橋在;不出網;不碰 TA-Lib;不寫同意閘
   [OK] ⑨ 尾版保有前版公開名稱(TAILAPI)
   [計] VDF_MDL032_TWPriceReconcile v0101 本版 10/10 · PASS
-[監控] 背景全景監控中 pid 31511 · 觸碰 run VDF_MDL032_TWPriceReconcile · 交接閘 YELLOW · 落後 19 提交 · 快照 9.6h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 51, 'stale': 0, 'expected': 25530, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 6644 · 觸碰 run VDF_MDL032_TWPriceReconcile · 交接閘 GREEN · 落後 0 提交 · 快照 0.1h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
