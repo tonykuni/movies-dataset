@@ -41,7 +41,7 @@
   [OK] ⑦ 圖沿用:同提交沿用 · 只改 .json 沿用 · 改了 .py 重建 · 沒圖重建
   [OK] ⑧ Fail-Closed:三閘紅 → 不備份 · 備份根零寫入 · CODE.zip 暫存已刪
   [OK] ⑨ 補裝 → 重驗 → 備份(黃)· extras 六檔齊 · SHA256SUMS = 實檔 · 清單記 git_head · 沒有 .sdd_tmp
-  [FAIL] ⑩ 實測秒數寫進備份根 _manifests(下一輪的進度權重)· 收尾點名最慢的一段 · {'engine': 'VIA_DailyBackup v0106', 'utc': '2026-12-05T21:23:00Z', 'units': {'G3_tools': 0.1, 'books': 0.2, 'G3_tools_re': 0.2}, 'code_bytes': 5356, 'total_seconds': 0.6}
+  [OK] ⑩ 實測秒數寫進備份根 _manifests(下一輪的進度權重)· 收尾點名最慢的一段
   [OK] ⑪ 不是終端機時印的百分比行不帶 \r
   [OK] ⑫ 前版 restore 驗證認得這份備份
   [OK] ⑬ 同一 HEAD 再跑:CODE.zip 沿用上一份(雜湊相符)· 圖沿用不重建
@@ -61,47 +61,47 @@
   [OK] G3 缺件 = 紅並點名境與件 · ['VDF_SystemManager_v*.py', 'VRN_SystemManager_v*.py', 'core:zz_not_installed_pkg', 'vdf:zz_not_installed_pkg', 'vrn:zz_not_installed_pkg']
   [OK] G3 入口尾版不在 = 簽章紅
   [OK] G3 三數(應 = 已掃)
-  [OK] G1 圖建好 + 三冊重產器跑過 + 三冊可解析 · ([], 'e → /tmp/tmp1jbv86hm/repo/VeritasIntelligenceAnalytics/VIA_Reports/books_sync/20261205_212302Z(parquet)· 運作帳 /tmp/tmp1jbv86hm/repo/VeritasIntelligenceAnalytics/VIA_Reports/books_sync/RUN_LEDGER.jsonl\n')
+  [OK] G1 圖建好 + 三冊重產器跑過 + 三冊可解析 · ([], 'e → /tmp/tmprpyv2igy/repo/VeritasIntelligenceAnalytics/VIA_Reports/books_sync/20261205_212804Z(parquet)· 運作帳 /tmp/tmprpyv2igy/repo/VeritasIntelligenceAnalytics/VIA_Reports/books_sync/RUN_LEDGER.jsonl\n')
   [OK] --books-check-only = 只查
   [OK] G1 建圖失敗 = 紅
   [OK] G2 讀 doctor JSON(紅 · 計畫 rich)
   [OK] 備份根預設 = LOCALAPPDATA/VIA/_via_backups
-[   5.1s] [RED] 備份根在倉內:/tmp/tmp1jbv86hm/repo/bk → 拒絕,零寫入(用 --out 指到本機非 OneDrive 的夾)
+[   5.1s] [RED] 備份根在倉內:/tmp/tmprpyv2igy/repo/bk → 拒絕,零寫入(用 --out 指到本機非 OneDrive 的夾)
   [OK] 備份根在倉內 = 拒絕零寫入
   [OK] 備份根在 OneDrive = 拒絕
-[   5.1s] VIA_DailyBackup v0104 full · VIA /tmp/tmp1jbv86hm/repo/VeritasIntelligenceAnalytics · 備份根 /tmp/tmp1jbv86hm/local/bk · 加速器 載入
+[   5.1s] VIA_DailyBackup v0104 full · VIA /tmp/tmprpyv2igy/repo/VeritasIntelligenceAnalytics · 備份根 /tmp/tmprpyv2igy/local/bk · 加速器 載入
 [   5.1s] ① 三閘並行:G1 Graphify + 三冊 · G2 環境衝突(doctor)· G3 工具安裝來源
-[   5.4s] G1_graphify · GREEN · 0.3s
-[   5.4s] G2_doctor · RED · 0.3s · 紅:envmgr
-[   5.4s] G3_tools · RED · 0.3s · 紅:VDF_SystemManager_v*.py · VRN_SystemManager_v*.py · core:zz_not_installed_pkg · vdf:zz_not_installed_pkg · vrn:zz_not_installed_pkg
-[   5.4s] [RED] Fail-Closed:G2_doctor · G3_tools 紅 → 不備份(零寫入備份根)
-[   5.4s]   G2_doctor:envmgr
-[   5.4s]   G3_tools:VDF_SystemManager_v*.py · VRN_SystemManager_v*.py · core:zz_not_installed_pkg · vdf:zz_not_installed_pkg · vrn:zz_not_installed_pkg
-[   5.4s]   衝突 / 互撞只列不動:via-envgov plan 看重建計畫,由你下 via-envgov apply --approve
+[   5.5s] G1_graphify · GREEN · 0.4s
+[   5.5s] G2_doctor · RED · 0.4s · 紅:envmgr
+[   5.5s] G3_tools · RED · 0.4s · 紅:VDF_SystemManager_v*.py · VRN_SystemManager_v*.py · core:zz_not_installed_pkg · vdf:zz_not_installed_pkg · vrn:zz_not_installed_pkg
+[   5.5s] [RED] Fail-Closed:G2_doctor · G3_tools 紅 → 不備份(零寫入備份根)
+[   5.5s]   G2_doctor:envmgr
+[   5.5s]   G3_tools:VDF_SystemManager_v*.py · VRN_SystemManager_v*.py · core:zz_not_installed_pkg · vdf:zz_not_installed_pkg · vrn:zz_not_installed_pkg
+[   5.5s]   衝突 / 互撞只列不動:via-envgov plan 看重建計畫,由你下 via-envgov apply --approve
   [OK] Fail-Closed:不補裝時紅 → 不備份、備份根零寫入 · rc 1
   [OK] 三閘都經中樞(graph build · doctor)
-[   5.5s] VIA_DailyBackup v0104 full · VIA /tmp/tmp1jbv86hm/repo/VeritasIntelligenceAnalytics · 備份根 /tmp/tmp1jbv86hm/local/bk · 加速器 載入
-[   5.5s] ① 三閘並行:G1 Graphify + 三冊 · G2 環境衝突(doctor)· G3 工具安裝來源
-[   5.8s] G1_graphify · GREEN · 0.3s
-[   5.8s] G2_doctor · RED · 0.3s · 紅:envmgr
-[   5.8s] G3_tools · YELLOW · 0.3s
-[   5.8s] ② 補裝:doctor 計畫 rich → 中樞 install --from-plan --yes(安裝閘)
-[   5.9s] ② 補裝:工具缺件(必要 + 加速器 / 網路選配)numba → 中樞 install --yes(安裝閘:三鏡像先查衝突,解不出的點名剔除)
-[   5.9s] ② 補裝後重驗 G2 · G3
-[   5.9s] G2_doctor · YELLOW · 0.0s
-[   6.0s] G3_tools · YELLOW · 0.1s
-[   6.0s] ③ 三閘無紅 → 備份(前版 backup,MANIFEST 寫備份根 _manifests,倉內零寫入)
-[GREEN] VIA_DailyBackup v0102 backup · 7 檔 · 9 系統 zip · git master@54682c84 → /tmp/tmp1jbv86hm/local/bk/20261205_212303Z
+[   5.6s] VIA_DailyBackup v0104 full · VIA /tmp/tmprpyv2igy/repo/VeritasIntelligenceAnalytics · 備份根 /tmp/tmprpyv2igy/local/bk · 加速器 載入
+[   5.6s] ① 三閘並行:G1 Graphify + 三冊 · G2 環境衝突(doctor)· G3 工具安裝來源
+[   5.9s] G1_graphify · GREEN · 0.3s
+[   5.9s] G2_doctor · RED · 0.3s · 紅:envmgr
+[   5.9s] G3_tools · YELLOW · 0.3s
+[   5.9s] ② 補裝:doctor 計畫 rich → 中樞 install --from-plan --yes(安裝閘)
+[   6.0s] ② 補裝:工具缺件(必要 + 加速器 / 網路選配)numba → 中樞 install --yes(安裝閘:三鏡像先查衝突,解不出的點名剔除)
+[   6.0s] ② 補裝後重驗 G2 · G3
+[   6.0s] G2_doctor · YELLOW · 0.0s
+[   6.1s] G3_tools · YELLOW · 0.1s
+[   6.1s] ③ 三閘無紅 → 備份(前版 backup,MANIFEST 寫備份根 _manifests,倉內零寫入)
+[GREEN] VIA_DailyBackup v0102 backup · 7 檔 · 9 系統 zip · git master@e242e453 → /tmp/tmprpyv2igy/local/bk/20261205_212805Z
   [提醒] Ponytail 未安裝 · 未整合(倉內無檔)· 要啟用請在桌機隔離環境安裝(同 Graphify)· 同意閘操作員設
   [提醒] Graphify 收據不在本機(VIA_Reports/graphify/VIA_Graphify_latest.json)· 桌機跑 via_graphify_v0101 開機行後才有
   [提醒] 商業化 / 封裝 / 授權編號功能:倉內沒有(只有 MDL064 v0355「導入工具給 VIA 開頭商業化名稱」的命名註冊)· 操作員說在找上傳 → 到了再登
-[   6.0s]   extras/CODE.zip · 21005 B · sha bbf219d3392d
-[   6.0s]   extras/BOOKS.zip · 652 B · sha 54f17230aa04
-[   6.0s]   extras/BOOKS_FRAMES.zip · 4573 B · sha 36f3617d72e4
-[   6.0s]   extras/GRAPHIFY.zip · 630 B · sha 99b880429d22
-[   6.0s]   extras/GATES.json · 3963 B · sha e0c9562ea49d
-[GRAY] VIA_DailyBackup v0103 card · 17 行 → /tmp/tmp1jbv86hm/local/bk/_manifests/BACKUP_CARD_latest.md
-[   6.0s] 完成 · YELLOW · /tmp/tmp1jbv86hm/local/bk/20261205_212303Z · 總計 6s(Q6 純本地:沒碰 git)
+[   6.1s]   extras/CODE.zip · 21006 B · sha 0a097110db50
+[   6.1s]   extras/BOOKS.zip · 652 B · sha 865eb5237d07
+[   6.1s]   extras/BOOKS_FRAMES.zip · 4572 B · sha 519c9fb8a9dd
+[   6.1s]   extras/GRAPHIFY.zip · 630 B · sha 208c3bd75a9f
+[   6.1s]   extras/GATES.json · 3963 B · sha e57791843cd7
+[GRAY] VIA_DailyBackup v0103 card · 17 行 → /tmp/tmprpyv2igy/local/bk/_manifests/BACKUP_CARD_latest.md
+[   6.1s] 完成 · YELLOW · /tmp/tmprpyv2igy/local/bk/20261205_212805Z · 總計 6s(Q6 純本地:沒碰 git)
   [OK] 缺件當輪補裝 → 重驗 → 備份(黃) · rc 2
   [OK] extras:CODE · BOOKS · GRAPHIFY · GATES + SHA256SUMS
   [OK] 沒有殘留 .sdd_tmp
@@ -115,7 +115,5 @@ VIA_DailyBackup v0104 selftest 24/24
 VIA_DailyBackup v0105 selftest 8/8
   [OK] ⑯ 前版 v0105(含 v0104)自測照過
   [OK] ⑰ 檔面:第 3 行加速器標記 · glob 取前版 · 零 TA-Lib · 不設同意閘 · 沒有本機路徑
-VIA_DailyBackup v0106 selftest 16/17
-  [同步] SDD 驗證 RED:X-REG 未註冊 [] · 註冊冊不是尾版(待 registry-sync --apply)['VIA_DailyBackup_v0106.py(冊上 VIA_Daily | X-NUM 尾版沒編號(待 CGC_MDL237 --apply):['VIA_DailyBackup_v0106.py'] | X-NUM WKF/STP/REQ 還沒編號(待 CGC_MDL237 v0104 --apply):1 個,例 ['VCGC-REQ357'] → via-vcgc sdd check
-  [同步] 樹有變 · 註冊冊待同步 {'new': 42, 'changed': 10, 'stale': 0, 'expected': 25530, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 已在背景起全景監控 pid 6644 · 閒置 1800 秒自停 · 交接閘 YELLOW · 落後 3 提交 · 快照 0.8h · 未推 2 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+VIA_DailyBackup v0106 selftest 17/17
+[監控] 背景全景監控中 pid 6644 · 觸碰 run --family · 交接閘 YELLOW · 落後 5 提交 · 快照 0.9h · 未推 4 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
