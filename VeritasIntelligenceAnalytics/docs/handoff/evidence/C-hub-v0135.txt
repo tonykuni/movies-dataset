@@ -38,7 +38,8 @@
   [PASS] ④ Ticks 跟 .NET 同一個數(100 奈秒 · 西元 1 年起)
   [PASS] ⑤ 快取:第二行過期判斷 → 函式(Invoke-ViaHub 指本版 · via-ui 在)→ VIAEmitStale=false → 選單條件;只有 ASCII
   [PASS] ⑥ 長期設定:menu = via · ui = via-ui · shell = 不開(快取裡沒有選單條件,也沒有單獨一行 via)
-  [PASS] ⑦ 快取狀態:剛寫 = 命中 · 換 VIA_PY / 改長期設定 / 多一個中樞版 = 過期 · 壞檔 = 讀不了 · 沒有 = ABSENT(鍵含單引號也對得上)
+  [PASS] ⑦ 快取狀態:剛寫 = 命中 · 換 VIA_PY / 改長期設定 / 別份 checkout 的中樞 / 多一個中樞版 = 過期 · 壞檔 = 讀不了 · 沒有 = ABSENT
+  [PASS] ⑦b 每份倉各一份快取:夾身分 = SHA-256(小寫路徑)前 12 碼 · 大小寫不同同一份 · 別份倉不同檔(Codex P2)
   [SKIP] ⑧ 快取檔 PS 語法(Parser::ParseFile) · 沒有 pwsh → 黃,主機上 via-ui profile-check --measure --segments 會驗
   [PASS] ⑨ --cache-out:stdout 照舊是函式(v0107 一樣能用)· 快取原子落檔沒有 .sdd_tmp · 不是 .ps1 = 拒絕零寫入
   [PASS] ⑩ 逐段解析:照毫秒排 · 指令只留檔名 · 帶空白 / 引號的一律(其他)· 壞列略過 · 不帶原文
@@ -47,8 +48,7 @@
   [PASS] ⑬ ProfileLoader 尾版 v0108:薄殼(PS 普查同一把尺)· 先讀快取 · 沒命中照 v0107 叫中樞 + --cache-out · 不設同意閘
   [SKIP] ⑭ ProfileLoader v0108 PS 語法 · 沒有 pwsh → 黃,主機上 via-ui profile-check --measure --segments 會驗
   [PASS] ⑮ 直接前版 v0134 自測單獨跑過(裁定甲)
-[計] VCGC_CommandHub v0135 自測 PASS · 13/13 · SKIP 2(黃)
+[計] VCGC_CommandHub v0135 自測 PASS · 14/14 · SKIP 2(黃)
   [同步] SDD 驗證 RED:X-REQ 需求代碼不合 ['VCGC-REQ 跳號'] · 歸屬指到不存在 [] · 工作流引用不存在的需求 [] → via-vcgc sdd check
-[ui] 長期設定讀不到(JSONDecodeError)→ 用預設值;下次存設定會覆蓋 /tmp/tmpvm7acyb7/VIA/VIA_Reports/vcgc/ui/ui_preferences.json
-  [沿用] sync_check · 鑰匙 b6b46eb82ae6c821 · 4s 前算的(--fresh 強制重算)
-[監控] 背景全景監控中 pid 6327 · 觸碰 run --family · 交接閘 YELLOW · 落後 4 提交 · 快照 0.8h · 未推 3 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[ui] 長期設定讀不到(JSONDecodeError)→ 用預設值;下次存設定會覆蓋 /tmp/tmpvw01h5f8/VIA/VIA_Reports/vcgc/ui/ui_preferences.json
+[監控] 背景全景監控中 pid 6327 · 觸碰 run --family · 交接閘 YELLOW · 落後 1 提交 · 快照 0.2h · 未推 1 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
