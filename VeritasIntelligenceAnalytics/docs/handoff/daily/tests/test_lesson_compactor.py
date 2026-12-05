@@ -17,7 +17,11 @@ MOD = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MOD)
 
 
-def test_real_ledger_cli_and_hash():
+def test_real_ledger_cli_and_hash(monkeypatch):
+    monkeypatch.syspath_prepend(str(MOD.SUPPORT))
+    import VIA_SuperAccel_Module as bridge
+
+    assert bridge.activate(apply_limits=False)["celeritas"] is True
     raw = subprocess.check_output([sys.executable, str(SCRIPT), "環境", "加速器"], cwd=ROOT)
     result = json.loads(raw)
     assert len(result["lessons"]) == 2
