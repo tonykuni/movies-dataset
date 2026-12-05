@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-05T13:49:55Z",
+ "updated_at": "2026-12-05T17:28:29Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -12119,6 +12119,43 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-05T16:32:06Z",
    "registered_at": "2026-12-05T16:32:06Z"
+  },
+  "C-vcgc-startup-engine-v0204": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/VCGC_StartupEngine_v0204.py",
+    "selftest"
+   ],
+   "success_marker": "[計] VCGC_StartupEngine v0204 本版 8/8 · 前版 VCGC_StartupEngine_v0203 107/107",
+   "scope": "VCGC_StartupEngine v0204(VCGC-REQ355):inventory 四列(Graphify · OmniRoute 只探測 · agent-mem 認 Claude Code 外掛 · Ponytail)· 開機第 2 道用本版",
+   "dependencies": [
+    "supportive modules/registry/VCGC_StartupEngine_v*.py"
+   ],
+   "version": "v0204",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-05T17:28:29Z",
+   "registered_at": "2026-12-05T17:28:29Z"
+  },
+  "C-mdl233-v0112": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0112.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] CGC_MDL233_ToolActivate_v0112 selftest · 7/7",
+   "scope": "CGC_MDL233 v0112(VCGC-REQ355):graphify(CGC_MDL280 · VIA-TOOL-0270)· agenttools(VCGC_StartupEngine · VIA-TOOL-0271)掛進工具鎖冊",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v*.py",
+    "supportive modules/registry/VIA_EngineVersion_Register_v0100.json",
+    "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v*.py",
+    "supportive modules/registry/VCGC_StartupEngine_v*.py"
+   ],
+   "version": "v0112",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-12-05T17:28:29Z",
+   "registered_at": "2026-12-05T17:28:29Z"
   }
  },
  "work_items": [
@@ -23561,6 +23598,28 @@
    "next": "handoff test C-rework-guard-v0108;主機補裝 pandera · hypothesis(via-health → via-install)後 pytest 規則執行器(未在主機實跑)",
    "updated_at": "2026-12-05T16:32:06Z",
    "registered_at": "2026-12-05T16:32:06Z"
+  },
+  {
+   "id": "VCGC-REQ355:C-vcgc-startup-engine-v0204",
+   "requirement": "VCGC-REQ355",
+   "case": "C-vcgc-startup-engine-v0204",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05「用 VCGC TOKEN-SAVING TOOLS GRAPHIFY ONIROUTE PONYTAIL AGENT-MEM 啟動全部功能」:inventory 補 Ponytail 一列、agent-mem 認 Claude Code 外掛",
+   "next": "handoff test C-vcgc-startup-engine-v0204;主機跑 run VCGC_StartupEngine inventory(OmniRoute · Ponytail 只在主機;未在主機實跑)",
+   "updated_at": "2026-12-05T17:28:29Z",
+   "registered_at": "2026-12-05T17:28:29Z"
+  },
+  {
+   "id": "VCGC-REQ355:C-mdl233-v0112",
+   "requirement": "VCGC-REQ355",
+   "case": "C-mdl233-v0112",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05「用 VCGC TOKEN-SAVING TOOLS GRAPHIFY ONIROUTE PONYTAIL AGENT-MEM 啟動全部功能」:graphify · agenttools 兩家啟用進工具鎖冊",
+   "next": "handoff test C-mdl233-v0112;主機跑 run VCGC_StartupEngine inventory(OmniRoute · Ponytail 只在主機;未在主機實跑)",
+   "updated_at": "2026-12-05T17:28:29Z",
+   "registered_at": "2026-12-05T17:28:29Z"
   }
  ],
  "retired_files": {
