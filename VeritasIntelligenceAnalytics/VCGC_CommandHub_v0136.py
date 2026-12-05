@@ -214,7 +214,19 @@ def legacy_block(folder: Path = HERE, emitted=()) -> list:
         "  $__viaN = [string]$args[0]; $__viaRest = @($args | Select-Object -Skip 1); $__viaR = %s" % tail,
         "  if (-not $__viaR) { Write-Host '[VIA] Register-VIA-Commands-v*.ps1 not found (git pull?)' -ForegroundColor Yellow; return }",
         "  Write-Host \"[VIA] $__viaN changes this window -> loads the Register chain here first (~20 s).\" -ForegroundColor DarkGray",
+        # 點源前記下本窗已有、不是小殼的函式與全部別名;點源後被 function global: / Set-Alias 蓋掉的還原(中樞 via-ui · 使用者自訂;Codex P2)
+        "  $__viaKeepF = @{}; foreach ($__viaF in @(Get-ChildItem -Path function:)) {",
+        "    if ($__viaF.Name -like 'Invoke-VIALegacy*' -or $__viaF.Definition -notmatch 'Invoke-VIALegacy') {",
+        "      $__viaKeepF[$__viaF.Name] = $__viaF.ScriptBlock } }",
+        "  $__viaKeepA = @{}; foreach ($__viaA in @(Get-ChildItem -Path alias:)) { $__viaKeepA[$__viaA.Name] = $__viaA.Definition }",
         "  . $__viaR",
+        "  foreach ($__viaK in @($__viaKeepF.Keys)) {",
+        "    $__viaNow = Get-Item -LiteralPath \"function:global:$__viaK\" -ErrorAction Ignore",
+        "    if (-not $__viaNow -or -not [object]::ReferenceEquals($__viaNow.ScriptBlock, $__viaKeepF[$__viaK])) {",
+        "      Set-Item -LiteralPath \"function:global:$__viaK\" -Value $__viaKeepF[$__viaK] -ErrorAction Ignore } }",
+        "  foreach ($__viaK in @($__viaKeepA.Keys)) {",
+        "    if ((Get-Alias -Name $__viaK -Scope Global -ErrorAction Ignore).Definition -ne $__viaKeepA[$__viaK]) {",
+        "      Set-Alias -Name $__viaK -Value $__viaKeepA[$__viaK] -Scope Global -Force -ErrorAction Ignore } }",
         "  & $__viaN @__viaRest",
         "}",
         "$__viaHave = @{}; foreach ($__viaI in @(Get-ChildItem -Path function:, alias:)) { $__viaHave[$__viaI.Name] = 1 }",
@@ -490,7 +502,7 @@ def selftest() -> int:
         reg.mkdir()
         (reg / "Register-VIA-Commands-v0001.ps1").write_text(
             "function via-a { Write-Output ('A:' + ($args -join '|')) }\nfunction Helper-X { 1 }\nSet-Alias -Name via-b -Value via-a\n"
-            "function via-ui { 'old' }\n", encoding="utf-8")
+            "function global:via-ui { 'old' }\n", encoding="utf-8")
         (reg / "Register-VIA-Commands-v0002.ps1").write_text(
             ". (Join-Path $PSScriptRoot \"Register-VIA-Commands-v0001.ps1\")\nfunction global:vdf-c { Write-Output 'C' }\n"
             "  function activate_vdf { 'D' }\n"
@@ -525,6 +537,13 @@ def selftest() -> int:
             and "if (-not $__viaHave['via-a']) { function global:via-a { Invoke-VIALegacy 'via-a' @args } }" in blk
             and "function global:Invoke-VIALegacyHere {" in btxt and "  . $__viaR" in btxt and "-Command { param" not in
             btxt.split("function global:Invoke-VIALegacyHere {")[1].split("\n}")[0], (sorted(sess),))
+        here_body = btxt.split("function global:Invoke-VIALegacyHere {")[1].split("\n}")[0]
+        i_keep, i_dot = here_body.find("$__viaKeepF = @{}"), here_body.find("  . $__viaR")
+        i_rest, i_run = here_body.find("Set-Item -LiteralPath \"function:global:$__viaK\""), here_body.find("  & $__viaN @__viaRest")
+        chk("⑮ 本窗點源 Register 鏈前記下已有的非小殼函式與別名,點源後被蓋的還原(中樞 via-ui · 使用者自訂不被舊鏈蓋;Codex P2)· 小殼照樣換成真的",
+            0 <= i_keep < i_dot < i_rest < i_run and "-notmatch 'Invoke-VIALegacy'" in here_body
+            and "Set-Alias -Name $__viaK -Value $__viaKeepA[$__viaK] -Scope Global" in here_body
+            and here_body.find("$__viaKeepA = @{}") < i_dot, (i_keep, i_dot, i_rest, i_run))
         via, hubs = td / "VIA", td / "hubs"
         (via / "supportive modules").mkdir(parents=True)
         hubs.mkdir()
@@ -589,15 +608,15 @@ def selftest() -> int:
             stub = td / "stub.ps1"
             stub.write_text("\n".join(legacy_block(reg, emitted={"via-ui"})) + "\n", encoding="utf-8")
             cp = subprocess.run([pw, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
-                                 "function via-b { 'MINE' }; . %s; via-a 'x y' z; vdf-c; via-b; $VIARegister; "
+                                 "function via-b { 'MINE' }; function global:via-ui { 'HUB' }; . %s; via-a 'x y' z; vdf-c; via-b; $VIARegister; "
                                  "via-enter $env:TEMP *> $null; 'LOC=' + ((Get-Location).Path -eq (Get-Item $env:TEMP).FullName) + "
-                                 "' ENV=' + $env:VIA_SELFTEST_ENTER" % _psq(stub)],
+                                 "' ENV=' + $env:VIA_SELFTEST_ENTER + ' UI=' + (via-ui)" % _psq(stub)],
                                 capture_output=True, text=True, timeout=180)
             out = cp.stdout.replace("\r", "")
             chk("⑪ (pwsh 實跑)小殼開子 pwsh 載 Register 鏈 → 帶參數跑舊短令 · 本窗已有的同名函式不蓋 · $VIARegister 指尾版"
                 "· via-enter 換的資料夾與環境變數留在呼叫端視窗",
                 cp.returncode == 0 and "A:x y|z" in out and "\nC\n" in "\n" + out and "MINE" in out
-                and "Register-VIA-Commands-v0002.ps1" in out and "LOC=True ENV=in-window" in out, (cp.returncode, out[-300:], cp.stderr[-300:]))
+                and "Register-VIA-Commands-v0002.ps1" in out and "LOC=True ENV=in-window UI=HUB" in out, (cp.returncode, out[-300:], cp.stderr[-300:]))
             pe = PRIOR.ps_parse_errors(cf)
             chk("⑫ (pwsh 實跑)本倉真快取 PS 語法 0 錯", pe == 0, pe)
         else:
