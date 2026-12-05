@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-05T17:57:20+00:00",
+  "at": "2026-12-05T20:32:49+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -3170,11 +3170,11 @@
     {
       "id": "VCGC-REQ236:graphify-omniroute",
       "requirement": "VCGC-REQ236",
-      "state": "BLOCKED",
-      "owner": "操作員",
-      "reason": "操作員 2026-11-19 22:10「先啟動 graphify omniroute」。Graphify:via-vcgc graphify status = ABSENT(容器沒有隔離環境);照倉內 via_graphify_v0101 的做法下載 graphifyy 0.9.100 並核對 wheel SHA-256 相符,安裝那一步被這個工作階段的權限擋下,沒有裝、沒有畫圖。OmniRoute:裝在操作員桌機(%LOCALAPPDATA%\\VIA\\tools\\OmniRoute · 只建不啟動 · 模型金鑰操作員自填),這個工作階段連不到桌機",
-      "next": "桌機:via-vcgc graphify status 看燈 → 缺就貼 via_graphify_v0101 開機行 → via-vcgc graphify run --system VCGC;OmniRoute 照安裝收據上寫的在該夾 npm run start(或桌機連得上時交給 AI 啟動)",
-      "updated_at": "2026-11-19T15:30:00Z",
+      "state": "REVIEW",
+      "owner": "操作員(主機實跑;倉內無收據檔)",
+      "reason": "主機 2026-12-05 `run VCGC_StartupEngine inventory`(v0204):4/4 在用 · GREEN — Graphify FRESH(VCGC 23,906 節點 · VDF 16,215 節點;VRN · VRN_Shared · VQG · AOS STALE)· OmniRoute ONLINE_AUTH_REQUIRED · agent-mem ACTIVE · Ponytail ENABLED(5.3.3)。安裝位置更正:OmniRoute 是 npm 全域套件 v3.8.54(`omniroute` 指令啟動、`omniroute stop` 停;使用者設定 %USERPROFILE%\\.omniroute\\.env),不是 %LOCALAPPDATA%\\VIA\\tools\\OmniRoute(該夾不存在、`npm run start` 報 Missing script)。照裁定 11 只探測。",
+      "next": "—(VRN · VRN_Shared · VQG · AOS 圖過期 → VCGC-REQ354:graphify)",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-11-19T15:30:00Z"
     },
     {
@@ -3486,10 +3486,10 @@
       "id": "VCGC-REQ340:audit-20261204",
       "requirement": "VCGC-REQ340",
       "state": "PENDING",
-      "reason": "三日九項稽核登錄;③ VCGC 部分 → REQ344,④ → REQ341,⑧ → REQ342,⑨ → REQ343",
-      "next": "剩:② 編號冊內不一致 3 查明 · ⑦ launch --fix 修後再跑一次全景 · VRN 網路橋 9/11 交 VRN · PR #861 / #833 交 VDF / VQG",
+      "reason": "三日九項稽核登錄;③ VCGC 部分 → REQ344,④ → REQ341,⑧ → REQ342,⑨ → REQ343。② 查明(2026-12-05,#887):FNC / CLS 分類表各有重號(24 + 1 對)與缺號;根因 = CGC_MDL237 v0100 新分類碼取 len(表)+1,表有缺號就落到已用的號。重號後到的一方與表尾超出 n 的 2 個搬進從未在 main 用過的缺號,兩表回到 1..n 連續;主機稽核 遺失 0 · 改身分 0 · 重號 0,冊內不一致 3 → 1",
+      "next": "剩:冊內 54 紅列(冊上宣告碼 ≠ 發出號,另案,不改任何一邊)· ⑦ launch --fix 修後再跑一次全景 · VRN 網路橋 9/11 交 VRN · PR #861 / #833 交 VDF / VQG",
       "owner": "AI",
-      "updated_at": "2026-12-04T03:50:00Z",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-04T03:50:00Z"
     },
     {
@@ -3506,10 +3506,10 @@
       "id": "VCGC-REQ342:ai-guide-hook",
       "requirement": "VCGC-REQ342",
       "state": "BLOCKED",
-      "reason": "改專案鉤子設定 · Ponytail 採用屬操作員裁定",
-      "next": "操作員裁定後:PreToolUse 只提示鉤子(不代跑)+ Ponytail 是否採用",
+      "reason": "Ponytail 採用已答(VCGC-REQ350,主機 ENABLED 5.3.3);剩 PreToolUse 只提示鉤子 = 改專案鉤子設定,仍屬操作員裁定",
+      "next": "操作員裁定 PreToolUse 只提示鉤子(不代跑)要不要加",
       "owner": "AI",
-      "updated_at": "2026-12-04T03:50:00Z",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-04T03:50:00Z"
     },
     {
@@ -3676,30 +3676,30 @@
       "id": "VCGC-REQ354:graphify",
       "requirement": "VCGC-REQ354",
       "state": "PENDING",
-      "reason": "已有 via-graph build --sys",
-      "next": "launch 第 2 道已探測;核對圖過期時先重建",
+      "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE",
+      "next": "主機跑 VIA_DailyBackup full(Q2 Mode C 會逐系統 graph build)後再跑 inventory 看全 FRESH",
       "owner": "AI",
-      "updated_at": "2026-12-05T16:00:00Z",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
     },
     {
       "id": "VCGC-REQ354:omniroute",
       "requirement": "VCGC-REQ354",
-      "state": "BLOCKED",
-      "reason": "裁定 11:不進任何引擎或 VCGC 動詞的執行路徑",
-      "next": "照裁定;容器探測 localhost:20128 拒絕連線 = 照實紅",
-      "owner": "照裁定",
-      "updated_at": "2026-12-05T16:00:00Z",
+      "state": "REVIEW",
+      "reason": "照裁定 11 只探測。主機 2026-12-05:OmniRoute 3.8.54 綁 127.0.0.1、憑證庫設 STORAGE_ENCRYPTION_KEY(金鑰只在主機設定檔,不入倉、不入對話;改前資料庫備份 .bak-20261206-025205);重啟 40.7 秒、無 0.0.0.0 / 缺金鑰警告;inventory ONLINE_AUTH_REQUIRED。容器探測拒絕連線 = 照實(服務只在主機)",
+      "next": "操作員:dashboard http://localhost:20128 確認供應商設定加密後仍可讀;讀不到照備份還原",
+      "owner": "操作員(主機實跑;倉內無收據檔)",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
     },
     {
       "id": "VCGC-REQ354:ponytail-agentmem",
       "requirement": "VCGC-REQ354",
-      "state": "BLOCKED",
-      "reason": "REQ304:記憶工具採用前不接;本容器 agent-memory 連線失敗",
-      "next": "操作員裁定採不採用;裁定前只讀規則檔",
-      "owner": "操作員裁定",
-      "updated_at": "2026-12-05T16:00:00Z",
+      "state": "REVIEW",
+      "reason": "採用已答:VCGC-REQ350(操作員 2026-12-05 ONE-STOP Stage 2 點名使用 Ponytail · Agent-Mem)。主機 2026-12-05 `run VCGC_StartupEngine inventory`(v0204):4/4 在用 · GREEN — Graphify FRESH(VCGC 23,906 節點 · VDF 16,215 節點;VRN · VRN_Shared · VQG · AOS STALE)· OmniRoute ONLINE_AUTH_REQUIRED · agent-mem ACTIVE · Ponytail ENABLED(5.3.3)。容器的 agent-memory MCP 連線失敗(CONNECTION_CLOSED)照實記;只存治理狀態與程式結構",
+      "next": "—",
+      "owner": "操作員(主機實跑;倉內無收據檔)",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
     },
     {
@@ -3730,9 +3730,9 @@
       "case": "C-vcgc-startup-engine-v0204",
       "state": "PENDING",
       "owner": "AI",
-      "reason": "操作員 2026-12-05「用 VCGC TOKEN-SAVING TOOLS GRAPHIFY ONIROUTE PONYTAIL AGENT-MEM 啟動全部功能」:inventory 補 Ponytail 一列、agent-mem 認 Claude Code 外掛",
-      "next": "handoff test C-vcgc-startup-engine-v0204;主機跑 run VCGC_StartupEngine inventory(OmniRoute · Ponytail 只在主機;未在主機實跑)",
-      "updated_at": "2026-12-05T17:28:29Z",
+      "reason": "操作員 2026-12-05 啟動協作工具令;Codex P2(停用外掛不算在用)已修(T9)。主機 2026-12-05 `run VCGC_StartupEngine inventory`(v0204):4/4 在用 · GREEN — Graphify FRESH(VCGC 23,906 節點 · VDF 16,215 節點;VRN · VRN_Shared · VQG · AOS STALE)· OmniRoute ONLINE_AUTH_REQUIRED · agent-mem ACTIVE · Ponytail ENABLED(5.3.3)",
+      "next": "handoff test C-vcgc-startup-engine-v0204(容器;主機實跑已完成)",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T17:28:29Z"
     },
     {
@@ -3742,8 +3742,8 @@
       "state": "PENDING",
       "owner": "AI",
       "reason": "操作員 2026-12-05「用 VCGC TOKEN-SAVING TOOLS GRAPHIFY ONIROUTE PONYTAIL AGENT-MEM 啟動全部功能」:graphify · agenttools 兩家啟用進工具鎖冊",
-      "next": "handoff test C-mdl233-v0112;主機跑 run VCGC_StartupEngine inventory(OmniRoute · Ponytail 只在主機;未在主機實跑)",
-      "updated_at": "2026-12-05T17:28:29Z",
+      "next": "handoff test C-mdl233-v0112(容器;主機 inventory 已 4/4 GREEN)",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T17:28:29Z"
     }
   ],
@@ -5306,7 +5306,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "782cee0592d83eba416442fab79ebc6b8b50595abe0a060545527cc7ccb04654",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "ec64775f480115c33fcf7a9c8f239aafdfa8e41685f777e8021f47afa3d7cfa1",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "44ccf045a4f032a3eebabf232a1baa2c1cf7aadebbef7069679669a4b3f5f15b",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -20248,11 +20248,11 @@
     "VCGC-REQ236:graphify-omniroute": {
       "id": "VCGC-REQ236:graphify-omniroute",
       "requirement": "VCGC-REQ236",
-      "state": "BLOCKED",
-      "owner": "操作員",
-      "reason": "操作員 2026-11-19 22:10「先啟動 graphify omniroute」。Graphify:via-vcgc graphify status = ABSENT(容器沒有隔離環境);照倉內 via_graphify_v0101 的做法下載 graphifyy 0.9.100 並核對 wheel SHA-256 相符,安裝那一步被這個工作階段的權限擋下,沒有裝、沒有畫圖。OmniRoute:裝在操作員桌機(%LOCALAPPDATA%\\VIA\\tools\\OmniRoute · 只建不啟動 · 模型金鑰操作員自填),這個工作階段連不到桌機",
-      "next": "桌機:via-vcgc graphify status 看燈 → 缺就貼 via_graphify_v0101 開機行 → via-vcgc graphify run --system VCGC;OmniRoute 照安裝收據上寫的在該夾 npm run start(或桌機連得上時交給 AI 啟動)",
-      "updated_at": "2026-11-19T15:30:00Z",
+      "state": "REVIEW",
+      "owner": "操作員(主機實跑;倉內無收據檔)",
+      "reason": "主機 2026-12-05 `run VCGC_StartupEngine inventory`(v0204):4/4 在用 · GREEN — Graphify FRESH(VCGC 23,906 節點 · VDF 16,215 節點;VRN · VRN_Shared · VQG · AOS STALE)· OmniRoute ONLINE_AUTH_REQUIRED · agent-mem ACTIVE · Ponytail ENABLED(5.3.3)。安裝位置更正:OmniRoute 是 npm 全域套件 v3.8.54(`omniroute` 指令啟動、`omniroute stop` 停;使用者設定 %USERPROFILE%\\.omniroute\\.env),不是 %LOCALAPPDATA%\\VIA\\tools\\OmniRoute(該夾不存在、`npm run start` 報 Missing script)。照裁定 11 只探測。",
+      "next": "—(VRN · VRN_Shared · VQG · AOS 圖過期 → VCGC-REQ354:graphify)",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-11-19T15:30:00Z"
     },
     "VCGC-REQ237:transfer-to-managers": {
@@ -24603,10 +24603,10 @@
       "id": "VCGC-REQ340:audit-20261204",
       "requirement": "VCGC-REQ340",
       "state": "PENDING",
-      "reason": "三日九項稽核登錄;③ VCGC 部分 → REQ344,④ → REQ341,⑧ → REQ342,⑨ → REQ343",
-      "next": "剩:② 編號冊內不一致 3 查明 · ⑦ launch --fix 修後再跑一次全景 · VRN 網路橋 9/11 交 VRN · PR #861 / #833 交 VDF / VQG",
+      "reason": "三日九項稽核登錄;③ VCGC 部分 → REQ344,④ → REQ341,⑧ → REQ342,⑨ → REQ343。② 查明(2026-12-05,#887):FNC / CLS 分類表各有重號(24 + 1 對)與缺號;根因 = CGC_MDL237 v0100 新分類碼取 len(表)+1,表有缺號就落到已用的號。重號後到的一方與表尾超出 n 的 2 個搬進從未在 main 用過的缺號,兩表回到 1..n 連續;主機稽核 遺失 0 · 改身分 0 · 重號 0,冊內不一致 3 → 1",
+      "next": "剩:冊內 54 紅列(冊上宣告碼 ≠ 發出號,另案,不改任何一邊)· ⑦ launch --fix 修後再跑一次全景 · VRN 網路橋 9/11 交 VRN · PR #861 / #833 交 VDF / VQG",
       "owner": "AI",
-      "updated_at": "2026-12-04T03:50:00Z",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-04T03:50:00Z"
     },
     "VCGC-REQ341:fnc-lib-vcgc": {
@@ -24623,10 +24623,10 @@
       "id": "VCGC-REQ342:ai-guide-hook",
       "requirement": "VCGC-REQ342",
       "state": "BLOCKED",
-      "reason": "改專案鉤子設定 · Ponytail 採用屬操作員裁定",
-      "next": "操作員裁定後:PreToolUse 只提示鉤子(不代跑)+ Ponytail 是否採用",
+      "reason": "Ponytail 採用已答(VCGC-REQ350,主機 ENABLED 5.3.3);剩 PreToolUse 只提示鉤子 = 改專案鉤子設定,仍屬操作員裁定",
+      "next": "操作員裁定 PreToolUse 只提示鉤子(不代跑)要不要加",
       "owner": "AI",
-      "updated_at": "2026-12-04T03:50:00Z",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-04T03:50:00Z"
     },
     "VCGC-REQ343:boot-scope": {
@@ -25073,30 +25073,30 @@
       "id": "VCGC-REQ354:graphify",
       "requirement": "VCGC-REQ354",
       "state": "PENDING",
-      "reason": "已有 via-graph build --sys",
-      "next": "launch 第 2 道已探測;核對圖過期時先重建",
+      "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE",
+      "next": "主機跑 VIA_DailyBackup full(Q2 Mode C 會逐系統 graph build)後再跑 inventory 看全 FRESH",
       "owner": "AI",
-      "updated_at": "2026-12-05T16:00:00Z",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
     },
     "VCGC-REQ354:omniroute": {
       "id": "VCGC-REQ354:omniroute",
       "requirement": "VCGC-REQ354",
-      "state": "BLOCKED",
-      "reason": "裁定 11:不進任何引擎或 VCGC 動詞的執行路徑",
-      "next": "照裁定;容器探測 localhost:20128 拒絕連線 = 照實紅",
-      "owner": "照裁定",
-      "updated_at": "2026-12-05T16:00:00Z",
+      "state": "REVIEW",
+      "reason": "照裁定 11 只探測。主機 2026-12-05:OmniRoute 3.8.54 綁 127.0.0.1、憑證庫設 STORAGE_ENCRYPTION_KEY(金鑰只在主機設定檔,不入倉、不入對話;改前資料庫備份 .bak-20261206-025205);重啟 40.7 秒、無 0.0.0.0 / 缺金鑰警告;inventory ONLINE_AUTH_REQUIRED。容器探測拒絕連線 = 照實(服務只在主機)",
+      "next": "操作員:dashboard http://localhost:20128 確認供應商設定加密後仍可讀;讀不到照備份還原",
+      "owner": "操作員(主機實跑;倉內無收據檔)",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
     },
     "VCGC-REQ354:ponytail-agentmem": {
       "id": "VCGC-REQ354:ponytail-agentmem",
       "requirement": "VCGC-REQ354",
-      "state": "BLOCKED",
-      "reason": "REQ304:記憶工具採用前不接;本容器 agent-memory 連線失敗",
-      "next": "操作員裁定採不採用;裁定前只讀規則檔",
-      "owner": "操作員裁定",
-      "updated_at": "2026-12-05T16:00:00Z",
+      "state": "REVIEW",
+      "reason": "採用已答:VCGC-REQ350(操作員 2026-12-05 ONE-STOP Stage 2 點名使用 Ponytail · Agent-Mem)。主機 2026-12-05 `run VCGC_StartupEngine inventory`(v0204):4/4 在用 · GREEN — Graphify FRESH(VCGC 23,906 節點 · VDF 16,215 節點;VRN · VRN_Shared · VQG · AOS STALE)· OmniRoute ONLINE_AUTH_REQUIRED · agent-mem ACTIVE · Ponytail ENABLED(5.3.3)。容器的 agent-memory MCP 連線失敗(CONNECTION_CLOSED)照實記;只存治理狀態與程式結構",
+      "next": "—",
+      "owner": "操作員(主機實跑;倉內無收據檔)",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T16:00:00Z"
     },
     "VCGC-REQ347:C-mdl149-v0206": {
@@ -25155,9 +25155,9 @@
       "case": "C-vcgc-startup-engine-v0204",
       "state": "PENDING",
       "owner": "AI",
-      "reason": "操作員 2026-12-05「用 VCGC TOKEN-SAVING TOOLS GRAPHIFY ONIROUTE PONYTAIL AGENT-MEM 啟動全部功能」:inventory 補 Ponytail 一列、agent-mem 認 Claude Code 外掛",
-      "next": "handoff test C-vcgc-startup-engine-v0204;主機跑 run VCGC_StartupEngine inventory(OmniRoute · Ponytail 只在主機;未在主機實跑)",
-      "updated_at": "2026-12-05T17:28:29Z",
+      "reason": "操作員 2026-12-05 啟動協作工具令;Codex P2(停用外掛不算在用)已修(T9)。主機 2026-12-05 `run VCGC_StartupEngine inventory`(v0204):4/4 在用 · GREEN — Graphify FRESH(VCGC 23,906 節點 · VDF 16,215 節點;VRN · VRN_Shared · VQG · AOS STALE)· OmniRoute ONLINE_AUTH_REQUIRED · agent-mem ACTIVE · Ponytail ENABLED(5.3.3)",
+      "next": "handoff test C-vcgc-startup-engine-v0204(容器;主機實跑已完成)",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T17:28:29Z"
     },
     "VCGC-REQ355:C-mdl233-v0112": {
@@ -25167,8 +25167,8 @@
       "state": "PENDING",
       "owner": "AI",
       "reason": "操作員 2026-12-05「用 VCGC TOKEN-SAVING TOOLS GRAPHIFY ONIROUTE PONYTAIL AGENT-MEM 啟動全部功能」:graphify · agenttools 兩家啟用進工具鎖冊",
-      "next": "handoff test C-mdl233-v0112;主機跑 run VCGC_StartupEngine inventory(OmniRoute · Ponytail 只在主機;未在主機實跑)",
-      "updated_at": "2026-12-05T17:28:29Z",
+      "next": "handoff test C-mdl233-v0112(容器;主機 inventory 已 4/4 GREEN)",
+      "updated_at": "2026-12-05T20:00:00Z",
       "registered_at": "2026-12-05T17:28:29Z"
     }
   },
