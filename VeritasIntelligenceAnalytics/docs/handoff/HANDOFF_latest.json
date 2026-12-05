@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-05T12:26:38+00:00",
+  "at": "2026-12-05T15:46:47+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1420,6 +1420,20 @@
       "owner": "AI",
       "next": "主機:git pull 後開新 PS 兩次(第一次重生快取、第二次命中)→ via-ui profile-check --measure --segments",
       "topic": "PS 設定檔 emit 快取(ProfileLoader v0108)· profile-check 逐段計時(CommandHub v0135)"
+    },
+    {
+      "id": "VCGC-REQ349",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "handoff test C-mdl233-v0111 · 工作站 compare(乾淨 worktree)",
+      "topic": "省 Token 步提速:MDL158 本體解析同一次查詢每支前版只解析一次(CGC_MDL233 v0110)"
+    },
+    {
+      "id": "VCGC-REQ353",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "主機:git pull → python VCGC_CommandHub_v0136.py --selftest(pwsh 實跑小殼)→ via-setup → 開新 PS → via-ui profile-check --measure --segments",
+      "topic": "PS 開機 20 秒:舊短令用到才載(CommandHub v0136 小殼)· 快取鍵含 Register 尾版 · profile-check 抓 Register 鏈與慢設定檔"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -3479,6 +3493,186 @@
       "owner": "AI",
       "updated_at": "2026-12-04T03:50:00Z",
       "registered_at": "2026-12-04T03:50:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:disk-measure",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "缺口:沒有 VCGC 動詞回報產檔成長與輪替;最接近 = 全景 scan / SUP_MDL755 sweep(只清溢寫夾)",
+      "next": "CGC_SystemManager 新版掛只讀 disk 動詞",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:panorama-rotate",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "寫快照的監控沒有上限",
+      "next": "找寫入者(chain)→ 新版加輪替上限(照 5 份輪替規則)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:temp-outside",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "規則已有(第 5 節),啟動器還沒替子行程設",
+      "next": "StartupEngine / CGC_SystemManager launch 新版只替自己的子行程設這三項",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:ai-fullcopy",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "AI 作法造成;改用 git show / 稀疏簽出",
+      "next": "清掉本對話自己的暫存工作樹 + 寫進每日教訓帳",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:version-sprawl",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "刪除受待裁定 2 / 9 三條件約束",
+      "next": "chain 逐家族列 N-2 以外候選與大檔;刪除另開 PR 逐檔附三條件證據",
+      "owner": "操作員裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:accel-libs",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "主機四境未量;AI 不代裝",
+      "next": "主機逐境跑 activate 報缺件 → via-health → via-install --plan-check → via-install --from-plan --yes(操作員的手)",
+      "owner": "操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:net-libs",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "主機未量;playwright 只進隔離境",
+      "next": "併入 accel-libs 同一份安裝計畫",
+      "owner": "操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:accel-use",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "容器已有引擎矩陣 accel / net 兩欄;主機未跑",
+      "next": "主機跑各系統 engine-matrix,點名標記在、載不到的",
+      "owner": "AI + 操作員",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:threads",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "沒有量測就改 = 違反「慢要先量再說」",
+      "next": "同一批工作分「空庫從頭 / 平常增量」兩種配額實測後再定",
+      "owner": "待裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:vacuous",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "全景已報 SWALLOW / BAREEXC 位置;沒有按系統的清單與收據列數門檻",
+      "next": "按系統出 SWALLOW 清單 + 擷取 / 識別收據強制帶列數(0 列 = 黃)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:req-case",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "沒有一行查得到的對照",
+      "next": "需求冊 × 交接冊 × 盤點冊對照報告(只讀)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:tail-loss",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "工具已有;兩日內的新尾版沒逐一核過",
+      "next": "逐一核 12-03 → 12-05 的新尾版,缺的出新版補",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:testpack",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "上傳檔沒有加速器橋、沒有號",
+      "next": "加橋 · 自測 ×3 · 工具候選號 · 鎖冊候選列",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:localcheck",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "只能在主機跑;上傳檔沒有加速器橋",
+      "next": "加橋 · 容器跑它的非 Windows 拒絕路徑 · 主機交一行",
+      "owner": "AI + 操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:ps-to-py",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "既有:StartupEngine 降壓 / 防休眠 / 三道 · CGC_SystemManager launch · ReworkGuard pre-commit · ssot panorama",
+      "next": "出對照表;既有動作沒有的才登缺口",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:graphify",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "已有 via-graph build --sys",
+      "next": "launch 第 2 道已探測;核對圖過期時先重建",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:omniroute",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "裁定 11:不進任何引擎或 VCGC 動詞的執行路徑",
+      "next": "照裁定;容器探測 localhost:20128 拒絕連線 = 照實紅",
+      "owner": "照裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": "VCGC-REQ354:ponytail-agentmem",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "REQ304:記憶工具採用前不接;本容器 agent-memory 連線失敗",
+      "next": "操作員裁定採不採用;裁定前只讀規則檔",
+      "owner": "操作員裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
     }
   ],
   "reusable_successes": [
@@ -3761,7 +3955,8 @@
     "VDF-REQ083:C-vdf-mdl012-v0115",
     "VRN-REQ043:C-vrn-sm-v0295",
     "VRN-REQ044:C-vrn-sm-v0296",
-    "VCGC-REQ352:C-hub-v0135"
+    "VCGC-REQ349:C-mdl233-v0111",
+    "VCGC-REQ353:C-hub-v0136"
   ],
   "receipts": {
     "VCGC-REQ087:V-vcgc-mdl278-v0101": {
@@ -3778,15 +3973,15 @@
     },
     "VCGC-REQ084:activation": {
       "path": "docs/handoff/evidence/activation.json",
-      "sha256": "38070d3b0e482763795f14767b17880751474112730a1175e5e2162f530a181c"
+      "sha256": "a3ca1cbc2aec045a294bc6ba3ab184d1616f983e7a28b0e7b70f402aaa2e4203"
     },
     "VCGC-REQ085:inventory": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "ee508cde709a0273ba7a0da1dc5d283ba8a0d1840aa2f86a1baf73891a2578f7"
+      "sha256": "3aa9f1aff86dff401f6bfc3651e5144ad79781e3460d8cc8b22c19f1b510a437"
     },
     "VCGC-REQ085:ps-entry": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "ee508cde709a0273ba7a0da1dc5d283ba8a0d1840aa2f86a1baf73891a2578f7"
+      "sha256": "3aa9f1aff86dff401f6bfc3651e5144ad79781e3460d8cc8b22c19f1b510a437"
     },
     "VCGC-REQ085:backup-stale": {
       "path": "docs/handoff/evidence/backup.json",
@@ -3806,7 +4001,7 @@
     },
     "VCGC-REQ084:codex378-activation": {
       "path": "docs/handoff/evidence/activation.json",
-      "sha256": "38070d3b0e482763795f14767b17880751474112730a1175e5e2162f530a181c"
+      "sha256": "a3ca1cbc2aec045a294bc6ba3ab184d1616f983e7a28b0e7b70f402aaa2e4203"
     },
     "VCGC-REQ086:own-page": {
       "path": "docs/handoff/evidence/fullcheck.json",
@@ -3942,7 +4137,7 @@
     },
     "VCGC-REQ129:parallel-test": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "ee508cde709a0273ba7a0da1dc5d283ba8a0d1840aa2f86a1baf73891a2578f7"
+      "sha256": "3aa9f1aff86dff401f6bfc3651e5144ad79781e3460d8cc8b22c19f1b510a437"
     },
     "VCGC-REQ129:lessons-lock": {
       "path": "docs/handoff/evidence/lessons_lock.json",
@@ -3962,7 +4157,7 @@
     },
     "VCGC-REQ132:ps-entries": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "ee508cde709a0273ba7a0da1dc5d283ba8a0d1840aa2f86a1baf73891a2578f7"
+      "sha256": "3aa9f1aff86dff401f6bfc3651e5144ad79781e3460d8cc8b22c19f1b510a437"
     },
     "VCGC-REQ132:github-panorama-case": {
       "path": "docs/handoff/evidence/github_panorama.json",
@@ -3970,7 +4165,7 @@
     },
     "VCGC-REQ134:pdfplumber-ocr-locked": {
       "path": "docs/handoff/evidence/tool_activate_ocr.json",
-      "sha256": "e83edac09cb6675486f77c2ff8870132cf7107ec2f9d1b23f1098c95021b9032"
+      "sha256": "8cc66a53fbedc566a3d49487073a3c48fc74c6f1e611afba96b22d3841150224"
     },
     "VCGC-REQ139:numbering-optional": {
       "path": "docs/handoff/evidence/numbering_optional.json",
@@ -4190,7 +4385,7 @@
     },
     "VCGC-REQ180:ps_station_chain": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "ee508cde709a0273ba7a0da1dc5d283ba8a0d1840aa2f86a1baf73891a2578f7"
+      "sha256": "3aa9f1aff86dff401f6bfc3651e5144ad79781e3460d8cc8b22c19f1b510a437"
     },
     "VCGC-REQ182:vcgc_1a_matrix": {
       "path": "docs/handoff/evidence/health_matrix_v0115.json",
@@ -4880,9 +5075,13 @@
       "path": "docs/handoff/evidence/C-vrn-sm-v0296.json",
       "sha256": "406c87b334bac6badb2e168a65e95cf3bad37441beff6ad00dae7b56d3b63f12"
     },
-    "VCGC-REQ352:C-hub-v0135": {
-      "path": "docs/handoff/evidence/C-hub-v0135.json",
-      "sha256": "e97f97b3888e187e85c314c0165f1e61f9d50bda11c04fe91768a012953d52bb"
+    "VCGC-REQ349:C-mdl233-v0111": {
+      "path": "docs/handoff/evidence/C-mdl233-v0111.json",
+      "sha256": "441d3fb4f764d30f6bccbd08fbabc0848ba56d1adc79aae62cc97d599adf7e0e"
+    },
+    "VCGC-REQ353:C-hub-v0136": {
+      "path": "docs/handoff/evidence/C-hub-v0136.json",
+      "sha256": "cd1e760ac4bbe62664a33db612f0a258b2fd7730e34069f10c71b77059e30508"
     }
   },
   "state": {
@@ -5211,6 +5410,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0420.json": "42845d439fbc1c8d2d74e48745985396811e6cf9134acb2c0435682ef6c462a6",
       "supportive modules/registry/VIA_Requirements_SSOT_v0422.json": "f290a3f60d105832e977d4fd785535f67b18ac2c6323ef1659e99f44e72894e2",
       "supportive modules/registry/VIA_Requirements_SSOT_v0423.json": "93d1adb727687455409aa287ba395c1c67cc1fa66fb9215deb9b29f11e8970d6",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0424.json": "a9b799ce1a286dddff0dcfdc85cf0cc35e24b5960d42338a9a8c3050d087a9dd",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -5391,7 +5591,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "ad62a8d9266ae2eca564f463c991048afe0e6999bbf534602dfc9105f33e1816",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "40b93f9b439c89c79e954ce19b08f5ff3d5fd6366fb0742e92678140ff6c7273",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "99ce3eeb4cffa75511334f04089918da428a6552d690882b24a8aa6975751338",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -7551,6 +7751,7 @@
       "supportive modules/registry/CGC_MDL233_ToolActivate_v0107.py": "7f4be09bc348163b7f2835b976a85b71305d9ce4c1cf571f057e783f7109cfce",
       "supportive modules/registry/CGC_MDL233_ToolActivate_v0108.py": "c34dbd00ea91cf812ad0782a41b96e647f4bdcdd252a474248e4d6905a012bd9",
       "supportive modules/registry/CGC_MDL233_ToolActivate_v0109.py": "20040237c7b66b36f511b26466eea6b5811f3327a907598cd5cdb04a2ee5fe60",
+      "supportive modules/registry/CGC_MDL233_ToolActivate_v0111.py": "6a814beb36ff25b69bab7f34e4736fab400f10fc85eb659b90ea228dcdcbe62b",
       "supportive modules/registry/CGC_MDL234_RenameResidueProbe_v0100.py": "5a89eed35376e68eeb394459a4f813eb2208f3696c351afee0abd2ce75672b32",
       "supportive modules/registry/CGC_MDL234_RenameResidueProbe_v0101.py": "ac381470b071a8b269d13f6418f31417f063715ccf2916ff3babb09159ef6bd9",
       "supportive modules/registry/CGC_MDL235_EngineVersionLedger_v0100.py": "7bd57efab8c4a1c8caa0811b2ba3413a870bce027d0c11ebdd4e2110004be509",
@@ -8262,6 +8463,7 @@
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0414.json": "6895a8f71ed86d090e86c702db09100e956e0666c09ce503552d42c45b7e3e05",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0416.json": "7390084acf3bd927c7c5d2e8345ece9c98cefe3cf933ecc5b746c934fc03a0fa",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0417.json": "f532898538af5d94ad321edb9113114ab476786e0c2ec5b475e3f33a8e77cf90",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0418.json": "b61fb614bbbcd7c6ba3139b41a00f2dd87dd0594b7a94126f61c97e5f8c61ef5",
       "functional modules/VQG/VQG_AllInOne_v0104.py": "d2a5ca07fa4d29435584c111095a31951075ab585b51cc74b14b22ef48ca1d02",
       "functional modules/VQG/VQG_AllInOne_v0105.py": "cc050f0fe42786f7113dbf0dd920d954feaf0b020e216456f336ce0d30801619",
       "functional modules/VQG/VQG_AllInOne_v0106.py": "e3fb9d7d8dc843e51414667f002191297445026601f532caabf367257a638d6f",
@@ -13595,6 +13797,37 @@
         "homes": [
           "VIA_Handoff_Continuity_SSOT(VCGC-REQ352:C-hub-v0135)",
           "VIA_VCGC_FunctionInventory_SSOT(C-hub-v0135)"
+        ]
+      },
+      "VCGC-REQ349": {
+        "definition": "c38964b82341102659ec7868a86bf1669cb6f71fb1b7e1cf857ebed6ade36929",
+        "status": "PARTIAL",
+        "next": "handoff test C-mdl233-v0111 · 工作站 compare(乾淨 worktree)",
+        "owner": null,
+        "topic": "省 Token 步提速:MDL158 本體解析同一次查詢每支前版只解析一次(CGC_MDL233 v0110)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ349:C-mdl233-v0111)"
+        ]
+      },
+      "VCGC-REQ353": {
+        "definition": "2780c6392a121337a5cb8bedc84a7f630fa10a46d7e199436c583f8e1334fa2a",
+        "status": "PARTIAL",
+        "next": "主機:git pull → python VCGC_CommandHub_v0136.py --selftest(pwsh 實跑小殼)→ via-setup → 開新 PS → via-ui profile-check --measure --segments",
+        "owner": null,
+        "topic": "PS 開機 20 秒:舊短令用到才載(CommandHub v0136 小殼)· 快取鍵含 Register 尾版 · profile-check 抓 Register 鏈與慢設定檔",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ353:C-hub-v0136)",
+          "VIA_VCGC_FunctionInventory_SSOT(C-hub-v0136)"
+        ]
+      },
+      "VCGC-REQ354": {
+        "definition": "9e7fda6b027e9e0342bd35b12cca089e8d0dc3fbc9452470c98131d6099103d7",
+        "status": "RECORDED",
+        "next": "依清單順序做:容量三項(AI)→ tail-loss / vacuous / req-case → testpack / localcheck / ps-to-py;主機兩項交一行指令",
+        "owner": null,
+        "topic": "12-05 三病灶檢查清單:容量瞬間不夠 · 速度與加速器 / 網路工具覆蓋 · 假成功與新版丟舊要求;指令 PY 化並用 VCGC 省 Token · Graphify · OmniRoute · Ponytail · agent-mem(先註冊清單)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT(VCGC-REQ354:*)"
         ]
       }
     }
@@ -24850,22 +25083,244 @@
       "verified_at": "2026-12-05T11:52:51Z",
       "receipt": "docs/handoff/evidence/C-hub-v0135.json",
       "verified_why": "handoff test C-hub-v0135 rc 0 · marker 自測 14/14 PASS(容器;含 Codex P2 修正:每份倉各一份快取;另自測 ×3 連過 · SKIP 2 黃 = 容器無 pwsh 時快取檔 / v0108 的 Parser 檢查 · 未在主機實跑)"
+    },
+    "VCGC-REQ349:C-mdl233-v0110": {
+      "id": "VCGC-REQ349:C-mdl233-v0110",
+      "requirement": "VCGC-REQ349",
+      "case": "C-mdl233-v0110",
+      "state": "SUPERSEDED",
+      "owner": "AI",
+      "reason": "操作員 2026-12-05「Port v0110 alone」:省 Token 步 MDL158 本體解析單次查詢內重用(自草稿 #879 同位元組移植)",
+      "superseded_from_state": "PENDING",
+      "superseded_by": "VCGC-REQ349:C-mdl233-v0111",
+      "superseded_at": "2026-12-05T13:49:41Z",
+      "superseded_why": "操作員 2026-12-05「Port v0110 alone」先以 v0110 檔名落地;開著的草稿 #879 也新增同檔名,CI ReworkGuard R2 紅(撞版號)→ 同內容改發 v0111(兩邊最大號之上)。v0110 檔只在本分支存在過、從未進 main;本工作項不刪,記成被 C-mdl233-v0111 接手。",
+      "registered_at": "2026-12-05T13:30:40Z",
+      "updated_at": "2026-12-05T13:49:41Z"
+    },
+    "VCGC-REQ349:C-mdl233-v0111": {
+      "id": "VCGC-REQ349:C-mdl233-v0111",
+      "requirement": "VCGC-REQ349",
+      "case": "C-mdl233-v0111",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員 2026-12-05「Port v0110 alone」:省 Token 步 MDL158 本體解析單次查詢內重用(自草稿 #879 同位元組移植)",
+      "next": "handoff test C-mdl233-v0111;工作站 A/B 在乾淨 worktree 重量(未在主機實跑)",
+      "updated_at": "2026-12-05T13:49:55Z",
+      "registered_at": "2026-12-05T13:30:40Z",
+      "verified_at": "2026-12-05T15:20:00Z",
+      "receipt": "docs/handoff/evidence/C-mdl233-v0111.json",
+      "verified_why": "handoff test C-mdl233-v0111 rc 0 · marker 見(容器;另 --selftest ×3 rc 0:逐版與原解析器同答 · 加速器執行時載到 · 前版自測;工作站 A/B 未在主機重量)"
+    },
+    "VCGC-REQ353:C-hub-v0136": {
+      "id": "VCGC-REQ353:C-hub-v0136",
+      "requirement": "VCGC-REQ353",
+      "case": "C-hub-v0136",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員 2026-12-05「Build v0109」:PS 開機 20 秒 · 舊短令用到才載 · profile-check 誤報綠",
+      "next": "handoff test C-hub-v0136;主機 v0136 --selftest(pwsh 實跑)→ via-setup → via-ui profile-check --measure --segments(未在主機實跑)",
+      "updated_at": "2026-12-05T13:49:55Z",
+      "registered_at": "2026-12-05T13:30:40Z",
+      "verified_at": "2026-12-05T13:49:55Z",
+      "receipt": "docs/handoff/evidence/C-hub-v0136.json",
+      "verified_why": "handoff test C-hub-v0136 rc 0 · marker 自測 14/14 PASS(Codex P2 ×5 + P1;第 4 個 P2 = 非同步 UI 指令 via-matrix 也在本窗 · 第 5 個 = 載入器改名的 via-env-grok / via-entry-grok 也有小殼:改當前視窗的舊短令走 Invoke-VIALegacyHere · 本窗點源前後保留既有非小殼函式與別名 · 鏈裡沒寫 global: 的函式 / 變數 / 別名升全域 · 子 pwsh 帶回 exit code · 容器;另自測 ×3 連過 · SKIP 2 黃 = 容器無 pwsh 時小殼實跑與快取 Parser 檢查 · 未在主機實跑) · 第 6 個 = 呼叫會改本窗函式的指令也在本窗(遞移;via-env-grok → via-path;實鏈本窗 224 / 233) · 第 7 個 = 本窗載完還是小殼(選配模組關著,例 VIA_GROK_MATRIX=0 的 via-matrix)就報原因 rc 1,不再重載自己"
+    },
+    "VCGC-REQ354:disk-measure": {
+      "id": "VCGC-REQ354:disk-measure",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "缺口:沒有 VCGC 動詞回報產檔成長與輪替;最接近 = 全景 scan / SUP_MDL755 sweep(只清溢寫夾)",
+      "next": "CGC_SystemManager 新版掛只讀 disk 動詞",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:panorama-rotate": {
+      "id": "VCGC-REQ354:panorama-rotate",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "寫快照的監控沒有上限",
+      "next": "找寫入者(chain)→ 新版加輪替上限(照 5 份輪替規則)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:temp-outside": {
+      "id": "VCGC-REQ354:temp-outside",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "規則已有(第 5 節),啟動器還沒替子行程設",
+      "next": "StartupEngine / CGC_SystemManager launch 新版只替自己的子行程設這三項",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:ai-fullcopy": {
+      "id": "VCGC-REQ354:ai-fullcopy",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "AI 作法造成;改用 git show / 稀疏簽出",
+      "next": "清掉本對話自己的暫存工作樹 + 寫進每日教訓帳",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:version-sprawl": {
+      "id": "VCGC-REQ354:version-sprawl",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "刪除受待裁定 2 / 9 三條件約束",
+      "next": "chain 逐家族列 N-2 以外候選與大檔;刪除另開 PR 逐檔附三條件證據",
+      "owner": "操作員裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:accel-libs": {
+      "id": "VCGC-REQ354:accel-libs",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "主機四境未量;AI 不代裝",
+      "next": "主機逐境跑 activate 報缺件 → via-health → via-install --plan-check → via-install --from-plan --yes(操作員的手)",
+      "owner": "操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:net-libs": {
+      "id": "VCGC-REQ354:net-libs",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "主機未量;playwright 只進隔離境",
+      "next": "併入 accel-libs 同一份安裝計畫",
+      "owner": "操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:accel-use": {
+      "id": "VCGC-REQ354:accel-use",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "容器已有引擎矩陣 accel / net 兩欄;主機未跑",
+      "next": "主機跑各系統 engine-matrix,點名標記在、載不到的",
+      "owner": "AI + 操作員",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:threads": {
+      "id": "VCGC-REQ354:threads",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "沒有量測就改 = 違反「慢要先量再說」",
+      "next": "同一批工作分「空庫從頭 / 平常增量」兩種配額實測後再定",
+      "owner": "待裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:vacuous": {
+      "id": "VCGC-REQ354:vacuous",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "全景已報 SWALLOW / BAREEXC 位置;沒有按系統的清單與收據列數門檻",
+      "next": "按系統出 SWALLOW 清單 + 擷取 / 識別收據強制帶列數(0 列 = 黃)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:req-case": {
+      "id": "VCGC-REQ354:req-case",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "沒有一行查得到的對照",
+      "next": "需求冊 × 交接冊 × 盤點冊對照報告(只讀)",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:tail-loss": {
+      "id": "VCGC-REQ354:tail-loss",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "工具已有;兩日內的新尾版沒逐一核過",
+      "next": "逐一核 12-03 → 12-05 的新尾版,缺的出新版補",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:testpack": {
+      "id": "VCGC-REQ354:testpack",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "上傳檔沒有加速器橋、沒有號",
+      "next": "加橋 · 自測 ×3 · 工具候選號 · 鎖冊候選列",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:localcheck": {
+      "id": "VCGC-REQ354:localcheck",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "只能在主機跑;上傳檔沒有加速器橋",
+      "next": "加橋 · 容器跑它的非 Windows 拒絕路徑 · 主機交一行",
+      "owner": "AI + 操作員(主機)",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:ps-to-py": {
+      "id": "VCGC-REQ354:ps-to-py",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "既有:StartupEngine 降壓 / 防休眠 / 三道 · CGC_SystemManager launch · ReworkGuard pre-commit · ssot panorama",
+      "next": "出對照表;既有動作沒有的才登缺口",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:graphify": {
+      "id": "VCGC-REQ354:graphify",
+      "requirement": "VCGC-REQ354",
+      "state": "PENDING",
+      "reason": "已有 via-graph build --sys",
+      "next": "launch 第 2 道已探測;核對圖過期時先重建",
+      "owner": "AI",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:omniroute": {
+      "id": "VCGC-REQ354:omniroute",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "裁定 11:不進任何引擎或 VCGC 動詞的執行路徑",
+      "next": "照裁定;容器探測 localhost:20128 拒絕連線 = 照實紅",
+      "owner": "照裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
+    },
+    "VCGC-REQ354:ponytail-agentmem": {
+      "id": "VCGC-REQ354:ponytail-agentmem",
+      "requirement": "VCGC-REQ354",
+      "state": "BLOCKED",
+      "reason": "REQ304:記憶工具採用前不接;本容器 agent-memory 連線失敗",
+      "next": "操作員裁定採不採用;裁定前只讀規則檔",
+      "owner": "操作員裁定",
+      "updated_at": "2026-12-05T16:00:00Z",
+      "registered_at": "2026-12-05T16:00:00Z"
     }
   },
   "summary": {
-    "requirements": 482,
-    "watched_files": 3386,
-    "pending": 410,
-    "reusable": 280,
+    "requirements": 485,
+    "watched_files": 3389,
+    "pending": 430,
+    "reusable": 281,
     "findings": 0,
     "frozen_material_exempt": 0,
     "family_registered": 3,
     "z281_handover": 0,
-    "superseded": 31,
+    "superseded": 32,
     "retired_files": 0,
     "version_history": 1,
     "retired_by_manifest": 0,
-    "ignored_old": 278,
+    "ignored_old": 279,
     "out_of_scope": 78,
     "scope_ruling": "操作員 2026-11-28:舊案不計入現況燈;收尾範圍只算 VCGC 與 VDF(VCGC-REQ283)",
     "peer_findings": 74,
@@ -25126,6 +25581,14 @@
       "why": "v0108 照 REQ315 前例(清冊鎖原件經 runner 網橋)關掉 ⑤ 網路 56/58;原件不是只連本機,所以沒列豁免",
       "at": "2026-12-03T09:30:00Z",
       "from_state": "BLOCKED"
+    },
+    {
+      "id": "VCGC-REQ349:C-mdl233-v0110",
+      "case": "C-mdl233-v0110",
+      "successor": "VCGC-REQ349:C-mdl233-v0111",
+      "why": "操作員 2026-12-05「Port v0110 alone」先以 v0110 檔名落地;開著的草稿 #879 也新增同檔名,CI ReworkGuard R2 紅(撞版號)→ 同內容改發 v0111(兩邊最大號之上)。v0110 檔只在本分支存在過、從未進 main;本工作項不刪,記成被 C-mdl233-v0111 接手。",
+      "at": "2026-12-05T13:49:41Z",
+      "from_state": "PENDING"
     }
   ],
   "retired_files": [],
@@ -26178,7 +26641,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0108,家族尾版是 v0109"
+      "why_moved": "案指名測 v0108,家族尾版是 v0111"
     },
     {
       "lamp": "RED",
@@ -26458,7 +26921,7 @@
           "dependency set changed: +2 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0101,家族尾版是 v0135"
+      "why_moved": "案指名測 v0101,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26477,10 +26940,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0105",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0105,家族尾版是 v0135"
+      "why_moved": "案指名測 v0105,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26488,10 +26951,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0106",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0106,家族尾版是 v0135"
+      "why_moved": "案指名測 v0106,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26499,10 +26962,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0107",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0107,家族尾版是 v0135"
+      "why_moved": "案指名測 v0107,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26510,10 +26973,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0108",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0108,家族尾版是 v0135"
+      "why_moved": "案指名測 v0108,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26521,10 +26984,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0109",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0109,家族尾版是 v0135"
+      "why_moved": "案指名測 v0109,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26532,10 +26995,10 @@
       "detail": {
         "id": "VCGC-REQ254:C-hub-v0110",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0110,家族尾版是 v0135"
+      "why_moved": "案指名測 v0110,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26576,10 +27039,10 @@
       "detail": {
         "id": "VCGC-REQ257:C-hub-v0111",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0111,家族尾版是 v0135"
+      "why_moved": "案指名測 v0111,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26598,10 +27061,10 @@
       "detail": {
         "id": "VCGC-REQ258:C-hub-v0112",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0112,家族尾版是 v0135"
+      "why_moved": "案指名測 v0112,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26620,10 +27083,10 @@
       "detail": {
         "id": "VCGC-REQ259:C-hub-v0113",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0113,家族尾版是 v0135"
+      "why_moved": "案指名測 v0113,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26675,10 +27138,10 @@
       "detail": {
         "id": "VCGC-REQ258:C-hub-v0114",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0114,家族尾版是 v0135"
+      "why_moved": "案指名測 v0114,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26708,10 +27171,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hub-v0115",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0115,家族尾版是 v0135"
+      "why_moved": "案指名測 v0115,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26730,10 +27193,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hub-v0116",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0116,家族尾版是 v0135"
+      "why_moved": "案指名測 v0116,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26962,10 +27425,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hub-v0117",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0117,家族尾版是 v0135"
+      "why_moved": "案指名測 v0117,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -26973,10 +27436,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hub-v0119",
         "why": [
-          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +16 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0119,家族尾版是 v0135"
+      "why_moved": "案指名測 v0119,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27006,10 +27469,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hub-v0122",
         "why": [
-          "dependency set changed: +14 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
+          "dependency set changed: +15 new / -0 gone VCGC_CommandHub_v0123.py VCGC_CommandHub_v0124.py VCGC_CommandHub_v0125.py VCGC_CommandHub_v0126.py"
         ]
       },
-      "why_moved": "案指名測 v0122,家族尾版是 v0135"
+      "why_moved": "案指名測 v0122,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27429,7 +27892,7 @@
           "dependency set changed: +1 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0123,家族尾版是 v0135"
+      "why_moved": "案指名測 v0123,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27440,7 +27903,7 @@
           "dependency set changed: +1 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0124,家族尾版是 v0135"
+      "why_moved": "案指名測 v0124,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27459,10 +27922,10 @@
       "detail": {
         "id": "VCGC-REQ321:C-hub-v0126",
         "why": [
-          "dependency set changed: +9 new / -0 gone VCGC_CommandHub_v0127.py VCGC_CommandHub_v0128.py VCGC_CommandHub_v0129.py VCGC_CommandHub_v0130.py"
+          "dependency set changed: +10 new / -0 gone VCGC_CommandHub_v0127.py VCGC_CommandHub_v0128.py VCGC_CommandHub_v0129.py VCGC_CommandHub_v0130.py"
         ]
       },
-      "why_moved": "案指名測 v0126,家族尾版是 v0135"
+      "why_moved": "案指名測 v0126,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27481,10 +27944,10 @@
       "detail": {
         "id": "VCGC-REQ322:C-hub-v0127",
         "why": [
-          "dependency set changed: +8 new / -0 gone VCGC_CommandHub_v0128.py VCGC_CommandHub_v0129.py VCGC_CommandHub_v0130.py VCGC_CommandHub_v0131.py"
+          "dependency set changed: +9 new / -0 gone VCGC_CommandHub_v0128.py VCGC_CommandHub_v0129.py VCGC_CommandHub_v0130.py VCGC_CommandHub_v0131.py"
         ]
       },
-      "why_moved": "案指名測 v0127,家族尾版是 v0135"
+      "why_moved": "案指名測 v0127,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27492,10 +27955,10 @@
       "detail": {
         "id": "VCGC-REQ323:C-hub-v0128",
         "why": [
-          "dependency set changed: +7 new / -0 gone VCGC_CommandHub_v0129.py VCGC_CommandHub_v0130.py VCGC_CommandHub_v0131.py VCGC_CommandHub_v0132.py"
+          "dependency set changed: +8 new / -0 gone VCGC_CommandHub_v0129.py VCGC_CommandHub_v0130.py VCGC_CommandHub_v0131.py VCGC_CommandHub_v0132.py"
         ]
       },
-      "why_moved": "案指名測 v0128,家族尾版是 v0135"
+      "why_moved": "案指名測 v0128,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27503,10 +27966,10 @@
       "detail": {
         "id": "VCGC-REQ324:C-hub-v0129",
         "why": [
-          "dependency set changed: +6 new / -0 gone VCGC_CommandHub_v0130.py VCGC_CommandHub_v0131.py VCGC_CommandHub_v0132.py VCGC_CommandHub_v0133.py"
+          "dependency set changed: +7 new / -0 gone VCGC_CommandHub_v0130.py VCGC_CommandHub_v0131.py VCGC_CommandHub_v0132.py VCGC_CommandHub_v0133.py"
         ]
       },
-      "why_moved": "案指名測 v0129,家族尾版是 v0135"
+      "why_moved": "案指名測 v0129,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27514,10 +27977,10 @@
       "detail": {
         "id": "VCGC-REQ325:C-hub-v0130",
         "why": [
-          "dependency set changed: +5 new / -0 gone VCGC_CommandHub_v0131.py VCGC_CommandHub_v0132.py VCGC_CommandHub_v0133.py VCGC_CommandHub_v0134.py"
+          "dependency set changed: +6 new / -0 gone VCGC_CommandHub_v0131.py VCGC_CommandHub_v0132.py VCGC_CommandHub_v0133.py VCGC_CommandHub_v0134.py"
         ]
       },
-      "why_moved": "案指名測 v0130,家族尾版是 v0135"
+      "why_moved": "案指名測 v0130,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27525,10 +27988,10 @@
       "detail": {
         "id": "VCGC-REQ326:C-hub-v0131",
         "why": [
-          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0132.py VCGC_CommandHub_v0133.py VCGC_CommandHub_v0134.py VCGC_CommandHub_v0135.py"
+          "dependency set changed: +5 new / -0 gone VCGC_CommandHub_v0132.py VCGC_CommandHub_v0133.py VCGC_CommandHub_v0134.py VCGC_CommandHub_v0135.py"
         ]
       },
-      "why_moved": "案指名測 v0131,家族尾版是 v0135"
+      "why_moved": "案指名測 v0131,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27536,10 +27999,10 @@
       "detail": {
         "id": "VCGC-REQ327:C-hub-v0132",
         "why": [
-          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0133.py VCGC_CommandHub_v0134.py VCGC_CommandHub_v0135.py"
+          "dependency set changed: +4 new / -0 gone VCGC_CommandHub_v0133.py VCGC_CommandHub_v0134.py VCGC_CommandHub_v0135.py VCGC_CommandHub_v0136.py"
         ]
       },
-      "why_moved": "案指名測 v0132,家族尾版是 v0135"
+      "why_moved": "案指名測 v0132,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27547,10 +28010,10 @@
       "detail": {
         "id": "VCGC-REQ328:C-hub-v0133",
         "why": [
-          "dependency set changed: +2 new / -0 gone VCGC_CommandHub_v0134.py VCGC_CommandHub_v0135.py"
+          "dependency set changed: +3 new / -0 gone VCGC_CommandHub_v0134.py VCGC_CommandHub_v0135.py VCGC_CommandHub_v0136.py"
         ]
       },
-      "why_moved": "案指名測 v0133,家族尾版是 v0135"
+      "why_moved": "案指名測 v0133,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
@@ -27558,10 +28021,21 @@
       "detail": {
         "id": "VCGC-REQ351:C-hub-v0134",
         "why": [
-          "dependency set changed: +1 new / -0 gone VCGC_CommandHub_v0135.py"
+          "dependency set changed: +2 new / -0 gone VCGC_CommandHub_v0135.py VCGC_CommandHub_v0136.py"
         ]
       },
-      "why_moved": "案指名測 v0134,家族尾版是 v0135"
+      "why_moved": "案指名測 v0134,家族尾版是 v0136"
+    },
+    {
+      "lamp": "RED",
+      "rule": "EVIDENCE_INVALID",
+      "detail": {
+        "id": "VCGC-REQ352:C-hub-v0135",
+        "why": [
+          "dependency set changed: +1 new / -0 gone VCGC_CommandHub_v0136.py"
+        ]
+      },
+      "why_moved": "案指名測 v0135,家族尾版是 v0136"
     },
     {
       "lamp": "RED",
