@@ -39,13 +39,15 @@
   [OK] ④ 安全求值:匯入 · 屬性 · lambda · 非白名單呼叫一律擋
   [OK] ⑤ 契約:正例過 · 反面案例被擋 → 綠(pandera 不在則黃)
   [OK] ⑥ 反面案例漏過(正則太鬆)→ 紅 NEGATIVE_CASE_LEAK
+  [OK] ⑥b 容忍率:1/20 壞列 ≤ 5% → 不紅(記 note)· 2/20 > 5% → 紅
   [OK] ⑦ 公式不變量:對的綠 · 錯的與列數不足都紅
   [OK] ⑧ 模糊測試:hypothesis 在 → 綠;不在 → 黃(SKIP 不是綠)
   [OK] ⑨ AST 守門:合規檔綠 · 目標夾不在本倉 → 灰(不算綠也不算紅)
   [OK] ⑩ AST 守門抓到:禁匯入 · 禁呼叫 · 型別 · docstring · ANCHOR · 靜默 except
   [OK] ⑪ 總燈:有紅就紅 · 冊不在 → 紅(fail closed)· --rule 指名不存在 → 紅
+  [OK] ⑪b 只讀模式:會匯入倉內程式的規則不執行 → 黃(不匯入、不算綠)
   [OK] ⑫ Hypothesis 例子庫只在系統暫存夾(冊寫 C:/... 也只取最後一節)
   [OK] ⑬ 本倉規則冊 VIA_UniversalTestRules_v0100.json 沒有紅
-  [計] VIA_UniversalRuleEngine v0100 自測 13/13 · PASS
-  [沿用] gate_ok · 鑰匙 5fabc0be30633ca1 · 18s 前算的(--fresh 強制重算)
-[監控] 背景全景監控中 pid 28141 · 觸碰 run --family · 交接閘 YELLOW · 落後 3 提交 · 快照 0.2h · 未推 29 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [計] VIA_UniversalRuleEngine v0100 自測 15/15 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 3, 'changed': 35, 'stale': 0, 'expected': 25482, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 28141 · 觸碰 run --family · 交接閘 YELLOW · 落後 1 提交 · 快照 0.3h · 未推 1 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

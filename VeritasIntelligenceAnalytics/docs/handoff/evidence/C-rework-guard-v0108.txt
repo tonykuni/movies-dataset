@@ -39,11 +39,15 @@
   [OK] ③ 規則冊不在 → R14 紅(fail closed)
   [OK] ④ 引擎跑壞 → 一條灰,不倒
   [OK] ⑤ 引擎不在 → 一條灰(未跑)
-  [OK] ⑥ 真的規則引擎找得到(本夾或倉)
+  [OK] ⑤b 引擎只取守門同一夾,不退回被檢查的倉(PR 帶的引擎不載)
+  [OK] ⑤c CI 模式(守門不在被檢查的倉):用 base 拷來的規則冊 · 不執行倉內程式
+  [OK] ⑤d 引擎缺依賴(例 pydantic)→ R14 黃(SKIP 不是綠,算進總燈)
+  [OK] ⑤e CI 模式 base 上沒有規則冊 → 一條灰(未跑)
+  [OK] ⑥ 真的規則引擎找得到(守門同一夾)
   [OK] ⑦ 本倉規則冊現況沒有 R14 紅
   [OK] ⑧ main 走本版 run_check(v0100 模組全域已換上)· 根因表多 R14
   [OK] ⑨ 尾版保有前版公開名稱(TAILAPI)
   [OK] ⑩ 本版沒有 eval / exec;第 3 行是加速器橋標記
-  [計] VIA_ReworkGuard v0108 本版 11/11 · PASS
-  [沿用] gate_ok · 鑰匙 7f59032b550134e2 · 0s 前算的(--fresh 強制重算)
-[監控] 背景全景監控中 pid 28141 · 觸碰 run --family · 交接閘 YELLOW · 落後 3 提交 · 快照 0.2h · 未推 29 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [計] VIA_ReworkGuard v0108 本版 15/15 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 3, 'changed': 35, 'stale': 0, 'expected': 25482, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 28141 · 觸碰 run --family · 交接閘 YELLOW · 落後 1 提交 · 快照 0.3h · 未推 1 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
