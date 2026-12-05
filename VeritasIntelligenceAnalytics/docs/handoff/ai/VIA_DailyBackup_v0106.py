@@ -13,8 +13,9 @@ r"""VIA_DailyBackup v0106 — 薄尾(v0105 以前一字不動):full 加速 + 20 
      三閘有紅就停掉 git、刪暫存檔(備份根照舊零寫入)。
   ③ CODE.zip 沿用:上一份備份的 EXTRAS_MANIFEST 記的 git_head 等於這次 HEAD → 硬連結(不行就複製)那份,
      重算 SHA-256 必須等於當時記的值才收;對不上 = 紅,不沿用。
-  ④ 圖沿用:某系統的 graph.json 建於 HEAD,或建圖提交到 HEAD 之間沒有任何程式檔(.py .ps1 .psm1 .js .ts .cmd .bat)變動
-     → 不重建(圖是 code-only AST 模式,只看程式檔);`--graph-force` 一律重建。
+  ④ 圖沿用:工作樹沒有未提交 / 未追蹤的程式檔(.py .ps1 .psm1 .js .ts .cmd .bat),且某系統的 graph.json 建於 HEAD
+     或建圖提交到 HEAD 之間沒有任何程式檔變動 → 不重建(圖是 code-only AST 模式,從工作樹讀程式檔;git 輸出用 -z,非 ASCII 檔名不被引號騙過);
+     `--graph-force` 一律重建。
   ⑤ 各閘的秒數改成各自真的完成時間(前版依序收結果,三閘都印成最慢那一閘的秒數);收尾印各段耗時並點名最慢的一段。
   ⑥ 小的 extras(BOOKS · BOOKS_FRAMES · GRAPHIFY)並行壓縮;EXTRAS_MANIFEST 加 git_head(下一輪沿用 CODE.zip 靠它)。
 
@@ -158,7 +159,7 @@ class Bar:
         with self.lock:
             t0 = self.run.pop(k, None)
             self.part.pop(k, None)
-            self.done[k] = round(time.time() - t0, 1) if t0 else 0.0
+            self.done[k] = max(0.001, round(time.time() - t0, 3)) if t0 else 0.0     # 真的跑過 > 0;0 只留給沿用 / 跳過
 
     def skip(self, k: str) -> None:
         with self.lock:
@@ -281,12 +282,15 @@ def graph_fresh(via: Path, system: str, repo: Path, head: str):
     b = built_commit(g)
     if not b:
         return None
+    st = git(repo, "status", "--porcelain", "-z", "--untracked-files=all")      # 建圖讀工作樹:有沒提交的程式檔就重建
+    if st.returncode != 0 or any(e.lower().endswith(CODE_EXT) for e in st.stdout.split("\0") if e):
+        return None
     if head.startswith(b) or b.startswith(head):
         return f"圖建於同一提交 {b[:8]}"
-    r = git(repo, "diff", "--name-only", b, head)
+    r = git(repo, "diff", "--name-only", "-z", b, head)                         # -z:非 ASCII 檔名不加引號
     if r.returncode != 0:
         return None
-    files = [x for x in r.stdout.splitlines() if x.strip()]
+    files = [x for x in r.stdout.split("\0") if x]
     if any(x.lower().endswith(CODE_EXT) for x in files):
         return None
     return f"圖建於 {b[:8]},到 HEAD {head[:8]} 之間沒有程式檔變動(非程式檔 {len(files)} 個)"
@@ -749,6 +753,19 @@ def selftest() -> int:
             chk("⑦ 圖沿用:同提交沿用 · 只改 .json 沿用 · 改了 .py 重建 · 沒圖重建",
                 bool(f1) and "同一提交" in f1 and bool(f2) and "沒有程式檔變動" in f2 and f3 is None and graph_fresh(via, "VRN", repo, h2) is None,
                 (f1, f2, f3))
+            (gdir / "graph.json").write_text(json.dumps({"built_at_commit": h2}), encoding="utf-8")
+            mgr = via / "functional modules" / "VDF" / "VDF_SystemManager_v0191.py"
+            keep_src = mgr.read_text(encoding="utf-8")
+            f4 = graph_fresh(via, "VDF", repo, h2)
+            mgr.write_text(keep_src + "x = 1\n", encoding="utf-8")
+            f5 = graph_fresh(via, "VDF", repo, h2)
+            mgr.write_text(keep_src, encoding="utf-8")
+            (via / "functional modules" / "VDF" / "新引擎.py").write_text("# 未追蹤\n", encoding="utf-8")
+            f6 = graph_fresh(via, "VDF", repo, h2)
+            h3 = _commit(repo, "non-ascii code")
+            f7 = graph_fresh(via, "VDF", repo, h3)
+            chk("⑦b 工作樹有未提交的 .py → 重建 · 未追蹤的 .py → 重建 · 提交了非 ASCII 檔名的 .py → 重建(Codex P2 ×2)",
+                bool(f4) and f5 is None and f6 is None and f7 is None, (f4, f5, f6, f7))
 
             os.environ["LOCALAPPDATA"] = str(td / "local")
             out = td / "local" / "bk"
@@ -758,6 +775,7 @@ def selftest() -> int:
             chk("⑧ Fail-Closed:三閘紅 → 不備份 · 備份根零寫入 · CODE.zip 暫存已刪",
                 rc_red == 1 and not out.exists() and not list((td / "tmp").glob("via_code_*")), (rc_red, list((td / "tmp").iterdir())))
 
+            h2 = head_sha(repo)
             os.environ["FAKE_HEAD"] = h2
             calls_before = (via / "hub_calls.txt").read_text(encoding="utf-8").count("graph build")
             sink = io.StringIO()
