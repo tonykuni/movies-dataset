@@ -37,7 +37,7 @@
   [PASS] ③ 前版 v0135 的公開名稱從本版都拿得到(TAILAPI)
   [PASS] ④ Register 鏈 = 尾版點名一路收(沒點名的 v0000 不算)· 舊短令 = 函式 + 別名 + 鏈載入的 .ps1(讀內容 / 經變數點源;只用 & 執行的不算)· 載入器撞名改名(-grok;Codex P2:via-env-grok / via-entry-grok)也算· 只收 via/vdf/… 開頭 · 去掉中樞已定義的(Codex P2)
   [PASS] ⑤ 小殼:本窗沒有才定義 · Invoke-VIALegacy 開同一支 pwsh -NoProfile 點源 Register 尾版 · $VIARegister · 只有 ASCII
-  [PASS] ⑭ 會改本窗的舊短令(換資料夾 · 設環境變數;含指到它的別名)改走 Invoke-VIALegacyHere:在本窗點源 Register 尾版再跑,不丟進子 pwsh(Codex P2:via-enter / via-path / via-entry)· 開非同步 runspace 的(vrn-p;Codex P2:via-matrix)也在本窗 · 其餘照舊走子 pwsh
+  [PASS] ⑭ 會改本窗的舊短令(換資料夾 · 設環境變數;含指到它的別名)改走 Invoke-VIALegacyHere:在本窗點源 Register 尾版再跑,不丟進子 pwsh(Codex P2:via-enter / via-path / via-entry)· 開非同步 runspace 的(vrn-p;Codex P2:via-matrix)也在本窗 · 本體呼叫這種函式的也在本窗(遞移:via-enter-grok → via-e → via-enter · via-m → via-enter-grok;Codex P2:via-env-grok → via-path)· 其餘照舊走子 pwsh
   [PASS] ⑮ 本窗點源 Register 鏈前記下已有的非小殼函式與別名,點源後被蓋的還原(中樞 via-ui · 使用者自訂不被舊鏈蓋;Codex P2)· 小殼照樣換成真的
   [PASS] ⑯ 本窗點源後把鏈裡沒寫 global: 的函式 · 變數 · 別名升到全域(Invoke-VIAPython 等函式返回後還在;Codex P1),再還原中樞與使用者自訂 · 子 pwsh 把舊短令的 $LASTEXITCODE / 失敗帶回(Codex P2)
   [PASS] ⑥ 快取:過期判斷多一節 Register 尾版(PS 同式)· 小殼在函式後、VIAEmitStale=false 前 · 選單條件照舊在最後
@@ -49,5 +49,8 @@
   [SKIP] ⑫ 本倉真快取 PS 語法 · 沒有 pwsh → 黃,主機上跑本自測會實跑
   [PASS] ⑬ 直接前版 v0135 自測單獨跑過(裁定甲)
 [計] VCGC_CommandHub v0136 自測 PASS · 14/14 · SKIP 2(黃)
-[ui] 長期設定讀不到(JSONDecodeError)→ 用預設值;下次存設定會覆蓋 /tmp/tmpibdhnvya/VIA/VIA_Reports/vcgc/ui/ui_preferences.json
-[監控] 背景全景監控中 pid 28141 · 觸碰 run --family · 交接閘 YELLOW · 落後 1 提交 · 快照 0.2h · 未推 1 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [同步] SDD 驗證 RED:X-REQ 需求代碼不合 ['VCGC-REQ 跳號'] · 歸屬指到不存在 [] · 工作流引用不存在的需求 [] → via-vcgc sdd check
+  [同步] 樹有變 · 註冊冊待同步 {'new': 1, 'changed': 26, 'stale': 0, 'expected': 25427, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[ui] 長期設定讀不到(JSONDecodeError)→ 用預設值;下次存設定會覆蓋 /tmp/tmp1zigaedf/VIA/VIA_Reports/vcgc/ui/ui_preferences.json
+  [沿用] sync_check · 鑰匙 daa75613ef5e4884 · 10s 前算的(--fresh 強制重算)
+[監控] 背景全景監控中 pid 28141 · 觸碰 run --family · 交接閘 GREEN · 落後 0 提交 · 快照 0.2h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

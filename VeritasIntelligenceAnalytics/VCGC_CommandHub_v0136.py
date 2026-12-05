@@ -213,15 +213,15 @@ def legacy_names(folder: Path = HERE, emitted=()) -> list:
 def session_names(folder: Path = HERE) -> set:
     """會改呼叫端視窗的舊短令(小寫):函式本體(到下一個 function 為止)有換資料夾 / 設環境變數 / PATH / $global: / 匯入模組 / 啟動虛擬環境,
     或開本窗擁有的非同步工作(BeginInvoke · 事件訂閱 · Start-Job · 非模態 .Show();子 pwsh 一結束就消失);
-    別名指到這種函式的也算。寧可多判(多判只是改在本窗跑,結果一樣),不漏判。"""
-    out, alias = set(), {}
+    本體呼叫了上述函式的也算(遞移到不再增加;Codex P2:via-env-grok 呼叫 via-path);別名指到這種函式的也算。
+    寧可多判(多判只是改在本窗跑,結果一樣),不漏判。"""
+    bodies, alias = {}, {}
     for p in register_sources(folder):
         text = p.read_text(encoding="utf-8-sig", errors="replace")
         hits = list(DEF_RX.finditer(text))
         for i, m in enumerate(hits):
             body = text[m.end(): hits[i + 1].start() if i + 1 < len(hits) else len(text)]
-            if MUTATE_RX.search(body) or ASYNC_RX.search(body):
-                out.add(m.group(1).lower())
+            bodies.setdefault(m.group(1).lower(), []).append(body)
         for a, t in ALIAS_TO.findall(text):
             alias[a.lower()] = t.lower()
     for low, (p, n) in renamed_names(folder).items():   # 改名的指令照它在那支檔裡的本體判
@@ -229,9 +229,15 @@ def session_names(folder: Path = HERE) -> set:
         hits = list(DEF_RX.finditer(text))
         for i, m in enumerate(hits):
             if m.group(1).lower() == n.lower():
-                body = text[m.end(): hits[i + 1].start() if i + 1 < len(hits) else len(text)]
-                if MUTATE_RX.search(body) or ASYNC_RX.search(body):
-                    out.add(low)
+                bodies.setdefault(low, []).append(text[m.end(): hits[i + 1].start() if i + 1 < len(hits) else len(text)])
+    out = {n for n, bs in bodies.items() if any(MUTATE_RX.search(b) or ASYNC_RX.search(b) for b in bs)}
+    while True:   # 呼叫會改本窗的函式(或指到它的別名)= 自己也要在本窗跑
+        hot = out | {a for a, t in alias.items() if t in out}
+        call = re.compile(r"(?i)(?<![\w$:.-])(?:" + "|".join(sorted(map(re.escape, hot), key=len, reverse=True)) + r")(?![\w-])") if hot else None
+        add = {n for n, bs in bodies.items() if n not in out and call and any(call.search(b) for b in bs)}
+        if not add:
+            break
+        out |= add
     return out | {a for a, t in alias.items() if t in out}
 
 
@@ -573,7 +579,8 @@ def selftest() -> int:
             "$xx = \"$VIA\\sub\\X.ps1\"; if (Test-Path -LiteralPath $xx) { & $xx }\n", encoding="utf-8")
         (reg / "sub").mkdir()
         (reg / "sub" / "M.ps1").write_text(  # 讀內容做 scriptblock 載入;撞 Register 的 via-enter 由載入器改名 via-enter-grok
-            "function via-m { 'M' }\nfunction global:via-enter { 'grok' }\n", encoding="utf-8")
+            # 改名的本體只呼叫別名 via-e(→ 會換資料夾的 via-enter);via-m 再呼叫 via-enter-grok(遞移兩層;Codex P2:via-env-grok → via-path)
+            "function via-m { via-enter-grok; 'M' }\nfunction global:via-enter { via-e $HOME; 'grok' }\n", encoding="utf-8")
         (reg / "sub" / "P.ps1").write_text(  # 經變數點源;本體開非同步 runspace(子 pwsh 一結束就消失 → 本窗跑)
             "function global:vrn-p { $ps = [powershell]::Create(); $null = $ps.AddScript({ 1 }).BeginInvoke(); 'P' }\n", encoding="utf-8")
         (reg / "sub" / "X.ps1").write_text("function via-x { 'X' }\n", encoding="utf-8")       # 只用 & 執行:函式不留在窗裡
@@ -595,8 +602,12 @@ def selftest() -> int:
             and legacy_block(td / "none") == [], btxt[:200])
         sess = session_names(reg)
         chk("⑭ 會改本窗的舊短令(換資料夾 · 設環境變數;含指到它的別名)改走 Invoke-VIALegacyHere:在本窗點源 Register 尾版再跑,"
-            "不丟進子 pwsh(Codex P2:via-enter / via-path / via-entry)· 開非同步 runspace 的(vrn-p;Codex P2:via-matrix)也在本窗 · 其餘照舊走子 pwsh",
-            sess == {"via-enter", "via-e", "vrn-p"}
+            "不丟進子 pwsh(Codex P2:via-enter / via-path / via-entry)· 開非同步 runspace 的(vrn-p;Codex P2:via-matrix)也在本窗"
+            " · 本體呼叫這種函式的也在本窗(遞移:via-enter-grok → via-e → via-enter · via-m → via-enter-grok;"
+            "Codex P2:via-env-grok → via-path)· 其餘照舊走子 pwsh",
+            sess == {"via-enter", "via-e", "vrn-p", "via-enter-grok", "via-m"}
+            and "if (-not $__viaHave['via-enter-grok']) { function global:via-enter-grok { Invoke-VIALegacyHere 'via-enter-grok' @args } }" in blk
+            and "if (-not $__viaHave['via-m']) { function global:via-m { Invoke-VIALegacyHere 'via-m' @args } }" in blk
             and "if (-not $__viaHave['vrn-p']) { function global:vrn-p { Invoke-VIALegacyHere 'vrn-p' @args } }" in blk
             and "if (-not $__viaHave['via-enter']) { function global:via-enter { Invoke-VIALegacyHere 'via-enter' @args } }" in blk
             and "if (-not $__viaHave['via-e']) { function global:via-e { Invoke-VIALegacyHere 'via-e' @args } }" in blk
