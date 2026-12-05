@@ -208,6 +208,9 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 17. (2026-12-03 · VCGC-REQ335)「`httpx` 停滯、`requests` 凍結 → 新模組嚴禁引入」:PyPI 2026-12-03 實查 `httpx` 已出 0.29.0(不是停滯);兩者都在 base `engine_core` 白名單、現役引擎在用。(裁定前:新對外擷取優先用下方擷取棧,不禁既有;要禁先出 Baseline 新版。)
 18. (2026-12-03 · VCGC-REQ335)「CLAUDE.md ≤ 300 Token · 坑點移 `logs/lessons.jsonl`」對上 REQ304 已不收的「縮到 450 Token」與現行教訓帳。(裁定前:不瘦身;教訓照 `VIA_DailyLessons_Ledger_v0100.jsonl`。)
 19. (2026-12-03 · VCGC-REQ335)令中新 `launch_vcgc.ps1` + `VCGC_Orchestrator_v0300.py`(寫倉根 `vcgc_registry_ai.json` · `VCGC_REGISTRY_INDEX.md` · `logs/schedule_timing_ledger.jsonl`)對上「交給操作員的 PS 只有一支」、REQ304 不收新 PS 啟動器,以及既有 `CGC_SystemManager launch`(道數 · 計時 · 收據)· `VCGC_StartupEngine_v0202`(三道)· `CGC_MDL253 matrix` 與各系統引擎矩陣(註冊清單)。(裁定前:不另立;要的功能掛到既有 launch / 矩陣當新版號。)
+20. (2026-12-05 · VCGC-REQ350)ONE-STOP「Stage 1 未全綠前不做其他動作」對上現況:環境稽核長期 YELLOW(安裝由操作員的手,裁定 8),照字面每個工作階段都會停在第一步。(裁定前:只有 RED 擋;YELLOW 照做並在回覆第一行點名缺什麼;RED 時 AI 只出 `via-envgov plan`,不裝、不做業務。)
+21. (2026-12-05 · VCGC-REQ350)ONE-STOP Stage 2「OmniRoute RTK 壓縮、粗讀分流到低成本 / 本地模型」對上裁定 11 與資料邊界。(裁定前:照裁定 11,只探測 ONLINE 並記收據。)
+22. (2026-12-05 · VCGC-REQ350)ONE-STOP Stage 1 列 `vrn_venv` 零 `cv2`、`vdf_venv` / `vrn_venv` 等境名,對上裁定 13(VRN 既有 `cv2` 照留)與實際境名(`via_vdf_312` · `via_vrn_312` …)。(裁定前:違禁名單照裁定 13;境名以 Baseline 冊為準。)
 
 **2026-11-18 補強三(操作員當晚訊息:「系統獨立主要是避免任一系統尤其是 VCGC 升級更動造成全面癱瘓」「加速器覆蓋每個動作 100%」「45 分鐘太慢」;待登需求,不是律)**
 
@@ -396,3 +399,18 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - **輸出的資料用 parquet 儲存**:要 csv / xlsx / html / json 等其他格式,另由轉換步驟處理,不在擷取或識別引擎裡多寫一份資料正本;JSON 只留收據(計數 · 狀態 · 路徑),不放資料列。
 - **用 DuckDB 管理**:各系統的 DuckDB 檔只對 parquet 建 view(歷史 = 帶時間戳的 parquet,`_latest` = 最新一輪),查詢經 DuckDB;寫入失敗(檔鎖等)照實回報,parquet 仍是資料本體。
 - 範例(VRN-REQ041):`VRN_ENG104_FilenameCut_v0101` 讀 `functional modules/VRN/registry/VRN_FilenameIdentity_Rules_v0100.json`;輸出 `VIA_Reports/vrn2/filename_check/` 的 parquet + `VRN_FilenameCheck.duckdb`(四個 view)+ `VRN_FilenameIdentity_Success_v0100.jsonl`。
+
+**2026-12-05 操作員令「ONE-STOP-AI-BOOT-AND-ROUTING:一條龍啟動與全源讀取路由」(待登需求 VCGC-REQ350;不是律。原稿四段照收,工具名換成本倉真的有的那一個;對不上的列待裁定 20–22)**
+
+- **Stage 0 讀憲章與教訓**:CLAUDE.md 由工具自動載入(原稿 `vcgc_claude_verb_router.py` 本倉沒有);教訓只列 `VIA_DailyChecklist_latest.md` 裡與本次子系統有關的前 2 條(原稿 `lesson_compactor.py` · `logs/lessons.jsonl` 本倉沒有)。
+- **Stage 1 開機第一步只驗環境與工具**(不做業務、不擷取、不改檔):token 卡 → `via-health`(① 八路衝突 · 三鏡像 · 零安裝;原稿 `VIA_EnvManager.py audit` / `via audit` 本倉沒有)→ 讀各系統 `engine-matrix` 的 accel / net 兩欄(加速器 = `[VIA:ACCEL-BRIDGE]` 橋執行時載到;網路 = `[VIA:NET-BRIDGE]`;原稿 `accel_env()` / `VIA_NetSupport` 見待裁定 16)。
+  - 另驗「境名與實際 Python 版本一致」:2026-12-05 實錄 `via_vdf_312` · `via_vrn_312` · `via_paddle_311` 等名寫 3.12 / 3.11 實為 3.13.7;uv 建的境 python.exe 會在自己行程放 `PYTHONHOME`,孫行程載錯版標準庫(SRE module mismatch)。主控台 `CGC_MDL149` v0207 起撤掉;重建境仍是操作員的 `via-envgov apply --approve`。
+  - 放行:見待裁定 20。
+- **Stage 2 啟動省 Token 與協作工具**:`VCGC_StartupEngine` 尾版(三道,裁定 14)· Graphify:`via-graph build --sys <系統>`(只本機 AST)· OmniRoute:只探測(裁定 11 · 待裁定 21)· Agent-Mem:agent-memory MCP(project `movies-dataset`;只存治理狀態與程式結構,不存研報 / 市場資料;原稿 `docs/vcgc_memory_vault/` 本倉沒有)· Ponytail:SessionStart 鉤子(操作員 2026-12-05 點名使用 → REQ342 的採用裁定視為已答)· Serena:未裝、未採用。
+- **Stage 3 讀取路由**:
+  | 來源 | 用這個 | 不做 |
+  |---|---|---|
+  | AI 對話紀錄 · 決策 | agent-memory `memory_search` → `HANDOFF_latest.json` 摘要 / pending → 每日教訓清單 | 不貼長對話、不讀整份 `GRAPH_REPORT.md` |
+  | GitHub · PR · CI | `git status -s` · `git log --since="48 hours ago" --oneline` · `gh pr list` · `gh run list --limit 10` · `gh run view <id> --log-failed` · 重工守門 `check --fetch-prs` | 不拉整份 CI 日誌;不跨系統改檔 |
+  | 本機檔案 · 程式碼 | `graphify query/path/explain` → token `read` → `slice` → `digest`;MCP `via_card` / `via_find` / `via_slice` | 不整檔讀大檔、不全倉盲 grep、不印大表 |
+- **Stage 4 改碼 · 測 · 備份**:Ponytail 梯 → 薄尾出新版號(前版一字不動;`ast.parse` + `compile` + `--selftest` ×3)或 `CGC_MDL158 fix`(先乾跑)→ `handoff test <案>` → registry-sync + 編號(`VIA_ChangeSync … apply`;Windows 寫出的冊先對 HEAD 換行,不留整冊 CRLF 改動)→ `handoff checkpoint` → `VIA_DailyBackup` 尾版 + 鎖定帳 `VIA_SuccessLock_Ledger_v0100.jsonl`(原稿 `universal_ledger` · `.sdd_bak` 5 版 · `vcgc_sdd_surgical_patch` 本倉沒有)。測試輸出照 §1 用 `digest` 只留判決行。

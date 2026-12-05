@@ -9074,7 +9074,7 @@
    "success_marker": "[計] VIA_VCGC_ToolModules v0100 自測 OK 2 · FAIL 0",
    "scope": "supportive modules/toolmodules/(VCGC 補強工具模組:metrics · schema · module-check · registration-plan 新增;其餘與 MDL158 重疊,原生優先)",
    "dependencies": [
-    "supportive modules/toolmodules/**"
+    "supportive modules/toolmodules/**/*"
    ],
    "version": "v0100",
    "timeout_seconds": 600,
@@ -12043,6 +12043,44 @@
    "timeout_seconds": 3000,
    "updated_at": "2026-12-05T13:30:40Z",
    "registered_at": "2026-12-05T13:30:40Z"
+  },
+  "C-mdl149-v0206": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py",
+    "--selftest"
+   ],
+   "success_marker": "[CGC_MDL149_VeritasCentralGovernanceConsole v0206] selftest PASS",
+   "scope": "CGC_MDL149 v0206:元件掃描同名兩份 intake 副本不當來源(VCGC-REQ347)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0203.py"
+   ],
+   "version": "v0206",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T15:33:06Z",
+   "registered_at": "2026-12-04T15:33:06Z"
+  },
+  "C-mdl149-v0207": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py",
+    "--selftest"
+   ],
+   "success_marker": "[CGC_MDL149_VeritasCentralGovernanceConsole v0207] selftest PASS",
+   "scope": "CGC_MDL149 v0207:主控台起跑撤 PYTHONHOME(VCGC-REQ348)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py"
+   ],
+   "version": "v0207",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T18:01:20Z",
+   "registered_at": "2026-12-04T18:01:20Z"
   }
  },
  "work_items": [
@@ -23416,6 +23454,34 @@
    "owner": "操作員裁定",
    "updated_at": "2026-12-05T16:00:00Z",
    "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ347:C-mdl149-v0206",
+   "requirement": "VCGC-REQ347",
+   "case": "C-mdl149-v0206",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "工作站 registry-sync 與容器不一致(885 列 source 受列舉順序左右)",
+   "next": "handoff test C-mdl149-v0206 → registry-sync --apply + 編號",
+   "updated_at": "2026-12-04T18:01:20Z",
+   "registered_at": "2026-12-04T15:33:06Z",
+   "verified_at": "2026-12-04T18:01:20Z",
+   "receipt": "docs/handoff/evidence/C-mdl149-v0206.json",
+   "verified_why": "handoff test C-mdl149-v0206 rc 0 · marker 見(工作站);registry-sync 885 → 21 套用,編號 +10 · 遺失 0 · 改身分 0 · 重號 0"
+  },
+  {
+   "id": "VCGC-REQ348:C-mdl149-v0207",
+   "requirement": "VCGC-REQ348",
+   "case": "C-mdl149-v0207",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "家族子行程載錯版標準庫(SRE module mismatch)",
+   "next": "handoff test C-mdl149-v0207",
+   "updated_at": "2026-12-04T18:53:39Z",
+   "registered_at": "2026-12-04T18:01:20Z",
+   "verified_at": "2026-12-04T18:53:39Z",
+   "receipt": "docs/handoff/evidence/C-mdl149-v0207.json",
+   "verified_why": "handoff test C-mdl149-v0207 rc 0 · marker 見(工作站);selftest ×3 on 3.13.7 與 via_core 3.12.12;修好後 V-vrn-eng112-v0100 · vdf_fetch_integration 主機轉綠"
   }
  ],
  "retired_files": {
