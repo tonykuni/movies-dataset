@@ -67,6 +67,10 @@ MUTATE_RX = re.compile(r"(?im)\b(?:Set-Location|Push-Location|Pop-Location|cd|ch
                        r"|SetEnvironmentVariable|\$global:\w+\s*\+?=|Set-Variable\b[^\n]*-Scope\s+Global|Import-Module|Activate\.ps1|conda\s+activate")
 # 本窗擁有的非同步工作:背景 runspace / 事件訂閱 / 工作 / 非模態視窗 —— 子 pwsh 一結束就跟著消失,也要在本窗跑(Codex P2:via-matrix 的 WPF BeginInvoke)
 ASYNC_RX = re.compile(r"(?i)\.BeginInvoke\s*\(|Register-(?:Object|Engine|Wmi)Event\b|Start-(?:Thread)?Job\b|RunspaceFactory|\.Show\s*\(\s*\)")
+# 載入器撞名改名:("function global:" + $m + " {") → ("function global:" + $m + "-grok {")(Register v0243 Import-VIAGrokMatrix;Codex P2)
+RENAME_RX = re.compile(r"""\(\s*["']function global:["']\s*\+\s*\$(\w+)\s*\+\s*["']\s*\{["']\s*\)\s*,\s*"""
+                       r"""\(\s*["']function global:["']\s*\+\s*\$\1\s*\+\s*["']([\w-]+)\s*\{["']\s*\)""")
+GLOBAL_DEF = re.compile(r"(?im)^\s*function\s+global:([A-Za-z][\w-]*)")
 ALIAS_TO = re.compile(r"(?im)\b(?:Set|New)-Alias\s+(?:-Name\s+)?['\"]?([A-Za-z][\w-]*)['\"]?\s+(?:-Value\s+)?['\"]?([A-Za-z][\w-]*)")
 
 
@@ -167,6 +171,29 @@ def register_sources(folder: Path = HERE) -> list:
     return list(seen)
 
 
+def renamed_names(folder: Path = HERE) -> dict:
+    """載入器撞名改名後才出現的指令:{新名(小寫): (來源檔, 原名)}。原文找不到新名,要照載入器的改名規則算(Codex P2:via-env-grok · via-entry-grok)。
+    規則:Register 鏈任一檔有 ("function global:" + $m + " {") → ("function global:" + $m + "<尾綴> {") 的取代;
+    被改的是鏈上載入的腳本(不是 Register 各版本身)裡 function global: 的名字,而 Register 鏈也定義了它(撞名)。"""
+    srcs = register_sources(folder)
+    texts = {p: p.read_text(encoding="utf-8-sig", errors="replace") for p in srcs}
+    suffixes = sorted({m.group(2) for t in texts.values() for m in RENAME_RX.finditer(t)})
+    if not suffixes:
+        return {}
+    chain = set(register_chain(register_tail(folder)))
+    mine = {n.lower() for p in chain for n in DEF_RX.findall(texts.get(p, ""))}
+    out = {}
+    for p, t in texts.items():
+        if p in chain:   # 改名只發生在載入器讀進來的腳本(撞到 Register 鏈自己的名字);鏈上各版互相重定義不算
+            continue
+        for n in GLOBAL_DEF.findall(t):
+            if n.lower() not in mine:
+                continue
+            for suf in suffixes:
+                out.setdefault((n + suf).lower(), (p, n))
+    return out
+
+
 def legacy_names(folder: Path = HERE, emitted=()) -> list:
     """Register 鏈(含它載入的 .ps1)定義的舊短令(函式 + 別名),去掉本中樞已經定義的;只收 via / vdf / vrn / vcgc / vqg / vap / activate 開頭。"""
     have = {n.lower() for n in emitted}
@@ -176,6 +203,10 @@ def legacy_names(folder: Path = HERE, emitted=()) -> list:
         for n in DEF_RX.findall(text) + ALIAS_RX.findall(text):
             if LEGACY_NAME.fullmatch(n) and n.lower() not in have:
                 out.setdefault(n.lower(), n)
+    for low, (_p, n) in renamed_names(folder).items():
+        new = low if not n else n + low[len(n):]
+        if LEGACY_NAME.fullmatch(new) and low not in have:
+            out.setdefault(low, new)
     return sorted(out.values(), key=str.lower)
 
 
@@ -193,6 +224,14 @@ def session_names(folder: Path = HERE) -> set:
                 out.add(m.group(1).lower())
         for a, t in ALIAS_TO.findall(text):
             alias[a.lower()] = t.lower()
+    for low, (p, n) in renamed_names(folder).items():   # 改名的指令照它在那支檔裡的本體判
+        text = p.read_text(encoding="utf-8-sig", errors="replace")
+        hits = list(DEF_RX.finditer(text))
+        for i, m in enumerate(hits):
+            if m.group(1).lower() == n.lower():
+                body = text[m.end(): hits[i + 1].start() if i + 1 < len(hits) else len(text)]
+                if MUTATE_RX.search(body) or ASYNC_RX.search(body):
+                    out.add(low)
     return out | {a for a, t in alias.items() if t in out}
 
 
@@ -529,10 +568,12 @@ def selftest() -> int:
             "  function activate_vdf { 'D' }\n"
             "function via-enter { Set-Location -LiteralPath $args[0]; $env:VIA_SELFTEST_ENTER = 'in-window' }\nSet-Alias -Name via-e -Value via-enter\n"
             "$cm = \"$VIA\\sub\\M.ps1\"; if (Test-Path -LiteralPath $cm) { $t = Get-Content -LiteralPath $cm -Raw }\n"
+            "if ($false) { $t = $t.Replace((\"function global:\" + $m + \" {\"), (\"function global:\" + $m + \"-grok {\")) }\n"
             "$pp = Join-Path $VIA \"sub\\P.ps1\"; if (Test-Path -LiteralPath $pp) { . $pp }\n"
             "$xx = \"$VIA\\sub\\X.ps1\"; if (Test-Path -LiteralPath $xx) { & $xx }\n", encoding="utf-8")
         (reg / "sub").mkdir()
-        (reg / "sub" / "M.ps1").write_text("function via-m { 'M' }\n", encoding="utf-8")       # 讀內容做 scriptblock 載入
+        (reg / "sub" / "M.ps1").write_text(  # 讀內容做 scriptblock 載入;撞 Register 的 via-enter 由載入器改名 via-enter-grok
+            "function via-m { 'M' }\nfunction global:via-enter { 'grok' }\n", encoding="utf-8")
         (reg / "sub" / "P.ps1").write_text(  # 經變數點源;本體開非同步 runspace(子 pwsh 一結束就消失 → 本窗跑)
             "function global:vrn-p { $ps = [powershell]::Create(); $null = $ps.AddScript({ 1 }).BeginInvoke(); 'P' }\n", encoding="utf-8")
         (reg / "sub" / "X.ps1").write_text("function via-x { 'X' }\n", encoding="utf-8")       # 只用 & 執行:函式不留在窗裡
@@ -540,9 +581,11 @@ def selftest() -> int:
         chain = [p.name for p in register_chain(register_tail(reg))]
         names = legacy_names(reg, emitted={"via-ui"})
         chk("④ Register 鏈 = 尾版點名一路收(沒點名的 v0000 不算)· 舊短令 = 函式 + 別名 + 鏈載入的 .ps1(讀內容 / 經變數點源;只用 & 執行的不算)"
+            "· 載入器撞名改名(-grok;Codex P2:via-env-grok / via-entry-grok)也算"
             "· 只收 via/vdf/… 開頭 · 去掉中樞已定義的(Codex P2)",
             chain == ["Register-VIA-Commands-v0001.ps1", "Register-VIA-Commands-v0002.ps1"]
-            and names == ["activate_vdf", "vdf-c", "via-a", "via-b", "via-e", "via-enter", "via-m", "vrn-p"], (chain, names))
+            and names == ["activate_vdf", "vdf-c", "via-a", "via-b", "via-e", "via-enter", "via-enter-grok", "via-m", "vrn-p"]
+            and {k: (v[0].name, v[1]) for k, v in renamed_names(reg).items()} == {"via-enter-grok": ("M.ps1", "via-enter")}, (chain, names))
         blk = legacy_block(reg, emitted={"via-ui"})
         btxt = "\n".join(blk)
         chk("⑤ 小殼:本窗沒有才定義 · Invoke-VIALegacy 開同一支 pwsh -NoProfile 點源 Register 尾版 · $VIARegister · 只有 ASCII",
