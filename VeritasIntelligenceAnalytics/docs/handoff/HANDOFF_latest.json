@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-06T13:21:39+00:00",
+  "at": "2026-12-06T13:41:21+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1490,6 +1490,13 @@
       "owner": "AI",
       "next": "核對正主需求與證據後補齊驗收",
       "topic": "跨來源術語對照(crosswalk):財報科目 · 報表名 · 時間 · 券商 · TWSE / TPEx / MOPS / yfinance / akshare / FRED 的同義字與代號記進中央同義字冊"
+    },
+    {
+      "id": "VCGC-REQ361",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "核對正主需求與證據後補齊驗收",
+      "topic": "貼文同步進中央 SSOT(正則 · 同義字 · JSON):台股九類證券代碼 · 財報科目延伸與推導式 · 比率碼 · 券商用詞 · 電話正則"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -5424,6 +5431,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0429.json": "1bf6be9d1da19bcf0acab3aa1cfccc92800890df7bed0bd20b9ae0d9c7691fd5",
       "supportive modules/registry/VIA_Requirements_SSOT_v0430.json": "bcc63e50362db4305155ce565839fa30956a7ca5908da5aca81ebf915c61114e",
       "supportive modules/registry/VIA_Requirements_SSOT_v0431.json": "6fb2eadc784bfdced968cf50640ec564cb0bd894ab16ee1283d7b0bc07a3dfa6",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0432.json": "7ab17a601f8eb4fd93805234983ef62bdf84bdda869badf44f291c55a0efe029",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -13954,6 +13962,19 @@
         "topic": "跨來源術語對照(crosswalk):財報科目 · 報表名 · 時間 · 券商 · TWSE / TPEx / MOPS / yfinance / akshare / FRED 的同義字與代號記進中央同義字冊",
         "homes": [
           "VIA_Central_Synonym_Regex_v0109.json",
+          "VIA_Numbering_SSOT_v0100.json"
+        ]
+      },
+      "VCGC-REQ361": {
+        "definition": "84614151cbffe00c3c3f0d0e0aabd0867105451faa7ce2e79b413e80fa11afd8",
+        "status": "PARTIAL",
+        "next": null,
+        "owner": null,
+        "topic": "貼文同步進中央 SSOT(正則 · 同義字 · JSON):台股九類證券代碼 · 財報科目延伸與推導式 · 比率碼 · 券商用詞 · 電話正則",
+        "homes": [
+          "VIA_Central_Synonym_Regex_v0110.json",
+          "VIA_FinStatement_SSOT_v0101.json",
+          "VIA_FinStatement_BrokerAtlas_v0101.json",
           "VIA_Numbering_SSOT_v0100.json"
         ]
       }
@@ -25657,9 +25678,9 @@
     }
   },
   "summary": {
-    "requirements": 494,
-    "watched_files": 3412,
-    "pending": 443,
+    "requirements": 495,
+    "watched_files": 3413,
+    "pending": 444,
     "reusable": 260,
     "findings": 0,
     "frozen_material_exempt": 0,
@@ -29407,7 +29428,7 @@
       "detail": {
         "id": "VCGC-REQ132:tw02-parser-case",
         "why": [
-          "dependency set changed: +5 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "dependency set changed: +6 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
