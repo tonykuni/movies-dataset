@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "active_tw": {
+    "selected": ["00981A", "00403A", "00406A"],
+    "empty_means": "all_domestic_active"
+  },
+  "index_etf": [
+    {"index": "S&P 500", "etf": "SPY", "yahoo": "SPY", "issuer": "State Street"},
+    {"index": "Nasdaq-100", "etf": "QQQ", "yahoo": "QQQ", "issuer": "Invesco"},
+    {"index": "Dow Jones", "etf": "DIA", "yahoo": "DIA", "issuer": "State Street"},
+    {"index": "Russell 2000", "etf": "IWM", "yahoo": "IWM", "issuer": "iShares"},
+    {"index": "Russell 1000", "etf": "IWB", "yahoo": "IWB", "issuer": "iShares"},
+    {"index": "S&P MidCap 400", "etf": "IJH", "yahoo": "IJH", "issuer": "iShares"},
+    {"index": "S&P SmallCap 600", "etf": "IJR", "yahoo": "IJR", "issuer": "iShares"},
+    {"index": "MSCI EAFE", "etf": "EFA", "yahoo": "EFA", "issuer": "iShares"},
+    {"index": "MSCI Emerging Markets", "etf": "EEM", "yahoo": "EEM", "issuer": "iShares"},
+    {"index": "MSCI ACWI", "etf": "ACWI", "yahoo": "ACWI", "issuer": "iShares"},
+    {"index": "MSCI World", "etf": "URTH", "yahoo": "URTH", "issuer": "iShares"},
+    {"index": "MSCI Europe", "etf": "IEUR", "yahoo": "IEUR", "issuer": "iShares"},
+    {"index": "MSCI Japan", "etf": "EWJ", "yahoo": "EWJ", "issuer": "iShares"},
+    {"index": "MSCI China", "etf": "MCHI", "yahoo": "MCHI", "issuer": "iShares"},
+    {"index": "MSCI Taiwan", "etf": "EWT", "yahoo": "EWT", "issuer": "iShares"},
+    {"index": "MSCI India", "etf": "INDA", "yahoo": "INDA", "issuer": "iShares"},
+    {"index": "MSCI United Kingdom", "etf": "EWU", "yahoo": "EWU", "issuer": "iShares"},
+    {"index": "MSCI Australia", "etf": "EWA", "yahoo": "EWA", "issuer": "iShares"},
+    {"index": "MSCI Pacific ex Japan", "etf": "EPP", "yahoo": "EPP", "issuer": "iShares"},
+    {"index": "台灣加權", "etf": "0050", "yahoo": "0050.TW", "issuer": "元大"}
+  ],
+  "macro_engines": [
+    {"id": "twse_etf_feed", "fetches": "單位、前日NAV、iNAV、市價", "does_not": "當日官方NAV、個股成交價"},
+    {"id": "twse_fund_master", "fetches": "國內成分主動式母體", "does_not": "每日持股"},
+    {"id": "moneydj_holdings", "fetches": "最新完整持股", "does_not": "自上市日起的歷史"},
+    {"id": "yahoo_chart", "fetches": "代表ETF與iShares量價", "does_not": "單位數、NAV、申贖"},
+    {"id": "msci_index", "fetches": "無。指數點數需授權", "does_not": "用ETF市價代替指數"},
+    {"id": "akshare", "fetches": "既有 AKShareEngine", "does_not": "在本引擎重抓"},
+    {"id": "fred_bls", "fetches": "既有總經引擎", "does_not": "在本引擎重抓"}
+  ],
+  "ast_modules": {
+    "identity": "primary_cash",
+    "tw_quote": "fetch_tw_etf_feed",
+    "active_flow": "fetch_holdings",
+    "index_etf": "fetch_index_quotes",
+    "universe": "diff_codes",
+    "registry": "load_params"
+  }
+}

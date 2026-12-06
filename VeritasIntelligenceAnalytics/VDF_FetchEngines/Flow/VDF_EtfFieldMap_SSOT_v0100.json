@@ -1,0 +1,22 @@
+{
+  "schema": "VIA.VDF.EtfFieldMap.SSOT.v1",
+  "version": "v0100",
+  "key": "ticker",
+  "rule": "同一代號合成一列。列不准刪。同一來源重號是 RED。",
+  "units_priority": ["units_mis", "units_master"],
+  "fields": {
+    "ticker": ["基金代號", "a", "SecuritiesCompanyCode", "Code", "etf", "symbol"],
+    "name": ["基金簡稱", "b", "CompanyName", "Name", "name"],
+    "fund_type": ["基金類型"],
+    "has_foreign": ["是否包含國外成分股"],
+    "units_master": ["發行單位數/轉換數"],
+    "units_mis": ["c"],
+    "unit_change": ["d"],
+    "price": ["e", "Close", "regularMarketPrice", "price"],
+    "inav": ["f"],
+    "premium_vs_inav_pct": ["g"],
+    "nav_prev": ["h"],
+    "volume": ["TradingShares", "TradeVolume", "regularMarketVolume", "volume"],
+    "quote_date": ["i", "Date", "出表日期", "date"]
+  }
+}
