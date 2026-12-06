@@ -130,13 +130,21 @@ def find_env(names: list) -> tuple:
     return (names[0] if names else ""), None, None
 
 
-_PROBE = r"""import sys, json, importlib.metadata as m
+_PROBE = r"""import sys, os, json, platform, importlib.metadata as m
 d = {}
 for x in m.distributions():
     n = (x.metadata["Name"] or "").strip()
     if n:
         d.setdefault(n, x.version)
-print(json.dumps({"python": "%d.%d.%d" % sys.version_info[:3], "dists": d}))"""
+def fmt(i):
+    v = "%d.%d.%d" % (i.major, i.minor, i.micro)
+    return v + (i.releaselevel[0] + str(i.serial) if i.releaselevel != "final" else "")
+mk = {"implementation_name": sys.implementation.name, "implementation_version": fmt(sys.implementation.version),
+      "os_name": os.name, "platform_machine": platform.machine(), "platform_release": platform.release(),
+      "platform_system": platform.system(), "platform_version": platform.version(),
+      "python_full_version": platform.python_version(), "platform_python_implementation": platform.python_implementation(),
+      "python_version": ".".join(platform.python_version_tuple()[:2]), "sys_platform": sys.platform}
+print(json.dumps({"python": "%d.%d.%d" % sys.version_info[:3], "dists": d, "markers": mk}))"""
 
 
 def probe_env(envpy: str) -> dict:
@@ -171,10 +179,18 @@ def _resolve_for(pkgs: list, pyver: str, run, ms: list | None = None) -> list:
         shutil.rmtree(td, ignore_errors=True)
 
 
-def _reqs(requires: list, pyfull: str, extras=()) -> list:
-    """requires_dist → [(名, 規格字串, Requirement)];不合該境 Python 版的條目略過;extra 條目只留被要求的 extras(請求本身或上層 `名[extra]`)。"""
+def _marker_env(pyfull: str, probed: dict | None = None) -> dict:
+    """目標境的 PEP 508 標記環境:探到就用該境自報的整份(不混本行程的 implementation_version 等);
+    沒探到(境不在)就照基準冊版號補 python_* 與 implementation_version,其餘鍵才落回本機。"""
+    env = {"python_version": ".".join(pyfull.split(".")[:2]), "python_full_version": pyfull, "implementation_version": pyfull}
+    env.update({k: str(v) for k, v in (probed or {}).items()})
+    return env
+
+
+def _reqs(requires: list, menv: dict, extras=()) -> list:
+    """requires_dist → [(名, 規格字串, Requirement)];照目標境的標記環境判條目(不合的略過);extra 條目只留被要求的 extras(請求本身或上層 `名[extra]`)。"""
     out = []
-    env = {"extra": "", "python_version": ".".join(pyfull.split(".")[:2]), "python_full_version": pyfull}
+    env = dict(menv, extra="")
     want = ("",) + tuple(sorted(extras or ()))
     for s in requires or []:
         try:
@@ -217,16 +233,17 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
              "pins": [], "requested_pins": [], "already": [], "deps_ok": [], "deps_conflict": [], "deps_unchecked": [],
              "mirrors": [], "ref": None, "lamp": "GRAY", "why": []}
         envs.append(e)
-        dists = {}
+        dists, probed_markers = {}, None
         if py:
             try:
                 pr = probe(py)
-                e["python"], dists = pr["python"], pr["dists"]
+                e["python"], dists, probed_markers = pr["python"], pr["dists"], pr.get("markers")
             except Exception as ex:  # noqa: BLE001
                 e.update(lamp="RED", why=["讀不到目標境 %s 的已裝件:%s" % (name, str(ex)[:120])])
                 lamps.append("RED")
                 continue
         pyfull = e["python"] or "3.12"
+        menv = _marker_env(pyfull, probed_markers)
         pyver = ".".join(pyfull.split(".")[:2])
         if not V0105._consent():
             e["mirrors"] = [{"label": l, "url": u, "state": "NOT_RUN", "secs": 0} for l, u in V0105.mirrors()]
@@ -256,13 +273,13 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
             while grew:                                               # extras 收斂(上層邊帶進的 extra 可能又帶出新的邊)
                 grew = False
                 for n in sorted(plan):
-                    for dn, _s, q in _reqs(meta[n]["requires"], pyfull, extras.get(n)):
+                    for dn, _s, q in _reqs(meta[n]["requires"], menv, extras.get(n)):
                         if set(q.extras) - extras.get(dn, set()):
                             extras.setdefault(dn, set()).update(q.extras)
                             grew = True
             add = {}  # 缺的相依 → 所有要它的上層規格(帶進補解析,不只帶名字)
             for n in sorted(plan):
-                for dn, spec, q in _reqs(meta[n]["requires"], pyfull, extras.get(n)):
+                for dn, spec, q in _reqs(meta[n]["requires"], menv, extras.get(n)):
                     if not py or dn in plan:
                         continue
                     if dn not in dists:
@@ -281,7 +298,7 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
         # 定案前逐條比計畫裡每一件的每一條相依(含最後一層補進來、迴圈沒再看的那些);沒落地的 → 不批(fail closed)
         e["deps_conflict"] = list(hard)
         for n in sorted(plan):
-            for dn, spec, q in _reqs(meta[n]["requires"], pyfull, extras.get(n)):
+            for dn, spec, q in _reqs(meta[n]["requires"], menv, extras.get(n)):
                 if dn in plan:
                     if not _ok(q, plan[dn]):
                         e["deps_conflict"].append("%s 要 %s%s,計畫是 %s" % (n, dn, spec, plan[dn]))
@@ -476,6 +493,7 @@ def _fake_run(index: dict, calls: list, honor_spec: bool = True):
 
 def selftest() -> int:
     import ast
+    import platform
     ok = []
 
     def chk(name, cond, note=""):
@@ -569,6 +587,19 @@ def selftest() -> int:
         chk("㉑ 同一個目標境的 override 與家族請求合成一份計畫一起解:pm4py(要 graphviz>=0.13)+ graphviz==0.10 → 一份 · RED 不批;相容時一份 GREEN",
             res[0][:3] == ("RED", 1, ["pm4py", "graphviz==0.10"])
             and res[1] == ("GREEN", 1, ["pm4py", "graphviz>=0.13"], ["graphviz==0.21", "pm4py==2.7.0"]), res)
+        IDX5 = {"pkgx": ("1.0", ["compat-dep; implementation_version < \"3.13\"", "newdep; implementation_version >= \"3.13\""]),
+                "compat-dep": ("2.0", []), "newdep": ("1.1", [])}
+        mk312 = {"implementation_name": "cpython", "implementation_version": "3.12.7", "python_version": "3.12",
+                 "python_full_version": "3.12.7", "sys_platform": "win32", "platform_system": "Windows", "os_name": "nt"}
+        res = []
+        for prb, fnd in ((lambda _py: {"python": "3.12.7", "dists": {}, "markers": mk312}, fake_find), (probe_of({}), no_env)):
+            sp = plan_special([{"pkg": "pkgx", "family": "override", "env": "via_mix_http_M"}], run=_fake_run(IDX5, []),
+                              probe=prb, finder=fnd, say=quiet)
+            res.append((sp["envs"][0]["pins"], [str(x) for x in sp["envs"][0]["deps_unchecked"] + sp["envs"][0]["deps_ok"]]))
+        real = json.loads(subprocess.run([sys.executable, "-I", "-c", _PROBE], capture_output=True, text=True, timeout=120).stdout.strip().splitlines()[-1])["markers"]
+        chk("㉒ 相依條件照目標境的標記環境判:境是 CPython 3.12.7 → 帶 compat-dep、不帶 newdep(本行程是 %s 也一樣);境不在 → 照基準冊 3.12;探測腳本回整份標記環境" % sys.version.split()[0],
+            res[0][0] == ["compat-dep==2.0", "pkgx==1.0"] and any("compat-dep" in x for x in res[1][1]) and not any("newdep" in x for x in res[1][1])
+            and real.get("implementation_version") and real.get("python_full_version") == platform.python_version(), (res, real))
         V0105._TEST["consent"] = False
         calls = []
         sp = plan_special([{"pkg": "twstock", "family": "data_fetch", "env": "via_vdf_312"}], run=_fake_run(IDX, calls),
