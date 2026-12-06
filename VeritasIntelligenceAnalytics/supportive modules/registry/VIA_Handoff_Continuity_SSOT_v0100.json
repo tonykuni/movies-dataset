@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-06T14:30:00Z",
+ "updated_at": "2026-12-06T14:27:05Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -12310,6 +12310,25 @@
    "version": "v0109",
    "timeout_seconds": 1800,
    "registered_at": "2026-12-06T14:30:00Z"
+  },
+  "C-vrn-sm-v0297": {
+   "argv": [
+    "functional modules/VRN/VRN_SystemManager_v0297.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_SystemManager v0297] selftest PASS · 17/17",
+   "scope": "VRN_SystemManager v0297:extract 表分類不讓沒數字的說明句投票(VRN-REQ046)",
+   "dependencies": [
+    "functional modules/VRN/VRN_SystemManager_v0297.py",
+    "functional modules/VRN/VRN_SystemManager_v0296.py",
+    "functional modules/VRN/VRN_SystemManager_v0127.py",
+    "functional modules/VRN/VRN_SystemManager_v0271.py",
+    "functional modules/VRN/VRN_SystemManager_v0276.py"
+   ],
+   "version": "v0297",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-06T14:27:05Z",
+   "registered_at": "2026-12-06T14:27:05Z"
   }
  },
  "work_items": [
@@ -23908,6 +23927,17 @@
    "next": "主機:via-envgov apply --approve(確保 via_vdf_312)→ via-install --plan-check twstock → via-install --from-plan --yes(未在主機實跑)",
    "updated_at": "2026-12-06T14:30:00Z",
    "registered_at": "2026-12-06T14:30:00Z"
+  },
+  {
+   "id": "VRN-REQ046:C-vrn-sm-v0297",
+   "requirement": "VRN-REQ046",
+   "case": "C-vrn-sm-v0297",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "VCGC×VRN 收尾實測:債券 ETF 周報的說明句被當成財報列標(假 FIN 19 表);容器已驗 r3 = 基線、假 FIN 19 → 10",
+   "next": "主機:git pull → VRN_SystemManager v0297 extract 重跑(未在主機實跑);剩下的圖表標題 / 表頭與 JP-2330 要 camelot / tabula 再看",
+   "updated_at": "2026-12-06T14:27:05Z",
+   "registered_at": "2026-12-06T14:27:05Z"
   }
  ],
  "retired_files": {
