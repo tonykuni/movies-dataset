@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-06T18:52:02+00:00",
+  "at": "2026-12-06T20:10:13+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1518,6 +1518,20 @@
       "owner": "AI",
       "next": "PR 合併後操作員在主機跑卡上乾跑一行 → 看清單 → apply",
       "topic": "VCGC / VDF / VRN 分家複製到操作員指定夾 + 備份指令卡上 GitHub"
+    },
+    {
+      "id": "VCGC-REQ365",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "核對正主需求與證據後補齊驗收",
+      "topic": "主機自動測試迴圈 + 回饋推回 GitHub(雲端連不到主機時的替代)"
+    },
+    {
+      "id": "VCGC-REQ366",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "核對正主需求與證據後補齊驗收",
+      "topic": "CGC_MDL285 只讀共用 SSOT 探針補登(交接案 · 盤點站)"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -4002,7 +4016,6 @@
     "VCGC-REQ283:C-tail-CGC_MDL252_ManagerParity_v0100",
     "VCGC-REQ283:C-tail-CGC_MDL284_SSOTSchemaRegistry_v0100",
     "VCGC-REQ283:C-tail-CGC_MDL161_PEISCapabilityEngine_v0108",
-    "VCGC-REQ284:C-hostboot-v0110",
     "VCGC-REQ286:C-lessons-v0104",
     "VCGC-REQ286:C-bundle-v0102",
     "VCGC-REQ286:C-vdfchain-v0106",
@@ -4076,7 +4089,9 @@
     "VCGC-REQ362:C-vcgc-installgate-special-v0109",
     "VRN-REQ046:C-vrn-sm-v0297",
     "VCGC-REQ363:C-vcgc-envmgr-tailblock-v0102",
-    "VCGC-REQ364:C-vcgc-splitcopy-v0100"
+    "VCGC-REQ364:C-vcgc-splitcopy-v0100",
+    "VCGC-REQ365:C-vcgc-hostboot-testloop-v0111",
+    "VCGC-REQ366:C-vcgc-mdl285-sharedssot-v0100"
   ],
   "receipts": {
     "VCGC-REQ087:V-vcgc-mdl278-v0101": {
@@ -4101,11 +4116,11 @@
     },
     "VCGC-REQ085:inventory": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "3b5e3298915c3cef9c6fa33ccbb98c34e2419c4a535aa5349a26957bfb6fe030"
+      "sha256": "26cafca61706d5894489ae74af2d3ac41056b09b248f8962c503ba5cfc903e41"
     },
     "VCGC-REQ085:ps-entry": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "3b5e3298915c3cef9c6fa33ccbb98c34e2419c4a535aa5349a26957bfb6fe030"
+      "sha256": "26cafca61706d5894489ae74af2d3ac41056b09b248f8962c503ba5cfc903e41"
     },
     "VCGC-REQ085:backup-stale": {
       "path": "docs/handoff/evidence/backup.json",
@@ -4257,7 +4272,7 @@
     },
     "VCGC-REQ129:parallel-test": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "3b5e3298915c3cef9c6fa33ccbb98c34e2419c4a535aa5349a26957bfb6fe030"
+      "sha256": "26cafca61706d5894489ae74af2d3ac41056b09b248f8962c503ba5cfc903e41"
     },
     "VCGC-REQ129:lessons-lock": {
       "path": "docs/handoff/evidence/lessons_lock.json",
@@ -4277,7 +4292,7 @@
     },
     "VCGC-REQ132:ps-entries": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "3b5e3298915c3cef9c6fa33ccbb98c34e2419c4a535aa5349a26957bfb6fe030"
+      "sha256": "26cafca61706d5894489ae74af2d3ac41056b09b248f8962c503ba5cfc903e41"
     },
     "VCGC-REQ132:github-panorama-case": {
       "path": "docs/handoff/evidence/github_panorama.json",
@@ -4481,7 +4496,7 @@
     },
     "VCGC-REQ180:ps_station_chain": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "3b5e3298915c3cef9c6fa33ccbb98c34e2419c4a535aa5349a26957bfb6fe030"
+      "sha256": "26cafca61706d5894489ae74af2d3ac41056b09b248f8962c503ba5cfc903e41"
     },
     "VCGC-REQ182:vcgc_1a_matrix": {
       "path": "docs/handoff/evidence/health_matrix_v0115.json",
@@ -4827,10 +4842,6 @@
       "path": "docs/handoff/evidence/C-tail-CGC_MDL161_PEISCapabilityEngine_v0108.json",
       "sha256": "9bac46f4b308a8cdf07ae640f09d1afcc065ecfd7955c6e4c46bb29385e04b9c"
     },
-    "VCGC-REQ284:C-hostboot-v0110": {
-      "path": "docs/handoff/evidence/C-hostboot-v0110.json",
-      "sha256": "ee7f58b3b472fb8d3f6c8bc86219f2879b41e627f9b2147ab57470b07c0bf69a"
-    },
     "VCGC-REQ286:C-lessons-v0104": {
       "path": "docs/handoff/evidence/C-lessons-v0104.json",
       "sha256": "f2df9ca9ea99999287610bfa599284b47036ef4ead995ee4bbfaba546c443013"
@@ -5126,6 +5137,14 @@
     "VCGC-REQ364:C-vcgc-splitcopy-v0100": {
       "path": "docs/handoff/evidence/C-vcgc-splitcopy-v0100.json",
       "sha256": "60dd97740f3c7fbfc0553f6c1a1ca628f749579a11147842032969e61a1160bc"
+    },
+    "VCGC-REQ365:C-vcgc-hostboot-testloop-v0111": {
+      "path": "docs/handoff/evidence/C-vcgc-hostboot-testloop-v0111.json",
+      "sha256": "a275492f1e291e464a51fd4617d07d214a17c2b3742ea91ee8dec19163498ded"
+    },
+    "VCGC-REQ366:C-vcgc-mdl285-sharedssot-v0100": {
+      "path": "docs/handoff/evidence/C-vcgc-mdl285-sharedssot-v0100.json",
+      "sha256": "ff6c998e7b0339df61803853f7023f7055e29e02be74f27e13e2cfd70c6eb862"
     }
   },
   "state": {
@@ -5469,6 +5488,8 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0436.json": "1960492fc2fe70e5d2fefc805984e692dadd18576f086994b3b297f8d4bb9c5a",
       "supportive modules/registry/VIA_Requirements_SSOT_v0437.json": "008a10022d5d3b8b7f665ea6a3df9037aea289d1317f15b03ae079def96d73e1",
       "supportive modules/registry/VIA_Requirements_SSOT_v0438.json": "e028e5e38d33ff7f119f7621c64d674233e665fb541293542d9693f793513185",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0439.json": "be147b1b5a74fe3dc6e97664a612cbecf3a797bdc4fdafef10d0fe993a4f123d",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0440.json": "54e893f464b5ef558c842eddfbe300017f8bc0f96a35cc5b466c68332983241e",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -5649,7 +5670,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "e3966b80440242185df09c37fe7c05e49fdcd7acc3fba76faef273f453745663",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "d540c6c1a42d4a414a4433db8b64fb54bc429039ac5e627cc77f34dc3a2ab94e",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "c6d15e53423039ff167daf6acda675879e14fdd1bb9d321fd138a7c9b52d9775",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -5878,6 +5899,9 @@
       "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0103.py": "cd2d0097c2b1bb248b61321538823d369186d9c3fb58f4de9fdb1e9bea0573fc",
       "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0104.py": "791022f4c6318ad355a2f8a8970d7aa8e1c83625ec4404259d89bf969738c9f2",
       "functional modules/VRN/VRN_ENG403_DualTrackCloseout_v0100.py": "75f6e577613fc296108886e25b05fc856a19f2f967baf36ef64bd328cbbdefdc",
+      "functional modules/VRN/VRN_ENG404_OcrText_v0100.py": "4041e313cbaa6d1a980a3dfb4d6d330a045b50dda385a2f0308aeed95324e817",
+      "functional modules/VRN/VRN_ENG405_OcrTable_v0100.py": "74790c879bed418e13a41d69d8422c0c48568f512583d33dce6ab56577f8b429",
+      "functional modules/VRN/VRN_ENG406_OcrGraphic_v0100.py": "ee8cdae409d58172b11c8d112625eb96ff07045337e33a53bdee20991e245b2b",
       "functional modules/VRN/VRN_Financial_Synonyms_SSOT.py": "9dd35fcad36574c85366944c156a097ae1e1cfa95309edf80bff5eda4d2fdc9c",
       "functional modules/VRN/VRN_LibPlugins_v0100.py": "50cce5af7a55c3bb11a5f1fae985c9ffc8e8a83116c3dcfed4e4ec556b14c99f",
       "functional modules/VRN/VRN_MDL001_Converter.py": "7fbd0997d6a18fbcdc83bd2407f7d70e662d904e17f1dbe0b56308b85400609b",
@@ -7998,6 +8022,7 @@
       "supportive modules/registry/CGC_MDL283_CardMatrixFeedback_v0108.py": "17246cde510a88ba3d5d4fade76720688248a689e6c89751e131e3a5aa7157d8",
       "supportive modules/registry/CGC_MDL283_CardMatrixFeedback_v0109.py": "b58049ad0e0d1d75a567a81e4acb05aac1694ec7190b90e77293c99d7af4b3bf",
       "supportive modules/registry/CGC_MDL284_SSOTSchemaRegistry_v0100.py": "6976f1fe5f43970b85a588e33f68216fec9e2d7c0114e697bdff0000973a0174",
+      "supportive modules/registry/CGC_MDL285_SharedSsotRead_v0100.py": "dac3e44ede545ae8d8822a02ed76d92cede71712252129d9bf40f64bc6894e2b",
       "supportive modules/registry/CGC_SystemManager_v0100.py": "891dd0e88b41dc53bc848da522ef5e95fa0aba5a5a866435b4315fdd2a054de6",
       "supportive modules/registry/CGC_SystemManager_v0101.py": "42b71ba0e3a5f5567b1ed4fd6bf74a44bc89893fdbae8ce3f7397692dc77a483",
       "supportive modules/registry/CGC_SystemManager_v0102.py": "593cbda396058e49818b77376bd207e68a3633690d517162b8759d0aec904a59",
@@ -8547,6 +8572,8 @@
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0427.json": "612f52ab59b2ee6d57c44ec044d49b04185c835f8905d278d2885ab1e2e3969b",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0428.json": "e95710a075e13bf7cb5045cd6e2ae2bf7736323f6842f81750f6cf0a5d992e2e",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0429.json": "3790db9d899a29bb9c194378f51539b46c0c3bb4de4ab6240a538859d78fd320",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0430.json": "be2aa3aa3caa054cabe719839ab3609a413769b78cfa6e02542cf1fb2dc1c155",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0431.json": "87fe194448f15cbedac86a3b372b4c69710f9aa9a00ec100dc00a4ea2ce5d589",
       "functional modules/VQG/VQG_AllInOne_v0104.py": "d2a5ca07fa4d29435584c111095a31951075ab585b51cc74b14b22ef48ca1d02",
       "functional modules/VQG/VQG_AllInOne_v0105.py": "cc050f0fe42786f7113dbf0dd920d954feaf0b020e216456f336ce0d30801619",
       "functional modules/VQG/VQG_AllInOne_v0106.py": "e3fb9d7d8dc843e51414667f002191297445026601f532caabf367257a638d6f",
@@ -14076,6 +14103,28 @@
         "homes": [
           "VIA_Handoff_Continuity_SSOT_v0100.json",
           "VIA_Numbering_SSOT_v0100.json"
+        ]
+      },
+      "VCGC-REQ365": {
+        "definition": "06876b1d13711b09cbf62384621fc0b337d0fffd52583aed5c88ad123abe54a7",
+        "status": "PARTIAL",
+        "next": null,
+        "owner": null,
+        "topic": "主機自動測試迴圈 + 回饋推回 GitHub(雲端連不到主機時的替代)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT_v0100.json",
+          "VIA_Numbering_SSOT_v0100.json"
+        ]
+      },
+      "VCGC-REQ366": {
+        "definition": "6e365662de25ee069c256d0aa85cbbe452c636b2056acbb5111bd83b77b19608",
+        "status": "PARTIAL",
+        "next": null,
+        "owner": null,
+        "topic": "CGC_MDL285 只讀共用 SSOT 探針補登(交接案 · 盤點站)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT_v0100.json",
+          "VIA_VCGC_FunctionInventory_SSOT_v0431.json"
         ]
       }
     }
@@ -25838,13 +25887,39 @@
       "registered_at": "2026-12-06T18:17:28Z",
       "receipt": "docs/handoff/evidence/C-vcgc-splitcopy-v0100.json",
       "resolved": "2026-12-06T18:18:09Z"
+    },
+    "VCGC-REQ365:C-vcgc-hostboot-testloop-v0111": {
+      "id": "VCGC-REQ365:C-vcgc-hostboot-testloop-v0111",
+      "requirement": "VCGC-REQ365",
+      "case": "C-vcgc-hostboot-testloop-v0111",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員授權主機自動測試並回饋;雲端連不到主機 → 主機 testloop + 回饋推回 GitHub → 已驗(容器):handoff test 本案 rc 0 標記見到;容器真跑一輪三步燈對;未在主機實跑",
+      "next": "PR 合併 → 主機一行啟動 testloop → AI 讀 origin/host-feedback/testloop 回饋再修(未在主機實跑)",
+      "updated_at": "2026-12-06T19:24:17Z",
+      "registered_at": "2026-12-06T19:23:41Z",
+      "receipt": "docs/handoff/evidence/C-vcgc-hostboot-testloop-v0111.json",
+      "resolved": "2026-12-06T19:24:17Z"
+    },
+    "VCGC-REQ366:C-vcgc-mdl285-sharedssot-v0100": {
+      "id": "VCGC-REQ366:C-vcgc-mdl285-sharedssot-v0100",
+      "requirement": "VCGC-REQ366",
+      "case": "C-vcgc-mdl285-sharedssot-v0100",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "main 新增的 CGC_MDL285 沒有交接案 → 補登;已驗(容器):自測 23/23 · handoff test 本案 rc 0;未在主機實跑",
+      "next": "無(只讀探針);換版時照薄尾律出新版號並更新本案",
+      "updated_at": "2026-12-06T20:04:52Z",
+      "registered_at": "2026-12-06T20:04:52Z",
+      "receipt": "docs/handoff/evidence/C-vcgc-mdl285-sharedssot-v0100.json",
+      "resolved": "2026-12-06T20:04:52Z"
     }
   },
   "summary": {
-    "requirements": 500,
-    "watched_files": 3428,
-    "pending": 447,
-    "reusable": 262,
+    "requirements": 502,
+    "watched_files": 3436,
+    "pending": 449,
+    "reusable": 263,
     "findings": 0,
     "frozen_material_exempt": 0,
     "family_registered": 3,
@@ -25853,10 +25928,10 @@
     "retired_files": 0,
     "version_history": 1,
     "retired_by_manifest": 0,
-    "ignored_old": 317,
-    "out_of_scope": 90,
+    "ignored_old": 318,
+    "out_of_scope": 93,
     "scope_ruling": "操作員 2026-11-28:舊案不計入現況燈;收尾範圍只算 VCGC 與 VDF(VCGC-REQ283)",
-    "peer_findings": 73,
+    "peer_findings": 77,
     "peer_pending": 149
   },
   "frozen_material_exempt": [],
@@ -27508,10 +27583,10 @@
       "detail": {
         "id": "VCGC-REQ252:C-hostboot-v0100",
         "why": [
-          "dependency set changed: +7 new / -0 gone VIA_HostBoot_v0108.py VIA_HostBoot_v0109.py VIA_HostBoot_v0110.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +8 new / -0 gone VIA_HostBoot_v0108.py VIA_HostBoot_v0109.py VIA_HostBoot_v0110.py VIA_HostBoot_v0111.py"
         ]
       },
-      "why_moved": "案指名測 v0100,家族尾版是 v0110"
+      "why_moved": "案指名測 v0100,家族尾版是 v0111"
     },
     {
       "lamp": "RED",
@@ -27785,10 +27860,10 @@
       "detail": {
         "id": "VCGC-REQ270:C-hostboot-v0102",
         "why": [
-          "dependency set changed: +7 new / -0 gone VIA_HostBoot_v0108.py VIA_HostBoot_v0109.py VIA_HostBoot_v0110.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +8 new / -0 gone VIA_HostBoot_v0108.py VIA_HostBoot_v0109.py VIA_HostBoot_v0110.py VIA_HostBoot_v0111.py"
         ]
       },
-      "why_moved": "案指名測 v0102,家族尾版是 v0110"
+      "why_moved": "案指名測 v0102,家族尾版是 v0111"
     },
     {
       "lamp": "RED",
@@ -27884,10 +27959,10 @@
       "detail": {
         "id": "VDF-REQ060:C-hostboot-v0103",
         "why": [
-          "dependency set changed: +12 new / -0 gone VIA_HostBoot_v0104.py VIA_HostBoot_v0105.py VIA_HostBoot_v0106.py VIA_HostBoot_v0107.py"
+          "dependency set changed: +13 new / -0 gone VIA_HostBoot_v0104.py VIA_HostBoot_v0105.py VIA_HostBoot_v0106.py VIA_HostBoot_v0107.py"
         ]
       },
-      "why_moved": "案指名測 v0103,家族尾版是 v0110"
+      "why_moved": "案指名測 v0103,家族尾版是 v0111"
     },
     {
       "lamp": "RED",
@@ -27983,10 +28058,10 @@
       "detail": {
         "id": "VCGC-REQ261:C-hostboot-v0107",
         "why": [
-          "dependency set changed: +7 new / -0 gone VIA_HostBoot_v0108.py VIA_HostBoot_v0109.py VIA_HostBoot_v0110.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
+          "dependency set changed: +8 new / -0 gone VIA_HostBoot_v0108.py VIA_HostBoot_v0109.py VIA_HostBoot_v0110.py VIA_HostBoot_v0111.py"
         ]
       },
-      "why_moved": "案指名測 v0107,家族尾版是 v0110"
+      "why_moved": "案指名測 v0107,家族尾版是 v0111"
     },
     {
       "lamp": "RED",
@@ -28115,10 +28190,10 @@
       "detail": {
         "id": "VCGC-REQ284:C-hostboot-v0108",
         "why": [
-          "dependency set changed: +6 new / -0 gone VIA_HostBoot_v0109.py VIA_HostBoot_v0110.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
+          "dependency set changed: +7 new / -0 gone VIA_HostBoot_v0109.py VIA_HostBoot_v0110.py VIA_HostBoot_v0111.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py"
         ]
       },
-      "why_moved": "案指名測 v0108,家族尾版是 v0110"
+      "why_moved": "案指名測 v0108,家族尾版是 v0111"
     },
     {
       "lamp": "RED",
@@ -28127,10 +28202,21 @@
         "id": "VCGC-REQ285:C-hostboot-v0109",
         "why": [
           "dependency changed: supportive modules/registry/VIA_ToolVersion_Lock_v0100.json",
-          "dependency set changed: +5 new / -0 gone VIA_HostBoot_v0110.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py"
+          "dependency set changed: +6 new / -0 gone VIA_HostBoot_v0110.py VIA_HostBoot_v0111.py CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py"
         ]
       },
-      "why_moved": "案指名測 v0109,家族尾版是 v0110"
+      "why_moved": "案指名測 v0109,家族尾版是 v0111"
+    },
+    {
+      "lamp": "RED",
+      "rule": "EVIDENCE_INVALID",
+      "detail": {
+        "id": "VCGC-REQ284:C-hostboot-v0110",
+        "why": [
+          "dependency set changed: +1 new / -0 gone VIA_HostBoot_v0111.py"
+        ]
+      },
+      "why_moved": "案指名測 v0110,家族尾版是 v0111"
     },
     {
       "lamp": "RED",
@@ -30413,11 +30499,45 @@
     {
       "lamp": "RED",
       "rule": "CHANGED_CODE_WITHOUT_TEST",
+      "detail": "functional modules/VRN/VRN_ENG404_OcrText_v0100.py",
+      "why_moved": "檔在 VRN / VQG / VAP 的夾"
+    },
+    {
+      "lamp": "RED",
+      "rule": "CHANGED_CODE_WITHOUT_TEST",
+      "detail": "functional modules/VRN/VRN_ENG405_OcrTable_v0100.py",
+      "why_moved": "檔在 VRN / VQG / VAP 的夾"
+    },
+    {
+      "lamp": "RED",
+      "rule": "CHANGED_CODE_WITHOUT_TEST",
+      "detail": "functional modules/VRN/VRN_ENG406_OcrGraphic_v0100.py",
+      "why_moved": "檔在 VRN / VQG / VAP 的夾"
+    },
+    {
+      "lamp": "RED",
+      "rule": "CHANGED_CODE_WITHOUT_TEST",
       "detail": "supportive modules/70_VRN_Rules/SUP_MDL749_VRNFieldRuleHub_v0116.py",
       "why_moved": "檔在 VRN / VQG / VAP 的夾"
     }
   ],
   "peer_rows": [
+    {
+      "lamp": "YELLOW",
+      "rule": "CHECKPOINT_STALE",
+      "detail": [
+        "supportive modules/registry/VIA_Requirements_SSOT_v0439.json",
+        "supportive modules/registry/VIA_Requirements_SSOT_v0440.json",
+        "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json",
+        "functional modules/VRN/VRN_ENG404_OcrText_v0100.py",
+        "functional modules/VRN/VRN_ENG405_OcrTable_v0100.py",
+        "functional modules/VRN/VRN_ENG406_OcrGraphic_v0100.py",
+        "supportive modules/registry/CGC_MDL285_SharedSsotRead_v0100.py",
+        "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0430.json",
+        "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0431.json"
+      ],
+      "owner": "VRN"
+    },
     {
       "lamp": "RED",
       "rule": "EVIDENCE_INVALID",
@@ -31297,6 +31417,24 @@
       "rule": "INVALID_WORK_STATE",
       "detail": "VDF-REQ073:vdf_fetch_integration",
       "owner": "VDF"
+    },
+    {
+      "lamp": "RED",
+      "rule": "ACCEL_BRIDGE_MISSING",
+      "detail": "functional modules/VRN/VRN_ENG404_OcrText_v0100.py",
+      "owner": "VRN"
+    },
+    {
+      "lamp": "RED",
+      "rule": "ACCEL_BRIDGE_MISSING",
+      "detail": "functional modules/VRN/VRN_ENG405_OcrTable_v0100.py",
+      "owner": "VRN"
+    },
+    {
+      "lamp": "RED",
+      "rule": "ACCEL_BRIDGE_MISSING",
+      "detail": "functional modules/VRN/VRN_ENG406_OcrGraphic_v0100.py",
+      "owner": "VRN"
     }
   ],
   "peer_pending": [
@@ -32495,9 +32633,11 @@
     },
     "VRN": {
       "lamp": "RED",
-      "rows": 1,
+      "rows": 5,
       "pending": 60,
       "by_rule": {
+        "ACCEL_BRIDGE_MISSING": 3,
+        "CHECKPOINT_STALE": 1,
         "EVIDENCE_INVALID": 1
       },
       "note": "他系統 · 只讀:由 VRN 自己的 SYSTEM MANAGER 處理,VCGC 不代修"
