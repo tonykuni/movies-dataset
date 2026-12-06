@@ -1,10 +1,10 @@
-# VIA 備份卡(多 AI 共讀 · 只讀這一張就好)· 2026-12-03T00:10:01Z
+# VIA 備份卡(多 AI 共讀 · 只讀這一張就好)· 2026-12-03T19:53:04Z
 
-- 最新備份:20261203_000945Z · 832 檔 · git main@00e0fa25048a
+- 最新備份:20261201_124403Z · 806 檔 · git main@00e0fa25048a
 - 各系統檔數:GRAPHIFY 9 · GRAPHIFY_VCGC 25 · HANDOFF 645 · OMNIROUTE 3 · VAP 6 · VCGC 62 · VDF 20 · VQG 3 · VRN2 59
-- 最近 check:**YELLOW** · 2026-12-03T00:10:00Z · 可開工 · 但:3 個範圍樣式沒對到檔(HANDOFF 2·VCGC 1)
+- 最近 check:**YELLOW** · 2026-12-03T19:53:04Z · 可開工 · 但:575 檔變了 / 7 檔缺 / zip NOT_LOCAL / git 已前進 00e0fa25→1e32de15 / 另:0 個系統 0 檔 · 3 個範圍樣式沒對到檔
 - 最近還原:**GRAY** · — · —
-- Graphify:VCGC 沒圖 · VDF 有圖 2026-11-06T09:24Z · VRN 有圖 2026-11-06T09:09Z · VRN_Shared 有圖 2026-11-06T09:19Z · AOS 有圖 2026-11-25T08:41Z · VCG 沒圖 · VCGC 有圖 2026-11-30T03:23Z · VDF 有圖 2026-11-30T03:26Z · VQG 有圖 2026-11-25T08:41Z · VRN 有圖 2026-11-25T17:00Z · VRN_Shared 有圖 2026-11-25T08:40Z
+- Graphify:AOS 有圖 2026-12-01T00:38Z · VCGC 有圖 2026-12-03T19:51Z · VDF 有圖 2026-12-03T19:52Z · VQG 有圖 2026-12-01T00:38Z · VRN 有圖 2026-12-03T19:52Z · VRN_Shared 有圖 2026-12-01T00:38Z
 
 指令(一行一個):
 - `via-bak(備份 + Graphify / OmniRoute)`

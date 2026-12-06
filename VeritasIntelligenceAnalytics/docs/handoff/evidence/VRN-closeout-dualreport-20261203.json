@@ -1,0 +1,71 @@
+{
+ "schema": "VIA.VRN.CloseoutDualReport.Receipt.v1",
+ "where": "容器(未在主機實跑;Track A 用主機 23:33 貼回的實際股票頁)",
+ "at": "2026-12-03T16:25:41+00:00",
+ "head16": "f3d44e99960a413b",
+ "phase1_manager_verbs": {
+  "parity": "GREEN 19/19",
+  "conform": "GREEN 缺動詞 0",
+  "bridges": "GREEN accel 89/89 · net 1/1",
+  "health": "GREEN 鏈 24/24",
+  "peers": "VCGC GREEN · VDF GREEN"
+ },
+ "phase1_panorama": {
+  "files": 199,
+  "TALIB": 0,
+  "SYNTAX": 0,
+  "COMPILE": 0,
+  "TAILAPI": "1(ENG110 v0117 · 只報:沒有人從尾版取那 5 個名稱)"
+ },
+ "selftests_x3": {
+  "VRN2_NonStockSummarizer_v0103": "8/8",
+  "VRN2_PeerBridge_v0103": "4/4"
+ },
+ "track_a_stock": {
+  "page": "VRN2_Workbench_latest.html(主機)",
+  "leaks": 0,
+  "header_VIA": true,
+  "seal_牘": false,
+  "blur": 0,
+  "red_up_green_down": true,
+  "ticker_TT_Equity": 0,
+  "charts": 0,
+  "AS_ratio_TW10Y": "灰:VRN-2 研報車道不算 AS / 無風險利率(實作在 VDF)"
+ },
+ "track_a_closeout_page": {
+  "page": "VRN2_CloseoutUI_latest.html(主機)",
+  "leaks": 0,
+  "header_VIA": false,
+  "blur": 2
+ },
+ "track_b_nonstock": {
+  "input": "合成產業簡報 PDF 2 頁(暫存夾 · 無個股代號)",
+  "lamp": "GREEN",
+  "status": "PASS 1",
+  "topics": 2,
+  "evidence": 9,
+  "ticker_filter_blocked": false,
+  "page": "NONSTOCK_MATRIX.html",
+  "leaks": 0,
+  "header_VIA": false,
+  "seal_牘": false,
+  "blur": 0,
+  "charts": 0
+ },
+ "track_c_pdf": "灰:VRN 沒有設定 PDF 匯出",
+ "ratchet": {
+  "success_lock_rows": "500 → 500",
+  "pytest_vrn_ssot_additive": "4 fail / 16 pass = origin/main 同(舊)",
+  "handoff_vrn_rows": 10
+ },
+ "hashes": {
+  "VRN2_NonStockSummarizer_v0103.py": "9e2e2e749c6d206cc879131cabf2379b673a2ad7bd7293724611431e569faaea",
+  "VRN2_PeerBridge_v0103.py": "88f1ae421c1302c4f0fade7b1cd4d27bc60bbdb71a132ed83513e1c9ae38d12f",
+  "VRN_ENG110_TabReport_v0117.py": "095456a7b8849e06b5667b4351be64fa7ce0f2dbbbacedb095d3f092bc020ae0"
+ },
+ "not_changed_why": [
+  "牘 印章 / 三列頁首:鎖定冊 VIA_UI_Template_SSOT 尾版的印章是操作員 11-01 的「理」字章(雜湊鎖)→ 換章 = 改視覺 → 待裁定",
+  "VRN-1 = 另一團隊的倉(只讀)→ 不改",
+  "HybridTempManager · HtmlParserEngine · PdfiumEngine · LosslessCstEngine 兩倉都沒有定義 → 不另造(鎖定加速器換版只經 tools activate)"
+ ]
+}

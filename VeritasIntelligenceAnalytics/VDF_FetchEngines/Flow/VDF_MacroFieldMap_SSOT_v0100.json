@@ -1,0 +1,20 @@
+{
+  "schema": "VIA.VDF.MacroFieldMap.SSOT.v1",
+  "version": "v0100",
+  "key": ["concept", "date", "source", "ticker"],
+  "rule": "同一概念可有多個來源。單位族不同不比數字。對不上的列留 UNMAPPED，不刪、不填 0。",
+  "concepts": [
+    {"concept": "US_UNEMPLOYMENT", "unit_family": "percent", "source": "FRED", "ticker": "UNRATE"},
+    {"concept": "US_UNEMPLOYMENT", "unit_family": "percent", "source": "AKSHARE", "ticker": "macro_usa_unemployment_rate__今值"},
+    {"concept": "US_POLICY_RATE", "unit_family": "percent", "source": "FRED", "ticker": "FEDFUNDS"},
+    {"concept": "US_POLICY_RATE", "unit_family": "percent", "source": "AKSHARE", "ticker": "macro_bank_usa_interest_rate__今值"},
+    {"concept": "US_CPI", "unit_family": "index", "source": "FRED", "ticker": "CPIAUCSL"},
+    {"concept": "US_CPI", "unit_family": "yoy_percent", "source": "FRED", "ticker": "CPIAUCSL__YOY"},
+    {"concept": "US_CPI", "unit_family": "yoy_percent", "source": "AKSHARE", "ticker": "macro_usa_cpi_yoy__今值"},
+    {"concept": "US_PAYROLL", "unit_family": "thousands", "source": "FRED", "ticker": "PAYEMS"},
+    {"concept": "US_PAYROLL", "unit_family": "persons", "source": "AKSHARE", "ticker": "macro_usa_non_farm__今值"},
+    {"concept": "US_REAL_GDP", "unit_family": "level", "source": "FRED", "ticker": "GDPC1"},
+    {"concept": "TW_CPI", "unit_family": "index", "source": "FRED", "ticker": "TWNCPIALLMINMEI"},
+    {"concept": "TW_POLICY_RATE", "unit_family": "percent", "source": "CBC", "ticker": "CBC_BASE"}
+  ]
+}

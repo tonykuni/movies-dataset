@@ -6,10 +6,11 @@
     {
       "family": "accelerator",
       "role": "engine",
-      "file": "VeritasCeleritas_v1141.py",
-      "path": "supportive modules/VeritasCeleritas_v1141.py",
+      "file": "VeritasCeleritas_v1148.py",
+      "path": "supportive modules/VeritasCeleritas_v1148.py",
       "code": "VIA-SYS-0067",
-      "where": "inventory"
+      "where": "inventory",
+      "activated_at": "2026-12-06T11:16:29+00:00"
     },
     {
       "family": "accelerator",
@@ -30,10 +31,11 @@
     {
       "family": "network",
       "role": "engine",
-      "file": "VeritasAegisNexus_v1652.py",
-      "path": "supportive modules/network/VeritasAegisNexus_v1652.py",
+      "file": "VeritasAegisNexus_v1653.py",
+      "path": "supportive modules/network/VeritasAegisNexus_v1653.py",
       "code": "VIA-TOOL-0181",
-      "where": "this register"
+      "where": "this register",
+      "activated_at": "2026-12-06T11:16:38+00:00"
     },
     {
       "family": "nlp",
@@ -413,6 +415,138 @@
       "batch": "VCGC-REQ296",
       "note": "2026-11-29 操作員令「授權自動完成 NLP LAYOUT MARKDOWN 整合」:SUP_MDL866 尾版 v0112(fnc-lib · resolve · fnc() 三領域 FNC-LIB 語法樹模塊化)先登候選,啟用經 tools activate nlp --apply;號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#790)最大號 0267 之上",
       "registered_at": "2026-11-29 07:33:29 +0000"
+    },
+    {
+      "family": "graphify",
+      "role": "engine",
+      "file": "CGC_MDL280_VCGCAgentOSHub_v0103.py",
+      "path": "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v0103.py",
+      "code": "VIA-TOOL-0270",
+      "where": "this register",
+      "batch": "VCGC-REQ355",
+      "note": "2026-12-05 graphify(CGC_MDL233 ToolActivate v0112 新家族)席位列:VCGC 的程式碼圖工具(只跑本機 AST)。號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#883 · #861 · #833)最大號 0269 之上。",
+      "registered_at": "2026-12-05 17:25:01 +0000"
+    },
+    {
+      "family": "agenttools",
+      "role": "engine",
+      "file": "VCGC_StartupEngine_v0204.py",
+      "path": "supportive modules/registry/VCGC_StartupEngine_v0204.py",
+      "code": "VIA-TOOL-0271",
+      "where": "this register",
+      "batch": "VCGC-REQ355",
+      "note": "2026-12-05 agenttools(CGC_MDL233 ToolActivate v0112 新家族)席位列:協作工具自動清點(Graphify · OmniRoute 只探測 · agent-mem · Ponytail);OmniRoute / Ponytail / agent-mem 本身不是倉內引擎,登的是 VCGC 探測它們的這一支。接 VIA-TOOL-0270。",
+      "registered_at": "2026-12-05 17:25:01 +0000"
+    },
+    {
+      "family": "accelerator",
+      "role": "candidate",
+      "file": "VeritasCeleritas_v1148.py",
+      "path": "supportive modules/VeritasCeleritas_v1148.py",
+      "code": "VIA-TOOL-0272",
+      "where": "this register",
+      "batch": "VCGC-REQ358",
+      "note": "一支大引擎 v1148:v1147 鏈 + CPU 推理 / BLAS 後端目錄 + 安裝計畫 + v1141 可用/缺件契約還原 + 開機訊息走 stderr;啟用經 tools activate accelerator --apply。 2026-12-06 操作員令「兩個加速器整合為一 · 舊名稱新版本整合為一個大引擎 · 加速器功能只增不減」(VCGC-REQ358)。號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#891 · #883 · #861 · #833)最大號 0271 之上。",
+      "registered_at": "2026-12-06 11:16:19 +0000"
+    },
+    {
+      "family": "network",
+      "role": "candidate",
+      "file": "VeritasAegisNexus_v1653.py",
+      "path": "supportive modules/network/VeritasAegisNexus_v1653.py",
+      "code": "VIA-TOOL-0273",
+      "where": "this register",
+      "batch": "VCGC-REQ358",
+      "note": "網路工具 v1653(與一支大引擎內嵌的同一份位元);tonykuni/via_01_vdf 64318cab(VDF PC 加速器 · 一字不動);啟用經 tools activate network --apply。 2026-12-06 操作員令「兩個加速器整合為一 · 舊名稱新版本整合為一個大引擎 · 加速器功能只增不減」(VCGC-REQ358)。號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#891 · #883 · #861 · #833)最大號 0271 之上。",
+      "registered_at": "2026-12-06 11:16:19 +0000"
+    },
+    {
+      "family": "accelerator",
+      "role": "body",
+      "file": "VeritasCeleritas_v1147.py",
+      "path": "supportive modules/VeritasCeleritas_v1147.py",
+      "code": "VIA-TOOL-0274",
+      "where": "this register",
+      "batch": "VCGC-REQ358",
+      "note": "v1148 的直接前版:PC 有界執行 · AST 有界載入 v1144;tonykuni/via_01_vdf 64318cab(VDF PC 加速器 · 一字不動)。 2026-12-06 操作員令「兩個加速器整合為一 · 舊名稱新版本整合為一個大引擎 · 加速器功能只增不減」(VCGC-REQ358)。號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#891 · #883 · #861 · #833)最大號 0271 之上。",
+      "registered_at": "2026-12-06 11:16:19 +0000"
+    },
+    {
+      "family": "accelerator",
+      "role": "body",
+      "file": "VeritasCeleritas_v1146.py",
+      "path": "supportive modules/VeritasCeleritas_v1146.py",
+      "code": "VIA-TOOL-0275",
+      "where": "this register",
+      "batch": "VCGC-REQ358",
+      "note": "v1147 鏈上前版;tonykuni/via_01_vdf 64318cab(VDF PC 加速器 · 一字不動)。 2026-12-06 操作員令「兩個加速器整合為一 · 舊名稱新版本整合為一個大引擎 · 加速器功能只增不減」(VCGC-REQ358)。號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#891 · #883 · #861 · #833)最大號 0271 之上。",
+      "registered_at": "2026-12-06 11:16:19 +0000"
+    },
+    {
+      "family": "accelerator",
+      "role": "body",
+      "file": "VeritasCeleritas_v1145.py",
+      "path": "supportive modules/VeritasCeleritas_v1145.py",
+      "code": "VIA-TOOL-0276",
+      "where": "this register",
+      "batch": "VCGC-REQ358",
+      "note": "兩支合一:v1144 加速器本體 + AegisNexus v1653;tonykuni/via_01_vdf 64318cab(VDF PC 加速器 · 一字不動)。 2026-12-06 操作員令「兩個加速器整合為一 · 舊名稱新版本整合為一個大引擎 · 加速器功能只增不減」(VCGC-REQ358)。號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#891 · #883 · #861 · #833)最大號 0271 之上。",
+      "registered_at": "2026-12-06 11:16:19 +0000"
+    },
+    {
+      "family": "accelerator",
+      "role": "body",
+      "file": "VeritasCeleritas_v1144.py",
+      "path": "supportive modules/VeritasCeleritas_v1144.py",
+      "code": "VIA-TOOL-0277",
+      "where": "this register",
+      "batch": "VCGC-REQ358",
+      "note": "加速器本體(v1141 以來名字與參數表全在;sha256 97996fa3… 由 v1147 釘);tonykuni/via_01_vdf 64318cab(VDF PC 加速器 · 一字不動)。 2026-12-06 操作員令「兩個加速器整合為一 · 舊名稱新版本整合為一個大引擎 · 加速器功能只增不減」(VCGC-REQ358)。號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#891 · #883 · #861 · #833)最大號 0271 之上。",
+      "registered_at": "2026-12-06 11:16:19 +0000"
+    },
+    {
+      "family": "accelerator",
+      "role": "body",
+      "file": "VeritasAegisNexus_v1653.py",
+      "path": "supportive modules/VeritasAegisNexus_v1653.py",
+      "code": "VIA-TOOL-0278",
+      "where": "this register",
+      "batch": "VCGC-REQ358",
+      "note": "v1145 從同夾載入的網路工具本體(與 network/ 那份同位元);tonykuni/via_01_vdf 64318cab(VDF PC 加速器 · 一字不動)。 2026-12-06 操作員令「兩個加速器整合為一 · 舊名稱新版本整合為一個大引擎 · 加速器功能只增不減」(VCGC-REQ358)。號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#891 · #883 · #861 · #833)最大號 0271 之上。",
+      "registered_at": "2026-12-06 11:16:19 +0000"
+    },
+    {
+      "family": "accelerator",
+      "role": "body",
+      "file": "via_accel_pc_v0100.py",
+      "path": "supportive modules/via_accel_pc_v0100.py",
+      "code": "VIA-TOOL-0279",
+      "where": "this register",
+      "batch": "VCGC-REQ358",
+      "note": "PC 有界執行層(執行緒上限 · 按需載入 137 件目錄 VIA_PC_Libraries_v0100.json);tonykuni/via_01_vdf 64318cab(VDF PC 加速器 · 一字不動)。 2026-12-06 操作員令「兩個加速器整合為一 · 舊名稱新版本整合為一個大引擎 · 加速器功能只增不減」(VCGC-REQ358)。號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#891 · #883 · #861 · #833)最大號 0271 之上。",
+      "registered_at": "2026-12-06 11:16:19 +0000"
+    },
+    {
+      "family": "accelerator",
+      "role": "body",
+      "file": "via_pc_ast_v0100.py",
+      "path": "supportive modules/via_pc_ast_v0100.py",
+      "code": "VIA-TOOL-0280",
+      "where": "this register",
+      "batch": "VCGC-REQ358",
+      "note": "AST 有界載入轉接(驗 sha 後換函式體);tonykuni/via_01_vdf 64318cab(VDF PC 加速器 · 一字不動)。 2026-12-06 操作員令「兩個加速器整合為一 · 舊名稱新版本整合為一個大引擎 · 加速器功能只增不減」(VCGC-REQ358)。號照 REQ187 / REQ188 前例取在本機 ∪ origin/main ∪ 開著的 PR(#891 · #883 · #861 · #833)最大號 0271 之上。",
+      "registered_at": "2026-12-06 11:16:19 +0000"
+    },
+    {
+      "family": "accelerator",
+      "role": "loader",
+      "file": "SUP_MDL737_SuperAccelModule_v0111.py",
+      "path": "supportive modules/SUP_MDL737_SuperAccelModule_v0111.py",
+      "code": "VIA-TOOL-0281",
+      "where": "this register",
+      "batch": "VCGC-REQ358",
+      "note": "2026-12-06 加速器載入器尾版 v0111:自測量鎖冊(不寫死版號);載入行為同 v0110。接 VIA-TOOL-0280。",
+      "registered_at": "2026-12-06 11:30:00 +0000"
     }
   ]
 }

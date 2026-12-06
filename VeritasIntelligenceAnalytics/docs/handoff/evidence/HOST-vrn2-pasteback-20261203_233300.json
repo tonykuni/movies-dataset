@@ -1,0 +1,40 @@
+{
+ "schema": "VIA.HostPasteBack.Receipt.v1",
+ "where": "主機(操作員 Windows · 貼回包)",
+ "recorded_at": "2026-12-03T15:59:44+00:00",
+ "paste_back": {
+  "name": "VRN2_PasteBack_20261203_233300.zip",
+  "sha256": "aa955f4aea49967cf4381f177629bffb58c6d30f85dbec448769187fcc8697a1"
+ },
+ "roundall": {
+  "tool": "VRN2_RoundAll v0138",
+  "at": "2026-12-03T23:33:00",
+  "elapsed_s": 4296.9,
+  "overall": "YELLOW",
+  "lamps": {
+   "GREEN": 40,
+   "YELLOW": 13,
+   "GRAY": 16,
+   "RED": 0
+  }
+ },
+ "VRN-REQ038": {
+  "lamp": "YELLOW",
+  "fact": "⑥e 沒有逾時 · v0114 略過已落盤過去視窗 7 · 本輪沒有擷取錯誤檔 · 市場資料 OK 51 · MISSING 1(非台股 · 設計上灰)",
+  "yellow_why": "⑥e 黃 = 略過訊息本身與 1 份非台股缺(照設計)"
+ },
+ "VRN-REQ039": {
+  "fact": "收尾 KPI 正確性 達標(不符 0)· 基本資料 708/711 待人工 3 · 四點 255/260 待人工 5 · 年度數據 11905/11905 · 原文核對 204/208 待人工 4"
+ },
+ "VRN-REQ040": {
+  "engine": "VRN_ENG402_FinAlignCheck v0103 · 冊 VRN_FinLexicon_SSOT_v0112",
+  "at": "2026-12-03T15:48:19+00:00",
+  "fact": "應掃 11905 · 已掃 11905 · 略過 0 · 對上 9456(79.4%)· 沒對上 2449(255 種)· 驗算 PASS 275 / FAIL 14 / NA 407 · 重疊多值 580 組 · 不一致 102 · 對到兩鍵 0 · 冊內衝突 0 · 三系統 crosswalk 缺 0",
+  "matches_container_replay": true,
+  "label_note": "ENG402 收據 where 欄寫「容器」:v0100 只在環境變數 VIA_HOST 有設時寫「主機」,主機一行沒設;輸出路徑是主機 Windows 路徑 → 本收據以主機計(引擎標籤保守偏差,未改)"
+ },
+ "speed": {
+  "detail": "收據 3352 秒(1 輪) · 最慢步驟 ⑦ 啟動 VRN-2 1961 / ⑪ 獨立驗證 815 / ④ 加速器覆蓋 114 · 管理器 1878.5 秒 · 最慢 輸出冊 1590 秒(85%) · CPU 8 核 · 執行緒上限 7 · 可用 RAM 4.34 GB · 忙 61% · 平行 3 路 · ④b 6 段 78 秒(依序 249 秒 · 3.2 倍) · 執行緒上限已開到 核數 − 1(設定值 · 不是實測占用)"
+ },
+ "data_boundary": "只記計數與燈;沒有值 · 代號 · 檔名"
+}

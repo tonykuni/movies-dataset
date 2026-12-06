@@ -1,0 +1,145 @@
+[第一步 · 省Token] 已啟用 6/6(鎖版 v0125 · NLP v0112)· AI 先用:read → slice → digest · --if-etag 免重讀 · pack 整夾 · --brief 長文(via-vcgc token 看整張卡)
+[政策] 第二步 整冊已讀、不倒文 · 律 130 · lessons 610 · 節 9 · VIA_Policy_Laws_SSOT_v0126.json
+  [分群] 69 群 · 130 律全入群
+  治理8 環境8 架構6 紀律6 交接5 治理 / 入口4 測試4 資料4 SSOT3 指標3 整合3 治理 / 編號3
+  稽核3 PS 模板2 U/I2 VRN 第一頁邏輯2 中央派送2 介面2 價格2 全景稽核2 工序2 整合去重2 治理 / 工具2 版本2
+  產出契約2 註冊2 驗證2 U/I / 操作1 UI1 VATETF 產出1 VDF 資料源1 VRN1 VRN OCR 車道1 constitution1 中央治理1 交付1
+  來源證據1 倉1 共識1 口徑1 命名1 增量1 安全1 審計1 對接契約1 尾版律1 工具1 已修複驗1
+  擷取1 最高政策1 次序1 正本1 治理 / TEMP 與記憶體1 治理 / 上下分工1 治理 / 凍結1 治理 / 指令形狀1 治理 / 版本1 治理 / 系統1 法遵1 流程1
+  燈1 登錄1 範圍1 網路1 續傳1 誠實四態1 調度1 退役1 量測1
+  [不衝突] 最先命中 1=L103 2=L50 3=L102 · ACTIVE 44 · 被取代 3 · 未標 83
+  [不衝突] 通過。rank 各一條,被取代的沒有 rank,key 不重疊。
+  [不衝突] 不另裝 OPA、Casbin、Cedar。冊做決策,既有引擎做執行。冊上沒有 allow/deny,不做假的拒絕優先。
+  [靜態] 第三步 律文 127 · lesson 610 · 冗餘律 0 · 冗餘 lesson 0
+  [靜態] 通過。沒有兩條活律或兩條 lesson 寫成同一句。
+  [靜態] 冊上沒有 allow/deny,不做語意矛盾的假判定。
+  [位階] 1 L103 **【最高政策】三條,缺一不可:PY 導入加速器 · VDF 導入網路工具 · PS 導入模板工具。**
+  [位階] 2 L50 **【第一條】TA-Lib 禁用,QuantGuard 是唯一正主。**(操作員批618 裁定升為第一條)
+  [位階] 3 L102 **【第二條】凡本樹產出的程式,都要接上 Celeritas 契約。**
+  [加速] 引擎 VeritasCeleritas_v1141.py · 由 SUP_MDL737_SuperAccelModule_v0110.py 載入。無版號 VeritasCeleritas.py 不優先
+  [加速] 網路 VeritasAegisNexus_v1652.py · 由 SUP_MDL740_NetUnified_v0120.py 載入
+  [加速] PS 用 Invoke-VIACeleritasScoped。補缺才 via-bridge-sweep --subsystems --apply
+  [環境計畫] 盤點 → 相減 → 偵測 → 隔離 → 乾淨還原點 → 再新增 → 通過才執行
+  [環境計畫] 中高風險與 paddle 進自己的 via_ 境。numpy 允許多版本,不當衝突。
+  [環境計畫] 自測通過才裝該裝的。刪除段只印命令,不自動砍境。
+  [回覆] AI 用全景讀倉,不讀整檔。下一動只執行貼回裡 NEXT: 那一行。
+  [衝突] L08 L12 L13 L19 L24 L32 L82 L84 L88 L107
+  [衝突] 現況 RED · 2026-12-03T16:38:11
+  [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
+  [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
+  [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 17
+[政策] L50 全景 · 尾版 749 · import 0 · 提及 179 · 已裝 False · GREEN
+[政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
+[政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
+  [via-vcgc run] [流程] 政策過 · VDF_ENG244_AsOfISORepair_v0102.py(家族 vdf)
+  [OK] ① 加速器橋執行時生效(VIA_ACCEL is not None) 
+  [OK] ② 檔面帶 [VIA:NET-BRIDGE](SDD X-ACCEL:VDF .py 尾版要帶網路橋) 
+  [OK] ③ 網路橋只解析路徑、不出網(VIA_NET_TOOL_PATH 是字串或 None;本檔不匯入任何網路套件) modules/network/via_net_unified_v0101.py
+  [OK] ④ 前版是 v0101 以前的尾版(glob 取前版) VDF_ENG244_AsOfISORepair_v0101.py
+  [OK] ⑤ 公開名稱只增不減(locate · run · main · selftest 都在;其餘經 __getattr__ 轉接) 
+  [OK] ⑥ 檔面:第 3 行加速器標記 · 零 TA-Lib · 不設同意閘 
+=== VDF_ENG244_AsOfISORepair v0100 · 自測(暫存夾造庫;不碰正式資料 · 零網路)===
+  [OK] ① 加速器橋執行時載到(VIA_ACCEL is not None)
+  [OK] ② 換算:民國七碼 · 緊湊八碼 → ISO;假日期 / 其他形狀 / 已是 ISO → None(不猜)
+[VDF_ENG244_AsOfISORepair v0100] scan · vdf_tw_market.duckdb.etf_book · 總 6 · 已是 ISO 2 · 可轉 2 · 撞鍵 1(不動) · 認不出 1(不動)
+  [撞鍵] 0056 · 1150920 → 2026-09-20 已有同鍵 ISO 列,留原樣
+  [認不出] 9999 · '115/09/13'
+  [單元檔] tw__etf_book.parquet · 總 6 · 可轉 2 · 撞鍵 1 · 認不出 1
+[VDF_ENG244_AsOfISORepair v0100] YELLOW · 庫 DRY · 單元檔 DRY · 還有沒轉成 ISO 的列(撞鍵 / 認不出 / 未 --apply)
+[收據] /tmp/vdf_eng244_4dj4lx86/rep/ASOF_REPAIR_latest.json
+  [OK] ③ scan 只讀:庫位元不變;有可轉 / 撞鍵 / 認不出 → rc 2
+  [OK] ④ 計畫:可轉 2(民國七碼 + 緊湊八碼)· 撞鍵 1(0056 1150920 → 已有 2026-09-20)· 認不出 1 · 已是 ISO 2
+[VDF_ENG244_AsOfISORepair v0100] fix · vdf_tw_market.duckdb.etf_book · 總 6 · 已是 ISO 2 · 可轉 2 · 撞鍵 1(不動) · 認不出 1(不動)
+  [撞鍵] 0056 · 1150920 → 2026-09-20 已有同鍵 ISO 列,留原樣
+  [認不出] 9999 · '115/09/13'
+  [乾跑] 沒寫任何東西。要寫:fix --apply(會先把整個 vdf_tw_market.duckdb 備份)
+  [單元檔] tw__etf_book.parquet · 總 6 · 可轉 2 · 撞鍵 1 · 認不出 1
+[VDF_ENG244_AsOfISORepair v0100] YELLOW · 庫 DRY · 單元檔 DRY · 還有沒轉成 ISO 的列(撞鍵 / 認不出 / 未 --apply)
+[收據] /tmp/vdf_eng244_4dj4lx86/rep/ASOF_REPAIR_latest.json
+  [OK] ⑤ fix 沒帶 --apply = 乾跑,庫位元不變
+[VDF_ENG244_AsOfISORepair v0100] fix · vdf_tw_market.duckdb.etf_book · 總 6 · 已是 ISO 2 · 可轉 2 · 撞鍵 1(不動) · 認不出 1(不動)
+  [撞鍵] 0056 · 1150920 → 2026-09-20 已有同鍵 ISO 列,留原樣
+  [認不出] 9999 · '115/09/13'
+  [備份] /tmp/vdf_eng244_4dj4lx86/bk/vdf_tw_market.pre_asof_20261204T142759Z.duckdb
+  [庫] 已轉 2 筆 · 還原:把 vdf_tw_market.pre_asof_20261204T142759Z.duckdb 複製回 vdf_tw_market.duckdb
+  [單元檔] tw__etf_book.parquet · 總 6 · 可轉 2 · 撞鍵 1 · 認不出 1
+  [單元檔] 已轉 2 筆(備份 tw__etf_book.pre_asof_20261204T142759Z.parquet)
+[VDF_ENG244_AsOfISORepair v0100] YELLOW · 庫 APPLIED · 單元檔 APPLIED · 還有沒轉成 ISO 的列(撞鍵 / 認不出 / 未 --apply)
+[收據] /tmp/vdf_eng244_4dj4lx86/rep/ASOF_REPAIR_latest.json
+  [OK] ⑥ --apply:可轉的改成 ISO;撞鍵與認不出的原樣留著;總列數不變
+  [OK] ⑦ 寫入前整庫備份(位元與原庫相同)· 單元檔也備份並同步
+[VDF_ENG244_AsOfISORepair v0100] fix · vdf_tw_market.duckdb.etf_book · 總 6 · 已是 ISO 4 · 可轉 0 · 撞鍵 1(不動) · 認不出 1(不動)
+  [撞鍵] 0056 · 1150920 → 2026-09-20 已有同鍵 ISO 列,留原樣
+  [認不出] 9999 · '115/09/13'
+  [單元檔] tw__etf_book.parquet · 總 6 · 可轉 0 · 撞鍵 1 · 認不出 1
+[VDF_ENG244_AsOfISORepair v0100] YELLOW · 庫 NOTHING · 單元檔 NOTHING · 還有沒轉成 ISO 的列(撞鍵 / 認不出 / 未 --apply)
+[收據] /tmp/vdf_eng244_4dj4lx86/rep/ASOF_REPAIR_latest.json
+  [OK] ⑧ 冪等:再跑一次沒有可轉的 → 不再備份、不寫
+[VDF_ENG244_AsOfISORepair v0100] scan · vdf_tw_market.duckdb.etf_book · 總 2 · 已是 ISO 1 · 可轉 0 · 撞鍵 1(不動) · 認不出 0(不動)
+  [撞鍵] 0050 · 1150913 → 2026-09-13 已有同鍵 ISO 列,留原樣
+[VDF_ENG244_AsOfISORepair v0100] YELLOW · 庫 DRY · 單元檔 無 · 還有沒轉成 ISO 的列(撞鍵 / 認不出 / 未 --apply)
+[收據] /tmp/vdf_eng244_4dj4lx86/rep/ASOF_REPAIR_latest.json
+[VDF_ENG244_AsOfISORepair v0100] fix · vdf_tw_market.duckdb.etf_book · 總 2 · 已是 ISO 1 · 可轉 0 · 撞鍵 1(不動) · 認不出 0(不動)
+  [撞鍵] 0050 · 1150913 → 2026-09-13 已有同鍵 ISO 列,留原樣
+[VDF_ENG244_AsOfISORepair v0100] YELLOW · 庫 NOTHING · 單元檔 無 · 還有沒轉成 ISO 的列(撞鍵 / 認不出 / 未 --apply)
+[收據] /tmp/vdf_eng244_4dj4lx86/rep/ASOF_REPAIR_latest.json
+  [OK] ⑧b 只剩撞鍵(沒有認不出)→ scan 與 fix --apply 都回 rc 2,不假綠(#786 Codex P2)
+[VDF_ENG244_AsOfISORepair v0100] fix · vdf_tw_market.duckdb.etf_book · 總 1 · 已是 ISO 1 · 可轉 0 · 撞鍵 0(不動) · 認不出 0(不動)
+  [單元檔] tw__etf_book.parquet · 總 1 · 可轉 1 · 撞鍵 0 · 認不出 0
+  [單元檔] 已轉 1 筆(備份 tw__etf_book.pre_asof_20261204T142800Z.parquet)
+[VDF_ENG244_AsOfISORepair v0100] GREEN · 庫 NOTHING · 單元檔 APPLIED
+[收據] /tmp/vdf_eng244_4dj4lx86/rep/ASOF_REPAIR_latest.json
+  [OK] ⑧c 庫已轉好、單元檔上次失敗沒同步 → 再跑 fix --apply 照樣補好單元檔(#786 Codex P2)
+[VDF_ENG244_AsOfISORepair v0100] 拒跑 · 找不到資料家:--home /tmp/vdf_eng244_4dj4lx86/nope 不在(給 --home)
+  [OK] ⑨ 找不到資料家 → 拒跑 rc 2(不猜路徑)
+  [計] VDF_ENG244_AsOfISORepair v0100 本版 11/11 · PASS
+=== VDF_ENG244_AsOfISORepair v0101 薄尾自測(庫與單元檔分層;暫存夾具)===
+  [OK] ⓪ 前版 v0100 自測照過(rc 0 或只有 SKIP)
+  [OK] ① 加速器橋執行時載到(VIA_ACCEL is not None)
+[VDF_ENG244_AsOfISORepair v0101] 庫 /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/output_hub/mega/vdf_tw_market.duckdb · 單元檔 /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/tw__etf_book.parquet
+[VDF_ENG244_AsOfISORepair v0100] scan · vdf_tw_market.duckdb.etf_book · 總 3 · 已是 ISO 1 · 可轉 2 · 撞鍵 0(不動) · 認不出 0(不動)
+  [單元檔] tw__etf_book.parquet · 總 3 · 可轉 2 · 撞鍵 0 · 認不出 0
+[VDF_ENG244_AsOfISORepair v0100] YELLOW · 庫 DRY · 單元檔 DRY · 還有沒轉成 ISO 的列(撞鍵 / 認不出 / 未 --apply)
+[收據] /tmp/vdf_eng244_v0101_q9cwhajz/rep/ASOF_REPAIR_latest.json
+  [OK] ② 庫在 output_hub/mega、單元檔在本層:都找得到;scan 只讀 rc 2(有可轉)
+[VDF_ENG244_AsOfISORepair v0101] 庫 /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/output_hub/mega/vdf_tw_market.duckdb · 單元檔 /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/tw__etf_book.parquet
+[VDF_ENG244_AsOfISORepair v0100] fix · vdf_tw_market.duckdb.etf_book · 總 3 · 已是 ISO 1 · 可轉 2 · 撞鍵 0(不動) · 認不出 0(不動)
+  [備份] /tmp/vdf_eng244_v0101_q9cwhajz/bk/vdf_tw_market.pre_asof_20261204T142800Z.duckdb
+  [庫] 已轉 2 筆 · 還原:把 vdf_tw_market.pre_asof_20261204T142800Z.duckdb 複製回 vdf_tw_market.duckdb
+  [單元檔] tw__etf_book.parquet · 總 3 · 可轉 2 · 撞鍵 0 · 認不出 0
+  [單元檔] 已轉 2 筆(備份 tw__etf_book.pre_asof_20261204T142800Z.parquet)
+[VDF_ENG244_AsOfISORepair v0100] GREEN · 庫 APPLIED · 單元檔 APPLIED
+[收據] /tmp/vdf_eng244_v0101_q9cwhajz/rep/ASOF_REPAIR_latest.json
+  [OK] ③ fix --apply 一次修到庫與單元檔(兩邊都轉成 ISO)· rc 0
+[VDF_ENG244_AsOfISORepair v0101] 庫 /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/output_hub/mega/vdf_tw_market.duckdb · 單元檔 /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/tw__etf_book.parquet
+[VDF_ENG244_AsOfISORepair v0100] scan · vdf_tw_market.duckdb.etf_book · 總 3 · 已是 ISO 3 · 可轉 0 · 撞鍵 0(不動) · 認不出 0(不動)
+  [單元檔] tw__etf_book.parquet · 總 3 · 可轉 0 · 撞鍵 0 · 認不出 0
+[VDF_ENG244_AsOfISORepair v0100] GREEN · 庫 DRY · 單元檔 DRY
+[收據] /tmp/vdf_eng244_v0101_q9cwhajz/rep/ASOF_REPAIR_latest.json
+  [OK] ④ 再 scan → 兩邊都已是 ISO · rc 0
+  [OK] ⑤ 前版 sync_unit 換回原樣(不留勾子)
+[VDF_ENG244_AsOfISORepair v0101] 拒跑 · /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database 底下有 2 份 vdf_tw_market.duckdb,不猜哪份是正本(用 --db 指定):
+  [候選] /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/other/vdf_tw_market.duckdb
+  [候選] /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/output_hub/mega/vdf_tw_market.duckdb
+[VDF_ENG244_AsOfISORepair v0101] 庫 /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/output_hub/mega/vdf_tw_market.duckdb · 單元檔 /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/tw__etf_book.parquet
+[VDF_ENG244_AsOfISORepair v0100] scan · vdf_tw_market.duckdb.etf_book · 總 3 · 已是 ISO 3 · 可轉 0 · 撞鍵 0(不動) · 認不出 0(不動)
+  [單元檔] tw__etf_book.parquet · 總 3 · 可轉 0 · 撞鍵 0 · 認不出 0
+[VDF_ENG244_AsOfISORepair v0100] GREEN · 庫 DRY · 單元檔 DRY
+[收據] /tmp/vdf_eng244_v0101_q9cwhajz/rep/ASOF_REPAIR_latest.json
+  [OK] ⑥ 同名庫兩份 → 拒跑 rc 2(不猜);--db 指定就照跑
+[VDF_ENG244_AsOfISORepair v0101] 拒跑 · --db 檔名要是 vdf_tw_market.duckdb(給的是 copy_of_market.duckdb);換名的副本先放到單獨的夾並改回原名
+[VDF_ENG244_AsOfISORepair v0101] 拒跑 · --unit 檔名要是 tw__etf_book.parquet(給的是 copy_unit.parquet);換名的副本先放到單獨的夾並改回原名
+  [OK] ⑥b --db / --unit 換名的檔 → 寫入前就拒跑 rc 2(不會改到同夾正名的那份)
+[VDF_ENG244_AsOfISORepair v0101] 庫 /tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/output_hub/mega/vdf_tw_market.duckdb · 單元檔:/tmp/vdf_eng244_v0101_q9cwhajz/vdf_database/output_hub/mega 底下找不到(要一起修就給上一層 --home 或 --unit)
+[VDF_ENG244_AsOfISORepair v0100] scan · vdf_tw_market.duckdb.etf_book · 總 3 · 已是 ISO 3 · 可轉 0 · 撞鍵 0(不動) · 認不出 0(不動)
+[VDF_ENG244_AsOfISORepair v0100] GREEN · 庫 DRY · 單元檔 無
+[收據] /tmp/vdf_eng244_v0101_q9cwhajz/rep/ASOF_REPAIR_latest.json
+  [OK] ⑦ --home 給 mega:找不到單元檔 → 照 v0100 只看庫(不拒跑)
+[VDF_ENG244_AsOfISORepair v0101] 拒跑 · /tmp/vdf_eng244_v0101_q9cwhajz/rep 底下都找不到 vdf_tw_market.duckdb
+  [OK] ⑧ 找不到庫 → 拒跑 rc 2
+  [OK] ⑨ 本版沒有 eval / exec、不 import 別的系統;第 3 行是加速器橋標記
+  [OK] ⑩ 尾版保有前版公開名稱(TAILAPI)
+  [計] VDF_ENG244_AsOfISORepair v0101 本版 12/12 · 合計 PASS
+  [OK] ⑦ 前版 v0101 自測照過(行為全照前版) rc=0
+[VDF_ENG244_AsOfISORepair v0102] 自測 OK 7 · FAIL 0
+[監控] 背景全景監控中 pid 31511 · 觸碰 run --family · 交接閘 YELLOW · 落後 19 提交 · 快照 9.5h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

@@ -1,0 +1,81 @@
+{
+ "schema": "VRN.DualTrack.Rules.v1",
+ "version": "v0100",
+ "ts": "2026-12-04T05:00:00Z",
+ "req": "VRN-REQ042",
+ "owner": "VRN(只寫自己的冊;讀別的系統的自報 = 只讀)",
+ "purpose": "STOCK REPORT(個股)/ NON-STOCK REPORT(非個股:產業 · 總經 · 主題)雙軌收尾驗收的判法。引擎 VRN_ENG403_DualTrackCloseout 只放做法,判法全在本冊;本冊不在 = fail closed。",
+ "rule": "換判法 = 出本冊新版號,舊版一字不動;門檻、欄名、正則、來源路徑不寫死在 .py(VCGC-REQ339)。",
+ "sources": {
+  "matrix_glob": "VIA_Reports/vrn_reconcile_runs/matrix_*.json",
+  "matrix_engine": "VRN_ENG049_ContentReconcile",
+  "finalign": "VIA_Reports/vrn2/VRN2_FinAlign_latest.json",
+  "finalign_engine": "VRN_ENG402_FinAlignCheck",
+  "completion": "VIA_Reports/vrn2/VRN2_Completion_latest.json",
+  "engine_matrix": "VIA_Reports/vrn/engine_matrix/VRN_EngineMatrix_latest.json",
+  "accel_cover_peer": "VIA_Reports/vcgc/accel_cover/ACCEL_COVER_latest.json",
+  "ui_template_glob": "supportive modules/registry/VIA_UI_Template_SSOT_v*.json",
+  "header_pages": ["VIA_Reports/vrn2/VRN2_Workbench_latest.html"],
+  "params_book_glob": "supportive modules/registry/VIA_Central_Params_SSOT_v*.json",
+  "vrn_code_dir": "functional modules/VRN",
+  "vrn_tail_glob": "VRN*_v*.py",
+  "hostcloseout_summary": "VIA_Reports/vcgc/host_closeout/HOSTCLOSEOUT_summary_latest.json",
+  "hostcloseout_note": "VCGC_HostCloseout 在主機打包(包內 summary.json);操作員貼回後由 AI 把 summary.json 原樣落到這個路徑。where 不是「主機」或沒有這份 = 灰。VRN 只讀,不代跑。"
+ },
+ "accel_effective_prefixes": ["生效", "ON", "EFFECTIVE"],
+ "accel_note": "VRN 引擎矩陣 accel 欄寫「生效 <加速器> · 標 vNNNN」;開頭是這些字之一 = 執行時載得到",
+ "lamp_col": "燈",
+ "gap_col": "缺漏",
+ "lamp_values": {"green": ["GREEN"], "yellow": ["YELLOW"], "red": ["RED"], "unmeasured": ["NODATA", "GRAY", ""]},
+ "null_markers": ["", "—", "-", "NILVAL", "N/A", "NA", "NaN", "None"],
+ "stock": {
+  "required_cols": ["REPORT DATE", "FILENAME", "BROKER", "TICKER", "YFINANCE TICKER", "BLOOMBERG TICKER", "NAME", "RATING", "REPORT TARGET PRICE"],
+  "tw_market_suffixes": [".TW", ".TWO"],
+  "tw_ticker_regex": "^[1-9]\\d{3}$",
+  "tw_ticker_regex_source": "CLAUDE.md 系統邊界 · 跨系統共享標準正則「台股四碼、首位非 0」;中央 TW_TICKER_LOCKED 另收 0 開頭四碼 ETF(VIA_TickerRegex_Scope_SSOT v0100 STOCK4_LOCKED),個股報告不適用",
+  "bloomberg_suffix": " TT",
+  "bloomberg_forbidden": ["Equity"],
+  "same_prefix_cols": ["TICKER", "YFINANCE TICKER", "BLOOMBERG TICKER"],
+  "ticker_col": "TICKER",
+  "yf_col": "YFINANCE TICKER",
+  "bbg_col": "BLOOMBERG TICKER",
+  "quant_rules": [
+   {"id": "risk_free_tw10y", "want": "無風險利率 = 台灣十年期公債殖利率", "keys_any": ["risk_free", "無風險", "riskfree"]},
+   {"id": "liquidity_ratio", "want": "Val(個股 − 當沖) ÷ [ Val(加權) + Val(櫃買) − Val(當沖) − Val(2330 非當沖) ]", "keys_any": ["liquidity_ratio", "流動性比率"]},
+   {"id": "rolling_window", "want": "門檻採動態滾動視窗,不寫死常數", "keys_any": ["rolling_window", "滾動視窗"]}
+  ]
+ },
+ "nonstock": {
+  "required_cols": ["REPORT DATE", "FILENAME", "BROKER", "CATEGORY", "TYPE", "SUBJECT", "KEY POINT 1", "KEY POINT 2", "KEY POINT 3", "KEY POINT 4"],
+  "forbidden_cols": ["TICKER", "YFINANCE TICKER", "BLOOMBERG TICKER", "REPORT TARGET PRICE", "RATING"],
+  "garble_chars": ["�"]
+ },
+ "header": {
+  "brand_token": "tokens.brand",
+  "title_token": "systems.VRN.title",
+  "seal_asset": "assets.seal.file",
+  "seal_match": ["file_name", "data_uri_base64"],
+  "seal_note": "印章只認鎖定樣板 assets.seal.file 那一支:頁裡引用它的檔名,或內嵌它位元組的 base64(data URI);隨便一個 <img> / <svg> 不算。印章檔本身不在 = 黃(PR #870 Codex P1)",
+  "strip_css_quotes": true,
+  "strip_note": "樣板 tokens 的值是 CSS 字串(外層帶引號),比對前去掉外層引號",
+  "note": "值只取 VIA_UI_Template_SSOT 尾版(視覺鎖定);本引擎只檢查有沒有,不改任何頁或樣板。外部稿的「Veritas ReportNova」(有空格)與鎖定值 VeritasReportNova 不同,以鎖定值為準。"
+ },
+ "env": {
+  "forbidden_imports": ["torch", "sentence_transformers", "finmind", "FinMind"],
+  "listed_imports": ["cv2"],
+  "listed_note": "裁定 13:違禁名單只對 VCGC / VDF 新增依賴生效;VRN 既有 cv2 照留並列清單(資訊)",
+  "prefix_books": {"CLAUDE.md": true, "GEMINI.md": false},
+  "prefix_note": "GEMINI.md 未採用(沒有裁定)→ 標 NOT_ADOPTED、不建立、不計入燈;採用要先有操作員裁定並出本冊新版"
+ },
+ "container": {"cap": "YELLOW", "tag": "PENDING_OWNER_REGISTRY_EXPORT", "rule": "容器跑出的結果全綠也只標 YELLOW;收尾成功要主機實跑 + 輸出驗證 + U/I"},
+ "rows_order": ["STOCK REPORT", "NON-STOCK REPORT", "VRN_ENG402_FinAlignCheck", "AST/Prefix/Env Guard", "VCGC_HostCloseout"],
+ "methods": [
+  {"id": "M1", "做法": "雙軌輸出取 VRN_ENG049_ContentReconcile 最新一輪 matrix_*.json 的 stock / nonstock 兩表;燈欄逐列計數,NODATA / 空燈 = 未量(不是綠)", "證據": "自測(暫存夾)· 容器實跑"},
+  {"id": "M2", "做法": "台股列 = YFINANCE TICKER 以 .TW / .TWO 結尾;TICKER 要合 tw_ticker_regex;BLOOMBERG TICKER 以 ' TT' 結尾且不含 Equity;三欄去後綴後前四碼一致", "證據": "自測(暫存夾)"},
+  {"id": "M3", "做法": "空值:必填欄是空值記號的格,若該列缺漏欄有寫出這個欄名(或整列被判 NODATA)= 已申報;沒申報的空格 = 未核對(黃)", "證據": "自測(暫存夾)"},
+  {"id": "M4", "做法": "非個股:表裡不得出現個股欄(TICKER / 目標價等)= 路由正確;必填欄空格數 · 亂碼字元數", "證據": "自測(暫存夾)"},
+  {"id": "M5", "做法": "頁首:品牌字 · VRN 標題 · 印章只取鎖定樣板尾版的值,在 header_pages 裡找(印章 = 引用鎖定印章檔名或內嵌它的 base64);找不到 = 黃並點名,不改頁", "證據": "自測(暫存夾)· 容器實跑"},
+  {"id": "M6", "做法": "量化參數:到中央參數冊尾版找 quant_rules 的鍵;沒有 = 灰(沒有對應冊,不猜、不補)", "證據": "容器實跑"},
+  {"id": "M7", "做法": "環境:VRN 尾版 .py 用語法樹看匯入;forbidden_imports 出現 = 紅,listed_imports 只列;加速器覆蓋讀 VCGC 的覆蓋收據(只讀)", "證據": "自測(暫存夾)· 容器實跑"}
+ ]
+}

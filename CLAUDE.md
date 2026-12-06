@@ -195,6 +195,7 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
    **已裁定(操作員 2026-11-28,與第 13 項同一則)**:AI 不自己銷毀或重建環境;AI 出環境清單、稽核與安裝計畫,操作員在主機一行跑 `via-health` → `via-install --plan-check` → `via-install --from-plan --yes`;重建仍是操作員的 `via-envgov apply --approve`。
 9. (2026-11-25 · VCGC-REQ265)附件提案「同一引擎最多留現行版 + 兩個備份(N-2),其餘刪除」對上「只增不減」「仍被引用的舊模組不搬走」:要不要把 N-2 定成規則?(裁定前:不刪,只標退役候選;刪除仍照第 2 項三條件。)
 10. (2026-11-25 · VCGC-REQ265)架構規劃要求 `via-vdf` / `via-vrn` 直指自己的啟動器、不經 VCGC 中樞,但要改既有 `.ps1` / `.cmd`,不在第 1 項授權內:授不授權?(裁定前:只出規格與演練,不改既有檔。)
+    **部分裁定(操作員 2026-12-03 · VCGC-REQ337)**:「授權改 .ps1,退役重複短令併入 launch」→ 出新檔 `Register-VIA-Commands-v0280.ps1`(既有 .ps1 一字不動;移走它就回 v0279):本體只是轉呼叫的 8 支重複短令退役成「一行轉呼叫 + 提示正名」(舊名還有檔在引用,不硬刪,照待裁定 2);7 支多步編排短令併入 `CGC_SystemManager launch --legacy <名>`(v0129;`launch --legacy list` 看清單);`via-pipeline` 是 VDF 業務,不併。`via-vdf` / `via-vrn` 直指自己的啟動器仍照原規格。
 11. (2026-11-28 · GOVERNANCE-ADDENDUM §1)「例行分類、狀態彙整、靜態檢核與文件生成一律經 OmniRoute 分派到低成本路由」對上 2026-11-16「OmniRoute 不進任何引擎的執行路徑」與資料邊界:OmniRoute 只能在對話外的 AI 工具層分派,還是可以進 VCGC 的動作?(裁定前:只在 AI 工具層;不進任何引擎或 VCGC 動詞的執行路徑;送出去的只有程式碼結構與 schema。)
    **已裁定(操作員 2026-11-28)**:維持保守。OmniRoute 只在 AI 工具層使用;StartupEngine 只探測它是否 ONLINE 並寫收據,任何引擎或 VCGC 動詞都不經它分流資料。
 12. (2026-11-28 · GOVERNANCE-ADDENDUM §2)「禁止 `eval` / `exec`」對上既有設計:VDF_MDL008 擷取子行程以 `exec` 跑 AST 改寫後的引擎本體(擷取家改寫靠它)。(裁定前:只套用在新檔與新函式;既有 `exec(compile(<已驗過的 AST>))` 照留,並列清單。)
@@ -203,6 +204,13 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 14. (2026-11-28 · GOVERNANCE-ADDENDUM §4 · §6)「啟動流程自動清孤兒程序、降優先權、自動拉起遠端控制並驗 `ONLINE`」:這些只能在操作員的 Windows 主機上做,容器起不了;遠端控制每次連線都要操作員在本機同意。(裁定前:Python 啟動器在主機上由操作員的手啟動;清程序只清本啟動器自己記錄過 PID 的孤兒,不殺別的行程;遠端控制只檢查並回報狀態,不代按同意。)
    **已裁定(操作員 2026-11-28)**:StartupEngine 照附件做保守版:先降壓(執行緒上限 · 本行程降優先權 · Windows 防休眠且結束時還原)→ 三道獨立子行程各有 PID / 日誌 / 健康收據;第 2 道只探測 Graphify / MCP / OmniRoute / VDF,第 3 道只檢查並記錄遠端控制狀態、不代按同意;清程序只清本引擎自己記過 PID 的;ONLINE 要在主機實測,容器結果一律標「容器」。
 15. **已裁定(操作員 2026-11-28)**:PR 收尾政策乙:沒有 P1、CI 全綠就合併;之後 Codex 的 P2 另開新 PR 處理(PR #782 起適用)。
+16. (2026-12-03 · VCGC-REQ335)令中檔頭範本 `from vcgc.accel_runtime import accel_env` / `from vcgc.net_support import NetClientPool`:本倉沒有這兩個模組,對上鎖冊加速器 `VeritasCeleritas_v1141`(經 `SUP_MDL737`)與網路工具 `VeritasAegisNexus_v1652`(經 `SUP_MDL740`)的 `[VIA:ACCEL-BRIDGE]` / `[VIA:NET-BRIDGE]` 橋。(裁定前:新檔照鎖冊橋;`accel_env()` 對應執行時 `VIA_ACCEL is not None` 檢查;不另立 `vcgc.*` 套件。)
+17. (2026-12-03 · VCGC-REQ335)「`httpx` 停滯、`requests` 凍結 → 新模組嚴禁引入」:PyPI 2026-12-03 實查 `httpx` 已出 0.29.0(不是停滯);兩者都在 base `engine_core` 白名單、現役引擎在用。(裁定前:新對外擷取優先用下方擷取棧,不禁既有;要禁先出 Baseline 新版。)
+18. (2026-12-03 · VCGC-REQ335)「CLAUDE.md ≤ 300 Token · 坑點移 `logs/lessons.jsonl`」對上 REQ304 已不收的「縮到 450 Token」與現行教訓帳。(裁定前:不瘦身;教訓照 `VIA_DailyLessons_Ledger_v0100.jsonl`。)
+19. (2026-12-03 · VCGC-REQ335)令中新 `launch_vcgc.ps1` + `VCGC_Orchestrator_v0300.py`(寫倉根 `vcgc_registry_ai.json` · `VCGC_REGISTRY_INDEX.md` · `logs/schedule_timing_ledger.jsonl`)對上「交給操作員的 PS 只有一支」、REQ304 不收新 PS 啟動器,以及既有 `CGC_SystemManager launch`(道數 · 計時 · 收據)· `VCGC_StartupEngine_v0202`(三道)· `CGC_MDL253 matrix` 與各系統引擎矩陣(註冊清單)。(裁定前:不另立;要的功能掛到既有 launch / 矩陣當新版號。)
+20. (2026-12-05 · VCGC-REQ350)ONE-STOP「Stage 1 未全綠前不做其他動作」對上現況:環境稽核長期 YELLOW(安裝由操作員的手,裁定 8),照字面每個工作階段都會停在第一步。(裁定前:只有 RED 擋;YELLOW 照做並在回覆第一行點名缺什麼;RED 時 AI 只出 `via-envgov plan`,不裝、不做業務。)
+21. (2026-12-05 · VCGC-REQ350)ONE-STOP Stage 2「OmniRoute RTK 壓縮、粗讀分流到低成本 / 本地模型」對上裁定 11 與資料邊界。(裁定前:照裁定 11,只探測 ONLINE 並記收據。)
+22. (2026-12-05 · VCGC-REQ350)ONE-STOP Stage 1 列 `vrn_venv` 零 `cv2`、`vdf_venv` / `vrn_venv` 等境名,對上裁定 13(VRN 既有 `cv2` 照留)與實際境名(`via_vdf_312` · `via_vrn_312` …)。(裁定前:違禁名單照裁定 13;境名以 Baseline 冊為準。)
 
 **2026-11-18 補強三(操作員當晚訊息:「系統獨立主要是避免任一系統尤其是 VCGC 升級更動造成全面癱瘓」「加速器覆蓋每個動作 100%」「45 分鐘太慢」;待登需求,不是律)**
 
@@ -359,3 +367,50 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
   - 每次安裝成功(含修環境成功)當輪就寫:成功鎖帳 `VIA_SuccessLock_Ledger_v0100.jsonl` 一列(境名 · 計畫檔 · 裝前裝後 `.dist-info` 指紋 · 時間)+ envgov 的 LKGC 快照 + 每日備份;三樣缺一 = 沒完成,不推進基線。
   - 安裝失敗也要留紀錄(每日教訓帳),但不推進基線;回到上一個 LKGC。安裝仍只走 `via-health` → `via-install --plan-check` → `via-install --from-plan --yes`,由操作員的手(裁定 8)。
 - **全景分批**(補 §2 修復迴圈):大範圍盤點一次只做一個社群 / 一個家族(最多 5 個檔的切片),結論當輪寫進交接冊 `handoff` 或每日教訓帳,下一批先讀這兩本再動手,不靠對話記憶;記憶工具(memsearch / agent-mem)採用前不接。
+
+**2026-12-03 操作員令「SSOT-TOOLCHAIN-2026.12:網路工具與加速器版本 · 全 Python 模組化 · 薄殼 PS」(待登需求 VCGC-REQ335;不是律。來源:外部網頁對話稿。只收不違反現行裁定的部分;對不上的列入「待操作員裁定」16–19)**
+
+- **鎖定的仍是工具,不是套件**:加速器 = `VeritasCeleritas_v1141`、網路工具 = `VeritasAegisNexus_v1652`(鎖冊 `VIA_ToolVersion_Lock_v0100.json`,2026-12-03 查過沒有更新版);換版只經 `via-vcgc tools activate … --apply`。
+- **擷取 / 運算套件參考版本**(PyPI 2026-12-03 實查;本表是升級目標,不是現況):
+
+  | 套件 | 令列版本 | PyPI 最新 | base(3.13) | via_core_312 | via_vdf_312 |
+  |---|---|---|---|---|---|
+  | curl_cffi | 0.17.0 | 0.17.0 | 0.15.0 | 0.15.0 | 0.15.0 |
+  | aiohttp | 3.14.3 | **3.14.5** | 3.13.2 | 3.13.5 | 3.14.0 |
+  | niquests | 3.21.0 | **3.21.3** | — | — | — |
+  | tenacity | 9.2.1 | 9.2.1 | 9.1.4 | 9.1.4 | — |
+  | playwright | 1.65.3 | 1.65.3 | 1.55.0 | 1.60.0 | 1.62.0 |
+  | uv | 0.13.12 | 0.13.12 | 0.11.3 | 0.13.9 | — |
+  | polars | 2.2.0 | 2.2.0 | 1.40.1 | 1.40.0 | 1.41.2 |
+  | duckdb | 2.0.1 | 2.0.1 | 1.5.2 | 1.5.2 | 1.5.3 |
+  | orjson | 3.13.0 | 3.13.0 | 3.11.5 | 3.11.8 | 3.11.9 |
+
+- **升級規則**:一律經 `via-health` → InstallGate `--plan-check`(三鏡像)→ envgov,逐境、從乾淨基線增量(REQ304);`polars` 1.x → 2.x、`duckdb` 1.5 → 2.0 是大版,先在隔離境過該系統自測與輸出驗證,再升現役境;`playwright` 只進隔離境。
+- **新對外擷取依賴**優先選 `curl_cffi` · `aiohttp` · `niquests` · `tenacity`,但請求仍經 `[VIA:NET-BRIDGE]` 鎖冊網路工具;不另做 `VIA_NetSupport`。
+- **照錄且本檔已有**:全部邏輯寫 `.py`、PS 只啟動(L117 / REQ266)· stdio MCP 不 `print()`(§2)· 四層 `MDL` → `ENG` → `CLS` → `FNC-LIB`(命名照 FunctionInventory 與引擎矩陣)。
+- **不收**(同 REQ304):OmniRoute 進引擎路徑或送外部模型 · CLAUDE.md 瘦身到 300 Token · `logs/lessons.jsonl` · 新 PS 啟動器 · 倉根新冊(`vcgc_registry_ai.json` / `VCGC_REGISTRY_INDEX.md`)· Claude-Mem / Mem0 / Beads / Serena 採用前不接。
+- **已有的對應工具**(要用就用這些,不另寫):註冊清單 = `CGC_MDL253 matrix` + 各系統 `engine-matrix`;一條龍檢視後修一輪 = `CGC_SystemManager v0128 launch --fix`(VCGC-REQ334);全景後修 = `CGC_MDL158 hydra` / `fix`。
+
+**2026-12-03 操作員令「成功邏輯 JSON 保存 · 參數邏輯 JSON 化 · 引擎 py 化 · PS 只啟動 · 輸出 parquet · DuckDB 管理」(待登需求 VCGC-REQ339;不是律。已有的只指出在哪一段)**
+
+- **成功的邏輯與識別方法用 JSON 保存,避免意外丟失**:引擎實測成功的判法(切分規則、角色判定、名稱比對、來源順序、門檻、字表)寫進該系統自己夾裡的 JSON 規則冊,冊內 `methods` 逐條寫「做法 · 證據(自測 / 實跑 · 容器或主機)」;換規則就出冊的新版號,舊版一字不動。每次實跑成功的方法與計數只增寫進 JSONL 成功帳(一輪一列)。
+- **參數邏輯 JSON 化、引擎 py 化**:`.py` 只放做法,執行時讀規則冊尾版;門檻、字表、欄位對照、來源順序、輸出名稱不寫死在 `.py`。規則冊不在 = fail closed(不猜、不退回寫死的值)。
+- **PS 單純用於啟動、越簡單越好**(已有:L117 · REQ266 · 「交給操作員的 PS 只有一支」)。
+- **輸出的資料用 parquet 儲存**:要 csv / xlsx / html / json 等其他格式,另由轉換步驟處理,不在擷取或識別引擎裡多寫一份資料正本;JSON 只留收據(計數 · 狀態 · 路徑),不放資料列。
+- **用 DuckDB 管理**:各系統的 DuckDB 檔只對 parquet 建 view(歷史 = 帶時間戳的 parquet,`_latest` = 最新一輪),查詢經 DuckDB;寫入失敗(檔鎖等)照實回報,parquet 仍是資料本體。
+- 範例(VRN-REQ041):`VRN_ENG104_FilenameCut_v0101` 讀 `functional modules/VRN/registry/VRN_FilenameIdentity_Rules_v0100.json`;輸出 `VIA_Reports/vrn2/filename_check/` 的 parquet + `VRN_FilenameCheck.duckdb`(四個 view)+ `VRN_FilenameIdentity_Success_v0100.jsonl`。
+
+**2026-12-05 操作員令「ONE-STOP-AI-BOOT-AND-ROUTING:一條龍啟動與全源讀取路由」(待登需求 VCGC-REQ350;不是律。原稿四段照收,工具名換成本倉真的有的那一個;對不上的列待裁定 20–22)**
+
+- **Stage 0 讀憲章與教訓**:CLAUDE.md 由工具自動載入(原稿 `vcgc_claude_verb_router.py` 本倉沒有);教訓只列 `VIA_DailyChecklist_latest.md` 裡與本次子系統有關的前 2 條(原稿 `lesson_compactor.py` · `logs/lessons.jsonl` 本倉沒有)。
+- **Stage 1 開機第一步只驗環境與工具**(不做業務、不擷取、不改檔):token 卡 → `via-health`(① 八路衝突 · 三鏡像 · 零安裝;原稿 `VIA_EnvManager.py audit` / `via audit` 本倉沒有)→ 讀各系統 `engine-matrix` 的 accel / net 兩欄(加速器 = `[VIA:ACCEL-BRIDGE]` 橋執行時載到;網路 = `[VIA:NET-BRIDGE]`;原稿 `accel_env()` / `VIA_NetSupport` 見待裁定 16)。
+  - 另驗「境名與實際 Python 版本一致」:2026-12-05 實錄 `via_vdf_312` · `via_vrn_312` · `via_paddle_311` 等名寫 3.12 / 3.11 實為 3.13.7;uv 建的境 python.exe 會在自己行程放 `PYTHONHOME`,孫行程載錯版標準庫(SRE module mismatch)。主控台 `CGC_MDL149` v0207 起撤掉;重建境仍是操作員的 `via-envgov apply --approve`。
+  - 放行:見待裁定 20。
+- **Stage 2 啟動省 Token 與協作工具**:`VCGC_StartupEngine` 尾版(三道,裁定 14)· Graphify:`via-graph build --sys <系統>`(只本機 AST)· OmniRoute:只探測(裁定 11 · 待裁定 21)· Agent-Mem:agent-memory MCP(project `movies-dataset`;只存治理狀態與程式結構,不存研報 / 市場資料;原稿 `docs/vcgc_memory_vault/` 本倉沒有)· Ponytail:SessionStart 鉤子(操作員 2026-12-05 點名使用 → REQ342 的採用裁定視為已答)· Serena:未裝、未採用。
+- **Stage 3 讀取路由**:
+  | 來源 | 用這個 | 不做 |
+  |---|---|---|
+  | AI 對話紀錄 · 決策 | agent-memory `memory_search` → `HANDOFF_latest.json` 摘要 / pending → 每日教訓清單 | 不貼長對話、不讀整份 `GRAPH_REPORT.md` |
+  | GitHub · PR · CI | `git status -s` · `git log --since="48 hours ago" --oneline` · `gh pr list` · `gh run list --limit 10` · `gh run view <id> --log-failed` · 重工守門 `check --fetch-prs` | 不拉整份 CI 日誌;不跨系統改檔 |
+  | 本機檔案 · 程式碼 | `graphify query/path/explain` → token `read` → `slice` → `digest`;MCP `via_card` / `via_find` / `via_slice` | 不整檔讀大檔、不全倉盲 grep、不印大表 |
+- **Stage 4 改碼 · 測 · 備份**:Ponytail 梯 → 薄尾出新版號(前版一字不動;`ast.parse` + `compile` + `--selftest` ×3)或 `CGC_MDL158 fix`(先乾跑)→ `handoff test <案>` → registry-sync + 編號(`VIA_ChangeSync … apply`;Windows 寫出的冊先對 HEAD 換行,不留整冊 CRLF 改動)→ `handoff checkpoint` → `VIA_DailyBackup` 尾版 + 鎖定帳 `VIA_SuccessLock_Ledger_v0100.jsonl`(原稿 `universal_ledger` · `.sdd_bak` 5 版 · `vcgc_sdd_surgical_patch` 本倉沒有)。測試輸出照 §1 用 `digest` 只留判決行。
