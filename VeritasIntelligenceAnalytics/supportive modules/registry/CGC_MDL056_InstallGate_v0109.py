@@ -234,7 +234,7 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
             lamps.append("GRAY")
             continue
         say("[plan-check] 特殊件 %s → %s(Python %s)· 三鏡像零安裝解析" % (" ".join(pkgs), name, pyver))
-        res = _resolve_for(pkgs, pyver, run)
+        res = _resolve_for(pkgs, pyfull, run)  # 照探到的完整版號(3.13.7),兩段會被 pip 當成 .0
         c = V0105.consensus(res)
         e["mirrors"] = [{k: r[k] for k in ("label", "url", "state", "secs", "tail")} | {"count": len(r["plan"])} for r in res]
         if c["ref"] is None:
@@ -272,7 +272,7 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
             if not add:
                 break
             ask = [dn + ",".join(sorted(add[dn])) for dn in sorted(add)]
-            r2 = _resolve_for(ask, pyver, run, ms=[(ref["label"], ref["url"])])[0]
+            r2 = _resolve_for(ask, pyfull, run, ms=[(ref["label"], ref["url"])])[0]
             if r2["state"] != "RESOLVED":
                 hard.append("相依 %s 在 %s 解不出" % (" ".join(ask), ref["label"]))
                 break
@@ -507,8 +507,8 @@ def selftest() -> int:
                           probe=probe_of({"requests": "2.34.2", "lxml": "6.1.3"}), finder=fake_find, say=quiet)
         e = sp["envs"][0]
         argv0 = calls[0] if calls else []
-        chk("④ 境在 · 相依都滿足 → GREEN · 只裝 twstock==1.5.1 · 三鏡像各解一次 · 照該境 Python 3.13 · --no-deps · 只收 wheel · extra / 舊 Python 條目略過",
-            sp["lamp"] == "GREEN" and e["pins"] == ["twstock==1.5.1"] and len(calls) == 3 and argv0[argv0.index("--python-version") + 1] == "3.13"
+        chk("④ 境在 · 相依都滿足 → GREEN · 只裝 twstock==1.5.1 · 三鏡像各解一次 · 照該境完整版號 Python 3.13.7 · --no-deps · 只收 wheel · extra / 舊 Python 條目略過",
+            sp["lamp"] == "GREEN" and e["pins"] == ["twstock==1.5.1"] and len(calls) == 3 and argv0[argv0.index("--python-version") + 1] == "3.13.7"
             and "--no-deps" in argv0 and "--only-binary=:all:" in argv0 and len(e["deps_ok"]) == 2 and not e["deps_conflict"],
             (sp["lamp"], e["pins"], e["deps_ok"], e["deps_conflict"], len(calls)))
         calls = []
