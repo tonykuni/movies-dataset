@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-06T15:37:49+00:00",
+  "at": "2026-12-06T18:48:16+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1504,6 +1504,20 @@
       "owner": "AI",
       "next": "核對正主需求與證據後補齊驗收",
       "topic": "特殊環境新件經 VCGC 安裝閘規劃與單獨安裝(twstock → via_vdf_312)"
+    },
+    {
+      "id": "VCGC-REQ363",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "主機跑 VIA_DailyBackup full(主機有 pwsh;未在主機實跑)· VDF_FlowEngine 收 --selftest(VERB 類)待核准",
+      "topic": "環境總管自測判讀只算尾版自己那一段(備份 G2 假紅)"
+    },
+    {
+      "id": "VCGC-REQ364",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "PR 合併後操作員在主機跑卡上乾跑一行 → 看清單 → apply",
+      "topic": "VCGC / VDF / VRN 分家複製到操作員指定夾 + 備份指令卡上 GitHub"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -4060,7 +4074,9 @@
     "VCGC-REQ358:C-mdl156-v0120",
     "VCGC-REQ359:C-mdl183-v0111",
     "VCGC-REQ362:C-vcgc-installgate-special-v0109",
-    "VRN-REQ046:C-vrn-sm-v0297"
+    "VRN-REQ046:C-vrn-sm-v0297",
+    "VCGC-REQ363:C-vcgc-envmgr-tailblock-v0102",
+    "VCGC-REQ364:C-vcgc-splitcopy-v0100"
   ],
   "receipts": {
     "VCGC-REQ087:V-vcgc-mdl278-v0101": {
@@ -4085,11 +4101,11 @@
     },
     "VCGC-REQ085:inventory": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "836fb85c11e7ff4a6fd6d99db95f1549c7a29f10d561364d0c1a500158b9ce53"
+      "sha256": "3b5e3298915c3cef9c6fa33ccbb98c34e2419c4a535aa5349a26957bfb6fe030"
     },
     "VCGC-REQ085:ps-entry": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "836fb85c11e7ff4a6fd6d99db95f1549c7a29f10d561364d0c1a500158b9ce53"
+      "sha256": "3b5e3298915c3cef9c6fa33ccbb98c34e2419c4a535aa5349a26957bfb6fe030"
     },
     "VCGC-REQ085:backup-stale": {
       "path": "docs/handoff/evidence/backup.json",
@@ -4173,7 +4189,7 @@
     },
     "VCGC-REQ099:env_manager": {
       "path": "docs/handoff/evidence/env_manager.json",
-      "sha256": "9fcb285342338110a4776bc5bd1f40545e85aaef955580e3d2322009a7d59026"
+      "sha256": "77be227edc23923cbc9c94bdcfe7d6eafc46b648b77cc99395cfdc30d1d532d7"
     },
     "VCGC-REQ099:provenance": {
       "path": "docs/handoff/evidence/provenance.json",
@@ -4241,7 +4257,7 @@
     },
     "VCGC-REQ129:parallel-test": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "836fb85c11e7ff4a6fd6d99db95f1549c7a29f10d561364d0c1a500158b9ce53"
+      "sha256": "3b5e3298915c3cef9c6fa33ccbb98c34e2419c4a535aa5349a26957bfb6fe030"
     },
     "VCGC-REQ129:lessons-lock": {
       "path": "docs/handoff/evidence/lessons_lock.json",
@@ -4261,7 +4277,7 @@
     },
     "VCGC-REQ132:ps-entries": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "836fb85c11e7ff4a6fd6d99db95f1549c7a29f10d561364d0c1a500158b9ce53"
+      "sha256": "3b5e3298915c3cef9c6fa33ccbb98c34e2419c4a535aa5349a26957bfb6fe030"
     },
     "VCGC-REQ132:github-panorama-case": {
       "path": "docs/handoff/evidence/github_panorama.json",
@@ -4465,7 +4481,7 @@
     },
     "VCGC-REQ180:ps_station_chain": {
       "path": "docs/handoff/evidence/chain.json",
-      "sha256": "836fb85c11e7ff4a6fd6d99db95f1549c7a29f10d561364d0c1a500158b9ce53"
+      "sha256": "3b5e3298915c3cef9c6fa33ccbb98c34e2419c4a535aa5349a26957bfb6fe030"
     },
     "VCGC-REQ182:vcgc_1a_matrix": {
       "path": "docs/handoff/evidence/health_matrix_v0115.json",
@@ -5097,11 +5113,19 @@
     },
     "VCGC-REQ362:C-vcgc-installgate-special-v0109": {
       "path": "docs/handoff/evidence/C-vcgc-installgate-special-v0109.json",
-      "sha256": "abdac4827be360cf187603896fb48e557486ba1051c02935edf15a48e9eb78aa"
+      "sha256": "4b38496f71a1ae7798b002fe7d8f70b72443b37ba33424bec2b80bb16fdb048d"
     },
     "VRN-REQ046:C-vrn-sm-v0297": {
       "path": "docs/handoff/evidence/C-vrn-sm-v0297.json",
       "sha256": "3ea4c9765a44fd6784e8124ea6adcfa9775faa0302359775912173d3acca8281"
+    },
+    "VCGC-REQ363:C-vcgc-envmgr-tailblock-v0102": {
+      "path": "docs/handoff/evidence/C-vcgc-envmgr-tailblock-v0102.json",
+      "sha256": "a55157f0aff191393d8751274761d788937c89c2ad641aa3991be650af5f55e2"
+    },
+    "VCGC-REQ364:C-vcgc-splitcopy-v0100": {
+      "path": "docs/handoff/evidence/C-vcgc-splitcopy-v0100.json",
+      "sha256": "5d49d9b74cf9fbdf4197c282f88f9b6cf829b232a27ab084400d5a42eca56538"
     }
   },
   "state": {
@@ -5442,6 +5466,9 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0433.json": "ab55049e9fd395db7a8cf9b73783c697a9b30ee18ff5bf94d5e807ca97226770",
       "supportive modules/registry/VIA_Requirements_SSOT_v0434.json": "9b170082d07de2d521fd7a00d6eebcc380e13a79afcea4a720c29cb571941afa",
       "supportive modules/registry/VIA_Requirements_SSOT_v0435.json": "ef6f13e918a30660e03119f4a2979d94eda0670c5c1a5848cd6d876f924d7ec3",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0436.json": "1960492fc2fe70e5d2fefc805984e692dadd18576f086994b3b297f8d4bb9c5a",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0437.json": "008a10022d5d3b8b7f665ea6a3df9037aea289d1317f15b03ae079def96d73e1",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0438.json": "e028e5e38d33ff7f119f7621c64d674233e665fb541293542d9693f793513185",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -5622,7 +5649,7 @@
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0124.json": "14f6b5a383f1d04975d52a9861ce721b7cf2666e6b37fee6e70c0af61b8de1af",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0125.json": "f5bb63cad3353e2b9de8125fce9004c1fde52e72a453fcca2e05525a71b7bcbc",
       "supportive modules/registry/VIA_Workflow_VRN_SSOT_v0126.json": "1a7f974e8d5da7322a960ab1992c7fcd9897b02d3dcc3dff49deb94979fbcdc1",
-      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "9054c60f936b4caa8c79070d73ab436223eaa513beb658d5bc14f0a239f6b272",
+      "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json": "4672f7e3895ab7bfeab4c9ca06473cbb353731752733e6eed3c7c1fadf01ee8e",
       "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json": "ff13bd913bbeec566e7382af3e7189aa2397d1dd1282d74a45ac42cb671c1111",
       "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json": "c6d15e53423039ff167daf6acda675879e14fdd1bb9d321fd138a7c9b52d9775",
       "supportive modules/registry/tests/test_handoff_continuity_v0100.py": "2469bb1761b9a9593a1fac3efe35be8aeb957e70ba1aa1ff28c4a7bd6de708ef",
@@ -7258,7 +7285,7 @@
       "supportive modules/registry/CGC_MDL056_InstallGate_v0106.py": "9d6c97e1f3b5ab0b33c8353379a84a82f6bcc911dc2a3eb7452120a37382570e",
       "supportive modules/registry/CGC_MDL056_InstallGate_v0107.py": "b3cbd60f99a9071eb0a30f8a91dbf407b7f974cd1d5f0645fbd76b4d7b055b86",
       "supportive modules/registry/CGC_MDL056_InstallGate_v0108.py": "29c9af9491ff115f8c1491016d5922317bd1aa60f4656bdef19df53a2d4ad9e8",
-      "supportive modules/registry/CGC_MDL056_InstallGate_v0109.py": "ed0a3dba85cc970f09d1333b120fc0ee1a96f185a463dbaabcce6c553bfacfaa",
+      "supportive modules/registry/CGC_MDL056_InstallGate_v0109.py": "bba0cf8b65a604de1b8c9990f0e3b45b979be6ec40f78fef87f150f9dd275b15",
       "supportive modules/registry/CGC_MDL057_Intake_v0101.py": "a1cb34a53954f89fbace4a8d1ff4f28a7c6846ebda90beaae04b8feb8e667a8e",
       "supportive modules/registry/CGC_MDL058_Lessons_v0100.py": "5338119a6a2153f768115282bda217d369a844e56a108cba813a650f198e33e6",
       "supportive modules/registry/CGC_MDL058_Lessons_v0101.py": "92d000106137a0c18c532bf7af40b5cbb3f0c5a95c62703545f7776f9e63683c",
@@ -7829,6 +7856,7 @@
       "supportive modules/registry/CGC_MDL239_DataBroker_v0100.py": "d23d28551fb3d4b4e2d5e6a2b278b0c563e6361368b076a759a2dd9450da6767",
       "supportive modules/registry/CGC_MDL240_EnvManager_v0100.py": "d8f01b3ae9e366ffab779d915bba6d04bcb8e56c712ba2f8eb68deff7bb30548",
       "supportive modules/registry/CGC_MDL240_EnvManager_v0101.py": "8c1cdc6a57f75f9ad07151170389b10deb74fe4c088f325f9e8e4f4bf2048b55",
+      "supportive modules/registry/CGC_MDL240_EnvManager_v0102.py": "6b3857cc67bf9d100a01dd1f1355ec09b533f6ed4aefd63b20dd2b60cbcaa94f",
       "supportive modules/registry/CGC_MDL241_TemplateAdapter_v0100.py": "b71589167e9e60dba4d2c1f530bc0e479bd6e6480ec45a0b1e9f9278b39aa01e",
       "supportive modules/registry/CGC_MDL241_TemplateAdapter_v0101.py": "49257b70c00ddfc56c17197541212303b6f6f405da22ff677029576553e47e35",
       "supportive modules/registry/CGC_MDL241_TemplateAdapter_v0102.py": "95f0e87a2fe9d904ac567bfca833f6d4442f2c76d5f66584a7fbe21485072879",
@@ -8517,6 +8545,8 @@
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0425.json": "bd5160fccbd8b0128cf1563d15e7fc15b3811d7470c9edbb0816e51d674c27a7",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0426.json": "f34182c93bdcf6594215430ee2f4c63f69863a35d91901822328d9156da7f5bd",
       "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0427.json": "612f52ab59b2ee6d57c44ec044d49b04185c835f8905d278d2885ab1e2e3969b",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0428.json": "e95710a075e13bf7cb5045cd6e2ae2bf7736323f6842f81750f6cf0a5d992e2e",
+      "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v0429.json": "3790db9d899a29bb9c194378f51539b46c0c3bb4de4ab6240a538859d78fd320",
       "functional modules/VQG/VQG_AllInOne_v0104.py": "d2a5ca07fa4d29435584c111095a31951075ab585b51cc74b14b22ef48ca1d02",
       "functional modules/VQG/VQG_AllInOne_v0105.py": "cc050f0fe42786f7113dbf0dd920d954feaf0b020e216456f336ce0d30801619",
       "functional modules/VQG/VQG_AllInOne_v0106.py": "e3fb9d7d8dc843e51414667f002191297445026601f532caabf367257a638d6f",
@@ -14024,6 +14054,28 @@
         "topic": "extract 實際輸出提速(列標對照正則只編一次 · 平行改佇列取檔),輸出與前版逐位相同",
         "homes": [
           "VIA_Handoff_Continuity_SSOT(VRN-REQ047:C-vrn-sm-v0298)"
+        ]
+      },
+      "VCGC-REQ363": {
+        "definition": "84015f024517971461f2d35010fcb274b49b52568ae4494cf476cce43719c977",
+        "status": "PARTIAL",
+        "next": "主機跑 VIA_DailyBackup full(主機有 pwsh;未在主機實跑)· VDF_FlowEngine 收 --selftest(VERB 類)待核准",
+        "owner": null,
+        "topic": "環境總管自測判讀只算尾版自己那一段(備份 G2 假紅)",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT_v0100.json",
+          "VIA_Numbering_SSOT_v0100.json"
+        ]
+      },
+      "VCGC-REQ364": {
+        "definition": "c2622434360f44bac1fd3e179c11dce8ddb2c8834484d25b5fba0364eceb88ba",
+        "status": "PARTIAL",
+        "next": "PR 合併後操作員在主機跑卡上乾跑一行 → 看清單 → apply",
+        "owner": null,
+        "topic": "VCGC / VDF / VRN 分家複製到操作員指定夾 + 備份指令卡上 GitHub",
+        "homes": [
+          "VIA_Handoff_Continuity_SSOT_v0100.json",
+          "VIA_Numbering_SSOT_v0100.json"
         ]
       }
     }
@@ -25760,13 +25812,39 @@
       "next": "主機:git pull → VRN_SystemManager v0298 extract 實跑並量實耗(未在主機實跑)",
       "updated_at": "2026-12-06T15:23:45Z",
       "registered_at": "2026-12-06T15:23:45Z"
+    },
+    "VCGC-REQ363:C-vcgc-envmgr-tailblock-v0102": {
+      "id": "VCGC-REQ363:C-vcgc-envmgr-tailblock-v0102",
+      "requirement": "VCGC-REQ363",
+      "case": "C-vcgc-envmgr-tailblock-v0102",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員令「備份全部」;備份 G2 被環境總管把前版內嵌的舊 [FAIL] 行算進去 → 假紅擋下 → 已驗(容器):handoff test C-vcgc-envmgr-tailblock-v0102 rc 0 標記見到;備份仍被 VDF 12 支沒橋擋(屬 VDF);未在主機實跑",
+      "next": "VDF 補 12 支加速器橋後主機重跑 VIA_DailyBackup full(未在主機實跑)",
+      "updated_at": "2026-12-06T17:15:49Z",
+      "registered_at": "2026-12-06T17:15:49Z",
+      "receipt": "docs/handoff/evidence/C-vcgc-envmgr-tailblock-v0102.json",
+      "resolved": "2026-12-06T17:16:30+00:00"
+    },
+    "VCGC-REQ364:C-vcgc-splitcopy-v0100": {
+      "id": "VCGC-REQ364:C-vcgc-splitcopy-v0100",
+      "requirement": "VCGC-REQ364",
+      "case": "C-vcgc-splitcopy-v0100",
+      "state": "VERIFIED",
+      "owner": "AI",
+      "reason": "操作員令「VCGC VDF VRN 分開移到指定位置」;定案複製最新完成版本、先乾跑 → 已驗(容器):handoff test C-vcgc-splitcopy-v0100 rc 0 標記見到;容器乾跑三數對得上;未在主機實跑",
+      "next": "PR 合併後主機乾跑 → 確認清單 → apply(未在主機實跑)",
+      "updated_at": "2026-12-06T18:18:09Z",
+      "registered_at": "2026-12-06T18:17:28Z",
+      "receipt": "docs/handoff/evidence/C-vcgc-splitcopy-v0100.json",
+      "resolved": "2026-12-06T18:18:09Z"
     }
   },
   "summary": {
-    "requirements": 498,
-    "watched_files": 3422,
-    "pending": 445,
-    "reusable": 260,
+    "requirements": 500,
+    "watched_files": 3428,
+    "pending": 447,
+    "reusable": 262,
     "findings": 0,
     "frozen_material_exempt": 0,
     "family_registered": 3,
