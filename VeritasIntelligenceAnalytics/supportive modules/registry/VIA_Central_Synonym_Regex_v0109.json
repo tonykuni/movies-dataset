@@ -2513,7 +2513,7 @@
  "version": "v0109",
  "prior": "VIA_Central_Synonym_Regex_v0108.json",
  "batch": "VCGC-REQ360 跨來源術語對照 crosswalk(只增)",
- "ts": "2026-12-06T13:04:37+00:00",
+ "ts": "2026-12-06T13:20:15+00:00",
  "rulings": {
   "R-SYN-01": {
    "namespace": "financial_field",
@@ -4688,7 +4688,7 @@
      "其他權益"
     ],
     "zh_CN": [
-     "其他综合收益"
+     "其他权益"
     ],
     "codes": {
      "TWSE_OpenAPI": {
@@ -5327,9 +5327,7 @@
     "zh_TW": [
      "發放現金股利"
     ],
-    "zh_CN": [
-     "分配股利、利润或偿付利息支付的现金"
-    ],
+    "zh_CN": [],
     "codes": {
      "yfinance": {
       "statement": "cash-flow",
@@ -6257,7 +6255,7 @@
      "src": "fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE",
      "on": "2026-12-06"
     },
-    "in_repo": 250
+    "in_repo": 251
    },
    "PAYEMS": {
     "zh_TW": "非農就業人數",
@@ -6279,7 +6277,7 @@
      "src": "fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA",
      "on": "2026-12-06"
     },
-    "in_repo": 227
+    "in_repo": 228
    },
    "INDPRO": {
     "zh_TW": "工業生產指數",
@@ -6301,7 +6299,7 @@
      "src": "fred.stlouisfed.org/graph/fredgraph.csv?id=GDP",
      "on": "2026-12-06"
     },
-    "in_repo": 370
+    "in_repo": 371
    },
    "GDPC1": {
     "zh_TW": "實質GDP",
@@ -6367,7 +6365,7 @@
      "src": "fred.stlouisfed.org/graph/fredgraph.csv?id=SP500",
      "on": "2026-12-06"
     },
-    "in_repo": 337
+    "in_repo": 338
    },
    "DCOILWTICO": {
     "zh_TW": "WTI原油價格",
@@ -6547,6 +6545,18 @@
     ],
     "action": "不寫入 crosswalk 別名(只回報,待操作員裁定是否同義);來源代碼照記"
    }
-  ]
+  ],
+  "notes": {
+   "not_synonyms": [
+    {
+     "term": "分配股利、利润或偿付利息支付的现金",
+     "why": "akshare 現金流量表的合計列,含利息支付,比 dividends_paid 廣;不當同義字"
+    },
+    {
+     "term": "其他综合收益",
+     "why": "只歸 other_comprehensive_income(本期);資產負債表的累積數用 other_equity,不共用這個別名"
+    }
+   ]
+  }
  }
 }
