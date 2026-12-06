@@ -131,11 +131,12 @@ def find_env(names: list) -> tuple:
 
 
 _PROBE = r"""import sys, os, json, platform, importlib.metadata as m
-d = {}
+d, rq = {}, {}
 for x in m.distributions():
     n = (x.metadata["Name"] or "").strip()
-    if n:
-        d.setdefault(n, x.version)
+    if n and n not in d:
+        d[n] = x.version
+        rq[n] = list(x.requires or [])
 def fmt(i):
     v = "%d.%d.%d" % (i.major, i.minor, i.micro)
     return v + (i.releaselevel[0] + str(i.serial) if i.releaselevel != "final" else "")
@@ -144,7 +145,7 @@ mk = {"implementation_name": sys.implementation.name, "implementation_version": 
       "platform_system": platform.system(), "platform_version": platform.version(),
       "python_full_version": platform.python_version(), "platform_python_implementation": platform.python_implementation(),
       "python_version": ".".join(platform.python_version_tuple()[:2]), "sys_platform": sys.platform}
-print(json.dumps({"python": "%d.%d.%d" % sys.version_info[:3], "dists": d, "markers": mk}))"""
+print(json.dumps({"python": "%d.%d.%d" % sys.version_info[:3], "dists": d, "requires": rq, "markers": mk}))"""
 
 
 def probe_env(envpy: str) -> dict:
@@ -154,6 +155,7 @@ def probe_env(envpy: str) -> dict:
         raise RuntimeError((r.stderr or r.stdout or "").strip()[-200:])
     got = json.loads(r.stdout.strip().splitlines()[-1])
     got["dists"] = {V0105.canon(k): v for k, v in got["dists"].items()}
+    got["requires"] = {V0105.canon(k): v for k, v in (got.get("requires") or {}).items()}
     return got
 
 
@@ -233,11 +235,12 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
              "pins": [], "requested_pins": [], "already": [], "deps_ok": [], "deps_conflict": [], "deps_unchecked": [],
              "mirrors": [], "ref": None, "lamp": "GRAY", "why": []}
         envs.append(e)
-        dists, probed_markers = {}, None
+        dists, probed_markers, installed_reqs = {}, None, {}
         if py:
             try:
                 pr = probe(py)
                 e["python"], dists, probed_markers = pr["python"], pr["dists"], pr.get("markers")
+                installed_reqs = {V0105.canon(k): v for k, v in (pr.get("requires") or {}).items()}
             except Exception as ex:  # noqa: BLE001
                 e.update(lamp="RED", why=["讀不到目標境 %s 的已裝件:%s" % (name, str(ex)[:120])])
                 lamps.append("RED")
@@ -309,6 +312,13 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
                         "%s%s(%s 要)· 該境 %s" % (dn, spec, n, dists[dn]))
                 else:
                     e["deps_conflict"].append("%s%s(%s 要)沒落地:超過 %d 層或解不出 → 計畫不批" % (dn, spec, n, DEP_ROUNDS))
+        # 反向:該境已裝、不在計畫裡的件,它的相依會不會被這次換版弄壞(現在合、裝後不合 → 不批)
+        for inst in sorted(installed_reqs):
+            if inst in plan:
+                continue
+            for dn, spec, q in _reqs(installed_reqs[inst], menv):
+                if dn in plan and dists.get(dn) != plan[dn] and not _ok(q, plan[dn]) and (dn not in dists or _ok(q, dists[dn])):
+                    e["deps_conflict"].append("該境已裝 %s %s 要 %s%s,計畫會換成 %s → 會弄壞它" % (inst, dists.get(inst, ""), dn, spec, plan[dn]))
         e["requested_pins"] = ["%s==%s" % (n, plan[n]) for n in sorted(ref["plan"])]
         e["already"] = sorted("%s==%s" % (n, v) for n, v in plan.items() if dists.get(n) == v)
         e["pins"] = sorted("%s==%s" % (n, v) for n, v in plan.items() if dists.get(n) != v)
@@ -600,6 +610,16 @@ def selftest() -> int:
         chk("㉒ 相依條件照目標境的標記環境判:境是 CPython 3.12.7 → 帶 compat-dep、不帶 newdep(本行程是 %s 也一樣);境不在 → 照基準冊 3.12;探測腳本回整份標記環境" % sys.version.split()[0],
             res[0][0] == ["compat-dep==2.0", "pkgx==1.0"] and any("compat-dep" in x for x in res[1][1]) and not any("newdep" in x for x in res[1][1])
             and real.get("implementation_version") and real.get("python_full_version") == platform.python_version(), (res, real))
+        inst = lambda _py: {"python": "3.13.7", "dists": {"pm4py": "2.7.0", "graphviz": "0.21"},  # noqa: E731
+                            "requires": {"pm4py": ["graphviz>=0.13", "olddep; python_version < \"3.8\""]}}
+        res = []
+        for idx, req in (({"graphviz": ("0.10", [])}, "graphviz==0.10"), ({"graphviz": ("0.22", [])}, "graphviz>=0.13")):
+            sp = plan_special([{"pkg": req, "family": "process_mining", "env": "vmt_pm"}], run=_fake_run(idx, []),
+                              probe=inst, finder=fake_find, say=quiet)
+            res.append((sp["lamp"], sp["envs"][0]["pins"], sp["envs"][0]["deps_conflict"]))
+        chk("㉓ 反向相依:境裡已裝 pm4py(要 graphviz>=0.13)· 單獨要求 graphviz==0.10 → RED 點名會弄壞 pm4py;升到 0.22 仍合 → GREEN",
+            res[0][0] == "RED" and any("pm4py" in x and "graphviz" in x for x in res[0][2])
+            and res[1][:2] == ("GREEN", ["graphviz==0.22"]) and not res[1][2], res)
         V0105._TEST["consent"] = False
         calls = []
         sp = plan_special([{"pkg": "twstock", "family": "data_fetch", "env": "via_vdf_312"}], run=_fake_run(IDX, calls),
