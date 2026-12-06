@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-05T17:28:29Z",
+ "updated_at": "2026-12-06T15:23:45Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -12292,6 +12292,62 @@
    "version": "v0111",
    "timeout_seconds": 1800,
    "registered_at": "2026-12-06T13:00:00Z"
+  },
+  "C-vcgc-installgate-special-v0109": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL056_InstallGate_v0109.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL056_InstallGate v0109 本版 23/23 · PASS",
+   "scope": "CGC_MDL056 v0109(VCGC-REQ362):特殊環境新件三鏡像零安裝規劃(照目標境 Python 版 · 對該境逐條比相依)+ 單獨裝進目標境(uv --python <境> --no-deps 釘版 · 裝後對帳);境不在 / 沒同意 / 別台機器 → 零安裝;v0108 自測照跑",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL056_InstallGate_v*.py",
+    "supportive modules/registry/VIA_EnvGovernance_Baseline_v*.json",
+    "supportive modules/registry/CGC_MDL135_EnvGovernance_v*.py"
+   ],
+   "version": "v0109",
+   "timeout_seconds": 1800,
+   "registered_at": "2026-12-06T14:30:00Z"
+  },
+  "C-vrn-sm-v0297": {
+   "argv": [
+    "functional modules/VRN/VRN_SystemManager_v0297.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_SystemManager v0297] selftest PASS · 17/17",
+   "scope": "VRN_SystemManager v0297:extract 表分類不讓沒數字的說明句投票(VRN-REQ046)",
+   "dependencies": [
+    "functional modules/VRN/VRN_SystemManager_v0297.py",
+    "functional modules/VRN/VRN_SystemManager_v0296.py",
+    "functional modules/VRN/VRN_SystemManager_v0127.py",
+    "functional modules/VRN/VRN_SystemManager_v0271.py",
+    "functional modules/VRN/VRN_SystemManager_v0276.py"
+   ],
+   "version": "v0297",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-06T14:27:05Z",
+   "registered_at": "2026-12-06T14:27:05Z"
+  },
+  "C-vrn-sm-v0298": {
+   "argv": [
+    "functional modules/VRN/VRN_SystemManager_v0298.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_SystemManager v0298] selftest PASS · 17/17",
+   "scope": "VRN_SystemManager v0298:extract 列標對照正則只編一次 + 平行佇列取檔;與前版逐條相同(VRN-REQ047)",
+   "dependencies": [
+    "functional modules/VRN/VRN_SystemManager_v0298.py",
+    "functional modules/VRN/VRN_SystemManager_v0297.py",
+    "functional modules/VRN/VRN_SystemManager_v0127.py",
+    "functional modules/VRN/VRN_SystemManager_v0271.py",
+    "functional modules/VRN/VRN_SystemManager_v0276.py"
+   ],
+   "version": "v0298",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-06T15:23:45Z",
+   "registered_at": "2026-12-06T15:23:45Z"
   }
  },
  "work_items": [
@@ -23879,6 +23935,43 @@
    "receipt": "docs/handoff/evidence/C-mdl183-v0111.json",
    "verified_at": "2026-12-06T13:40:00Z",
    "verified_why": "handoff test rc 0 · 標記已見(容器)"
+  },
+  {
+   "id": "VCGC-REQ362:C-vcgc-installgate-special-v0109",
+   "requirement": "VCGC-REQ362",
+   "case": "C-vcgc-installgate-special-v0109",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員令「導入 twstock 用 VCGC 下載」;安裝閘以前只把特殊件交給 via-envgov,新件沒路可裝 → 已驗(容器):handoff test C-vcgc-installgate-special-v0109 rc 0 標記見到;主機實跑另見需求冊 next(未在主機實跑)",
+   "next": "主機:via-envgov apply --approve(確保 via_vdf_312)→ via-install --plan-check twstock → via-install --from-plan --yes(未在主機實跑)",
+   "updated_at": "2026-12-06T14:30:00Z",
+   "registered_at": "2026-12-06T14:30:00Z",
+   "receipt": "docs/handoff/evidence/C-vcgc-installgate-special-v0109.json",
+   "resolved": "2026-12-06T14:36:52+00:00"
+  },
+  {
+   "id": "VRN-REQ046:C-vrn-sm-v0297",
+   "requirement": "VRN-REQ046",
+   "case": "C-vrn-sm-v0297",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VCGC×VRN 收尾實測:債券 ETF 周報的說明句被當成財報列標(假 FIN 19 表);容器已驗 r3 = 基線、假 FIN 19 → 10 → 已驗(容器):handoff test C-vrn-sm-v0297 rc 0 標記見到;主機實跑另見需求冊 next(未在主機實跑)",
+   "next": "主機:git pull → VRN_SystemManager v0297 extract 重跑(未在主機實跑);剩下的圖表標題 / 表頭與 JP-2330 要 camelot / tabula 再看",
+   "updated_at": "2026-12-06T14:27:05Z",
+   "registered_at": "2026-12-06T14:27:05Z",
+   "receipt": "docs/handoff/evidence/C-vrn-sm-v0297.json",
+   "resolved": "2026-12-06T14:36:52+00:00"
+  },
+  {
+   "id": "VRN-REQ047:C-vrn-sm-v0298",
+   "requirement": "VRN-REQ047",
+   "case": "C-vrn-sm-v0298",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員令「實際輸出最快速度調整,結果驗證完全正確啟動實測」;容器 extract 33.5s → 12.4s,66 檔輸出與前版逐欄相同",
+   "next": "主機:git pull → VRN_SystemManager v0298 extract 實跑並量實耗(未在主機實跑)",
+   "updated_at": "2026-12-06T15:23:45Z",
+   "registered_at": "2026-12-06T15:23:45Z"
   }
  ],
  "retired_files": {
