@@ -31,7 +31,7 @@
 [政策] L50 全景 · 尾版 752 · import 0 · 提及 178 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
-  [via-vcgc run] [流程] 政策過 · CGC_MDL225_VersionPanorama_v0102.py(家族 core)
+  [via-vcgc run] [流程] 政策過 · CGC_MDL225_VersionPanorama_v0103.py(家族 core)
   [OK] ① loaders come from the tail glob · SUP_MDL737_SuperAccelModule_v0111.py · SUP_MDL740_NetUnified_v0120.py
   [OK] ② every loader tail is in the register · SUP_MDL737_SuperAccelModule_v0111.py GREEN · SUP_MDL740_NetUnified_v0120.py GREEN
   [OK] ③ lock sha still matches engine and network
@@ -39,14 +39,20 @@
   [OK] ⑤ a loader tail missing from the register turns RED
 {"via": "vcgc", "state": "DENY", "why": "only via-vcgc"}
   [OK] ⑥ denied without VIA_FROM_VCGC
-  [FAIL] ⑦ whole card locks and inventory untouched · VeritasCeleritas_v1148.py
-  CGC_MDL225_VersionPanorama_v0101 selftest 6/7 FAIL
+  [OK] ⑦ whole card locks and inventory untouched · {"accelerator": "VeritasCeleritas_v1148.py", "network": "VeritasAegisNexus_v1653.py", "accelerator_loader": "SUP_MDL737_SuperAccelModule_v0111.py", "network_loader": "SUP_MDL740_NetUnified_v0120.py"}
+  CGC_MDL225_VersionPanorama_v0101 selftest 7/7 PASS
 === CGC_MDL225_VersionPanorama_v0102 薄尾加檢(CRLF 工作複本)===
   [OK] ⑧ 原位元相符 = exact
   [OK] ⑨ Windows CRLF 簽出(內容同)= eol → GREEN 並照實標
   [OK] ⑩ 內容真的改了 = mismatch → RED(CRLF 不能拿來蓋掉真改動)
   [OK] ⑪ 檔不在 = absent
   [OK] ⑫ 真樹兩列 lock sha 都綠 · v1148 · v1653
-  CGC_MDL225_VersionPanorama_v0102 薄尾 5/5 · v0101 本體 FAIL · 合計 FAIL
-  [教訓] 重複出錯:run CGC_MDL225_VersionPanorama · rc=1 · (無例外訊息) · 第 3 次 · 帳本 CGC_MDL058(via-lessons)
-[監控] 背景全景監控中 pid 1368 · 觸碰 run CGC_MDL225_VersionPanorama · 交接閘 YELLOW · 落後 5 提交 · 快照 13.3h · 未推 3 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  CGC_MDL225_VersionPanorama_v0102 薄尾 5/5 · v0101 本體 PASS · 合計 PASS
+=== CGC_MDL225_VersionPanorama_v0103 薄尾加檢(加速器現役跟載入器尾版)===
+  [OK] ⑬ 找到 v0100 本體並換掉它的 _resolved · CGC_MDL225_VersionPanorama_v0100.py
+  [OK] ⑭ 載入器取家族最大版號(不釘 v0108) · SUP_MDL737_SuperAccelModule_v0111.py
+  [OK] ⑮ 現役加速器 = 鎖冊那一支 · VeritasCeleritas_v1148.py / 鎖 VeritasCeleritas_v1148.py
+  [OK] ⑯ 真樹加速器席位列綠 · VeritasCeleritas_v1148.py
+  [OK] ⑰ 本檔不寫死工具檔名
+  CGC_MDL225_VersionPanorama_v0103 薄尾 5/5 · v0102 鏈 PASS · 合計 PASS
+[監控] 背景全景監控中 pid 1368 · 觸碰 run CGC_MDL225_VersionPanorama · 交接閘 YELLOW · 落後 7 提交 · 快照 13.4h · 未推 5 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
