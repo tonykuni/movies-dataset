@@ -12276,6 +12276,22 @@
    "version": "v0120",
    "timeout_seconds": 1800,
    "registered_at": "2026-12-06T15:00:00Z"
+  },
+  "C-mdl183-v0111": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0111.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL183_CeleritasPolicyGate v0111 本版 7/7 · 前版 PASS · 合計 PASS",
+   "scope": "CGC_MDL183 v0111(VCGC-REQ359):尾版冊活呼叫查詢一次建索引(每日備份 G2_doctor → envmgr → CGC_MDL230 probe 的慢點);夾具與實樹結果逐字等於 v0103 原尺;v0110 鏈照跑",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v*.py"
+   ],
+   "version": "v0111",
+   "timeout_seconds": 1800,
+   "registered_at": "2026-12-06T13:00:00Z"
   }
  },
  "work_items": [
@@ -23848,6 +23864,20 @@
    "registered_at": "2026-12-06T15:00:00Z",
    "receipt": "docs/handoff/evidence/C-mdl156-v0120.json",
    "verified_at": "2026-12-06T15:20:00Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器)"
+  },
+  {
+   "id": "VCGC-REQ359:C-mdl183-v0111",
+   "requirement": "VCGC-REQ359",
+   "case": "C-mdl183-v0111",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "主機 VIA_DailyBackup full 的 G2_doctor 911 秒;容器量到慢點在 CGC_MDL183 v0103 live_callers(envmgr 106 → 21 秒)",
+   "next": "主機重跑 VIA_DailyBackup full 看 G2_doctor 秒數(未在主機實跑)",
+   "updated_at": "2026-12-06T13:40:00Z",
+   "registered_at": "2026-12-06T13:00:00Z",
+   "receipt": "docs/handoff/evidence/C-mdl183-v0111.json",
+   "verified_at": "2026-12-06T13:40:00Z",
    "verified_why": "handoff test rc 0 · 標記已見(容器)"
   }
  ],
