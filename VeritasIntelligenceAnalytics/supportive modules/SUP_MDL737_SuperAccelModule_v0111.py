@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# [VIA:ACCEL-BRIDGE:v0111]
 """SUP_MDL737_SuperAccelModule_v0111 — tail: the self-test measures the lock book, not a version literal.
 
 Operator 2026-12-06 (VCGC-REQ358): 「兩個加速器整合為一 · 舊名稱新版本整合為一個大引擎 · 加速器功能只增不減」.
@@ -14,6 +15,20 @@ celeritas(), the probe's stdout carries only the probe's own lines, and activate
 Nothing is fetched or installed; no tool file name is written into this tail.
 """
 from __future__ import annotations
+# ===== [VIA:ACCEL-BRIDGE:v0100] SuperAccel 加速器橋(批102 全樹導入令;graceful 零行為變更) =====
+try:
+    import sys as _sa_sys
+    from pathlib import Path as _sa_Path
+    _sa_p = _sa_Path(__file__).resolve()
+    while _sa_p.parent != _sa_p:
+        if (_sa_p / "supportive modules" / "VIA_SuperAccel_Module.py").exists():
+            _sa_sys.path.insert(0, str(_sa_p / "supportive modules"))
+            break
+        _sa_p = _sa_p.parent
+    import VIA_SuperAccel_Module as VIA_ACCEL  # noqa: N816
+except Exception:
+    VIA_ACCEL = None  # graceful:加速器缺席零影響(本檔就是載入器尾版:自己被載入途中再匯入時拿到的是半初始化模組,照 v0109 前例)
+# ===== [VIA:ACCEL-BRIDGE:END] =====
 
 import ast
 import contextlib
