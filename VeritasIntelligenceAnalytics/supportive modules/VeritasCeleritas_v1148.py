@@ -42,6 +42,7 @@ except Exception:  # noqa: BLE001
     VIA_ACCEL = None  # graceful:加速器缺席零影響
 # ===== [VIA:ACCEL-BRIDGE:END] =====
 
+import ast
 import contextlib
 import importlib.util
 import json
@@ -167,7 +168,8 @@ CPU_TECHNIQUES = ("simd", "quantization", "multithreading")
 SIMD_KEYS = ("SSE42", "AVX", "AVX2", "FMA3", "AVX512F", "AVX512_SKX", "AVX512_SPR", "AMX", "NEON", "ASIMD", "SVE")
 BANNED_PACKAGE_PREFIXES = ("ta-lib", "opencv-", "finmind")
 SPECIAL_ENV_PACKAGES = ("intel-extension-for-pytorch", "llama-cpp-python", "openvino", "ncnn", "MNN", "coremltools",
-                        "mkl-service", "torch", "tensorflow", "paddleocr", "ray", "jax", "cudf", "vaex", "modin")
+                        "mkl-service", "torch", "tensorflow", "paddleocr", "ray", "jax", "cudf", "vaex", "modin",
+                        "playwright", "undetected-chromedriver")
 INSTALL_STEPS = ("via-health", "via-install --plan-check {pkgs}", "via-install --from-plan --yes")
 
 
@@ -279,6 +281,33 @@ def _banned(pkg: str) -> bool:
     return any(low.startswith(p) for p in BANNED_PACKAGE_PREFIXES)
 
 
+def network_libraries() -> list:
+    """合在同一支的網路工具自己列的件(LibraryRegistry.LIBRARIES + _V162_LIBS),以語法樹從實際載入的網路檔讀;不寫死檔名、不執行。"""
+    net = getattr(_TAIL, "NETWORK", None)
+    path = Path(getattr(net, "__file__", "") or "")
+    rows = []
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, SyntaxError, ValueError):
+        return rows
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef) and node.name == "LibraryRegistry":
+            for call in ast.walk(node):
+                if isinstance(call, ast.Call) and getattr(call.func, "id", "") == "LibraryInfo" and len(call.args) >= 3 \
+                        and all(isinstance(a, ast.Constant) for a in call.args[:3]):
+                    rows.append({"package": call.args[0].value, "module": call.args[1].value,
+                                 "group": call.args[2].value, "source": "LibraryRegistry"})
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "_V162_LIBS" for t in node.targets):
+            try:
+                groups = ast.literal_eval(node.value)
+            except ValueError:
+                groups = {}
+            for group, pairs in groups.items():
+                rows += [{"package": pkg, "module": mod, "group": group, "source": "_V162_LIBS"} for pkg, mod in pairs]
+    return rows
+
+
 def install_plan() -> dict:
     plat, seen, base, special, banned = _plat(), set(), [], [], []
     pc_rows = []
@@ -288,27 +317,43 @@ def install_plan() -> dict:
         pc_rows = []
     cands = [(r.get("module"), r.get("package"), r.get("platform", "any"), r.get("installable", True), "pc") for r in pc_rows]
     cands += [(r["module"], r["package"], plat if plat in r["platforms"] else "-", bool(r["package"]), "cpu") for r in CPU_BACKENDS]
+    cands += [(r["module"], r["package"], "any", True, "net") for r in network_libraries()]
+    tally = {}
     for module, pkg, where, ok, src in cands:
-        if not pkg or not ok or pkg in seen:
+        row = tally.setdefault(src, {"expected": 0, "installed": 0, "planned": 0, "banned": 0, "duplicate": 0,
+                                     "other_platform": 0, "not_installable": 0})
+        row["expected"] += 1
+        if not pkg or not ok:
+            row["not_installable"] += 1
+            continue
+        if pkg in seen:
+            row["duplicate"] += 1
             continue
         if where not in ("any", plat) and not (where == "windows" and plat == "win32"):
+            row["other_platform"] += 1
             continue
         if _installed(module):
+            row["installed"] += 1
             continue
         seen.add(pkg)
         if _banned(pkg):
             banned.append(pkg)
-        elif pkg in SPECIAL_ENV_PACKAGES or src == "cpu" and any(r["package"] == pkg and r["env"] == "special" for r in CPU_BACKENDS):
+            row["banned"] += 1
+            continue
+        row["planned"] += 1
+        if pkg in SPECIAL_ENV_PACKAGES or src == "cpu" and any(r["package"] == pkg and r["env"] == "special" for r in CPU_BACKENDS):
             special.append(pkg)
         else:
             base.append(pkg)
+    for row in tally.values():
+        row["accounted"] = sum(v for k, v in row.items() if k not in ("expected", "accounted"))
     cmds = []
     for group in (sorted(base), sorted(special)):
         if group:
             cmds.append([s.format(pkgs=" ".join(group)) for s in INSTALL_STEPS])
     return {"platform": plat, "base_env": sorted(base), "special_env": sorted(special), "banned_skipped": sorted(banned),
-            "commands": cmds, "who": "operator (ruling 8: AI plans, operator installs via the VCGC install gate)",
-            "installs_here": False}
+            "sources": tally, "commands": cmds,
+            "who": "operator (ruling 8: AI plans, operator installs via the VCGC install gate)", "installs_here": False}
 
 
 def big_engine_status() -> dict:
@@ -360,6 +405,11 @@ def selftest() -> int:
     libs, miss = get_available_libs(), get_missing_libs()
     chk("14 v1141 契約:可用 + 缺 = 總數(SUP_MDL737 activate 量的那一條)", sum(libs.values()) + len(miss) == len(libs) >= 80,
         f"{sum(libs.values())} + {len(miss)} = {len(libs)} · 已驗證 {len(get_verified_libs())}")
+    net_rows, src = network_libraries(), plan.get("sources", {})
+    chk("15 網路工具的件也進安裝計畫(三數:應列 = 已列 · 每個來源都對得上)", len(net_rows) >= 50
+        and src.get("net", {}).get("expected") == len(net_rows)
+        and all(r["expected"] == r["accounted"] for r in src.values()),
+        " · ".join(f"{k} {v['expected']}/{v['accounted']}" for k, v in src.items()))
     chk("12 執行緒上限有設且 ≥1", int(os.environ.get("OMP_NUM_THREADS", "0") or 0) >= 1, os.environ.get("OMP_NUM_THREADS"))
     chk("13 加速器橋執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None)
     ok = all(results)
@@ -384,6 +434,9 @@ def main(argv=None) -> int:
         print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
     elif argv[0] == "plan":
         print(f"[plan] {out['platform']} · base {len(out['base_env'])} · special {len(out['special_env'])} · banned {out['banned_skipped']}")
+        for name, row in out.get("sources", {}).items():
+            print(f"  來源 {name:<4} 應列 {row['expected']} · 已列 {row['accounted']} · 已裝 {row['installed']} · 計畫 {row['planned']}"
+                  f" · 違禁 {row['banned']} · 重複 {row['duplicate']} · 別平台 {row['other_platform']} · 不可裝 {row['not_installable']}")
         for group in out["commands"]:
             print("  " + " ; ".join(group))
     else:

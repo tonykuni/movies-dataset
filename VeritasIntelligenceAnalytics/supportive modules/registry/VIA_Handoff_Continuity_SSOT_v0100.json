@@ -12189,7 +12189,7 @@
     "supportive modules/VeritasCeleritas_v1148.py",
     "--selftest"
    ],
-   "success_marker": "[PASS] VeritasCeleritas_v1148 selftest · 14/14",
+   "success_marker": "[PASS] VeritasCeleritas_v1148 selftest · 15/15",
    "scope": "VeritasCeleritas_v1148(VCGC-REQ358):唯一加速器 · 一支大引擎(v1147 → v1145 = v1144 + AegisNexus v1653)+ CPU 推理 / BLAS 後端目錄 · 安裝計畫 · 只增不減",
    "dependencies": [
     "supportive modules/VeritasCeleritas_v*.py",
@@ -12200,7 +12200,8 @@
    ],
    "version": "v1148",
    "timeout_seconds": 900,
-   "registered_at": "2026-12-06T11:30:00Z"
+   "registered_at": "2026-12-06T11:30:00Z",
+   "updated_at": "2026-12-06T13:00:00Z"
   },
   "C-mdl233-v0113": {
    "argv": [
@@ -12219,6 +12220,22 @@
    "version": "v0113",
    "timeout_seconds": 1800,
    "registered_at": "2026-12-06T11:30:00Z"
+  },
+  "C-nlp-v0114": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/70_VRN_Rules/SUP_MDL866_VIAUnifiedNLPOrchestrator_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] SUP_MDL866_VIAUnifiedNLPOrchestrator v0114 自測 OK 6 · FAIL 0",
+   "scope": "SUP_MDL866 v0114(VCGC-REQ358 途中):檔面明寫 VERBS 含 --brief(省 Token 門字串檢)+ 加速器橋;行為照 v0113",
+   "dependencies": [
+    "supportive modules/70_VRN_Rules/SUP_MDL866_VIAUnifiedNLPOrchestrator_v*.py"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 900,
+   "registered_at": "2026-12-06T13:00:00Z"
   }
  },
  "work_items": [
@@ -23730,6 +23747,28 @@
    "next": "handoff test network_lock_seat → 主機實跑 via-health 與 v1148 report",
    "updated_at": "2026-12-06T11:30:00Z",
    "registered_at": "2026-12-06T11:30:00Z"
+  },
+  {
+   "id": "VCGC-REQ358:C-nlp-v0114",
+   "requirement": "VCGC-REQ358",
+   "case": "C-nlp-v0114",
+   "state": "OPEN",
+   "owner": "AI",
+   "reason": "main 0b9e31024 直推 SUP_MDL866 v0113 檔面沒寫 --brief → 省 Token 門 RED、registry-sync rc 2;v0114 薄尾明寫動詞表 + 補橋;容器自測 6/6 ×3,token rc 0",
+   "next": "handoff test C-nlp-v0114",
+   "updated_at": "2026-12-06T13:00:00Z",
+   "registered_at": "2026-12-06T13:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ358:network-v1653-libs",
+   "requirement": "VCGC-REQ358",
+   "case": "network_lock_seat",
+   "state": "BLOCKED",
+   "owner": "operator",
+   "reason": "VeritasAegisNexus_v1653(一字不動帶入)自測 test_v162_cross 要 pace / lock / limit 各 8 件可匯入,容器各只 1 件 → 缺依賴 = 黃(不是程式退步;v1652 9/9 照過)。這 55 件已併入 v1148 plan 的 net 來源",
+   "next": "主機:python VeritasCeleritas_v1148.py plan → via-health → via-install --plan-check <base 件> → --from-plan --yes;裝後重跑 v1653 --selftest",
+   "updated_at": "2026-12-06T13:00:00Z",
+   "registered_at": "2026-12-06T13:00:00Z"
   }
  ],
  "retired_files": {
