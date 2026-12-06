@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-06T15:23:45Z",
+ "updated_at": "2026-12-06T17:15:49Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -846,12 +846,19 @@
     "CGC_MDL240_EnvManager",
     "--selftest"
    ],
-   "success_marker": "[計] CGC_MDL240_EnvManager v0101 薄尾 5/5 · v0100 PASS · 合計 PASS",
+   "success_marker": "[計] CGC_MDL240_EnvManager v0102 薄尾 10/10",
    "scope": "ENV MANAGER 逐委派印 [進度] ENV k/8 開始 / 完成(via-realtest 環境進度條靠它)· 判燈與只查不裝照 v0100(R43 · VCGC-REQ099)",
    "dependencies": [
     "supportive modules/registry/CGC_MDL240_EnvManager_v*.py"
    ],
-   "timeout_seconds": 600
+   "timeout_seconds": 600,
+   "marker_history": [
+    {
+     "from": "[計] CGC_MDL240_EnvManager v0101 薄尾 5/5 · v0100 PASS · 合計 PASS",
+     "to": "[計] CGC_MDL240_EnvManager v0102 薄尾 10/10",
+     "why": "CGC_MDL240 v0102(自測判讀只算尾版自己那段;VCGC-REQ363)出了新尾版,總計行改成 v0102 的 10 檢;前版 PASS / stale-only 依主機狀態而變,標記只釘 10/10"
+    }
+   ]
   },
   "vrn_firstpage_bridge": {
    "argv": [
@@ -12348,6 +12355,46 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-06T15:23:45Z",
    "registered_at": "2026-12-06T15:23:45Z"
+  },
+  "C-vcgc-envmgr-tailblock-v0102": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL240_EnvManager_v0102.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL240_EnvManager v0102 薄尾 10/10 · 前版 stale-only · 合計 PASS",
+   "scope": "CGC_MDL240 v0102(VCGC-REQ363):自測判讀只算尾版自己那一段([計] 切段;前版內嵌 FAIL 由尾版裁定);其餘照 v0100;v0100 寫死 v1141 那一格改用鎖冊版號重做",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL240_EnvManager_v*.py",
+    "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 900,
+   "registered_at": "2026-12-06T17:15:49Z"
+  },
+  "C-vcgc-splitcopy-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_SystemSplitCopy_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_SystemSplitCopy v0100 17/17 · PASS",
+   "scope": "VIA_SystemSplitCopy v0100(VCGC-REQ364):分家複製到 00_Shared · 01_VCGC · 02_VDF · 03_VRN · VIA_Reports · _archive;乾跑零寫入 · 原子複製 · 衝突不覆寫 · 冪等",
+   "dependencies": [
+    "docs/handoff/ai/VIA_SystemSplitCopy_v*.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "registered_at": "2026-12-06T18:17:28Z",
+   "marker_history": [
+    {
+     "from": "[計] VIA_SystemSplitCopy v0100 16/16 · PASS",
+     "to": "[計] VIA_SystemSplitCopy v0100 17/17 · PASS",
+     "why": "PR #895 Codex P2:同內容的既有目標檔不算本工具的(owned 另記);自測 +⑰"
+    }
+   ]
   }
  },
  "work_items": [
@@ -23972,6 +24019,32 @@
    "next": "主機:git pull → VRN_SystemManager v0298 extract 實跑並量實耗(未在主機實跑)",
    "updated_at": "2026-12-06T15:23:45Z",
    "registered_at": "2026-12-06T15:23:45Z"
+  },
+  {
+   "id": "VCGC-REQ363:C-vcgc-envmgr-tailblock-v0102",
+   "requirement": "VCGC-REQ363",
+   "case": "C-vcgc-envmgr-tailblock-v0102",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員令「備份全部」;備份 G2 被環境總管把前版內嵌的舊 [FAIL] 行算進去 → 假紅擋下 → 已驗(容器):handoff test C-vcgc-envmgr-tailblock-v0102 rc 0 標記見到;備份仍被 VDF 12 支沒橋擋(屬 VDF);未在主機實跑",
+   "next": "VDF 補 12 支加速器橋後主機重跑 VIA_DailyBackup full(未在主機實跑)",
+   "updated_at": "2026-12-06T17:15:49Z",
+   "registered_at": "2026-12-06T17:15:49Z",
+   "receipt": "docs/handoff/evidence/C-vcgc-envmgr-tailblock-v0102.json",
+   "resolved": "2026-12-06T17:16:30+00:00"
+  },
+  {
+   "id": "VCGC-REQ364:C-vcgc-splitcopy-v0100",
+   "requirement": "VCGC-REQ364",
+   "case": "C-vcgc-splitcopy-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員令「VCGC VDF VRN 分開移到指定位置」;定案複製最新完成版本、先乾跑 → 已驗(容器):handoff test C-vcgc-splitcopy-v0100 rc 0 標記見到;容器乾跑三數對得上;未在主機實跑",
+   "next": "PR 合併後主機乾跑 → 確認清單 → apply(未在主機實跑)",
+   "updated_at": "2026-12-06T18:18:09Z",
+   "registered_at": "2026-12-06T18:17:28Z",
+   "receipt": "docs/handoff/evidence/C-vcgc-splitcopy-v0100.json",
+   "resolved": "2026-12-06T18:18:09Z"
   }
  ],
  "retired_files": {
