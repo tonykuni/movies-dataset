@@ -455,9 +455,9 @@ def selftest() -> int:
     chk("② 燈:rc 0 無黃 = 綠 · [計] 帶 YELLOW = 黃 · [RED] = 紅 · rc 1 = 紅 · rc 2 = 黃",
         lamp_of(0, ["[計] ok"]) == "GREEN" and lamp_of(0, ["[計] x · YELLOW"]) == "YELLOW"
         and lamp_of(0, ["[RED] gate"]) == "RED" and lamp_of(1, ["[計] ok"]) == "RED" and lamp_of(2, []) == "YELLOW")
-    s = sanitize(r"C:\Users\tonyk\OneDrive\x\a.pdf · C:/Users/tonyk/q · /home/bob/z · D:\R\VeritasIntelligenceAnalytics\f.py",
+    s = sanitize(r"C:\Users\someone\OneDrive\x\a.pdf · C:/Users/someone/q · /home/bob/z · D:\R\VeritasIntelligenceAnalytics\f.py",
                  [(r"D:\R", "<repo>")])
-    chk("③ 路徑去本機:倉 · 家目錄(正反斜線)全換掉", "tonyk" not in s and "bob" not in s and "<repo>" in s and "D:\\R" not in s, s)
+    chk("③ 路徑去本機:倉 · 家目錄(正反斜線)全換掉", "someone" not in s and "bob" not in s and "<repo>" in s and "D:\\R" not in s, s)
     beats = []
     rc, lines, _ = run_step([sys.executable, "-c", "import time;print('a',flush=True);time.sleep(2.5);print('b')"], {}, HERE.parent,
                             30, "t", beat=1, log=beats.append)
