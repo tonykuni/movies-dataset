@@ -1,7 +1,7 @@
 {
   "schema": "VIA.Handoff.Audit.v1",
   "engine": "CGC_MDL140_HandoverConsole_v0101",
-  "at": "2026-12-06T12:51:36+00:00",
+  "at": "2026-12-06T13:12:34+00:00",
   "lamp": "GREEN",
   "closeout_lamp": "YELLOW",
   "meaning": "handoff integrity is separate from completed extraction or production acceptance",
@@ -1483,6 +1483,13 @@
       "owner": "AI",
       "next": "核對正主需求與證據後補齊驗收",
       "topic": "每日備份 G2_doctor 911 秒太慢:根因 CGC_MDL183 活呼叫查詢每問一次就重讀全部尾版冊 → v0111 一次建索引(結果不變)"
+    },
+    {
+      "id": "VCGC-REQ360",
+      "state": "PARTIAL",
+      "owner": "AI",
+      "next": "核對正主需求與證據後補齊驗收",
+      "topic": "跨來源術語對照(crosswalk):財報科目 · 報表名 · 時間 · 券商 · TWSE / TPEx / MOPS / yfinance / akshare / FRED 的同義字與代號記進中央同義字冊"
     },
     {
       "id": "VCGC-REQ220:V-vrn-nonstock-bridge-v0100",
@@ -5416,6 +5423,7 @@
       "supportive modules/registry/VIA_Requirements_SSOT_v0428.json": "8327e4fcc5b1183394fb23baff9c965b4c4580ee6e16139a011cd412febf793c",
       "supportive modules/registry/VIA_Requirements_SSOT_v0429.json": "1bf6be9d1da19bcf0acab3aa1cfccc92800890df7bed0bd20b9ae0d9c7691fd5",
       "supportive modules/registry/VIA_Requirements_SSOT_v0430.json": "bcc63e50362db4305155ce565839fa30956a7ca5908da5aca81ebf915c61114e",
+      "supportive modules/registry/VIA_Requirements_SSOT_v0431.json": "6fb2eadc784bfdced968cf50640ec564cb0bd894ab16ee1283d7b0bc07a3dfa6",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0100.json": "0f0d51f00efa1c65a89591b2dbada4d8b51971af5c13cbc5f4bb67b208b90034",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0101.json": "2f5056c57d7d074b1c2b30b770678ba4542d64040c87b24e9cef12808b247bf3",
       "supportive modules/registry/VIA_Workflow_Hub_SSOT_v0102.json": "b0bd246387155b4d6413047df26f58e2e6668823859128d4d0616e252abea6bc",
@@ -13935,6 +13943,17 @@
         "topic": "每日備份 G2_doctor 911 秒太慢:根因 CGC_MDL183 活呼叫查詢每問一次就重讀全部尾版冊 → v0111 一次建索引(結果不變)",
         "homes": [
           "VIA_Handoff_Continuity_SSOT_v0100.json",
+          "VIA_Numbering_SSOT_v0100.json"
+        ]
+      },
+      "VCGC-REQ360": {
+        "definition": "d40256f63255a944a3969199ec1fd3c9b69656b7347e1608729a40fa70c9b85f",
+        "status": "PARTIAL",
+        "next": null,
+        "owner": null,
+        "topic": "跨來源術語對照(crosswalk):財報科目 · 報表名 · 時間 · 券商 · TWSE / TPEx / MOPS / yfinance / akshare / FRED 的同義字與代號記進中央同義字冊",
+        "homes": [
+          "VIA_Central_Synonym_Regex_v0109.json",
           "VIA_Numbering_SSOT_v0100.json"
         ]
       }
@@ -25638,9 +25657,9 @@
     }
   },
   "summary": {
-    "requirements": 493,
-    "watched_files": 3411,
-    "pending": 442,
+    "requirements": 494,
+    "watched_files": 3412,
+    "pending": 443,
     "reusable": 260,
     "findings": 0,
     "frozen_material_exempt": 0,
@@ -29388,7 +29407,7 @@
       "detail": {
         "id": "VCGC-REQ132:tw02-parser-case",
         "why": [
-          "dependency set changed: +4 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
+          "dependency set changed: +5 new / -0 gone CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py"
         ]
       },
       "why_moved": "被測模組只在 VRN / VQG / VAP 的夾"
