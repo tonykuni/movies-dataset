@@ -171,16 +171,17 @@ def _resolve_for(pkgs: list, pyver: str, run, ms: list | None = None) -> list:
         shutil.rmtree(td, ignore_errors=True)
 
 
-def _reqs(requires: list, pyfull: str) -> list:
-    """requires_dist → [(名, 規格字串, Requirement)];extra 與不合該境 Python 版的條目略過。"""
+def _reqs(requires: list, pyfull: str, extras=()) -> list:
+    """requires_dist → [(名, 規格字串, Requirement)];不合該境 Python 版的條目略過;extra 條目只留被要求的 extras(請求本身或上層 `名[extra]`)。"""
     out = []
     env = {"extra": "", "python_version": ".".join(pyfull.split(".")[:2]), "python_full_version": pyfull}
+    want = ("",) + tuple(sorted(extras or ()))
     for s in requires or []:
         try:
             q = Requirement(s)
         except Exception:  # noqa: BLE001
             continue
-        if q.marker is not None and not q.marker.evaluate(env):
+        if q.marker is not None and not any(q.marker.evaluate(dict(env, extra=x)) for x in want):
             continue
         out.append((V0105.canon(q.name), str(q.specifier), q))
     return out
@@ -235,13 +236,31 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
         ref = c["ref"]
         e["ref"] = {"label": ref["label"], "url": ref["url"]}
         plan, meta = dict(ref["plan"]), dict(ref["meta"])
-        want, hard = set(plan), []
+        extras, hard = {}, []                                         # 名 → 被要求的 extras(請求 `httpx[socks]` · 相依邊 `名[extra]`)
+        for p in pkgs:
+            try:
+                q0 = Requirement(p)
+            except Exception:  # noqa: BLE001 — 解不出的請求名照前版交給解析器去報
+                continue
+            extras.setdefault(V0105.canon(q0.name), set()).update(q0.extras)
         for _ in range(DEP_ROUNDS):
+            grew = True
+            while grew:                                               # extras 收斂(上層邊帶進的 extra 可能又帶出新的邊)
+                grew = False
+                for n in sorted(plan):
+                    for dn, _s, q in _reqs(meta[n]["requires"], pyfull, extras.get(n)):
+                        if set(q.extras) - extras.get(dn, set()):
+                            extras.setdefault(dn, set()).update(q.extras)
+                            grew = True
             add = {}  # 缺的相依 → 所有要它的上層規格(帶進補解析,不只帶名字)
-            for n in sorted(want):
-                for dn, spec, q in _reqs(meta[n]["requires"], pyfull):
-                    if py and dn not in plan and dn not in dists:
+            for n in sorted(plan):
+                for dn, spec, q in _reqs(meta[n]["requires"], pyfull, extras.get(n)):
+                    if not py or dn in plan:
+                        continue
+                    if dn not in dists:
                         add.setdefault(dn, set()).update(s for s in spec.split(",") if s)
+                    elif extras.get(dn):                              # 境裡已有、但要它的 extra:釘在已裝版拿 metadata,才比得到 extra 的相依
+                        add.setdefault(dn, set()).add("==" + dists[dn])
             if not add:
                 break
             ask = [dn + ",".join(sorted(add[dn])) for dn in sorted(add)]
@@ -251,11 +270,10 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
                 break
             plan.update(r2["plan"])
             meta.update(r2["meta"])
-            want = set(r2["plan"])
         # 定案前逐條比計畫裡每一件的每一條相依(含最後一層補進來、迴圈沒再看的那些);沒落地的 → 不批(fail closed)
         e["deps_conflict"] = list(hard)
         for n in sorted(plan):
-            for dn, spec, q in _reqs(meta[n]["requires"], pyfull):
+            for dn, spec, q in _reqs(meta[n]["requires"], pyfull, extras.get(n)):
                 if dn in plan:
                     if not _ok(q, plan[dn]):
                         e["deps_conflict"].append("%s 要 %s%s,計畫是 %s" % (n, dn, spec, plan[dn]))
@@ -373,12 +391,12 @@ def from_plan(installer=None, say=print, sp_installer=None, probe=None, env_ok=N
         return 3
     rcs = [rc_base]
     for e in sp["envs"]:
-        if not e["pins"]:
-            say("[from-plan] 特殊境 %s:沒有要裝的(%s)" % (e["env"], " · ".join(e["why"][:1])))
-            continue
-        if e["lamp"] not in ("GREEN", "YELLOW"):
+        if e["lamp"] not in ("GREEN", "YELLOW"):                   # 先看燈:解不出的境 pins 也是空的,不能當成「不用裝」
             say("[from-plan] 特殊境 %s 燈 %s → 不裝(%s)" % (e["env"], e["lamp"], " · ".join(e["why"][:1])))
             rcs.append(3)
+            continue
+        if not e["pins"]:
+            say("[from-plan] 特殊境 %s:沒有要裝的(%s)" % (e["env"], " · ".join(e["why"][:1])))
             continue
         if not e["env_python"] or not env_ok(e["env_python"]):
             say("[from-plan] 特殊境 %s 不在本機 → 零安裝;操作員先 via-envgov apply --approve,再 via-install --plan-check" % e["env"])
@@ -522,6 +540,17 @@ def selftest() -> int:
         chk("⑱ 相依鏈 %d 層 → GREEN 全釘;%d 層(超過補解析層數)→ RED 點名沒落地那一件,不批" % (DEP_ROUNDS, DEP_ROUNDS + 1),
             res[0][0] == "GREEN" and len(res[0][1]) == DEP_ROUNDS + 1 and not res[0][2]
             and res[1][0] == "RED" and any(x.startswith("a%d" % (DEP_ROUNDS + 1)) and "沒落地" in x for x in res[1][2]), res)
+        IDX3 = {"httpx": ("0.28.1", ["idna", "socksio==1.*; extra == \"socks\""]), "socksio": ("1.0.0", []), "idna": ("3.10", []),
+                "app": ("1.0", ["lib[fast]>=1"]), "lib": ("1.2", ["speedup; extra == \"fast\""]), "speedup": ("0.3", [])}
+        res = []
+        for pkg, have in (("httpx[socks]", {"idna": "3.10"}), ("httpx", {"idna": "3.10"}), ("app", {}), ("app", {"lib": "1.2"})):
+            sp = plan_special([{"pkg": pkg, "family": "override", "env": "via_mix_http_M"}], run=_fake_run(IDX3, []),
+                              probe=probe_of(have), finder=fake_find, say=quiet)
+            res.append((sp["lamp"], sp["envs"][0]["pins"], sp["envs"][0]["already"], sp["envs"][0]["deps_conflict"]))
+        chk("⑲ 要求的 extras 照算:httpx[socks] 帶出 socksio(httpx 不帶就沒有)· 相依邊 lib[fast] 帶出 speedup · 境裡已有 lib 也照比它的 extra 相依",
+            res[0][:2] == ("GREEN", ["httpx==0.28.1", "socksio==1.0.0"]) and res[1][:2] == ("GREEN", ["httpx==0.28.1"])
+            and res[2][:2] == ("GREEN", ["app==1.0", "lib==1.2", "speedup==0.3"])
+            and res[3][0] == "GREEN" and res[3][1] == ["app==1.0", "speedup==0.3"] and res[3][2] == ["lib==1.2"], res)
         V0105._TEST["consent"] = False
         calls = []
         sp = plan_special([{"pkg": "twstock", "family": "data_fetch", "env": "via_vdf_312"}], run=_fake_run(IDX, calls),
@@ -570,6 +599,15 @@ def selftest() -> int:
                 rc = from_plan(installer=lambda a: (0, ""), say=quiet, sp_installer=lambda a: (inst.append(a), (0, ""))[1],
                                probe=probe_of(after), env_ok=lambda _p: True)
                 chk("⑬ 別台機器的計畫 → 拒絕零安裝", rc != 0 and not inst, (rc, inst))
+                V0105._TEST["consent"] = True
+                rep = plan_check(["twstock"], run=_fake_run({}, []), say=quiet, probe=probe_of({}), finder=fake_find)
+                V0105.write_plan(rep)
+                inst = []
+                rc = from_plan(installer=lambda a: (0, ""), say=quiet, sp_installer=lambda a: (inst.append(a), (0, ""))[1],
+                               probe=probe_of({}), env_ok=lambda _p: True)
+                chk("⑳ 三鏡像都解不出(RED · pins 空)→ from-plan rc 3 不當成「不用裝」· 零安裝",
+                    rep["special_plan"]["envs"][0]["lamp"] == "RED" and not rep["special_plan"]["envs"][0]["pins"] and rc == 3 and not inst,
+                    (rep["special_plan"]["envs"][0]["lamp"], rc, inst))
             finally:
                 V0105.PRIOR.LIBREG = keep_lr
                 if keep_root is None:

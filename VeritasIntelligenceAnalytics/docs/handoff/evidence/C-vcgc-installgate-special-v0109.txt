@@ -42,15 +42,17 @@
   [OK] ⑦ 目標境不在 → YELLOW · 照基準冊的 Python 3.12 解析 · 相依列「未比」· 理由點名 via-envgov apply --approve
   [OK] ⑰ twstock 要 dep<2、只有 dep 2.0:補解析帶規格(dep<2)→ RED;解析器不看規格給了 2.0 → 定案前逐條比也抓到 → RED
   [OK] ⑱ 相依鏈 3 層 → GREEN 全釘;4 層(超過補解析層數)→ RED 點名沒落地那一件,不批
+  [OK] ⑲ 要求的 extras 照算:httpx[socks] 帶出 socksio(httpx 不帶就沒有)· 相依邊 lib[fast] 帶出 speedup · 境裡已有 lib 也照比它的 extra 相依
   [OK] ⑧ 同意閘沒開 → GRAY · 零網路(假 pip 一次都沒被叫)
   [OK] ⑨ 只有特殊件的計畫:總燈 = 特殊段 · from-plan 不走 base 安裝 · 對目標境 --python <境> --no-deps twstock==1.5.1 · 對帳全到位 rc 0 · 記帳
   [OK] ⑩ 安裝器回 0 但對帳沒看到 twstock → rc 1(不當成功)
   [OK] ⑪ 同意閘沒開 → rc 3 零安裝
   [OK] ⑫ 目標境不在 → from-plan rc 3 零安裝(不建境)
   [OK] ⑬ 別台機器的計畫 → 拒絕零安裝
+  [OK] ⑳ 三鏡像都解不出(RED · pins 空)→ from-plan rc 3 不當成「不用裝」· 零安裝
   [OK] ⑭ 自測後還原:v0105 的 resolve_argv 是原本那支 · 同意閘判讀回到環境變數
   [OK] ⑮ 直接前版 v0108 自測(乾淨子行程 · 不帶同意閘)rc 0
   [OK] ⑯ 第 3 行標記 · 語法樹真匯入加速器 · 本檔不出網(不匯入 urllib / requests / socket)· 不寫同意閘
-[計] CGC_MDL056_InstallGate v0109 本版 18/18 · PASS
-  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 12, 'stale': 0, 'expected': 25683, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 已在背景起全景監控 pid 2332 · 閒置 1800 秒自停 · 交接閘 GREEN · 落後 0 提交 · 快照 0.3h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[計] CGC_MDL056_InstallGate v0109 本版 20/20 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 14, 'stale': 0, 'expected': 25696, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 2332 · 觸碰 run --family · 交接閘 GREEN · 落後 0 提交 · 快照 0.0h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
