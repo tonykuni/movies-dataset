@@ -235,30 +235,37 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
         ref = c["ref"]
         e["ref"] = {"label": ref["label"], "url": ref["url"]}
         plan, meta = dict(ref["plan"]), dict(ref["meta"])
-        want = set(plan)
+        want, hard = set(plan), []
         for _ in range(DEP_ROUNDS):
-            add = []
-            for n in list(want):
+            add = {}  # 缺的相依 → 所有要它的上層規格(帶進補解析,不只帶名字)
+            for n in sorted(want):
                 for dn, spec, q in _reqs(meta[n]["requires"], pyfull):
-                    if dn in plan:
-                        if not _ok(q, plan[dn]):
-                            e["deps_conflict"].append("%s 要 %s%s,計畫是 %s" % (n, dn, spec, plan[dn]))
-                    elif not py:
-                        e["deps_unchecked"].append("%s%s(%s 要)" % (dn, spec, n))
-                    elif dn in dists:
-                        (e["deps_ok"] if _ok(q, dists[dn]) else e["deps_conflict"]).append(
-                            "%s%s(%s 要)· 該境 %s" % (dn, spec, n, dists[dn]))
-                    elif dn not in add:
-                        add.append(dn)
+                    if py and dn not in plan and dn not in dists:
+                        add.setdefault(dn, set()).update(s for s in spec.split(",") if s)
             if not add:
                 break
-            r2 = _resolve_for(add, pyver, run, ms=[(ref["label"], ref["url"])])[0]
+            ask = [dn + ",".join(sorted(add[dn])) for dn in sorted(add)]
+            r2 = _resolve_for(ask, pyver, run, ms=[(ref["label"], ref["url"])])[0]
             if r2["state"] != "RESOLVED":
-                e["deps_conflict"].append("相依 %s 在 %s 解不出" % (" ".join(add), ref["label"]))
+                hard.append("相依 %s 在 %s 解不出" % (" ".join(ask), ref["label"]))
                 break
             plan.update(r2["plan"])
             meta.update(r2["meta"])
             want = set(r2["plan"])
+        # 定案前逐條比計畫裡每一件的每一條相依(含最後一層補進來、迴圈沒再看的那些);沒落地的 → 不批(fail closed)
+        e["deps_conflict"] = list(hard)
+        for n in sorted(plan):
+            for dn, spec, q in _reqs(meta[n]["requires"], pyfull):
+                if dn in plan:
+                    if not _ok(q, plan[dn]):
+                        e["deps_conflict"].append("%s 要 %s%s,計畫是 %s" % (n, dn, spec, plan[dn]))
+                elif not py:
+                    e["deps_unchecked"].append("%s%s(%s 要)" % (dn, spec, n))
+                elif dn in dists:
+                    (e["deps_ok"] if _ok(q, dists[dn]) else e["deps_conflict"]).append(
+                        "%s%s(%s 要)· 該境 %s" % (dn, spec, n, dists[dn]))
+                else:
+                    e["deps_conflict"].append("%s%s(%s 要)沒落地:超過 %d 層或解不出 → 計畫不批" % (dn, spec, n, DEP_ROUNDS))
         e["requested_pins"] = ["%s==%s" % (n, plan[n]) for n in sorted(ref["plan"])]
         e["already"] = sorted("%s==%s" % (n, v) for n, v in plan.items() if dists.get(n) == v)
         e["pins"] = sorted("%s==%s" % (n, v) for n, v in plan.items() if dists.get(n) != v)
@@ -419,16 +426,18 @@ def main(argv=None) -> int:
 
 
 # ---------- 自測 ----------
-def _fake_run(index: dict, calls: list):
-    """假 pip:照 --report 路徑寫一份解析結果(零網路)。index = {名: (版, requires_dist)}。"""
+def _fake_run(index: dict, calls: list, honor_spec: bool = True):
+    """假 pip:照 --report 路徑寫一份解析結果(零網路)。index = {名: (版, requires_dist)}。
+    honor_spec=False 模擬不看規格的解析器(只照名字給版),用來驗定案前的逐條相依比對。"""
     def run(argv, **_kw):
         calls.append(list(argv))
         rep = Path(argv[argv.index("--report") + 1])
         pk = [x for x in argv[argv.index("--target") + 2:]] if "--target" in argv else []
         items = []
         for p in pk:
-            n = V0105.canon(p)
-            if n not in index:
+            q = Requirement(p)
+            n = V0105.canon(q.name)
+            if n not in index or (honor_spec and not _ok(q, index[n][0])):
                 R = type("R", (), {"returncode": 1, "stdout": "", "stderr": "ERROR: No matching distribution found for " + p})
                 return R()
             v, req = index[n]
@@ -494,6 +503,25 @@ def selftest() -> int:
         chk("⑦ 目標境不在 → YELLOW · 照基準冊的 Python 3.12 解析 · 相依列「未比」· 理由點名 via-envgov apply --approve",
             sp["lamp"] == "YELLOW" and calls and calls[0][calls[0].index("--python-version") + 1] == "3.12" and e["deps_unchecked"]
             and "via-envgov apply --approve" in e["why"][0], (sp["lamp"], e["why"], e["deps_unchecked"]))
+        IDX2 = {"twstock": ("1.5.1", ["dep<2"]), "dep": ("2.0", [])}
+        res = []
+        for hs in (True, False):
+            calls = []
+            sp = plan_special([{"pkg": "twstock", "family": "data_fetch", "env": "via_vdf_312"}], run=_fake_run(IDX2, calls, hs),
+                              probe=probe_of({}), finder=fake_find, say=quiet)
+            res.append((sp["lamp"], sp["envs"][0]["deps_conflict"], calls[-1][-1] if calls else ""))
+        chk("⑰ twstock 要 dep<2、只有 dep 2.0:補解析帶規格(dep<2)→ RED;解析器不看規格給了 2.0 → 定案前逐條比也抓到 → RED",
+            res[0][0] == "RED" and res[0][2] == "dep<2" and res[1][0] == "RED"
+            and any("twstock 要 dep<2,計畫是 2.0" in x for x in res[1][1]), res)
+        chain = lambda k: {"twstock": ("1.5.1", ["a1"]), **{"a%d" % i: ("1.0", ["a%d" % (i + 1)] if i < k else []) for i in range(1, k + 1)}}  # noqa: E731
+        res = []
+        for k in (DEP_ROUNDS, DEP_ROUNDS + 1):
+            sp = plan_special([{"pkg": "twstock", "family": "data_fetch", "env": "via_vdf_312"}], run=_fake_run(chain(k), []),
+                              probe=probe_of({}), finder=fake_find, say=quiet)
+            res.append((sp["lamp"], sp["envs"][0]["pins"], sp["envs"][0]["deps_conflict"]))
+        chk("⑱ 相依鏈 %d 層 → GREEN 全釘;%d 層(超過補解析層數)→ RED 點名沒落地那一件,不批" % (DEP_ROUNDS, DEP_ROUNDS + 1),
+            res[0][0] == "GREEN" and len(res[0][1]) == DEP_ROUNDS + 1 and not res[0][2]
+            and res[1][0] == "RED" and any(x.startswith("a%d" % (DEP_ROUNDS + 1)) and "沒落地" in x for x in res[1][2]), res)
         V0105._TEST["consent"] = False
         calls = []
         sp = plan_special([{"pkg": "twstock", "family": "data_fetch", "env": "via_vdf_312"}], run=_fake_run(IDX, calls),

@@ -40,6 +40,8 @@
   [OK] ⑤ 該境既有 requests 2.31.0 不合 >=2.33.0 → RED(不改它境既有件)
   [OK] ⑥ 該境缺 lxml → 只在參考鏡像補解析並釘版一起裝(twstock + lxml)
   [OK] ⑦ 目標境不在 → YELLOW · 照基準冊的 Python 3.12 解析 · 相依列「未比」· 理由點名 via-envgov apply --approve
+  [OK] ⑰ twstock 要 dep<2、只有 dep 2.0:補解析帶規格(dep<2)→ RED;解析器不看規格給了 2.0 → 定案前逐條比也抓到 → RED
+  [OK] ⑱ 相依鏈 3 層 → GREEN 全釘;4 層(超過補解析層數)→ RED 點名沒落地那一件,不批
   [OK] ⑧ 同意閘沒開 → GRAY · 零網路(假 pip 一次都沒被叫)
   [OK] ⑨ 只有特殊件的計畫:總燈 = 特殊段 · from-plan 不走 base 安裝 · 對目標境 --python <境> --no-deps twstock==1.5.1 · 對帳全到位 rc 0 · 記帳
   [OK] ⑩ 安裝器回 0 但對帳沒看到 twstock → rc 1(不當成功)
@@ -49,7 +51,6 @@
   [OK] ⑭ 自測後還原:v0105 的 resolve_argv 是原本那支 · 同意閘判讀回到環境變數
   [OK] ⑮ 直接前版 v0108 自測(乾淨子行程 · 不帶同意閘)rc 0
   [OK] ⑯ 第 3 行標記 · 語法樹真匯入加速器 · 本檔不出網(不匯入 urllib / requests / socket)· 不寫同意閘
-[計] CGC_MDL056_InstallGate v0109 本版 16/16 · PASS
-  [同步] SDD 驗證 RED:X-NUM WKF/STP/REQ 還沒編號(待 CGC_MDL237 v0104 --apply):1 個,例 ['VCGC-REQ362'] | X-REQ 需求代碼不合 [] · 歸屬指到不存在 ['VCGC-REQ362→CGC_MDL056_InstallGate_v0109.py'] · 工作流引用不存在的需 → via-vcgc sdd check
-  [同步] 樹有變 · 註冊冊待同步 {'new': 16, 'changed': 9, 'stale': 0, 'expected': 25673, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 5458 · 觸碰 run --family · 交接閘 YELLOW · 落後 2 提交 · 快照 0.2h · 未推 2 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[計] CGC_MDL056_InstallGate v0109 本版 18/18 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 12, 'stale': 0, 'expected': 25683, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 已在背景起全景監控 pid 2332 · 閒置 1800 秒自停 · 交接閘 GREEN · 落後 0 提交 · 快照 0.3h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
