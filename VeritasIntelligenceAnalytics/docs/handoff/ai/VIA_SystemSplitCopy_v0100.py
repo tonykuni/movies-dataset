@@ -184,7 +184,7 @@ def build_plan(repo: Path, dest: Path, reports: bool = True, archive: bool = Tru
     if mp.is_file():
         try:
             prior_rows = [r for r in json.loads(mp.read_text(encoding="utf-8")).get("rows", [])
-                          if r.get("state") in ("COPY", "SAME") and r.get("dest") and r.get("sha256")]
+                          if r.get("owned") and r.get("dest") and r.get("sha256")]   # 只認本工具寫過的(同內容 ≠ 本工具的)
             prior = {r["dest"]: r["sha256"] for r in prior_rows}
         except Exception:  # noqa: BLE001 - 壞清單 = 當成沒有(只會更保守:不同內容一律 CONFLICT)
             prior, prior_rows = {}, []
@@ -218,13 +218,13 @@ def build_plan(repo: Path, dest: Path, reports: bool = True, archive: bool = Tru
                     s, ds = sha256(src), sha256(d)
                     row["sha256"] = s
                     if ds == s:
-                        row["state"] = "SAME"
+                        row.update(state="SAME", owned=row["dest"] in prior)   # 同內容只代表不用寫;歸屬照舊紀錄
                     elif prior.get(row["dest"]) == ds:
-                        row["state"] = "COPY"                # 上一輪本工具寫的 → 可更新
+                        row.update(state="COPY", owned=True)  # 上一輪本工具寫的 → 可更新
                     else:
                         row.update(state="CONFLICT", why="目標已有不同內容,且不是本工具寫的 → 不覆寫")
                 else:
-                    row["state"] = "COPY"
+                    row.update(state="COPY", owned=True)
         rows.append(row)
     out = summarize(repo, dest, rows)
     out["prior_rows"] = prior_rows                   # apply 寫清單時照留(本輪略過的檔仍是本工具寫的)
@@ -291,7 +291,7 @@ def apply_plan(plan: dict, dest: Path, via: Path) -> dict:
     mp = dest / MANIFEST_REL
     mp.parent.mkdir(parents=True, exist_ok=True)
     rows = [dict(r, state=("COPY" if r["state"] == "COPIED" else r["state"])) for r in plan["rows"] if r.get("dest")]
-    owned = {r["dest"] for r in rows if r["state"] in ("COPY", "SAME")}
+    owned = {r["dest"] for r in rows if r.get("owned") and r["state"] in ("COPY", "SAME")}
     # 本輪略過(例:工作樹改過沒提交)的檔不在這輪的列裡;上一輪本工具寫過的紀錄照留,下輪才不會誤判 CONFLICT
     rows += [dict(r, carried=True) for r in prior_rows if r["dest"] not in owned]
     fd, tmp = tempfile.mkstemp(prefix=".manifest_", suffix=".tmp", dir=str(mp.parent))
@@ -446,6 +446,16 @@ def selftest() -> int:
         chk("⑯ 某輪略過(未提交)的檔,本工具的紀錄照留;提交後下一輪 = COPY 不是 CONFLICT(PR #895 Codex P2)",
             {r["src"]: r["state"] for r in p4["rows"]}[vf] == "SKIP" and len(kept) == 1 and kept[0].get("carried")
             and st5[vf] == "COPY")
+        (dest / "03_VRN/functional modules/VRN/R.py").write_text("r", encoding="utf-8")   # 操作員自己放的檔,剛好同內容
+        p6 = apply_plan(build_plan(repo, dest), dest, via)
+        r6 = {r["src"]: r for r in p6["rows"]}["functional modules/VRN/R.py"]
+        (via / "functional modules/VRN/R.py").write_text("r2", encoding="utf-8")
+        for c in (["add", "-A", "--", f"{VIA}/functional modules/VRN/R.py"], ["commit", "-q", "-m", "w"]):
+            subprocess.run(["git", "-C", str(repo), *c], check=True, env=env, capture_output=True)
+        st7 = {r["src"]: r["state"] for r in build_plan(repo, dest)["rows"]}
+        chk("⑰ 目標原本就有同內容的別人檔 = SAME 但不算本工具的;來源改了提交後 = CONFLICT,不覆寫(PR #895 Codex P2)",
+            r6["state"] == "SAME" and not r6.get("owned") and st7["functional modules/VRN/R.py"] == "CONFLICT"
+            and (dest / "03_VRN/functional modules/VRN/R.py").read_text(encoding="utf-8") == "r")
     real_via = find_repo(Path(__file__).resolve().parent) / VIA
     with contextlib.redirect_stdout(io.StringIO()):
         rc_in = main(["plan", "--dest", str(real_via / "_split_probe_never_written")])
