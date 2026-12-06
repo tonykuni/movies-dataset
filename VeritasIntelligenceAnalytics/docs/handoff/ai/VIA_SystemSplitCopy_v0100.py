@@ -174,18 +174,20 @@ def build_plan(repo: Path, dest: Path, reports: bool = True, archive: bool = Tru
     for l in git(repo, "status", "--porcelain", "-z", "--untracked-files=no", "--", VIA).split("\0"):
         if len(l) > 3 and l[3:].startswith(VIA + "/"):
             dirty.add(l[3 + len(VIA) + 1:])
-    files = set(tracked)
+    files = set(tracked) if reports else {t for t in tracked if not t.startswith(REPORTS)}   # --no-reports 連已追蹤的報表也不算
     if reports and (via / "VIA_Reports").is_dir():   # 報表含本機產出(未追蹤)
         for p in (via / "VIA_Reports").rglob("*"):
             if p.is_file():
                 files.add(p.relative_to(via).as_posix())
-    prior = {}
+    prior, prior_rows = {}, []
     mp = dest / MANIFEST_REL
     if mp.is_file():
         try:
-            prior = {r["dest"]: r["sha256"] for r in json.loads(mp.read_text(encoding="utf-8")).get("rows", []) if r.get("state") in ("COPY", "SAME")}
+            prior_rows = [r for r in json.loads(mp.read_text(encoding="utf-8")).get("rows", [])
+                          if r.get("state") in ("COPY", "SAME") and r.get("dest") and r.get("sha256")]
+            prior = {r["dest"]: r["sha256"] for r in prior_rows}
         except Exception:  # noqa: BLE001 - 壞清單 = 當成沒有(只會更保守:不同內容一律 CONFLICT)
-            prior = {}
+            prior, prior_rows = {}, []
     classed = {r: classify(r) for r in sorted(files)}
     in_scope = [r for r, (t, _) in classed.items() if t and t != "VIA_Reports"]
     tails = pick_tails(in_scope)
@@ -224,7 +226,9 @@ def build_plan(repo: Path, dest: Path, reports: bool = True, archive: bool = Tru
                 else:
                     row["state"] = "COPY"
         rows.append(row)
-    return summarize(repo, dest, rows)
+    out = summarize(repo, dest, rows)
+    out["prior_rows"] = prior_rows                   # apply 寫清單時照留(本輪略過的檔仍是本工具寫的)
+    return out
 
 
 def summarize(repo: Path, dest: Path, rows: list) -> dict:
@@ -281,11 +285,15 @@ def apply_plan(plan: dict, dest: Path, via: Path) -> dict:
                 os.unlink(tmp)
             except OSError:
                 pass
+    prior_rows = plan.get("prior_rows", [])
     plan = summarize(find_repo(via), dest, plan["rows"])
     plan["copied"] = done
     mp = dest / MANIFEST_REL
     mp.parent.mkdir(parents=True, exist_ok=True)
     rows = [dict(r, state=("COPY" if r["state"] == "COPIED" else r["state"])) for r in plan["rows"] if r.get("dest")]
+    owned = {r["dest"] for r in rows if r["state"] in ("COPY", "SAME")}
+    # 本輪略過(例:工作樹改過沒提交)的檔不在這輪的列裡;上一輪本工具寫過的紀錄照留,下輪才不會誤判 CONFLICT
+    rows += [dict(r, carried=True) for r in prior_rows if r["dest"] not in owned]
     fd, tmp = tempfile.mkstemp(prefix=".manifest_", suffix=".tmp", dir=str(mp.parent))
     with os.fdopen(fd, "w", encoding="utf-8") as w:
         json.dump({k: v for k, v in plan.items() if k != "rows"} | {"rows": rows}, w, ensure_ascii=False, indent=1)
@@ -343,7 +351,7 @@ def main(argv=None) -> int:
         for r in plan["rows"]:
             print(f"{r['state']}\t{r.get('target') or '-'}\t{r['src']}\t{r['why']}")
     if o.json:
-        print(json.dumps({k: v for k, v in plan.items() if k != "rows"}, ensure_ascii=False, indent=1))
+        print(json.dumps({k: v for k, v in plan.items() if k not in ("rows", "prior_rows")}, ensure_ascii=False, indent=1))
         return 1 if plan["counts"].get("FAILED") else 0
     return report(plan, o.verb == "apply")
 
@@ -423,6 +431,21 @@ def selftest() -> int:
         p3 = build_plan(repo, dest)
         st3 = {r["src"]: r["state"] for r in p3["rows"]}
         chk("⑪ 倉內提交了新內容 → 本工具上一輪寫的檔可更新(COPY),不是衝突", st3["functional modules/VDF/engine/E_v0102.py"] == "COPY")
+        apply_plan(p3, dest, via)
+        rep = "VIA_Reports/rep.json"
+        chk("⑮ --no-reports:已追蹤的報表也不列、不複製(PR #895 Codex P2)",
+            rep not in {r["src"] for r in build_plan(repo, dest, reports=False)["rows"]})
+        vf = "functional modules/VDF/engine/E_v0102.py"
+        (via / vf).write_text("b3-dirty", encoding="utf-8")         # 改了沒提交 → 這輪略過
+        p4 = apply_plan(build_plan(repo, dest), dest, via)
+        mrows = json.loads((dest / MANIFEST_REL).read_text(encoding="utf-8"))["rows"]
+        kept = [r for r in mrows if r["dest"] == "02_VDF/" + vf]
+        for c in (["add", "-A", "--", f"{VIA}/functional modules/VDF"], ["commit", "-q", "-m", "z"]):
+            subprocess.run(["git", "-C", str(repo), *c], check=True, env=env, capture_output=True)
+        st5 = {r["src"]: r["state"] for r in build_plan(repo, dest)["rows"]}
+        chk("⑯ 某輪略過(未提交)的檔,本工具的紀錄照留;提交後下一輪 = COPY 不是 CONFLICT(PR #895 Codex P2)",
+            {r["src"]: r["state"] for r in p4["rows"]}[vf] == "SKIP" and len(kept) == 1 and kept[0].get("carried")
+            and st5[vf] == "COPY")
     real_via = find_repo(Path(__file__).resolve().parent) / VIA
     with contextlib.redirect_stdout(io.StringIO()):
         rc_in = main(["plan", "--dest", str(real_via / "_split_probe_never_written")])
