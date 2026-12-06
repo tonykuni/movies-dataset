@@ -48,24 +48,25 @@
   [OK] ⑧ 一輪:三步各自燈(VRN 黃 · 分家綠 · 備份紅)· 總燈紅 · 只帶判決行 · 輸出改到 TEMP 並去路徑 · RED
   [OK] ⑨ 本輪改到的已追蹤檔:先備份再還原(下一輪 pull 不被擋)· 收據點名 · 新出現的未追蹤檔只點名 · ['VeritasIntelligenceAnalytics/stamp.json']
 VIA_HostBoot v0111 · testloop · 加速器 載到 · 樣本夾 在 · 回饋 origin/host-feedback/testloop · 每 300s 看 main · 最多 12 輪 / 8.0 小時
-⓪ 同步 · main 已同步 · main @ d5d222c84
+⓪ 同步 · main 已同步 · main @ 07c0fbceb
 ▶ ① VRN extract(樣本夾)
   YELLOW · rc 0 · 0.2s
 ▶ ② 分家複製 plan(乾跑)
   GREEN · rc 0 · 0.2s
 ▶ ③ 備份 check(唯讀)
   RED · rc 1 · 0.2s
-本輪 · VRN YELLOW · SPLIT GREEN · BACKUP RED · 總燈 RED · 本機收據 /tmp/tmp3lkk2ec2/o2/R20261206_194749
-回饋已推 → origin/host-feedback/testloop @ 62719103d
+本輪 · VRN YELLOW · SPLIT GREEN · BACKUP RED · 總燈 RED · 本機收據 /tmp/tmpy8htr8go/o2/R20261206_195556
+回饋已推 → origin/host-feedback/testloop @ 4656a823e
 testloop 結束 · 1 輪 · 最後總燈 RED
   [OK] ⑩ 動詞入口:testloop --once 推回饋到 origin/host-feedback/testloop · rc 照總燈(紅 = 1)
   [OK] ⑪ 樣本夾不在 → VRN 那步灰、照實寫原因(不猜)
   [OK] ⑬ 主機實錄(2026-12-06):收據檔有改動 + 未追蹤擋路檔 → 收據備份後還原 · 同內容移除 · 不同內容搬備份 · 切回 main 快轉 · main 已同步(從 side 切回) · 工具收據檔 2 個:已備份再還原(VRN_NUMBER_REQUEST_latest.json, BACKUP_CARD_latest.md) · 擋路的未追蹤檔 2 個:同內容移除、不同內容搬到
-  [OK] ⑭ 引導模式(從 TEMP 單獨起):倉裡沒有新尾版 → 紅、照實說 PR 還沒合;有 → 先清路同步再交給倉裡尾版原參數 · ync_backup/20261206_194751 · main @ 8bf877e71
+  [OK] ⑭ 引導模式(從 TEMP 單獨起):倉裡沒有新尾版 → 紅、照實說 PR 還沒合;有 → 先清路同步再交給倉裡尾版原參數 · ync_backup/20261206_195557 · main @ 090943843
 [VIA_HostBoot v0111] 交給倉裡的尾版 VIA_HostBoot_v0999.py
-HANDOFF --repo /tmp/tmpsaeti3cu/repo testloop --once --no-push
+HANDOFF --repo /tmp/tmpgyqt2yfs/repo testloop --once --no-push
 
   [OK] ⑮ 燈:[YELLOW] 狀態行(VIA_DailyBackup check 的寫法)= 黃,不當綠
+  [OK] ⑱ 燈:工具自己的總判行(不帶方括號)· [CONFLICT] 列 = 黃,且上傳摘要保留總判與衝突列
   [OK] ⑯ 上傳摘要只留白名單判決行;↳ 問題行 · 例外訊息 · 原始尾行都不上傳(財務數值不出本機) · [計] extract 檔 1 · REVIEW 1 · YELLOW
   [變] READ → REVIEW · a.pdf · x
 --- 失敗診斷:只有程式位置與例外類別;原始輸出只留本機 <out> ---
@@ -73,6 +74,6 @@ HANDOFF --repo /tmp/tmpsaeti3cu/repo testloop --once --no-push
 ValueError(訊息只留本機)
   [OK] ⑰ 逾時連子孫一起停掉(子行程開的工作行程不會在回報停掉後繼續寫檔)
   [OK] ⑫ 前版動詞照舊轉給 v0110(TAILAPI 轉接 up 的 run_up)
-  [計] VIA_HostBoot v0111 薄尾 17/17 · PASS
+  [計] VIA_HostBoot v0111 薄尾 18/18 · PASS
   [同步] 樹有變 · 註冊冊待同步 {'new': 3, 'changed': 27, 'stale': 0, 'expected': 25816, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 6088 · 觸碰 run --family · 交接閘 YELLOW · 落後 5 提交 · 快照 0.9h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+[監控] 背景全景監控中 pid 6088 · 觸碰 run --family · 交接閘 YELLOW · 落後 6 提交 · 快照 1.1h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html

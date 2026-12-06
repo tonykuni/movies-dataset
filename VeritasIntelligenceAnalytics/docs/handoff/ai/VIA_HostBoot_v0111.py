@@ -308,7 +308,9 @@ def run_step(argv: list, env: dict, cwd: Path, timeout: int, title: str, beat: i
 
 # 上傳回饋只收「判決行」:行首是各入口自己的狀態標記(白名單)。VRN 的 ↳ 問題行(可能帶財務數值)、
 # 任意尾行一律不上傳;完整日誌只留主機 <out>(Codex P1 · #896)。
-KEEP_RX = re.compile(r"^\s*(?:\[(?:計|進度[^\]]*|OK|YEL|YELLOW|GREEN|RED|FAIL|注|灰|變|引擎戳)\]|總判)")
+KEEP_RX = re.compile(r"^\s*(?:\[(?:計|進度[^\]]*|OK|YEL|YELLOW|GREEN|RED|FAIL|CONFLICT|FAILED|注|灰|變|引擎戳)\]|總判|三數)"
+                     r"|^[A-Za-z][A-Za-z0-9_]* v\d{4}\b")   # 工具自己的總判行(例:VIA_SystemSplitCopy v0100 plan · YELLOW · …)
+_VERDICT_HEAD = re.compile(r"^[A-Za-z][A-Za-z0-9_]* v\d{4}\b")
 _EXC_RX = re.compile(r"^([A-Za-z_][\w.]*(?:Error|Exception|Interrupt|Exit))\b")
 _FRAME_RX = re.compile(r'^\s*File "([^"]+)", line (\d+), in (\S+)\s*$')
 
@@ -316,10 +318,10 @@ _FRAME_RX = re.compile(r'^\s*File "([^"]+)", line (\d+), in (\S+)\s*$')
 def lamp_of(rc: int, lines: list) -> str:
     if rc not in (0, 2):
         return "RED"
-    stat = [x for x in lines if re.search(r"\[計\]|總判|\[(?:RED|FAIL|YEL|YELLOW)\]", x)]
-    if any(re.search(r"\[(?:RED|FAIL)\]|總判\S*\s*RED|·\s*RED\b", x) for x in stat):
+    stat = [x for x in lines if re.search(r"\[計\]|總判|\[(?:RED|FAIL|FAILED|YEL|YELLOW|CONFLICT)\]", x) or _VERDICT_HEAD.match(x)]
+    if any(re.search(r"\[(?:RED|FAIL|FAILED)\]|總判\S*\s*RED|·\s*RED\b", x) for x in stat):
         return "RED"
-    if rc == 2 or any(re.search(r"\[(?:YEL|YELLOW)\]|\bYELLOW\b", x) for x in stat):
+    if rc == 2 or any(re.search(r"\[(?:YEL|YELLOW|CONFLICT)\]|\bYELLOW\b", x) for x in stat):
         return "YELLOW"
     return "GREEN"
 
@@ -676,6 +678,11 @@ def selftest() -> int:
             and f"HANDOFF --repo {repo} testloop --once --no-push" in p2.stdout and not tracked_dirty(repo), (p1.stdout + p2.stdout)[-160:])
     chk("⑮ 燈:[YELLOW] 狀態行(VIA_DailyBackup check 的寫法)= 黃,不當綠",
         lamp_of(0, ["[YELLOW] VIA_DailyBackup check · changed 1"]) == "YELLOW" and lamp_of(0, ["[GREEN] ok"]) == "GREEN")
+    split = ["VIA_SystemSplitCopy v0100 plan(乾跑,零寫入) · YELLOW · 倉 abc · 目標 <dest>", "  三數:應複製 3 · 衝突不覆寫 1",
+             "  [CONFLICT] <dest>/a.py · 目標已有不同內容"]
+    chk("⑱ 燈:工具自己的總判行(不帶方括號)· [CONFLICT] 列 = 黃,且上傳摘要保留總判與衝突列",
+        lamp_of(0, split) == "YELLOW" and lamp_of(0, split[2:]) == "YELLOW" and summarize(split, 0) == split
+        and lamp_of(0, ["VIA_SystemSplitCopy v0100 plan(乾跑,零寫入) · GREEN · 倉 abc"]) == "GREEN")
     secret = "98765" + "4321"
     sm = summarize(["[計] extract 檔 1 · REVIEW 1 · YELLOW", "  [變] READ → REVIEW · a.pdf · x",
                     "      ↳ p3 IS · 營收 " + secret + " ≠ 1", "Traceback (most recent call last):",
