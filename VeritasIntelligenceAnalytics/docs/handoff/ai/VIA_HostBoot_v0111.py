@@ -21,6 +21,11 @@ with the following testing automatically, and you could get a feedback and modif
         --rounds(預設 12)或 --hours(預設 8)到就停;--once 只跑一輪;Ctrl+C 隨時停。
   長跑心跳:子行程每 30 秒至少印一行。同意閘不在本檔設;零 TA-Lib;容器跑的結果照實標「容器」。
 
+同步前清路(2026-12-06 主機實錄:pull 被 VRN_NUMBER_REQUEST_latest.json · BACKUP_CARD_latest.md 的改動與
+  未追蹤的 VRN_Asset_Register_v0106 / v0107 擋下):工具收據檔(*_latest.* · VIA_Reports/ · docs/handoff/backup/)先備份到 TEMP 再還原;
+  未追蹤擋路檔同內容移除、不同內容搬到備份;其他已追蹤改動一律不碰,點名後停。
+引導模式:本檔從 TEMP 單獨起(旁邊沒有前版)→ 只做同步,再交給倉裡的 VIA_HostBoot 尾版、原參數照傳;
+  倉裡還沒有本版(PR 未合併)→ 紅,照實說。
 用法(PS 一行;作業系統自己的 python):
   python <本檔> --repo <倉> testloop --samples <樣本夾> [--once] [--every 300] [--rounds 12] [--hours 8] [--no-push]
 其他動詞(up …)照 v0110。
@@ -69,16 +74,21 @@ def _vnum(p) -> int:
 
 
 _BELOW = [p for p in HERE.parent.glob(FAMILY + "_v[0-9][0-9][0-9][0-9].py") if 0 <= _vnum(p) < _vnum(HERE)]
-PRIOR_PATH = max(_BELOW, key=_vnum)
-_spec = importlib.util.spec_from_file_location(f"{FAMILY}_prior_for_{VERSION}", PRIOR_PATH)
-PRIOR = importlib.util.module_from_spec(_spec)
-sys.modules[_spec.name] = PRIOR
-_spec.loader.exec_module(PRIOR)
-say = PRIOR.say
+PRIOR = None          # 從 TEMP 單獨起(旁邊沒有前版)= 引導模式:只同步倉,再交給倉裡的尾版跑
+if _BELOW:
+    PRIOR_PATH = max(_BELOW, key=_vnum)
+    _spec = importlib.util.spec_from_file_location(f"{FAMILY}_prior_for_{VERSION}", PRIOR_PATH)
+    PRIOR = importlib.util.module_from_spec(_spec)
+    sys.modules[_spec.name] = PRIOR
+    _spec.loader.exec_module(PRIOR)
+    say = PRIOR.say
+else:
+    def say(msg: str) -> None:
+        print(f"[{TAG}] {msg}", flush=True)
 
 
 def __getattr__(name):  # 尾版律 TAILAPI:前版公開名稱經本檔轉接
-    if name.startswith("__"):
+    if name.startswith("__") or PRIOR is None:
         raise AttributeError(name)
     return getattr(PRIOR, name)
 
@@ -114,25 +124,72 @@ def untracked(repo: Path) -> set:
     return {x for x in p.stdout.decode("utf-8", "replace").split("\0") if x} if p.returncode == 0 else set()
 
 
-def sync(repo: Path, branch: str = "main") -> tuple:
-    """回 (ok, note, head)。只 fast-forward;不 reset、不 stash、不切有改動的分支。"""
+RECEIPT_RX = re.compile(r"_latest\.(json|jsonl|md|html|csv|txt)$|(^|/)VIA_Reports/|/docs/handoff/backup/")
+
+
+def _backup(repo: Path, rels: list, bkdir: Path) -> None:
+    for rel in rels:
+        src = repo / rel
+        if src.is_file():
+            dst = bkdir / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+
+
+def clear_way(repo: Path, target: str, bkdir: Path) -> tuple:
+    """同步前清路:工具寫的收據檔(*_latest.* · VIA_Reports/ · docs/handoff/backup/)有改動 → 備份後還原;
+    未追蹤卻擋住快轉的檔:跟目標一模一樣 → 移除,不一樣 → 搬到備份夾(不刪)。其他已追蹤改動一律不碰、回報。
+    回 (ok, 說明列, 擋路的其他改動)。"""
+    notes, dirty = [], sorted(tracked_dirty(repo))
+    receipts = [x for x in dirty if RECEIPT_RX.search(x)]
+    others = [x for x in dirty if x not in receipts]
+    if others:
+        return False, notes, others
+    if receipts:
+        _backup(repo, receipts, bkdir / "tracked")
+        rc, _, err = g(repo, "restore", "--source=HEAD", "--staged", "--worktree", "--", *receipts)
+        if rc:
+            return False, notes + ["還原收據檔失敗:" + err[-160:]], []
+        notes.append(f"工具收據檔 {len(receipts)} 個:已備份再還原(" + ", ".join(Path(x).name for x in receipts[:6]) + ")")
+    ut = untracked(repo)
+    if ut:
+        rc, out, _ = g(repo, "ls-tree", "-r", "--name-only", "-z", target)
+        hits = [x for x in out.split("\0") if x and x in ut]
+        for rel in hits:
+            same = g(repo, "hash-object", "--", rel)[1] == g(repo, "rev-parse", f"{target}:{rel}")[1]
+            if same:
+                (repo / rel).unlink()
+            else:
+                dst = bkdir / "untracked" / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(repo / rel), str(dst))
+        if hits:
+            notes.append(f"擋路的未追蹤檔 {len(hits)} 個:同內容移除、不同內容搬到備份(" + ", ".join(Path(x).name for x in hits[:6]) + ")")
+    return True, notes, []
+
+
+def sync(repo: Path, branch: str = "main", bkdir: Path = None) -> tuple:
+    """回 (ok, note, head)。只 fast-forward;不 reset、不 stash;先清工具收據與擋路檔(都先備份),其他改動不碰。"""
     rc, cur, err = g(repo, "rev-parse", "--abbrev-ref", "HEAD")
     if rc:
         return False, "不是 git 倉:" + err[:120], ""
     rc, _, err = g(repo, "fetch", "-q", "origin", branch)
     if rc:
         return False, "fetch 失敗:" + err[-160:], ""
+    bkdir = bkdir or Path(tempfile.gettempdir()) / "via_testloop" / "pre_sync_backup" / time.strftime("%Y%m%d_%H%M%S")
+    ok, notes, others = clear_way(repo, f"origin/{branch}", bkdir)
+    if not ok:
+        return False, (f"分支 {cur} 有 {len(others)} 個不是工具收據的已追蹤改動,沒有碰:" + ", ".join(others[:8])
+                       + "(先自己提交或還原)") if others else "; ".join(notes), ""
     if cur != branch:
-        dirty = tracked_dirty(repo)
-        if dirty:
-            return False, f"現在在分支 {cur} 且有 {len(dirty)} 個已追蹤檔改動;不切換(先自己提交或還原)", ""
         rc, _, err = g(repo, "switch", "-q", branch)
         if rc:
             return False, f"切到 {branch} 失敗:" + err[-160:], ""
     rc, _, err = g(repo, "merge", "--ff-only", "-q", f"origin/{branch}")
     if rc:
-        return False, "pull --ff-only 失敗(本機有改動擋住或分叉):" + err[-200:], ""
-    return True, f"{branch} 已同步", g(repo, "rev-parse", "HEAD")[1]
+        return False, "pull --ff-only 失敗(本機 main 有 origin 沒有的提交?):" + err[-200:], ""
+    extra = (" · " + " · ".join(notes) + f" · 備份 {bkdir}") if notes else ""
+    return True, f"{branch} 已同步" + (f"(從 {cur} 切回)" if cur != branch else "") + extra, g(repo, "rev-parse", "HEAD")[1]
 
 
 def remote_head(repo: Path, branch: str = "main") -> str:
@@ -384,11 +441,31 @@ def testloop(repo: Path, a: list) -> int:
     return {"GREEN": 0, "YELLOW": 2}.get(lamp, 1)
 
 
+def bootstrap(repo: Path, rest: list) -> int:
+    """引導模式(本檔從 TEMP 起、旁邊沒有前版):先同步倉,再交給倉裡的 VIA_HostBoot 尾版跑 testloop。"""
+    ok, note, head = sync(repo)
+    say(f"引導 · ⓪ 同步 · {note}" + (f" · main @ {head[:9]}" if head else ""))
+    if not ok:
+        say("[RED] 同步失敗,停下;照上面那行處理後再跑")
+        return 1
+    ai = repo / VIA_REL / "docs" / "handoff" / "ai"
+    tails = [p for p in ai.glob(FAMILY + "_v[0-9][0-9][0-9][0-9].py")]
+    t = max(tails, key=_vnum) if tails else None
+    if t is None or _vnum(t) < _vnum(HERE):
+        say(f"[RED] 倉裡的 {FAMILY} 尾版是 {t.name if t else '不在'},還沒有 {VERSION}(PR 還沒合進 main)")
+        return 1
+    say(f"交給倉裡的尾版 {t.name}")
+    return subprocess.run([sys.executable, "-X", "utf8", str(t), "--repo", str(repo), "testloop", *rest]).returncode
+
+
 def main(argv=None) -> int:
     a = list(sys.argv[1:] if argv is None else argv)
     if a[:1] in (["--selftest"], ["selftest"]):
         return selftest()
     if "testloop" not in a:
+        if PRIOR is None:
+            say("[RED] 引導模式只收 testloop(其他動詞請從倉裡的尾版跑)")
+            return 1
         return PRIOR.main(a)
     i = a.index("testloop")
     head, rest = a[:i], a[i + 1:]
@@ -400,6 +477,8 @@ def main(argv=None) -> int:
         say(f"[RED] 不是 VIA 倉:{repo}")
         return 1
     try:
+        if PRIOR is None:
+            return bootstrap(repo, rest)
         return testloop(repo, rest)
     except KeyboardInterrupt:
         say("Ctrl+C · 停")
@@ -491,7 +570,7 @@ def selftest() -> int:
         _git_init(repo, "switch", "-q", "-c", "side")
         (repo / "new.txt").write_text("dirty\n", encoding="utf-8")
         okb, noteb, _ = sync(repo)
-        chk("⑦ 反控:別的分支有改動 → 不切換、不還原、停下", not okb and "不切換" in noteb
+        chk("⑦ 反控:別的分支有不是收據的改動 → 不切換、不還原、停下並點名", not okb and "沒有碰" in noteb and "new.txt" in noteb
             and (repo / "new.txt").read_text(encoding="utf-8") == "dirty\n", noteb)
         _git_init(repo, "checkout", "-q", "--", "new.txt")
         _git_init(repo, "switch", "-q", "main")
@@ -512,6 +591,53 @@ def selftest() -> int:
             rc_loop == 1 and json.loads(fb or "{}").get("round") == 1 and json.loads(fb)["head"] == g(repo, "rev-parse", "HEAD")[1])
         miss = plan_steps(repo / VIA_REL, td / "nope", td / "o3", sys.executable)
         chk("⑪ 樣本夾不在 → VRN 那步灰、照實寫原因(不猜)", miss[0][2] is None and "樣本夾不在" in miss[0][4])
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        origin, repo, samples = _fake_repo(td)
+        rcp = [f"{VIA_REL}/docs/handoff/backup/BACKUP_CARD_latest.md", f"{VIA_REL}/c/VRN_NUMBER_REQUEST_latest.json"]
+        for r in rcp:
+            (repo / r).parent.mkdir(parents=True, exist_ok=True)
+            (repo / r).write_text("v1\n", encoding="utf-8")
+        _git_init(repo, "add", "-A")
+        _git_init(repo, "commit", "-q", "-m", "receipts")
+        _git_init(repo, "push", "-q", "origin", "main")
+        other = td / "other"
+        subprocess.run(["git", "clone", "-q", str(origin), str(other)], check=True, capture_output=True)
+        for name, body in (("reg_v0107.json", "A"), ("reg_v0106.json", "C")):
+            (other / VIA_REL / name).write_text(body, encoding="utf-8")
+        _git_init(other, "add", "-A")
+        _git_init(other, "commit", "-q", "-m", "regs")
+        _git_init(other, "push", "-q", "origin", "main")
+        _git_init(repo, "switch", "-q", "-c", "side")
+        for r in rcp:
+            (repo / r).write_text("tool rewrote\n", encoding="utf-8")
+        (repo / VIA_REL / "reg_v0107.json").write_text("A", encoding="utf-8")
+        (repo / VIA_REL / "reg_v0106.json").write_text("B", encoding="utf-8")
+        bk = td / "bk"
+        okc, notec, headc = sync(repo, bkdir=bk)
+        chk("⑬ 主機實錄(2026-12-06):收據檔有改動 + 未追蹤擋路檔 → 收據備份後還原 · 同內容移除 · 不同內容搬備份 · 切回 main 快轉",
+            okc and g(repo, "rev-parse", "--abbrev-ref", "HEAD")[1] == "main" and headc == g(origin, "rev-parse", "main")[1]
+            and all((repo / r).read_text(encoding="utf-8") == "v1\n" for r in rcp)
+            and (bk / "tracked" / rcp[0]).read_text(encoding="utf-8") == "tool rewrote\n"
+            and (bk / "untracked" / VIA_REL / "reg_v0106.json").read_text(encoding="utf-8") == "B"
+            and (repo / VIA_REL / "reg_v0106.json").read_text(encoding="utf-8") == "C"
+            and not (bk / "untracked" / VIA_REL / "reg_v0107.json").exists() and not tracked_dirty(repo), notec[:120])
+        solo = td / "solo"
+        solo.mkdir()
+        shutil.copy2(HERE, solo / HERE.name)
+        p1 = subprocess.run([sys.executable, "-X", "utf8", str(solo / HERE.name), "--repo", str(repo), "testloop", "--once", "--no-push"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+        (repo / VIA_REL / "docs" / "handoff" / "ai" / f"{FAMILY}_v0999.py").write_text(
+            "import sys\nprint('HANDOFF ' + ' '.join(sys.argv[1:]))\n", encoding="utf-8")
+        _git_init(repo, "add", "-A")
+        _git_init(repo, "commit", "-q", "-m", "tail")
+        _git_init(repo, "push", "-q", "origin", "main")
+        (repo / rcp[1]).write_text("tool rewrote again\n", encoding="utf-8")
+        p2 = subprocess.run([sys.executable, "-X", "utf8", str(solo / HERE.name), "--repo", str(repo), "testloop", "--once", "--no-push"],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+        chk("⑭ 引導模式(從 TEMP 單獨起):倉裡沒有新尾版 → 紅、照實說 PR 還沒合;有 → 先清路同步再交給倉裡尾版原參數",
+            p1.returncode == 1 and "還沒有" in p1.stdout and p2.returncode == 0
+            and f"HANDOFF --repo {repo} testloop --once --no-push" in p2.stdout and not tracked_dirty(repo), (p1.stdout + p2.stdout)[-160:])
     chk("⑫ 前版動詞照舊轉給 v0110(TAILAPI 轉接 up 的 run_up)", callable(getattr(sys.modules[__name__], "run_up", None))
         and PRIOR.TAG.endswith("v0110"))
     print(f"  [計] {TAG} 薄尾 {len(ok)}/{len(ok) + len(bad)} · {'PASS' if not bad else 'FAIL'}")

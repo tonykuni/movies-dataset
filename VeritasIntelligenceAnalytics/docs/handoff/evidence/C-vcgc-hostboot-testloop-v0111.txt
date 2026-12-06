@@ -38,7 +38,7 @@
   [OK] ④ 子行程:心跳每 beat 秒至少一行 · 輸出全收 · 逾時停掉 rc 124 · 心跳 2
   [OK] ⑤ 回饋推送:底層指令建提交 · 第二次接在第一次之上 · 舊回合檔保留 · 工作樹 / HEAD / 分支不動 · ['A.json', 'R1.json', 'R2.json'] · 提交數 2
   [OK] ⑥ 同步:看得到 main 新提交 · fast-forward 到新頭 · main 已同步
-  [OK] ⑦ 反控:別的分支有改動 → 不切換、不還原、停下 · 現在在分支 side 且有 1 個已追蹤檔改動;不切換(先自己提交或還原)
+  [OK] ⑦ 反控:別的分支有不是收據的改動 → 不切換、不還原、停下並點名 · 分支 side 有 1 個不是工具收據的已追蹤改動,沒有碰:new.txt(先自己提交或還原)
 ▶ ① VRN extract(樣本夾)
   YELLOW · rc 0 · 0.2s
 ▶ ② 分家複製 plan(乾跑)
@@ -48,20 +48,24 @@
   [OK] ⑧ 一輪:三步各自燈(VRN 黃 · 分家綠 · 備份紅)· 總燈紅 · 只帶判決行 · 輸出改到 TEMP 並去路徑 · RED
   [OK] ⑨ 本輪改到的已追蹤檔:先備份再還原(下一輪 pull 不被擋)· 收據點名 · 新出現的未追蹤檔只點名 · ['VeritasIntelligenceAnalytics/stamp.json']
 VIA_HostBoot v0111 · testloop · 加速器 載到 · 樣本夾 在 · 回饋 origin/host-feedback/testloop · 每 300s 看 main · 最多 12 輪 / 8.0 小時
-⓪ 同步 · main 已同步 · main @ da2eac32c
+⓪ 同步 · main 已同步 · main @ c726a2f43
 ▶ ① VRN extract(樣本夾)
   YELLOW · rc 0 · 0.2s
 ▶ ② 分家複製 plan(乾跑)
   GREEN · rc 0 · 0.2s
 ▶ ③ 備份 check(唯讀)
   RED · rc 1 · 0.2s
-本輪 · VRN YELLOW · SPLIT GREEN · BACKUP RED · 總燈 RED · 本機收據 /tmp/tmp5ibnyg38/o2/R20261206_192624
-回饋已推 → origin/host-feedback/testloop @ c7799b9eb
+本輪 · VRN YELLOW · SPLIT GREEN · BACKUP RED · 總燈 RED · 本機收據 /tmp/tmpybxz8vnk/o2/R20261206_193414
+回饋已推 → origin/host-feedback/testloop @ 1b80e2e3a
 testloop 結束 · 1 輪 · 最後總燈 RED
   [OK] ⑩ 動詞入口:testloop --once 推回饋到 origin/host-feedback/testloop · rc 照總燈(紅 = 1)
   [OK] ⑪ 樣本夾不在 → VRN 那步灰、照實寫原因(不猜)
+  [OK] ⑬ 主機實錄(2026-12-06):收據檔有改動 + 未追蹤擋路檔 → 收據備份後還原 · 同內容移除 · 不同內容搬備份 · 切回 main 快轉 · main 已同步(從 side 切回) · 工具收據檔 2 個:已備份再還原(VRN_NUMBER_REQUEST_latest.json, BACKUP_CARD_latest.md) · 擋路的未追蹤檔 2 個:同內容移除、不同內容搬到
+  [OK] ⑭ 引導模式(從 TEMP 單獨起):倉裡沒有新尾版 → 紅、照實說 PR 還沒合;有 → 先清路同步再交給倉裡尾版原參數 · ync_backup/20261206_193415 · main @ b49ea4e7a
+[VIA_HostBoot v0111] 交給倉裡的尾版 VIA_HostBoot_v0999.py
+HANDOFF --repo /tmp/tmpfrfiv004/repo testloop --once --no-push
+
   [OK] ⑫ 前版動詞照舊轉給 v0110(TAILAPI 轉接 up 的 run_up)
-  [計] VIA_HostBoot v0111 薄尾 12/12 · PASS
-  [同步] SDD 驗證 RED:X-NUM WKF/STP/REQ 還沒編號(待 CGC_MDL237 v0104 --apply):1 個,例 ['VCGC-REQ365'] → via-vcgc sdd check
-  [同步] 樹有變 · 註冊冊待同步 {'new': 76, 'changed': 40, 'stale': 12, 'expected': 25811, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 6088 · 觸碰 run --family · 交接閘 YELLOW · 落後 3 提交 · 快照 0.6h · 未推 5 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [計] VIA_HostBoot v0111 薄尾 14/14 · PASS
+  [同步] 樹有變 · 註冊冊待同步 {'new': 3, 'changed': 26, 'stale': 0, 'expected': 25815, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 6088 · 觸碰 run --family · 交接閘 YELLOW · 落後 4 提交 · 快照 0.7h · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
