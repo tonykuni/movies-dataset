@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-06T15:23:45Z",
+ "updated_at": "2026-12-06T17:15:49Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -12348,6 +12348,23 @@
    "timeout_seconds": 900,
    "updated_at": "2026-12-06T15:23:45Z",
    "registered_at": "2026-12-06T15:23:45Z"
+  },
+  "C-vcgc-envmgr-tailblock-v0102": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL240_EnvManager_v0102.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL240_EnvManager v0102 薄尾 10/10 · 前版 stale-only · 合計 PASS",
+   "scope": "CGC_MDL240 v0102(VCGC-REQ363):自測判讀只算尾版自己那一段([計] 切段;前版內嵌 FAIL 由尾版裁定);其餘照 v0100;v0100 寫死 v1141 那一格改用鎖冊版號重做",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL240_EnvManager_v*.py",
+    "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 900,
+   "registered_at": "2026-12-06T17:15:49Z"
   }
  },
  "work_items": [
@@ -23972,6 +23989,17 @@
    "next": "主機:git pull → VRN_SystemManager v0298 extract 實跑並量實耗(未在主機實跑)",
    "updated_at": "2026-12-06T15:23:45Z",
    "registered_at": "2026-12-06T15:23:45Z"
+  },
+  {
+   "id": "VCGC-REQ363:C-vcgc-envmgr-tailblock-v0102",
+   "requirement": "VCGC-REQ363",
+   "case": "C-vcgc-envmgr-tailblock-v0102",
+   "state": "OPEN",
+   "owner": "AI",
+   "reason": "操作員令「備份全部」;備份 G2 被環境總管把前版內嵌的舊 [FAIL] 行算進去 → 假紅擋下",
+   "next": "handoff test C-vcgc-envmgr-tailblock-v0102",
+   "updated_at": "2026-12-06T17:15:49Z",
+   "registered_at": "2026-12-06T17:15:49Z"
   }
  ],
  "retired_files": {
