@@ -25,7 +25,9 @@ except Exception:  # noqa: BLE001
     VIA_ACCEL = None  # graceful:加速器缺席零影響
 # ===== [VIA:ACCEL-BRIDGE:END] =====
 
+import contextlib
 import importlib.util
+import io
 import re
 import sys
 from pathlib import Path
@@ -79,8 +81,23 @@ def selftest() -> int:
     chk("③ 前版是 v0113 以前的尾版(glob 取前版)", _vnum(PRIOR_PATH) < _vnum(__file__) and PRIOR_PATH.name.startswith(_STEM))
     chk("④ 前版公開名稱經本檔轉接(只增不減)",
         all(callable(getattr(sys.modules[__name__], n, None)) for n in ("run", "nlp_hub", "layout_hub", "markdown_hub", "normalize", "html_text", "hub_status")))
-    rc = PRIOR.selftest()
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = PRIOR.selftest()
+    text = buf.getvalue()
+    print(text, end="")
     chk("⑤ 前版 v0113 自測照過", rc == 0, f"rc={rc}")
+    # v0113 的自測只驗自己,沒跑前版鏈 → 前版沒印「[計]」判決行就沿 PRIOR 往下,跑到有印的那一版(交接案的標記靠它)
+    mod, deep_rc, hops = PRIOR, 0, 0
+    while "[計]" not in text and getattr(mod, "PRIOR", None) is not None and hops < 5:
+        mod, hops = mod.PRIOR, hops + 1
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            deep_rc = mod.selftest()
+        text = buf.getvalue()
+        print(text, end="")
+    chk("⑦ 前版鏈判決行照印(前版沒印就往下找)", "[計]" in text and deep_rc == 0,
+        f"{Path(getattr(mod, '__file__', '-')).name} · 往下 {hops} 版 · rc={deep_rc}")
     chk("⑥ 檔面:第 3 行加速器標記 · 零 TA-Lib · 不設同意閘",
         src.splitlines()[2].startswith("# [VIA:ACCEL-BRIDGE")
         and not re.search(r"^\s*(import|from)\s+talib", src, re.M)

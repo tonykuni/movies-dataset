@@ -16,8 +16,8 @@
   [位階] 1 L103 **【最高政策】三條,缺一不可:PY 導入加速器 · VDF 導入網路工具 · PS 導入模板工具。**
   [位階] 2 L50 **【第一條】TA-Lib 禁用,QuantGuard 是唯一正主。**(操作員批618 裁定升為第一條)
   [位階] 3 L102 **【第二條】凡本樹產出的程式,都要接上 Celeritas 契約。**
-  [加速] 引擎 VeritasCeleritas_v1141.py · 由 SUP_MDL737_SuperAccelModule_v0110.py 載入。無版號 VeritasCeleritas.py 不優先
-  [加速] 網路 VeritasAegisNexus_v1652.py · 由 SUP_MDL740_NetUnified_v0120.py 載入
+  [加速] 引擎 VeritasCeleritas_v1148.py · 由 SUP_MDL737_SuperAccelModule_v0111.py 載入。無版號 VeritasCeleritas.py 不優先
+  [加速] 網路 VeritasAegisNexus_v1653.py · 由 SUP_MDL740_NetUnified_v0120.py 載入
   [加速] PS 用 Invoke-VIACeleritasScoped。補缺才 via-bridge-sweep --subsystems --apply
   [環境計畫] 盤點 → 相減 → 偵測 → 隔離 → 乾淨還原點 → 再新增 → 通過才執行
   [環境計畫] 中高風險與 paddle 進自己的 via_ 境。numpy 允許多版本,不當衝突。
@@ -28,45 +28,23 @@
   [還原] **過關就鎖定 · 最佳還原點自動建置(系統政策)。** 操作員 2026-09-25 三道令:「檢視VCGC及測試要求過關就鎖定不要一直重複」「之前最成功的兩
   [還原] 1找 → 2還原 → 3新增 → 4衝突檢查 → 5裝
   [還原] 候選不可鎖定 20261129_180011_180 · RED · 境 1 · 歷史 17
-[政策] L50 全景 · 尾版 750 · import 0 · 提及 177 · 已裝 False · GREEN
+[政策] L50 全景 · 尾版 752 · import 0 · 提及 178 · 已裝 False · GREEN
 [政策] L50 附冊 L50 · rank 2 · 替代 VDF_ENG086_QuantGuardOneBridge · 正本未改
 [政策] L50 不刪字 · 禁令加在旁邊 · 正本未改
-  [via-vcgc run] [流程] 政策過 · SUP_MDL866_VIAUnifiedNLPOrchestrator_v0112.py(家族 core)
-  [OK] ① 加速器橋執行時生效(VIA_ACCEL is not None) 
-  [OK] ② 檔面明寫動詞表(含 "--brief" · fnc-lib · resolve) 
-  [OK] ③ 前版是 v0111 以前的尾版(glob 取前版) 
-  [OK] ④ 前版公開名稱經本檔轉接(只增不減) 
-  [OK] ⑤ 三領域分類(NLP 2 · LAYOUT 1 · MARKDOWN 1)· 語法錯的照實略過 {'MARKDOWN': 1, 'LAYOUT': 1, 'NLP': 2}
-  [OK] ⑥ 三數對得上(應掃 = 已掃 + 略過)· 有略過 → 黃不綠 YELLOW
-  [OK] ⑦ 取尾版 · 薄尾標記 · 中樞標記 
-  [OK] ⑦b 薄尾族收前版轉接出去的公開名稱(Hub 由 v0100 來 · normalize 由尾版蓋掉不重複)· LIB 取聯集 ['Hub', 'normalize']
-  [OK] ⑧ LIB 只收真正的 import 根名(不含 __future__) 
-  [OK] ⑨ SIMILAR:同名 normalize 三族 
-  [OK] ⑩ IDENTICAL:docstring 不同、本體相同 → 同組;本體不同不入組 [[('SUP_MDL744_NLPApplicationHub', 'normalize'), ('SUP_MDL900_TestLexicon', 'normalize')]]
-  [OK] ⑪ 收容夾 · (1) 副本不算族;他系統只列名 
-  [OK] ⑪b 共用族放在別處的複本只計數,不當他系統、不算版數;慣例入口 main 不算 SIMILAR / IDENTICAL {'SUP_MDL744_NLPApplicationHub': 1}
-  [OK] ⑫ resolve 本體取中樞;查不到回 found=False 
-  [OK] ⑬ md 清單帶三數與三段 
-  [OK] ⑭ fnc():入口取得 normalize 可呼叫;私有名稱不外借 
-  [OK] ⑮ fnc():查不到回 None 並留原因(不冒充) 入口與三個中樞都沒有 no_such_function_zz
+  [via-vcgc run] [流程] 政策過 · SUP_MDL866_VIAUnifiedNLPOrchestrator_v0114.py(家族 core)
   [OK] ① 加速器橋執行時生效(VIA_ACCEL is not None) 
   [OK] ② 檔面明寫 "--brief"(主控台省 Token 門以字串找) 
-  [OK] ③ 前版是 v0110 以前的尾版(glob 取前版) 
+  [OK] ③ 前版是 v0113 以前的尾版(glob 取前版) 
   [OK] ④ 前版公開名稱經本檔轉接(只增不減) 
-  [OK] ① 一支入口掛三個後端(744 · 743 · 745 尾版) {"nlp": "SUP_MDL744_NLPApplicationHub_v0103.py", "layout": "SUP_MDL743_GenericLayoutHub_v0110.py", "markdown": "SUP_MDL745_MarkdownStructureHub_v0100.py"}
-  [OK] ② 回傳的是後端模組本身(呼叫端原本的方法都在) 
-  [OK] ③ 同一行程只載一次 
-  [OK] ④ normalize:全形 → 半形(收容件或 stdlib 皆同) 
-  [OK] ⑤ html_text:去標籤、跳 script 
-  [OK] ⑥ markdown 區塊(745 後端) (3 塊)
-  [OK] ⑦ 前版動詞仍在(只增不減) 
-  [OK] ⑧ 加速器橋執行時生效 
-  [計] SUP_MDL866_VIAUnifiedNLPOrchestrator v0110 自測 OK 8 · FAIL 0
-  [OK] ⑤ 前版 v0110 自測照過 rc=0
+OK prior is v0112
+OK text uses the newest hub
+OK markdown uses semantic reconstruction
+OK missing hub is a reason, not a fake result
+OK live text hub is ENG066 v0100
+OK live file hub is ENG087 v0101
+OK live text either runs or names the missing chassis
+7/7
+  [OK] ⑤ 前版 v0113 自測照過 rc=0
   [OK] ⑥ 檔面:第 3 行加速器標記 · 零 TA-Lib · 不設同意閘 
-  [計] SUP_MDL866_VIAUnifiedNLPOrchestrator v0111 自測 OK 6 · FAIL 0
-  [OK] ⑯ 前版 v0111 自測照過 rc=0
-  [OK] ⑰ 檔面:第 3 行加速器標記 · 零 TA-Lib · 不設同意閘 · 不 exec 語法樹 
-  [計] SUP_MDL866_VIAUnifiedNLPOrchestrator v0112 自測 OK 19 · FAIL 0
-  [同步] 樹有變 · 註冊冊待同步 {'new': 0, 'changed': 8, 'stale': 0, 'expected': 25488, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
-[監控] 背景全景監控中 pid 5870 · 觸碰 run SUP_MDL866_VIAUnifiedNLPOrchestrator · 交接閘 YELLOW · 落後 2 提交 · 快照 0.3h · 未推 2 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [計] SUP_MDL866_VIAUnifiedNLPOrchestrator v0114 自測 OK 6 · FAIL 0
+[監控] 背景全景監控中 pid 1368 · 觸碰 run SUP_MDL866_VIAUnifiedNLPOrchestrator · 交接閘 YELLOW · 落後 7 提交 · 快照 13.5h · 未推 6 · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
