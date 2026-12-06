@@ -453,7 +453,11 @@ def publish(frame, directory, run, *, job, fingerprint, version, function, asof)
     dest.mkdir()
     parq, csv = dest / "data.parquet", dest / "data.csv"
     frame.to_parquet(
-        parq, engine="pyarrow", index=False, compression=run["parquet_compression"]
+        parq,
+        engine="pyarrow",
+        index=False,
+        compression=run["parquet_compression"],
+        write_page_index=True,
     )
     schema = pq.ParquetFile(parq)
     if schema.metadata.num_rows != len(frame) or schema.schema_arrow.names != list(

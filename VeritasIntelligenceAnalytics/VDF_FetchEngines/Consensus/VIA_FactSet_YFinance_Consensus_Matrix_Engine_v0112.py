@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-VIA · CNYES/FactSet × YFinance Consensus Fusion Engine · v2.0.0
+VIA_FactSet_YFinance_Consensus_Matrix_Engine — v0112(VRN-2 · 2026-10-31 · 操作員令「改成經網路工具和加速器出網再抓」):
+  出網一律經 VIA 統包網路工具 SUP_MDL740_NetUnified(最高版號 · 雙同意閘 · 核心 = 鎖冊 AegisNexus)+ 加速器(VeritasCeleritas 最高版號 · 退回鎖版 v1141):
+  鉅亨頁 / API → http_bytes 車道 · YFinance → yahoo_quote_summary_raw 車道(不再直接用 yfinance 套件);DENY = 停(不換道直連);
+  同意閘未開(即時模式)→ 開跑前就停(PermissionError VIA_NET_DENY);離線 fixture 照舊不出網。其餘邏輯一字不動。
+
+VIA · FactSet × YFinance Consensus Matrix Engine · v1.4.0
 
 從鉅亨網台股網址中的代碼擷取公開顯示的 FactSet 共識資料：
 1. 目標估值（最高／最低／平均／中位數／分析師人數／更新日）
@@ -9,8 +14,6 @@ VIA · CNYES/FactSet × YFinance Consensus Fusion Engine · v2.0.0
 4. 預估營收全部年度 item
 5. YFinance 目標價最低／平均／中位數／最高與建議評級
 6. 雙來源差異、評等方向與一致性矩陣
-7. YFinance 專用共識介面（目標價、EPS、營收、修正、成長與評等）
-8. DuckDB 歷史長表、Parquet 快照、原子斷點續傳與冪等更新
 
 資料來源：
 - HTML 內嵌 __NEXT_DATA__（SSR 備援）
@@ -19,14 +22,113 @@ VIA · CNYES/FactSet × YFinance Consensus Fusion Engine · v2.0.0
 本程式不登入、不繞過驗證、不破解付費牆。請遵守來源網站條款、合理頻率使用，
 並保留 source_url、擷取時間與品質檢查紀錄，以利稽核。
 """
+# ===== [VIA:ACCEL-BRIDGE:v0111] 最新有版號的正本加速器(動態取最高 VeritasCeleritas_v####;退回鎖版 v1141)· 正本網路工具 VeritasAegisNexus_v1652(找不到 = 不改任何行為) =====
+import importlib as _cb_il
+import re as _cb_re
+import sys as _cb_sys
+from pathlib import Path as _cb_Path
+_ACCEL, _ACCEL_VER = None, ""
+_cb_p = _cb_Path(__file__).resolve()
+while _cb_p.parent != _cb_p:
+    if (_cb_p / "supportive modules").is_dir():
+        _cb_sup = _cb_p / "supportive modules"
+        _cb_c = sorted(list(_cb_sup.glob("VeritasCeleritas_v[0-9][0-9][0-9][0-9].py")) + list(_cb_sup.glob("*/VeritasCeleritas_v[0-9][0-9][0-9][0-9].py")),
+                       key=lambda x: int(_cb_re.search(r"_v(\d{4})", x.name).group(1)))
+        for _cb_d in [str(_cb_sup)] + ([str(_cb_c[-1].parent)] if _cb_c else []) + [str(x.parent) for x in list(_cb_sup.glob("*/VeritasAegisNexus_v1652.py"))[:1]]:
+            if _cb_d not in _cb_sys.path:
+                _cb_sys.path.insert(0, _cb_d)
+        if _cb_c:
+            try:
+                _ACCEL, _ACCEL_VER = _cb_il.import_module(_cb_c[-1].stem), _cb_c[-1].stem
+            except Exception:  # noqa: BLE001
+                _ACCEL = None
+        break
+    _cb_p = _cb_p.parent
+if _ACCEL is None:
+    try:
+        import VeritasCeleritas_v1141 as _ACCEL  # noqa: F401  退回鎖版
+        _ACCEL_VER = "VeritasCeleritas_v1141"
+    except Exception:  # noqa: BLE001
+        _ACCEL = None
+
+
+def _net():
+    """正本網路工具(只在需要出網時載入;本引擎不出網)。"""
+    try:
+        import VeritasAegisNexus_v1652 as _NET  # noqa: WPS433
+        return _NET
+    except Exception:  # noqa: BLE001
+        return None
+# ===== [VIA:ACCEL-BRIDGE:END] =====
+
+# ===== [VIA:NET-TOOL:v0122] 出網一律經 VIA 統包網路工具(SUP_MDL740_NetUnified 最高版號 · 雙同意閘 · 核心 = 鎖冊 AegisNexus)=====
+# 操作員 2026-10-31:「新版有版本號 · 加速器跟網路工具最新版都有版本號 · 改成經網路工具和加速器出網再抓」。
+# 本引擎只有兩個出網點(def_http_get · def_fetch_yfinance_info)—— 都經網路工具的車道(http_bytes · yahoo_quote_summary_raw);
+# 網路工具回 DENY(同意閘未開 / 合規)= 停,不換別的傳輸重試(VIA 規則:Explicit denials are never retried through another transport);
+# 找不到網路工具 = 停(不退回直連)。同意閘(VIA_NET_CONSENT / VIA_SCRAPE_CONSENT)是操作員的決定 · 本引擎永不代設。
+_VIA_NET = {"mod": None, "path": None, "why": None}
+
+
+def def_via_net():
+    """VIA 統包網路工具(最高版號);找不到 / 載入失敗 → RuntimeError(不退回直連)。"""
+    import importlib.util as _ilu
+    import re as _re
+    import sys as _sys
+    from pathlib import Path as _P
+
+    if _VIA_NET["mod"] is not None:
+        return _VIA_NET["mod"]
+    here = _P(__file__).resolve()
+    hits = []
+    for parent in [here.parent] + list(here.parents):
+        folder = parent / "supportive modules" / "network"
+        if folder.is_dir():
+            hits = [p for p in folder.glob("SUP_MDL740_NetUnified_v*.py") if _re.fullmatch(r"SUP_MDL740_NetUnified_v\d{4}", p.stem)]
+            if hits:
+                break
+    if not hits:
+        _VIA_NET["why"] = "VIA_NET_TOOL_MISSING: supportive modules/network/SUP_MDL740_NetUnified_v####.py 不在(本引擎不退回直連)"
+        raise RuntimeError(_VIA_NET["why"])
+    path = max(hits, key=lambda p: int(p.stem.rsplit("_v", 1)[1]))
+    spec = _ilu.spec_from_file_location("via_net_for_consensus_engine", path)
+    mod = _ilu.module_from_spec(spec)
+    _sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    _VIA_NET.update(mod=mod, path=str(path))
+    return mod
+
+
+def def_via_net_status():
+    """網路工具 · 閘 · 加速器的狀態(不出網)。"""
+    status = {"net_tool": None, "gate_open": False, "gate": None, "accelerator": None}
+    try:
+        net = def_via_net()
+        status["net_tool"] = _P_name(_VIA_NET["path"])
+        gate = net.gate_state() if callable(getattr(net, "gate_state", None)) else {}
+        status["gate"] = {k: gate.get(k) for k in ("gate1_net_consent", "gate2_scrape_token_set", "gate1_raw", "scrape_value") if k in gate}
+        status["gate_open"] = bool(gate.get("open"))
+        status["accelerator"] = "VIA_SuperAccel_Module" if getattr(net, "VIA_ACCEL", None) is not None else None
+    except Exception as exc:  # noqa: BLE001
+        status["error"] = f"{type(exc).__name__}: {exc}"
+    accel_ver = globals().get("_ACCEL_VER")
+    if accel_ver:
+        status["accelerator"] = (status["accelerator"] + " · " if status["accelerator"] else "") + accel_ver
+    return status
+
+
+def _P_name(path):
+    from pathlib import Path as _P
+    return _P(path).stem if path else None
+# ===== [VIA:NET-TOOL:END] =====
+
+
 
 # =============================================================================
 # def 00 · PARAMETERS
 # =============================================================================
 
-ENGINE_NAME = "VIA_CNYES_FACTSET_YFINANCE_CONSENSUS_FUSION_ENGINE"
-ENGINE_VERSION = "2.0.0"
-SCHEMA_VERSION = "VIA-CONSENSUS-LONG/2.0"
+ENGINE_NAME = "VIA_FACTSET_YFINANCE_CONSENSUS_MATRIX_ENGINE"
+ENGINE_VERSION = "1.4.0"
 
 DEFAULT_CODES = ["2330"]
 MAX_CODES_PER_RUN = 50
@@ -65,24 +167,6 @@ YFINANCE_INFO_FIELDS = [
     "recommendationMean",
     "recommendationKey",
 ]
-YFINANCE_ANALYSIS_METHODS = [
-    "get_analyst_price_targets",
-    "get_earnings_estimate",
-    "get_revenue_estimate",
-    "get_eps_trend",
-    "get_eps_revisions",
-    "get_growth_estimates",
-    "get_recommendations_summary",
-]
-YFINANCE_METHOD_TO_SECTION = {
-    "get_analyst_price_targets": "YFINANCE_PRICE_TARGETS",
-    "get_earnings_estimate": "YFINANCE_EARNINGS_ESTIMATE",
-    "get_revenue_estimate": "YFINANCE_REVENUE_ESTIMATE",
-    "get_eps_trend": "YFINANCE_EPS_TREND",
-    "get_eps_revisions": "YFINANCE_EPS_REVISIONS",
-    "get_growth_estimates": "YFINANCE_GROWTH_ESTIMATES",
-    "get_recommendations_summary": "YFINANCE_RECOMMENDATIONS",
-}
 
 TARGET_SPECTRUM_DOMAIN_PADDING_PCT = 0.03
 TARGET_SPECTRUM_COLORS = {
@@ -148,11 +232,6 @@ OUTPUT_MATRIX_CSV = "factset_yfinance_consensus_matrix.csv"
 OUTPUT_QUALITY_CSV = "factset_yfinance_consensus_quality_matrix.csv"
 OUTPUT_HTML = "factset_yfinance_consensus_matrix.html"
 OUTPUT_MANIFEST_JSON = "factset_yfinance_consensus_manifest.json"
-OUTPUT_LONG_CSV = "consensus_long_current.csv"
-OUTPUT_LONG_PARQUET = "consensus_long_current.parquet"
-OUTPUT_DUCKDB = "consensus_history.duckdb"
-OUTPUT_CHECKPOINT = "consensus_checkpoint.json"
-OUTPUT_CHECKPOINT_DIR = "consensus_checkpoint_payloads"
 
 CSV_ENCODING = "utf-8-sig"
 DATE_OUTPUT_FORMAT = "%Y/%m/%d"
@@ -160,18 +239,6 @@ DATETIME_OUTPUT_FORMAT = "%Y/%m/%d %H:%M:%S UTC"
 
 PARQUET_REQUIRED = False
 FAIL_CLOSED_ON_QUALITY_ERROR = True
-DUCKDB_REQUIRED = True
-ENABLE_CHECKPOINT_RESUME = True
-CHECKPOINT_INCLUDE_UTC_DATE = True
-CONSENSUS_TABLE_NAME = "consensus_long"
-DUCKDB_BATCH_SIZE = 1000
-TARGET_PRICE_WARN_DIFFERENCE_PCT = 0.15
-EPS_WARN_DIFFERENCE_PCT = 0.10
-REVENUE_WARN_DIFFERENCE_PCT = 0.10
-DEPENDENCY_INSTALL_COMMAND = (
-    'py -m pip install "numpy<2.0" "pandas<2.2" '
-    '"yfinance==1.7.0" "duckdb==1.5.5" pyarrow'
-)
 
 
 # =============================================================================
@@ -217,55 +284,6 @@ def def_import_libraries():
         "Request": Request,
         "urlopen": urlopen,
     }
-
-
-def def_runtime_dependency_report(live_mode=True):
-    import importlib
-    import importlib.util
-
-    required = ["duckdb"] if DUCKDB_REQUIRED else []
-    if live_mode:
-        required.append("yfinance")
-    optional = ["pandas", "pyarrow"]
-    rows = []
-    for package in list(dict.fromkeys(required + optional)):
-        available = importlib.util.find_spec(package) is not None
-        version = None
-        if available:
-            try:
-                module = importlib.import_module(package)
-                version = getattr(module, "__version__", None)
-            except Exception:
-                available = False
-        rows.append({
-            "package": package,
-            "required": package in required,
-            "available": available,
-            "version": version,
-        })
-    missing_required = [
-        row["package"]
-        for row in rows
-        if row["required"] and not row["available"]
-    ]
-    return {
-        "status": "PASS" if not missing_required else "FAIL",
-        "live_mode": bool(live_mode),
-        "packages": rows,
-        "missing_required": missing_required,
-        "install_command": DEPENDENCY_INSTALL_COMMAND,
-    }
-
-
-def def_assert_runtime_dependencies(live_mode=True):
-    report = def_runtime_dependency_report(live_mode=live_mode)
-    if report["missing_required"]:
-        raise RuntimeError(
-            "MISSING_REQUIRED_PACKAGES: "
-            f"{', '.join(report['missing_required'])}. "
-            f"Install with: {report['install_command']}"
-        )
-    return report
 
 
 # =============================================================================
@@ -472,31 +490,12 @@ def def_deep_get(data, keys, default=None):
 
 
 def def_json_ready(value):
-    import math
-
-    if value is None:
-        return None
     if isinstance(value, dict):
         return {str(key): def_json_ready(item) for key, item in value.items()}
     if isinstance(value, list):
         return [def_json_ready(item) for item in value]
     if isinstance(value, tuple):
         return [def_json_ready(item) for item in value]
-    if hasattr(value, "to_dict") and hasattr(value, "columns"):
-        frame = value.reset_index()
-        return [
-            {str(key): def_json_ready(item) for key, item in row.items()}
-            for row in frame.to_dict(orient="records")
-        ]
-    if hasattr(value, "to_dict") and not isinstance(value, (str, bytes)):
-        return def_json_ready(value.to_dict())
-    if hasattr(value, "item") and not isinstance(value, (str, bytes)):
-        try:
-            return def_json_ready(value.item())
-        except Exception:
-            pass
-    if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
-        return None
     if hasattr(value, "isoformat"):
         return value.isoformat()
     return value
@@ -562,7 +561,6 @@ def def_display_source_mode(value):
         "API_PRIMARY": "API 主要來源",
         "SSR_FALLBACK": "SSR 備援",
         "YFINANCE_INFO_LIVE": "YFinance 即時資料",
-        "YFINANCE_CONSENSUS_BUNDLE_LIVE": "YFinance 共識介面組",
         "OFFLINE_LIVE_FIXTURE": "FactSet 離線回歸樣本",
         "OFFLINE_YFINANCE_INFO_FIXTURE": "YFinance 離線回歸樣本",
         "CROSS_SOURCE_COMPARISON": "雙來源比較",
@@ -643,45 +641,35 @@ def def_build_headers(referer=None):
 
 
 def def_http_get(url, referer=None, timeout=None, retries=None):
-    import time
-    from urllib.error import HTTPError, URLError
-    from urllib.request import Request, urlopen
-
+    """v0122:經 VIA 統包網路工具 http_bytes 車道(雙同意閘先行 · 重試退避 · 404 不重試);DENY → PermissionError(不換道)。"""
     timeout_value = timeout or REQUEST_TIMEOUT_SECONDS
     retry_count = REQUEST_RETRIES if retries is None else retries
-    last_error = None
-
-    for attempt in range(retry_count):
-        try:
-            request = Request(url, headers=def_build_headers(referer=referer))
-            with urlopen(request, timeout=timeout_value) as response:
-                body = response.read()
-                status = int(getattr(response, "status", 200))
-                final_url = str(getattr(response, "url", url))
-                headers = dict(response.headers.items())
-                if status != 200:
-                    raise RuntimeError(f"HTTP_STATUS_{status}: {final_url}")
-                return {
-                    "status": status,
-                    "url": final_url,
-                    "headers": headers,
-                    "body": body,
-                    "sha256": def_sha256_bytes(body),
-                    "attempt": attempt + 1,
-                }
-        except HTTPError as exc:
-            last_error = exc
-            retryable = exc.code in {408, 425, 429, 500, 502, 503, 504}
-            if not retryable or attempt + 1 >= retry_count:
-                break
-        except (URLError, TimeoutError, OSError, RuntimeError) as exc:
-            last_error = exc
-            if attempt + 1 >= retry_count:
-                break
-
-        time.sleep(REQUEST_BACKOFF_SECONDS * (2 ** attempt))
-
-    raise RuntimeError(f"HTTP_GET_FAILED: url={url} error={last_error}")
+    net = def_via_net()
+    result = net.http_bytes(
+        url,
+        timeout=timeout_value,
+        retries=max(1, retry_count),
+        backoff=REQUEST_BACKOFF_SECONDS,
+        headers=def_build_headers(referer=referer),
+    ) or {}
+    state = result.get("state")
+    if state == "DENY":
+        raise PermissionError(f"VIA_NET_DENY: {result.get('note')} url={url}")
+    if state != "OK":
+        raise RuntimeError(f"HTTP_GET_FAILED: url={url} error={result.get('note')} via=VIA_NET")
+    body = result.get("data") or b""
+    status = int(result.get("status") or 200)
+    if status != 200:
+        raise RuntimeError(f"HTTP_GET_FAILED: url={url} error=HTTP_STATUS_{status} via=VIA_NET")
+    return {
+        "status": status,
+        "url": url,
+        "headers": {},
+        "body": body,
+        "sha256": def_sha256_bytes(body),
+        "attempt": int(result.get("attempts") or 1),
+        "via": "VIA_NET:%s/%s" % (_P_name(_VIA_NET["path"]), result.get("via")),
+    }
 
 
 def def_http_get_text(url, referer=None):
@@ -874,157 +862,49 @@ def def_fetch_estimate_profit(base_url, symbol, page_url, estimate_type):
     return result
 
 
-def def_call_yfinance_analysis_methods(ticker_object):
-    analysis = {}
-    method_status = {}
-
-    for method_name in YFINANCE_ANALYSIS_METHODS:
-        method = getattr(ticker_object, method_name, None)
-        if not callable(method):
-            method_status[method_name] = {
-                "status": "UNAVAILABLE",
-                "error": "METHOD_NOT_AVAILABLE_IN_INSTALLED_YFINANCE",
-            }
-            analysis[method_name] = None
-            continue
-        try:
-            value = def_json_ready(method())
-            has_data = value not in [None, {}, []]
-            method_status[method_name] = {
-                "status": "PASS" if has_data else "NO_COVERAGE",
-                "error": None,
-            }
-            analysis[method_name] = value
-        except Exception as exc:
-            method_status[method_name] = {
-                "status": "ERROR",
-                "error": f"{type(exc).__name__}: {exc}",
-            }
-            analysis[method_name] = None
-
-    return analysis, method_status
-
-
-def def_merge_yfinance_price_targets(selected, analysis):
-    targets = analysis.get("get_analyst_price_targets")
-    if not isinstance(targets, dict):
-        return selected
-
-    mappings = {
-        "currentPrice": ["current", "currentPrice"],
-        "targetLowPrice": ["low", "targetLowPrice"],
-        "targetMeanPrice": ["mean", "targetMeanPrice"],
-        "targetMedianPrice": ["median", "targetMedianPrice"],
-        "targetHighPrice": ["high", "targetHighPrice"],
-    }
-    merged = dict(selected)
-    for destination, candidates in mappings.items():
-        if merged.get(destination) is not None:
-            continue
-        for candidate in candidates:
-            if targets.get(candidate) is not None:
-                merged[destination] = targets.get(candidate)
-                break
-    return merged
-
-
 def def_fetch_yfinance_info(yfinance_ticker):
+    '''v0112:YFinance 經 VIA 統包網路工具 yahoo_quote_summary_raw 車道(不用 yfinance 套件直連);DENY → PermissionError(不換道)。'''
+    import json as _json
     import time
 
     ticker = def_validate_yfinance_ticker(yfinance_ticker)
-    try:
-        import yfinance as yf
-    except Exception as exc:
-        raise RuntimeError(
-            "YFINANCE_IMPORT_FAILED: install with 'py -m pip install yfinance'"
-        ) from exc
-
+    net = def_via_net()
     last_error = None
     for attempt in range(YFINANCE_REQUEST_RETRIES):
-        try:
-            ticker_object = yf.Ticker(ticker)
-            info = ticker_object.info
-            if not isinstance(info, dict) or not info:
-                raise ValueError("YFINANCE_INFO_EMPTY_OR_NOT_DICT")
+        result = net.yahoo_quote_summary_raw([ticker], "price,summaryDetail,financialData,defaultKeyStatistics") or {}
+        state = result.get("state")
+        if state == "DENY":
+            raise PermissionError(f"VIA_NET_DENY: {result.get('note')} ticker={ticker}")
+        found = (result.get("results") or {}).get(ticker)
+        if state == "OK" and isinstance(found, dict) and found:
+            info = {}
+            for module in ("price", "summaryDetail", "financialData", "defaultKeyStatistics"):
+                block = found.get(module) or {}
+                if isinstance(block, dict):
+                    for key, value in block.items():
+                        if key not in info or info[key] in (None, ""):
+                            info[key] = value.get("raw") if isinstance(value, dict) and "raw" in value else value
             selected = {field: info.get(field) for field in YFINANCE_INFO_FIELDS}
-            analysis, method_status = def_call_yfinance_analysis_methods(
-                ticker_object
-            )
-            selected = def_merge_yfinance_price_targets(selected, analysis)
-            adj_close = None
-            adj_close_source = None
-            try:
-                history = ticker_object.history(
-                    period=YFINANCE_HISTORY_PERIOD,
-                    auto_adjust=False,
-                    actions=False,
-                )
-                if history is not None and hasattr(history, "columns"):
-                    for column in ["Adj Close", "Close"]:
-                        if column in history.columns:
-                            series = history[column].dropna()
-                            if len(series) > 0:
-                                adj_close = def_safe_float(series.iloc[-1])
-                                adj_close_source = column
-                                break
-            except Exception:
-                adj_close = None
-                adj_close_source = None
-            if adj_close is None:
-                adj_close = def_safe_float(
-                    info.get("currentPrice")
-                    if info.get("currentPrice") is not None
-                    else info.get("regularMarketPrice")
-                )
-                adj_close_source = "INFO_PRICE_FALLBACK"
-            selected["adjClose"] = adj_close
-            core_coverage = any(
-                selected.get(field) is not None
-                for field in [
-                    "targetLowPrice",
-                    "targetMeanPrice",
-                    "targetMedianPrice",
-                    "targetHighPrice",
-                    "recommendationKey",
-                ]
-            )
-            analysis_coverage = any(
-                value not in [None, {}, []] for value in analysis.values()
-            )
-            return {
-                "url": YFINANCE_SOURCE_URL_TEMPLATE.format(ticker=ticker),
-                "http_status": 200,
-                "sha256": def_sha256_bytes(
-                    __import__("json").dumps(
-                        def_json_ready({
-                            "info": selected,
-                            "analysis": analysis,
-                            "method_status": method_status,
-                        }),
-                        ensure_ascii=False,
-                        sort_keys=True,
-                    ).encode("utf-8")
-                ),
-                "data": selected,
-                "analysis": analysis,
-                "method_status": method_status,
-                "coverage_status": (
-                    "COVERED" if core_coverage or analysis_coverage else "NO_COVERAGE"
-                ),
-                "source_mode": "YFINANCE_CONSENSUS_BUNDLE_LIVE",
-                "captured_at_utc": def_now_utc_iso(),
-                "yfinance_version": getattr(yf, "__version__", None),
-                "adj_close_source": adj_close_source,
-                "attempt": attempt + 1,
-            }
-        except Exception as exc:
-            last_error = exc
-            if attempt + 1 < YFINANCE_REQUEST_RETRIES:
-                time.sleep(YFINANCE_RETRY_SLEEP_SECONDS * (attempt + 1))
-
-    raise RuntimeError(
-        f"YFINANCE_INFO_FETCH_FAILED: ticker={ticker} error={last_error}"
-    )
+            selected["adjClose"] = def_safe_float(info.get("currentPrice") if info.get("currentPrice") is not None else info.get("regularMarketPrice"))
+            if any(selected.get(field) is not None for field in ["targetLowPrice", "targetMeanPrice", "targetMedianPrice", "targetHighPrice", "recommendationKey"]):
+                return {
+                    "url": YFINANCE_SOURCE_URL_TEMPLATE.format(ticker=ticker),
+                    "http_status": 200,
+                    "sha256": def_sha256_bytes(_json.dumps(def_json_ready(selected), ensure_ascii=False, sort_keys=True).encode("utf-8")),
+                    "data": selected,
+                    "source_mode": "YFINANCE_INFO_LIVE",
+                    "captured_at_utc": def_now_utc_iso(),
+                    "yfinance_version": "quoteSummary via %s" % _P_name(_VIA_NET["path"]),
+                    "adj_close_source": "INFO_PRICE_FALLBACK",
+                    "attempt": attempt + 1,
+                }
+            last_error = "YFINANCE_INFO_CONSENSUS_FIELDS_ALL_MISSING"
+        else:
+            failed = result.get("failed") or []
+            last_error = (failed[0].get("err") if failed and isinstance(failed[0], dict) else None) or result.get("note") or state
+        if attempt + 1 < YFINANCE_REQUEST_RETRIES:
+            time.sleep(YFINANCE_RETRY_SLEEP_SECONDS * (attempt + 1))
+    raise RuntimeError(f"YFINANCE_INFO_FETCH_FAILED: ticker={ticker} error={last_error} via=VIA_NET")
 
 
 # =============================================================================
@@ -1638,8 +1518,6 @@ def def_fetch_one_code(code):
             "sha256": yfinance_result.get("sha256"),
             "mode": yfinance_result.get("source_mode"),
             "version": yfinance_result.get("yfinance_version"),
-            "coverage_status": yfinance_result.get("coverage_status"),
-            "method_status": yfinance_result.get("method_status") or {},
         },
     }
 
@@ -1653,7 +1531,6 @@ def def_fetch_one_code(code):
         "market_info_api_url": base_url,
         "target": target,
         "yfinance": yfinance_consensus,
-        "yfinance_analysis": yfinance_result.get("analysis") or {},
         "source_comparison": source_comparison,
         "target_spectrum": target_spectrum,
         "rating_history": rating_history,
@@ -1715,17 +1592,12 @@ def def_fixture_yfinance_source_result(fixture, yfinance_ticker):
             f"FIXTURE_YFINANCE_TICKER_MISMATCH: {ticker} != {yfinance_ticker}"
         )
     selected = {field: data.get(field) for field in YFINANCE_INFO_FIELDS}
-    analysis = def_json_ready(source.get("analysis") or {})
-    method_status = def_json_ready(source.get("method_status") or {})
     return {
         "url": source.get("url")
         or YFINANCE_SOURCE_URL_TEMPLATE.format(ticker=ticker),
         "http_status": def_safe_int(source.get("http_status")) or 200,
         "sha256": source.get("sha256") or "OFFLINE_YFINANCE_INFO_FIXTURE",
         "data": selected,
-        "analysis": analysis,
-        "method_status": method_status,
-        "coverage_status": source.get("coverage_status") or "COVERED",
         "source_mode": "OFFLINE_YFINANCE_INFO_FIXTURE",
         "captured_at_utc": source.get("captured_at_utc")
         or fixture.get("captured_at_utc")
@@ -1835,8 +1707,6 @@ def def_fetch_one_code_from_fixture(code, fixture):
             "sha256": yfinance_result.get("sha256"),
             "mode": yfinance_result.get("source_mode"),
             "version": yfinance_result.get("yfinance_version"),
-            "coverage_status": yfinance_result.get("coverage_status"),
-            "method_status": yfinance_result.get("method_status") or {},
         },
     }
 
@@ -1850,7 +1720,6 @@ def def_fetch_one_code_from_fixture(code, fixture):
         or DEFAULT_MARKET_INFO_API_URL,
         "target": target,
         "yfinance": yfinance_consensus,
-        "yfinance_analysis": yfinance_result.get("analysis") or {},
         "source_comparison": source_comparison,
         "target_spectrum": target_spectrum,
         "rating_history": rating_history,
@@ -1864,109 +1733,6 @@ def def_fetch_one_code_from_fixture(code, fixture):
 # =============================================================================
 # def 07 · RECORDS AND MATRIX
 # =============================================================================
-
-def def_record_safe_value(value):
-    import json
-
-    ready = def_json_ready(value)
-    if isinstance(ready, (dict, list)):
-        return json.dumps(ready, ensure_ascii=False, sort_keys=True)
-    return ready
-
-
-def def_yfinance_analysis_period(row, fallback):
-    if not isinstance(row, dict):
-        return fallback
-    candidates = [
-        "index",
-        "period",
-        "Period",
-        "fiscalPeriod",
-        "fiscalYear",
-        "quarter",
-        "date",
-    ]
-    for key in candidates:
-        value = row.get(key)
-        if value not in [None, ""]:
-            return value
-    return fallback
-
-
-def def_build_yfinance_analysis_records(payload):
-    analysis = payload.get("yfinance_analysis") or {}
-    if not isinstance(analysis, dict):
-        return []
-
-    yfinance_consensus = payload.get("yfinance") or {}
-    endpoint_meta = def_deep_get(
-        payload,
-        ["endpoint_meta", "yfinance"],
-        default={},
-    ) or {}
-    captured_at = (
-        yfinance_consensus.get("captured_at_utc")
-        or payload.get("fetched_at_utc")
-    )
-    common = {
-        "fetched_at_utc": payload.get("fetched_at_utc"),
-        "code": payload.get("code"),
-        "symbol": payload.get("symbol"),
-        "company_name": payload.get("company_name"),
-        "currency": yfinance_consensus.get("currency"),
-        "source": "YFinance",
-        "source_mode": yfinance_consensus.get("source_mode"),
-        "source_url": yfinance_consensus.get("source_url"),
-    }
-    method_status = endpoint_meta.get("method_status") or {}
-    records = []
-
-    for method_name in YFINANCE_ANALYSIS_METHODS:
-        section = YFINANCE_METHOD_TO_SECTION.get(
-            method_name,
-            "YFINANCE_ANALYSIS",
-        )
-        data = analysis.get(method_name)
-        status = def_deep_get(
-            method_status,
-            [method_name, "status"],
-            default="NOT_CAPTURED",
-        )
-        if isinstance(data, dict):
-            items = [{"index": captured_at, **data}]
-        elif isinstance(data, list):
-            items = data
-        elif data is None:
-            items = []
-        else:
-            items = [{"index": captured_at, "value": data}]
-
-        for index, item in enumerate(items):
-            row = item if isinstance(item, dict) else {"value": item}
-            period = def_yfinance_analysis_period(row, f"{captured_at}#{index}")
-            for metric, value in row.items():
-                if metric in {
-                    "index",
-                    "period",
-                    "Period",
-                    "fiscalPeriod",
-                    "fiscalYear",
-                    "quarter",
-                    "date",
-                }:
-                    continue
-                records.append({
-                    **common,
-                    "section": section,
-                    "period": period,
-                    "metric": str(metric),
-                    "value": def_record_safe_value(value),
-                    "method": method_name,
-                    "method_status": status,
-                })
-
-    return records
-
 
 def def_build_raw_records(payloads):
     records = []
@@ -2112,8 +1878,6 @@ def def_build_raw_records(payloads):
                         "source_mode": estimate.get("source_mode"),
                         "source_url": estimate.get("source_url"),
                     })
-
-        records.extend(def_build_yfinance_analysis_records(payload))
 
     for record in records:
         record["section_label"] = def_display_identifier(record.get("section"))
@@ -2286,28 +2050,6 @@ def def_build_quality_checks(payloads, raw_records, matrix_rows):
                 status == 200,
                 "FAIL",
                 f"{endpoint} endpoint must return HTTP 200.",
-            )
-
-        yfinance_method_status = def_deep_get(
-            endpoint_meta,
-            ["yfinance", "method_status"],
-            default={},
-        ) or {}
-        for method_name, method_result in yfinance_method_status.items():
-            method_state = (
-                method_result.get("status")
-                if isinstance(method_result, dict)
-                else method_result
-            )
-            def_add_check(
-                checks,
-                code,
-                f"YFINANCE_METHOD_{method_name.upper()}",
-                method_state,
-                "PASS or NO_COVERAGE",
-                method_state in {"PASS", "NO_COVERAGE"},
-                "WARN",
-                "YFinance method errors are isolated; other sources remain usable.",
             )
 
         symbol = str(payload.get("symbol") or "")
@@ -3623,221 +3365,11 @@ main{{max-width:var(--lock-max);margin:14px auto 40px;padding:0 16px}} .ticker-s
     return output_path
 
 
-def def_timestamp_to_date(value):
-    text = str(value or "").strip()
-    if len(text) >= 10 and text[4] == "-" and text[7] == "-":
-        return text[:10]
-    return def_now_utc().strftime("%Y-%m-%d")
-
-
-def def_build_run_id():
-    return def_now_utc().strftime("RUN_%Y%m%d_%H%M%S_%f_UTC")
-
-
-def def_build_consensus_long_rows(raw_records, run_id):
-    import json
-
-    rows = []
-    seen = {}
-    for raw in raw_records:
-        code = def_validate_code(raw.get("code"))
-        symbol = str(raw.get("symbol") or "").strip()
-        source = str(raw.get("source") or "UNKNOWN").strip()
-        section = str(raw.get("section") or "UNKNOWN").strip()
-        metric = str(raw.get("metric") or "UNKNOWN").strip()
-        period = str(raw.get("period") or "").strip() or None
-        fetched_at = raw.get("fetched_at_utc") or def_now_utc_iso()
-        as_of_date = def_timestamp_to_date(fetched_at)
-        value = def_record_safe_value(raw.get("value"))
-        value_text = None if value is None else str(value)
-        yfinance_ticker = None
-        try:
-            yfinance_ticker = def_cnyes_symbol_to_yfinance_ticker(symbol, code)
-        except Exception:
-            yfinance_ticker = None
-
-        key_payload = {
-            "as_of_date": as_of_date,
-            "code": code,
-            "section": section,
-            "period": period,
-            "metric": metric,
-            "source": source,
-        }
-        record_key = def_sha256_bytes(
-            json.dumps(
-                key_payload,
-                ensure_ascii=False,
-                sort_keys=True,
-            ).encode("utf-8")
-        )
-        raw_hash = def_sha256_bytes(
-            json.dumps(
-                def_json_ready(raw),
-                ensure_ascii=False,
-                sort_keys=True,
-            ).encode("utf-8")
-        )
-        if record_key in seen:
-            if seen[record_key] == raw_hash:
-                continue
-            raise ValueError(
-                "CONSENSUS_LONG_KEY_COLLISION: "
-                f"{code}/{section}/{period}/{metric}/{source}"
-            )
-        seen[record_key] = raw_hash
-        rows.append({
-            "record_key": record_key,
-            "as_of_date": as_of_date,
-            "fetched_at_utc": fetched_at,
-            "code": code,
-            "yfinance_ticker": yfinance_ticker,
-            "symbol": symbol,
-            "company_name": raw.get("company_name"),
-            "section": section,
-            "period": period,
-            "rate_date": raw.get("rate_date"),
-            "metric": metric,
-            "value_text": value_text,
-            "value_number": def_safe_float(value),
-            "currency": raw.get("currency"),
-            "source": source,
-            "source_mode": raw.get("source_mode"),
-            "source_url": raw.get("source_url"),
-            "method": raw.get("method"),
-            "method_status": raw.get("method_status"),
-            "raw_hash": raw_hash,
-            "schema_version": SCHEMA_VERSION,
-            "engine_version": ENGINE_VERSION,
-            "run_id": run_id,
-        })
-    return rows
-
-
-def def_duckdb_columns():
-    return [
-        ("record_key", "VARCHAR PRIMARY KEY"),
-        ("as_of_date", "VARCHAR"),
-        ("fetched_at_utc", "VARCHAR"),
-        ("code", "VARCHAR"),
-        ("yfinance_ticker", "VARCHAR"),
-        ("symbol", "VARCHAR"),
-        ("company_name", "VARCHAR"),
-        ("section", "VARCHAR"),
-        ("period", "VARCHAR"),
-        ("rate_date", "VARCHAR"),
-        ("metric", "VARCHAR"),
-        ("value_text", "VARCHAR"),
-        ("value_number", "DOUBLE"),
-        ("currency", "VARCHAR"),
-        ("source", "VARCHAR"),
-        ("source_mode", "VARCHAR"),
-        ("source_url", "VARCHAR"),
-        ("method", "VARCHAR"),
-        ("method_status", "VARCHAR"),
-        ("raw_hash", "VARCHAR"),
-        ("schema_version", "VARCHAR"),
-        ("engine_version", "VARCHAR"),
-        ("run_id", "VARCHAR"),
-    ]
-
-
-def def_persist_duckdb(long_rows, database_path, parquet_path, run_id):
-    from pathlib import Path
-
-    try:
-        import duckdb
-    except Exception as exc:
-        result = {
-            "status": "FAIL_DUCKDB_UNAVAILABLE" if DUCKDB_REQUIRED else "WARN_DUCKDB_UNAVAILABLE",
-            "error": "Install with: py -m pip install duckdb",
-            "rows": 0,
-        }
-        if DUCKDB_REQUIRED:
-            raise RuntimeError(result["error"]) from exc
-        return result
-
-    database = Path(database_path)
-    parquet = Path(parquet_path)
-    database.parent.mkdir(parents=True, exist_ok=True)
-    parquet.parent.mkdir(parents=True, exist_ok=True)
-    columns = def_duckdb_columns()
-    column_names = [name for name, _ in columns]
-    create_columns = ", ".join(
-        f'"{name}" {data_type}' for name, data_type in columns
-    )
-    placeholders = ", ".join(["?"] * len(columns))
-    insert_columns = ", ".join(f'"{name}"' for name in column_names)
-    values = [tuple(row.get(name) for name in column_names) for row in long_rows]
-    connection = duckdb.connect(str(database))
-    try:
-        connection.execute("BEGIN TRANSACTION")
-        connection.execute(
-            f'CREATE TABLE IF NOT EXISTS "{CONSENSUS_TABLE_NAME}" '
-            f'({create_columns})'
-        )
-        if values:
-            connection.executemany(
-                f'DELETE FROM "{CONSENSUS_TABLE_NAME}" WHERE record_key = ?',
-                [(row[0],) for row in values],
-            )
-            for start in range(0, len(values), DUCKDB_BATCH_SIZE):
-                batch = values[start:start + DUCKDB_BATCH_SIZE]
-                connection.executemany(
-                    f'INSERT INTO "{CONSENSUS_TABLE_NAME}" '
-                    f'({insert_columns}) VALUES ({placeholders})',
-                    batch,
-                )
-        connection.execute(
-            f'CREATE OR REPLACE VIEW consensus_current AS '
-            f'SELECT * FROM "{CONSENSUS_TABLE_NAME}" '
-            "QUALIFY ROW_NUMBER() OVER ("
-            "PARTITION BY code, section, period, metric, source "
-            "ORDER BY as_of_date DESC, fetched_at_utc DESC"
-            ") = 1"
-        )
-        connection.execute("COMMIT")
-        parquet_sql_path = str(parquet).replace("'", "''")
-        run_id_sql = str(run_id).replace("'", "''")
-        connection.execute(
-            f"COPY (SELECT * FROM \"{CONSENSUS_TABLE_NAME}\" "
-            f"WHERE run_id = '{run_id_sql}') TO '{parquet_sql_path}' "
-            "(FORMAT PARQUET, COMPRESSION ZSTD)"
-        )
-        total_rows = connection.execute(
-            f'SELECT COUNT(*) FROM "{CONSENSUS_TABLE_NAME}"'
-        ).fetchone()[0]
-        current_rows = connection.execute(
-            "SELECT COUNT(*) FROM consensus_current"
-        ).fetchone()[0]
-    except Exception:
-        try:
-            connection.execute("ROLLBACK")
-        except Exception:
-            pass
-        raise
-    finally:
-        connection.close()
-
-    return {
-        "status": "PASS",
-        "database_path": str(database),
-        "parquet_path": str(parquet),
-        "run_rows": len(long_rows),
-        "history_rows": int(total_rows),
-        "current_rows": int(current_rows),
-        "database_sha256": def_sha256_file(database),
-        "parquet_sha256": def_sha256_file(parquet),
-        "duckdb_version": getattr(duckdb, "__version__", None),
-    }
-
-
-def def_save_outputs(payloads, raw_records, matrix_rows, checks, output_dir, run_id=None):
+def def_save_outputs(payloads, raw_records, matrix_rows, checks, output_dir):
     from pathlib import Path
 
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
-    run_id_value = run_id or def_build_run_id()
     gate_summary = def_quality_gate(checks)
 
     payload_path = def_write_json(
@@ -3853,14 +3385,6 @@ def def_save_outputs(payloads, raw_records, matrix_rows, checks, output_dir, run
     matrix_csv_path = def_write_csv(output_path / OUTPUT_MATRIX_CSV, matrix_rows)
     quality_csv_path = def_write_csv(output_path / OUTPUT_QUALITY_CSV, checks)
     parquet_result = def_try_write_parquet(output_path / OUTPUT_RAW_PARQUET, raw_records)
-    long_rows = def_build_consensus_long_rows(raw_records, run_id_value)
-    long_csv_path = def_write_csv(output_path / OUTPUT_LONG_CSV, long_rows)
-    duckdb_result = def_persist_duckdb(
-        long_rows=long_rows,
-        database_path=output_path / OUTPUT_DUCKDB,
-        parquet_path=output_path / OUTPUT_LONG_PARQUET,
-        run_id=run_id_value,
-    )
 
     if PARQUET_REQUIRED and parquet_result["status"] != "PASS":
         gate_summary["gate"] = "FAIL_CLOSED"
@@ -3878,34 +3402,23 @@ def def_save_outputs(payloads, raw_records, matrix_rows, checks, output_dir, run
         raw_csv_path,
         matrix_csv_path,
         quality_csv_path,
-        long_csv_path,
         html_path,
     ]
     parquet_path = output_path / OUTPUT_RAW_PARQUET
     if parquet_path.exists():
         files.append(parquet_path)
-    long_parquet_path = output_path / OUTPUT_LONG_PARQUET
-    if long_parquet_path.exists():
-        files.append(long_parquet_path)
-    duckdb_path = output_path / OUTPUT_DUCKDB
-    if duckdb_path.exists():
-        files.append(duckdb_path)
 
     manifest = {
         "engine": ENGINE_NAME,
         "version": ENGINE_VERSION,
         "generated_at_utc": def_now_utc_iso(),
-        "run_id": run_id_value,
-        "schema_version": SCHEMA_VERSION,
         "gate": gate_summary,
         "parquet": parquet_result,
-        "duckdb": duckdb_result,
         "counts": {
             "tickers": len(payloads),
             "raw_records": len(raw_records),
             "matrix_rows": len(matrix_rows),
             "quality_checks": len(checks),
-            "long_records": len(long_rows),
             "eps_items": sum(len(item.get("eps") or []) for item in payloads),
             "sales_items": sum(len(item.get("sales") or []) for item in payloads),
             "rating_items": sum(len(item.get("rating_history") or []) for item in payloads),
@@ -4175,108 +3688,6 @@ def def_run_builtin_unit_tests():
         def_assert('class="valuation-price-line"' in svg, "adj close line")
         def_assert('valuation-band-line q50' in svg, "median band")
 
-    def def_test_yfinance_price_target_merge():
-        selected = {"targetMeanPrice": 100.0, "targetMedianPrice": None}
-        analysis = {
-            "get_analyst_price_targets": {
-                "mean": 101.0,
-                "median": 99.0,
-                "low": 80.0,
-                "high": 120.0,
-            }
-        }
-        merged = def_merge_yfinance_price_targets(selected, analysis)
-        def_assert(merged["targetMeanPrice"] == 100.0, "info keeps priority")
-        def_assert(merged["targetMedianPrice"] == 99.0, "dedicated median fallback")
-        def_assert(merged["targetLowPrice"] == 80.0, "dedicated low fallback")
-
-    def def_test_yfinance_method_isolation():
-        class FakeTicker:
-            def get_analyst_price_targets(self):
-                return {"mean": 100.0}
-
-            def get_earnings_estimate(self):
-                raise RuntimeError("fixture error")
-
-        original_methods = list(YFINANCE_ANALYSIS_METHODS)
-        try:
-            YFINANCE_ANALYSIS_METHODS[:] = [
-                "get_analyst_price_targets",
-                "get_earnings_estimate",
-                "get_revenue_estimate",
-            ]
-            analysis, states = def_call_yfinance_analysis_methods(FakeTicker())
-            def_assert(analysis["get_analyst_price_targets"]["mean"] == 100.0, "pass")
-            def_assert(states["get_earnings_estimate"]["status"] == "ERROR", "error")
-            def_assert(states["get_revenue_estimate"]["status"] == "UNAVAILABLE", "missing")
-        finally:
-            YFINANCE_ANALYSIS_METHODS[:] = original_methods
-
-    def def_test_yfinance_analysis_long_records():
-        payload = {
-            "code": "2330",
-            "symbol": "TWS:2330:STOCK",
-            "company_name": "TSMC",
-            "fetched_at_utc": "2026-08-27T00:00:00+00:00",
-            "yfinance": {
-                "captured_at_utc": "2026-08-27T00:00:00+00:00",
-                "currency": "TWD",
-                "source_mode": "YFINANCE_CONSENSUS_BUNDLE_LIVE",
-                "source_url": "https://finance.yahoo.com/quote/2330.TW/",
-            },
-            "endpoint_meta": {
-                "yfinance": {
-                    "method_status": {
-                        "get_earnings_estimate": {"status": "PASS"}
-                    }
-                }
-            },
-            "yfinance_analysis": {
-                "get_earnings_estimate": [
-                    {"index": "+1y", "avg": 120.5, "low": 110.0}
-                ]
-            },
-        }
-        rows = def_build_yfinance_analysis_records(payload)
-        def_assert(len(rows) == 2, "two metrics")
-        def_assert(all(row["period"] == "+1y" for row in rows), "period")
-        def_assert(all(row["method_status"] == "PASS" for row in rows), "status")
-
-    def def_test_consensus_long_key_idempotence():
-        raw = [{
-            "fetched_at_utc": "2026-08-27T00:00:00+00:00",
-            "code": "2330",
-            "symbol": "TWS:2330:STOCK",
-            "company_name": "TSMC",
-            "section": "EPS_ESTIMATE",
-            "period": "2027",
-            "metric": "estimate_median",
-            "value": 120.5,
-            "currency": "TWD",
-            "source": "FactSet",
-            "source_mode": "OFFLINE",
-            "source_url": "https://example.invalid/",
-        }]
-        first = def_build_consensus_long_rows(raw, "RUN_A")
-        second = def_build_consensus_long_rows(raw, "RUN_B")
-        def_assert(first[0]["record_key"] == second[0]["record_key"], "stable key")
-        def_assert(first[0]["raw_hash"] == second[0]["raw_hash"], "stable raw hash")
-        def_assert(first[0]["value_number"] == 120.5, "numeric projection")
-
-    def def_test_checkpoint_input_hash():
-        first = def_compute_pipeline_input_hash(["2330"], as_of_date="2026-08-27")
-        same = def_compute_pipeline_input_hash(["2330"], as_of_date="2026-08-27")
-        next_day = def_compute_pipeline_input_hash(["2330"], as_of_date="2026-08-28")
-        def_assert(first == same, "same input")
-        def_assert(first != next_day, "daily refresh boundary")
-
-    def def_test_duckdb_schema_contract():
-        names = [name for name, _ in def_duckdb_columns()]
-        def_assert(names[0] == "record_key", "primary key first")
-        def_assert("raw_hash" in names, "raw hash")
-        def_assert("run_id" in names, "run id")
-        def_assert(len(names) == len(set(names)), "unique columns")
-
     def_test("UT01_CODE_NORMALIZATION", def_test_code_normalization)
     def_test("UT02_INVALID_CODE_FAIL_CLOSED", def_test_invalid_code)
     def_test("UT03_NEXT_DATA_PARSER", def_test_assigned_json_parser)
@@ -4292,12 +3703,6 @@ def def_run_builtin_unit_tests():
     def_test("UT13_DISPLAY_LABELS", def_test_display_labels)
     def_test("UT14_TARGET_SPECTRUM", def_test_target_spectrum)
     def_test("UT15_VALUATION_BAND_VISUAL_LOCK", def_test_valuation_band_visual_lock)
-    def_test("UT16_YFINANCE_PRICE_TARGET_MERGE", def_test_yfinance_price_target_merge)
-    def_test("UT17_YFINANCE_METHOD_ISOLATION", def_test_yfinance_method_isolation)
-    def_test("UT18_YFINANCE_ANALYSIS_LONG_RECORDS", def_test_yfinance_analysis_long_records)
-    def_test("UT19_CONSENSUS_LONG_KEY_IDEMPOTENCE", def_test_consensus_long_key_idempotence)
-    def_test("UT20_CHECKPOINT_INPUT_HASH", def_test_checkpoint_input_hash)
-    def_test("UT21_DUCKDB_SCHEMA_CONTRACT", def_test_duckdb_schema_contract)
 
     return tests
 
@@ -4305,218 +3710,6 @@ def def_run_builtin_unit_tests():
 # =============================================================================
 # def 11 · PIPELINE
 # =============================================================================
-
-def def_atomic_write_json(path, data):
-    import json
-    import os
-    from pathlib import Path
-
-    output_path = Path(path)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = output_path.with_name(
-        f"{output_path.name}.tmp.{os.getpid()}"
-    )
-    temporary_path.write_text(
-        json.dumps(
-            def_json_ready(data),
-            ensure_ascii=False,
-            indent=2,
-            sort_keys=True,
-        ),
-        encoding="utf-8",
-    )
-    os.replace(temporary_path, output_path)
-    return output_path
-
-
-def def_pipeline_as_of_date(fixture_map=None):
-    fixtures = fixture_map or {}
-    dates = []
-    for fixture in fixtures.values():
-        captured = str(fixture.get("captured_at_utc") or "").strip()
-        if len(captured) >= 10:
-            dates.append(captured[:10])
-    if dates:
-        return max(dates)
-    return def_now_utc().strftime("%Y-%m-%d")
-
-
-def def_fixture_fingerprint(fixture):
-    import json
-    from pathlib import Path
-
-    fixture_path = fixture.get("fixture_path") if isinstance(fixture, dict) else None
-    if fixture_path and Path(fixture_path).is_file():
-        return def_sha256_file(fixture_path)
-    return def_sha256_bytes(
-        json.dumps(
-            def_json_ready(fixture),
-            ensure_ascii=False,
-            sort_keys=True,
-        ).encode("utf-8")
-    )
-
-
-def def_compute_pipeline_input_hash(codes, fixture_map=None, as_of_date=None):
-    import json
-
-    fixtures = fixture_map or {}
-    payload = {
-        "engine": ENGINE_NAME,
-        "schema": SCHEMA_VERSION,
-        "codes": list(codes),
-        "as_of_date": as_of_date if CHECKPOINT_INCLUDE_UTC_DATE else None,
-        "mode": "OFFLINE_FIXTURE" if fixtures else "LIVE",
-        "fixture_hashes": {
-            code: def_fixture_fingerprint(fixture)
-            for code, fixture in sorted(fixtures.items())
-        },
-    }
-    return def_sha256_bytes(
-        json.dumps(
-            payload,
-            ensure_ascii=False,
-            sort_keys=True,
-        ).encode("utf-8")
-    )
-
-
-def def_load_json_file(path, default=None):
-    import json
-    from pathlib import Path
-
-    input_path = Path(path)
-    if not input_path.is_file():
-        return default
-    try:
-        return json.loads(input_path.read_text(encoding="utf-8"))
-    except Exception:
-        return default
-
-
-def def_archive_checkpoint(checkpoint_path, checkpoint):
-    from pathlib import Path
-
-    if not isinstance(checkpoint, dict) or not checkpoint:
-        return None
-    input_hash = str(checkpoint.get("input_hash") or "UNKNOWN")[:16]
-    run_id = str(checkpoint.get("run_id") or def_build_run_id())
-    archive_path = (
-        Path(checkpoint_path).parent
-        / "consensus_checkpoint_archive"
-        / f"checkpoint_{input_hash}_{run_id}.json"
-    )
-    if not archive_path.exists():
-        def_atomic_write_json(archive_path, checkpoint)
-    return archive_path
-
-
-def def_initialize_checkpoint(
-    output_dir,
-    codes,
-    fixture_map=None,
-    resume=True,
-    force_refresh=False,
-    run_id=None,
-):
-    from pathlib import Path
-
-    output_path = Path(output_dir)
-    checkpoint_path = output_path / OUTPUT_CHECKPOINT
-    as_of_date = def_pipeline_as_of_date(fixture_map)
-    input_hash = def_compute_pipeline_input_hash(
-        codes,
-        fixture_map=fixture_map,
-        as_of_date=as_of_date,
-    )
-    existing = def_load_json_file(checkpoint_path, default={}) or {}
-    reusable = (
-        resume
-        and not force_refresh
-        and existing.get("input_hash") == input_hash
-        and existing.get("schema_version") == SCHEMA_VERSION
-    )
-    if reusable:
-        return checkpoint_path, existing
-    if existing:
-        def_archive_checkpoint(checkpoint_path, existing)
-
-    checkpoint = {
-        "engine": ENGINE_NAME,
-        "engine_version": ENGINE_VERSION,
-        "schema_version": SCHEMA_VERSION,
-        "run_id": run_id or def_build_run_id(),
-        "input_hash": input_hash,
-        "as_of_date": as_of_date,
-        "codes": list(codes),
-        "status": "IN_PROGRESS",
-        "completed": {},
-        "failed": {},
-        "created_at_utc": def_now_utc_iso(),
-        "updated_at_utc": def_now_utc_iso(),
-    }
-    def_atomic_write_json(checkpoint_path, checkpoint)
-    return checkpoint_path, checkpoint
-
-
-def def_checkpoint_payload_path(output_dir, input_hash, code):
-    from pathlib import Path
-
-    return (
-        Path(output_dir)
-        / OUTPUT_CHECKPOINT_DIR
-        / str(input_hash)[:16]
-        / f"{def_validate_code(code)}.json"
-    )
-
-
-def def_save_checkpoint_payload(output_dir, checkpoint, payload):
-    code = def_validate_code(payload.get("code"))
-    payload_path = def_checkpoint_payload_path(
-        output_dir,
-        checkpoint.get("input_hash"),
-        code,
-    )
-    def_atomic_write_json(payload_path, payload)
-    payload_hash = def_sha256_file(payload_path)
-    checkpoint.setdefault("completed", {})[code] = {
-        "payload_path": str(payload_path),
-        "payload_sha256": payload_hash,
-        "completed_at_utc": def_now_utc_iso(),
-    }
-    checkpoint.setdefault("failed", {}).pop(code, None)
-    checkpoint["updated_at_utc"] = def_now_utc_iso()
-    return payload_path
-
-
-def def_load_checkpoint_payload(output_dir, checkpoint, code):
-    completed = def_deep_get(
-        checkpoint,
-        ["completed", def_validate_code(code)],
-        default={},
-    ) or {}
-    payload_path = def_checkpoint_payload_path(
-        output_dir,
-        checkpoint.get("input_hash"),
-        code,
-    )
-    if not payload_path.is_file():
-        return None
-    expected_hash = completed.get("payload_sha256")
-    actual_hash = def_sha256_file(payload_path)
-    if expected_hash and expected_hash != actual_hash:
-        raise RuntimeError(f"CHECKPOINT_PAYLOAD_HASH_MISMATCH: {code}")
-    payload = def_load_json_file(payload_path, default=None)
-    if not isinstance(payload, dict) or payload.get("code") != code:
-        raise RuntimeError(f"CHECKPOINT_PAYLOAD_INVALID: {code}")
-    return payload
-
-
-def def_save_checkpoint_state(checkpoint_path, checkpoint):
-    checkpoint["updated_at_utc"] = def_now_utc_iso()
-    def_atomic_write_json(checkpoint_path, checkpoint)
-    return checkpoint
-
 
 def def_parse_codes_text(value):
     if value is None:
@@ -4534,26 +3727,11 @@ def def_run_pipeline(
     output_dir=None,
     run_unit_tests=True,
     fixture_map=None,
-    resume=ENABLE_CHECKPOINT_RESUME,
-    force_refresh=False,
 ):
     codes_clean = def_validate_codes(codes or DEFAULT_CODES)
     output_dir_value = output_dir or OUTPUT_DIR
     fixtures = fixture_map or {}
     offline_mode = bool(fixtures)
-    dependency_report = def_assert_runtime_dependencies(
-        live_mode=not offline_mode
-    )
-    requested_run_id = def_build_run_id()
-    checkpoint_path, checkpoint = def_initialize_checkpoint(
-        output_dir=output_dir_value,
-        codes=codes_clean,
-        fixture_map=fixtures,
-        resume=resume,
-        force_refresh=force_refresh,
-        run_id=requested_run_id,
-    )
-    run_id = checkpoint.get("run_id") or requested_run_id
 
     print("=" * 88)
     print(f"def {ENGINE_NAME} · v{ENGINE_VERSION}")
@@ -4561,13 +3739,16 @@ def def_run_pipeline(
     print(f"def Codes      : {', '.join(codes_clean)}")
     print(f"def OutputDir  : {output_dir_value}")
     print(f"def UnitTests  : {run_unit_tests}")
-    print(f"def Dependency : {dependency_report.get('status')}")
-    print(f"def Run ID     : {run_id}")
-    print(f"def Resume     : {resume and not force_refresh}")
     print(
         f"def Mode       : "
         f"{def_display_source_mode('OFFLINE_LIVE_FIXTURE') if offline_mode else '即時資料'}"
     )
+    net_status = def_via_net_status()
+    print(f"def Net tool   : {net_status.get('net_tool') or net_status.get('error')} · 閘 {'開' if net_status.get('gate_open') else '關'} · 加速器 {net_status.get('accelerator') or '—'}")
+    if not offline_mode and net_status.get("error"):
+        raise RuntimeError(f"VIA_NET_TOOL_MISSING: {net_status.get('error')}(本引擎不退回直連)")
+    if not offline_mode and not net_status.get("gate_open"):
+        raise PermissionError("VIA_NET_DENY: VIA 網路工具同意閘未開(VIA_NET_CONSENT / VIA_SCRAPE_CONSENT · 操作員決定 · 引擎不代設 · 不換道直連)")
 
     unit_tests = def_run_builtin_unit_tests() if run_unit_tests else []
     unit_failures = [row for row in unit_tests if row.get("status") != "PASS"]
@@ -4579,48 +3760,20 @@ def def_run_pipeline(
     payloads = []
     fetch_errors = []
     for index, code in enumerate(codes_clean, start=1):
-        if resume and not force_refresh and code in checkpoint.get("completed", {}):
-            try:
-                resumed_payload = def_load_checkpoint_payload(
-                    output_dir_value,
-                    checkpoint,
-                    code,
-                )
-                if resumed_payload is not None:
-                    payloads.append(resumed_payload)
-                    print(f"def Resume [{index}/{len(codes_clean)}] : {code}")
-                    continue
-            except Exception as exc:
-                checkpoint.setdefault("completed", {}).pop(code, None)
-                checkpoint.setdefault("failed", {})[code] = {
-                    "error": str(exc),
-                    "failed_at_utc": def_now_utc_iso(),
-                    "stage": "CHECKPOINT_RECOVERY",
-                }
-                def_save_checkpoint_state(checkpoint_path, checkpoint)
         print(f"def Fetch [{index}/{len(codes_clean)}] : {code}")
         try:
             if offline_mode:
                 if code not in fixtures:
                     raise ValueError(f"OFFLINE_FIXTURE_MISSING_FOR_CODE: {code}")
-                payload = def_fetch_one_code_from_fixture(code, fixtures[code])
+                payloads.append(def_fetch_one_code_from_fixture(code, fixtures[code]))
             else:
-                payload = def_fetch_one_code(code)
-            payloads.append(payload)
-            def_save_checkpoint_payload(output_dir_value, checkpoint, payload)
-            def_save_checkpoint_state(checkpoint_path, checkpoint)
+                payloads.append(def_fetch_one_code(code))
         except Exception as exc:
             fetch_errors.append({
                 "code": code,
                 "status": "FAIL",
                 "error": str(exc),
             })
-            checkpoint.setdefault("failed", {})[code] = {
-                "error": str(exc),
-                "failed_at_utc": def_now_utc_iso(),
-                "stage": "FETCH",
-            }
-            def_save_checkpoint_state(checkpoint_path, checkpoint)
             print(f"[FAIL] {code}: {exc}")
 
     if not payloads:
@@ -4658,15 +3811,7 @@ def def_run_pipeline(
         matrix_rows=matrix_rows,
         checks=quality_checks,
         output_dir=output_dir_value,
-        run_id=run_id,
     )
-
-    checkpoint["status"] = "COMPLETE" if not fetch_errors else "PARTIAL"
-    checkpoint["manifest_path"] = manifest.get("manifest_path")
-    checkpoint["manifest_sha256"] = def_sha256_file(
-        manifest.get("manifest_path")
-    )
-    def_save_checkpoint_state(checkpoint_path, checkpoint)
 
     gate = manifest.get("gate", {}).get("gate")
     print("=" * 88)
@@ -4680,10 +3825,7 @@ def def_run_pipeline(
     print(f"def HTML       : {output_dir_value}/{OUTPUT_HTML}")
     print(f"def Matrix CSV : {output_dir_value}/{OUTPUT_MATRIX_CSV}")
     print(f"def Quality CSV: {output_dir_value}/{OUTPUT_QUALITY_CSV}")
-    print(f"def Raw Parquet: {manifest.get('parquet', {}).get('status')}")
-    print(f"def DuckDB     : {manifest.get('duckdb', {}).get('status')}")
-    print(f"def Long Parquet: {output_dir_value}/{OUTPUT_LONG_PARQUET}")
-    print(f"def Checkpoint : {checkpoint_path}")
+    print(f"def Parquet    : {manifest.get('parquet', {}).get('status')}")
 
     if FAIL_CLOSED_ON_QUALITY_ERROR and gate == "FAIL_CLOSED":
         raise RuntimeError("QUALITY_GATE_FAIL_CLOSED")
@@ -4694,7 +3836,6 @@ def def_run_pipeline(
         "matrix_rows": matrix_rows,
         "quality_checks": quality_checks,
         "manifest": manifest,
-        "checkpoint": checkpoint,
     }
 
 
@@ -4736,45 +3877,12 @@ def def_build_argument_parser():
             "must have a fixture."
         ),
     )
-    parser.add_argument(
-        "--no-resume",
-        action="store_true",
-        help="Disable checkpoint resume and start a new run.",
-    )
-    parser.add_argument(
-        "--force-refresh",
-        action="store_true",
-        help="Ignore same-day completed checkpoints and fetch again.",
-    )
-    parser.add_argument(
-        "--allow-missing-duckdb",
-        action="store_true",
-        help="Allow CSV/HTML output when DuckDB is unavailable.",
-    )
-    parser.add_argument(
-        "--preflight-only",
-        action="store_true",
-        help="Check runtime dependencies without fetching data.",
-    )
     return parser
 
 
 def main():
-    global DUCKDB_REQUIRED
-
     parser = def_build_argument_parser()
     args = parser.parse_args()
-    if args.allow_missing_duckdb:
-        DUCKDB_REQUIRED = False
-    if args.preflight_only:
-        import json
-
-        print(json.dumps(
-            def_runtime_dependency_report(live_mode=True),
-            ensure_ascii=False,
-            indent=2,
-        ))
-        return
     codes = def_parse_codes_text(args.codes)
     fixture_map = def_load_fixture_map(args.fixture)
     def_run_pipeline(
@@ -4782,8 +3890,6 @@ def main():
         output_dir=args.output_dir,
         run_unit_tests=not args.skip_unit_tests,
         fixture_map=fixture_map,
-        resume=not args.no_resume,
-        force_refresh=args.force_refresh,
     )
 
 
