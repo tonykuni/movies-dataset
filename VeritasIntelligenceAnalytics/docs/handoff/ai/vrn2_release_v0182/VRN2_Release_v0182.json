@@ -1,0 +1,84 @@
+{
+ "system": "VRN-2",
+ "independent": true,
+ "release": "VRN2_RoundAll_v0138 (package VRN2_Closeout_v0179 unchanged · shared VRN2_MarketFetch_v0114)",
+ "date": "2026-12-03",
+ "trigger": "操作員 2026-12-03「Use vcgc token-saving tools to handle all above and the following processes」· 主機 v0137 兩輪貼回(080702 / 210607)的後續",
+ "requirement": [
+  "VRN-REQ038",
+  "VRN-REQ039"
+ ],
+ "workflow": "VRN-WKF027",
+ "handoff_case": [
+  "C-vrn2-marketfetch-v0114",
+  "C-vrn2-roundall-v0138"
+ ],
+ "fixes": [
+  "⑥e:過去報告視窗已落盤 / 帳上跑完 → 不再送進 VDF 引擎;最新視窗排第一(MarketFetch v0114)",
+  "收尾 KPI:NILVAL 算對上(RoundAll v0138)"
+ ],
+ "not_fixed_here": {
+  "MISSING 1": "非台股報告 · MarketFetch 只抓 TWSE / TPEX · 設計上不在範圍(灰)",
+  "OCR_PENDING 4": "影像頁要人看(待人工)",
+  "共識同意閘": "操作員決定;沒開閘就用碟上快照補位(黃)",
+  "歷史對齊 無歷史 47": "對照的歷史財報來源沒有資料 → 灰(不是錯)",
+  "慢 / CPU 100%": "⑥e 修正後再量;CPU 100% 是別的程式佔用時的降路數提示",
+  "驗算不過 14": "7 組差 ≤15%(ROE 平均權益 · 四捨五入 = 定義差)· 1 組 ×0.25(季 / 年混)· 6 組不成倍數(同鍵不同科目)→ 擷取端(VRN-REQ036 · #48)",
+  "重疊不一致 102(v0103 後)": "同報告不同表 43 · 同一張表 38 · 不同報告同代號同年 21 → 擷取端表結構",
+  "沒對上 255 種列標": "冊 v0112 unmapped_v0112 逐群寫理由(估值來源變體 · 分部 / 客戶 · 壽險銀行 · 杜邦拆解 · 其他桶 · 冊上沒鍵 · 分配後 · 股價表現 · 單詞 · 殘片)"
+ },
+ "package": {
+  "zip": "../vrn2_release_v0181/VRN2_Closeout_v0179.zip",
+  "sha256": "83ef4fa3e78b6366024f06dba86a3fb3954d1a36d1557258a29bd6600575469f"
+ },
+ "roundall_previous": {
+  "file": "../vrn2_release_v0181/VRN2_RoundAll_v0137.py"
+ },
+ "roundall": {
+  "file": "VRN2_RoundAll_v0138.py",
+  "sha256": "e73e73e2915a5a7b5d67e2035d358ca010692bec70b7c2c344a9adb4ff6e93a3"
+ },
+ "shared_tools": {
+  "functional modules/VRN/VRN2_MarketFetch_v0114.py": "63c2c7fb29ebae831bde2bd15fca73d3f382da6faa83b6b8ad5d3f9aeaa8efeb"
+ },
+ "results": {
+  "where": "容器(未在主機實跑)",
+  "MarketFetch_v0114_selftest": "15/15 ×3",
+  "RoundAll_v0138_selftest": "10/10 ×3",
+  "kpi_replay_210607": "達標(不符 0)· 待人工 12"
+ },
+ "finalign": {
+  "requirement": "VRN-REQ040",
+  "workflow": "VRN-WKF027-STP003",
+  "handoff_case": "C-vrn-finalign-v0103",
+  "engine": "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0103.py",
+  "book": "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0112.json",
+  "sha256_12": {
+   "VRN_ENG402_FinAlignCheck_v0103.py": "cd2d0097c2b1",
+   "VRN_FinLexicon_SSOT_v0112.json": "0139f15af5b2",
+   "VRN2_MarketFetch_v0114.py": "157cfc134b80",
+   "VRN2_RoundAll_v0138.py": "834c74a8a301"
+  },
+  "replay_210607": {
+   "v0111+v0102": {
+    "mapped": 7717,
+    "unmatched_types": 438,
+    "check_fail": 14,
+    "overlap": 237
+   },
+   "v0112+v0102": {
+    "mapped": 9456,
+    "unmatched_types": 255,
+    "check_fail": 14,
+    "overlap": 181
+   },
+   "v0112+v0103": {
+    "mapped": 9456,
+    "unmatched_types": 255,
+    "check_fail": 14,
+    "overlap": 102
+   }
+  },
+  "where": "容器 · 未在主機實跑"
+ }
+}

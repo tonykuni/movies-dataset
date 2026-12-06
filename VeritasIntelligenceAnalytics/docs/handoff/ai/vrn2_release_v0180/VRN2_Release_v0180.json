@@ -1,0 +1,91 @@
+{
+ "system": "VRN-2",
+ "independent": true,
+ "release": "VRN2_RoundAll_v0136 (package VRN2_Closeout_v0178 unchanged · Handle-All v0127 unchanged)",
+ "date": "2026-12-03",
+ "trigger": "操作員 2026-12-03「VRN財務數字驗算結果矩陣 填入報告矩陣 字小一點專業 摘要要自動換行 格子要自動換行」",
+ "fixes": {
+  "RoundAll_v0136": "收尾頁「財務數字驗算結果矩陣」(每格綁一份收據的一個欄位 · 缺收據 = 未驗灰)· 字級從 VRN2_UI_VisualSpec_SSOT 尾版(v0101 · 對鎖才套 · 顏色不動)· 摘要 / 格子自動換行 · --render-closeout · 加速器橋 · 自測 126 項",
+  "VRN2_UI_VisualSpec_SSOT_v0100": "基準版:vrn2-professional-v0242 tokens + RoundAll v0135 收尾頁生效字級照錄",
+  "VRN2_UI_VisualSpec_SSOT_v0101": "字小一階(收尾頁內文 12.5→12 · 表格 12→11 · 表頭 11→10.5 px)· 色票不動"
+ },
+ "package": {
+  "name": "VRN2_Closeout_v0178.zip",
+  "sha256": "f6378dcb2210165ca657d0b95528d83d1672bf214866c037f1708f0d9d5c217a",
+  "release_folder": "vrn2_release_v0178",
+  "changed": false
+ },
+ "roundall_previous": [
+  {
+   "name": "VRN2_RoundAll_v0135.py",
+   "sha256": "89adba80ba2b758981cc92108f88a65f8a84566277eb04e68d34455c80d64114",
+   "status": "superseded 2026-12-03; file kept in vrn2_release_v0179"
+  }
+ ],
+ "roundall": {
+  "name": "VRN2_RoundAll_v0136.py",
+  "sha256": "8a35189b620191d47a9d9598c653b279676638409b0f07db7235f9ef10936979",
+  "pinned_package_sha256": "f6378dcb2210165ca657d0b95528d83d1672bf214866c037f1708f0d9d5c217a",
+  "guide": "VRN2_RoundAll_v0136.md"
+ },
+ "visual_spec": {
+  "family": "VRN2_UI_VisualSpec_SSOT",
+  "folder": "VeritasIntelligenceAnalytics/functional modules/VRN",
+  "files": {
+   "VRN2_UI_VisualSpec_SSOT_v0100.json": "947b875bea666d1987803dff8be64ac0959e87e95e40ab4f8ac3c66388629e14",
+   "VRN2_UI_VisualSpec_SSOT_v0101.json": "e2b9b19ace3bb341445b76c0a555a1f22c610a08e651255f2b4ae57839a25c4a"
+  }
+ },
+ "handleall": {
+  "name": "VRN2_HandleAll_v0127.md",
+  "release_folder": "vrn2_release_v0179",
+  "changed": false,
+  "note": "Handle-All 一行仍指 RoundAll v0135;要整輪帶矩陣先直接跑 v0136(見 guide)· Handle-All v0128 未出"
+ },
+ "results": {
+  "selftest_x3": [
+   "[PASS] VRN2_RoundAll v0136 --selftest · 126 項 · 不過 0",
+   "[PASS] VRN2_RoundAll v0136 --selftest · 126 項 · 不過 0",
+   "[PASS] VRN2_RoundAll v0136 --selftest · 126 項 · 不過 0"
+  ],
+  "host_render": [
+   "[GREEN] 視覺規格冊 · 字級照 VRN-2 視覺規格冊 v0101(vrn2-professional-v0101 · 鎖相符 · 18 項)· 顏色不動",
+   "[RED] 財務數字驗算結果矩陣 · 16 列 · 綠 3 · 黃 7 · 紅 3 · 灰 3(未驗 0 · 舊證據 2)· 收尾 KPI:未達標(不符 1)"
+  ],
+  "playwright_dsf1": {
+   "desktop1440": {
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hScroll": false,
+    "bodyFont": "12px",
+    "tdFont": "11px",
+    "thFont": "10.5px",
+    "rows": 16,
+    "overflowCells": 0,
+    "flowWhiteSpace": "normal"
+   },
+   "laptop1024": {
+    "scrollW": 1024,
+    "clientW": 1024,
+    "hScroll": false,
+    "bodyFont": "12px",
+    "tdFont": "11px",
+    "thFont": "10.5px",
+    "rows": 16,
+    "overflowCells": 0,
+    "flowWhiteSpace": "normal"
+   },
+   "phone390": {
+    "scrollW": 390,
+    "clientW": 390,
+    "hScroll": false,
+    "bodyFont": "12px",
+    "tdFont": "11px",
+    "thFont": "10.5px",
+    "rows": 16,
+    "overflowCells": 0,
+    "flowWhiteSpace": "normal"
+   }
+  }
+ }
+}

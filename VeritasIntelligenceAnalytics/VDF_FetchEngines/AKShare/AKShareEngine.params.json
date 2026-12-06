@@ -1,0 +1,2720 @@
+{
+  "schema_version": 1,
+  "runtime": {
+    "output_dir": "akshare_output",
+    "request_timeout_seconds": 75,
+    "attempts": 2,
+    "retry_delay_seconds": 1.5,
+    "overlap_days": 7,
+    "snapshot_ttl_hours": 24,
+    "snapshot_ttl_hours_by_fn": {
+      "macro_china_nbs_nation": 168
+    },
+    "timezone": "Asia/Taipei",
+    "csv_encoding": "utf-8-sig",
+    "csv_date_format": "%Y/%m/%d",
+    "parquet_compression": "zstd"
+  },
+  "ast_modules": {
+    "github_definitions": "_unparse",
+    "configuration_and_inventory": "read_json",
+    "persistence": "series_lock",
+    "fetch": "gate_open",
+    "vdf": "verified_originals",
+    "cli": "select_jobs",
+    "ssot": "parse_to_timestamp"
+  },
+  "sources": {
+    "repository": "tonykuni/movies-dataset",
+    "commit": "86e85a3eb088a96f5dfdb3b7c7867de25ce639a8",
+    "original_file_sha256": {
+      "VDF_MDL011_AkshareFetcher_v0100.py": "c51906e398bbef3153e0ac9c72b96718e9bfa2f350523b7cc97bb2a5ac2f5f6a",
+      "VDF_MDL011_AkshareFetcher_v0101.py": "199fa8301194dfa5562d3ac20c3339976fe84c37dd823bf37e34926910827bca",
+      "VDF_MDL011_AkshareFetcher_v0102.py": "c1bdacc28ae843d0506a7f6ac1c03d7f037b37785fdc98e385d922d34fe29473",
+      "VDF_MDL011_AkshareFetcher_v0103.py": "3c62dad5118f0bcfe4bcd552138131aa76f1fbdc3c032c42acab5f9c550687f2",
+      "VDF_MDL011_AkshareFetcher_v0104.py": "1da00a9c8ac743bdab7ca5fddae0f3c6182bd2a84b8e357f0680650d17378b5b",
+      "VDF_MDL011_AkshareFetcher_v0105.py": "e2e0bd340e6669d78bbc45d2f2ecc316b0d2178b9213f4ff0a61acc6f9bd6814",
+      "engine/VDF_ENG110_AKShareProbe_v0100.py": "0fded94ce9720890b33ce85a8f78acc55e2c9935afade804aba94e07eb6d310f",
+      "engine/VDF_ENG110_AKShareProbe_v0101.py": "bfcb6e43f046274876f1d13d51742d613d0d6516d48826ac29bf4f68030a7aa8",
+      "engine/VDF_ENG110_AKShareProbe_v0102.py": "1466d8298f08260f54459fe9ab0b4e19e126022c6fbdf5a99a6e1fece69ee64c",
+      "engine/VDF_ENG110_AKShareProbe_v0103.py": "39d6fb65df07d2edf89dfd1134ed36a224caee29d354a30ed93409444f570794",
+      "engine/VDF_ENG090_DataCoverageGate_v0106.py": "1aa141253ed88b93a0c2771e8a22c76434ae3e0c9a38d9f7b21ef00cdaf3db32",
+      "VDF_AkshareSelection_MacroShipping_v0101.json": "5a3656bc806656028f556b02fbdfb2681f92b81a3b872173e8225c4c69e904f8"
+    },
+    "upstream": "akfamily/akshare",
+    "reviewed_upstream_commit": "4b9270c778d5c88a046dd33aaaf2eed866bd5c04",
+    "tested_akshare": "1.20.73"
+  },
+  "groups": [
+    "us_macro",
+    "international",
+    "china_macro",
+    "commodities_shipping",
+    "indices_etf",
+    "events_tools"
+  ],
+  "jobs": [
+    {
+      "id": "macro_bank_usa_interest_rate",
+      "function": "macro_bank_usa_interest_rate",
+      "group": "us_macro",
+      "label": "聯準會基準利率決議",
+      "source_example": "ak.macro_bank_usa_interest_rate()",
+      "kwargs": {}
+    },
+    {
+      "id": "bond_zh_us_rate",
+      "function": "bond_zh_us_rate",
+      "group": "us_macro",
+      "label": "中美國債殖利率曲線",
+      "source_example": "ak.bond_zh_us_rate(start_date=\"20200101\")",
+      "kwargs": {
+        "start_date": "20200101"
+      },
+      "keys": [
+        "日期"
+      ],
+      "date_columns": [
+        "日期"
+      ],
+      "start_param": "start_date",
+      "watermark_column": "日期",
+      "default": true
+    },
+    {
+      "id": "futures_foreign_hist",
+      "function": "futures_foreign_hist",
+      "group": "us_macro",
+      "label": "10年期美債期貨行情",
+      "source_example": "ak.futures_foreign_hist(symbol=\"TY\")",
+      "kwargs": {
+        "symbol": "TY"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "macro_usa_cpi_yoy",
+      "function": "macro_usa_cpi_yoy",
+      "group": "us_macro",
+      "label": "CPI 年率 / 月率",
+      "source_example": "ak.macro_usa_cpi_yoy()",
+      "kwargs": {},
+      "keys": [
+        "时间",
+        "发布日期"
+      ],
+      "date_columns": [
+        "时间",
+        "发布日期"
+      ],
+      "default": true
+    },
+    {
+      "id": "macro_usa_cpi_monthly",
+      "function": "macro_usa_cpi_monthly",
+      "group": "us_macro",
+      "label": "CPI 年率 / 月率",
+      "source_example": "ak.macro_usa_cpi_monthly()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_core_cpi_yoy",
+      "function": "macro_usa_core_cpi_yoy",
+      "group": "us_macro",
+      "label": "核心 CPI 年率 / 月率",
+      "source_example": "ak.macro_usa_core_cpi_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_core_cpi_monthly",
+      "function": "macro_usa_core_cpi_monthly",
+      "group": "us_macro",
+      "label": "核心 CPI 年率 / 月率",
+      "source_example": "ak.macro_usa_core_cpi_monthly()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_core_pce_price",
+      "function": "macro_usa_core_pce_price",
+      "group": "us_macro",
+      "label": "核心 PCE 物價指數年率",
+      "source_example": "ak.macro_usa_core_pce_price()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_ppi",
+      "function": "macro_usa_ppi",
+      "group": "us_macro",
+      "label": "PPI / 核心 PPI 年率",
+      "source_example": "ak.macro_usa_ppi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_core_ppi",
+      "function": "macro_usa_core_ppi",
+      "group": "us_macro",
+      "label": "PPI / 核心 PPI 年率",
+      "source_example": "ak.macro_usa_core_ppi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_non_farm",
+      "function": "macro_usa_non_farm",
+      "group": "us_macro",
+      "label": "非農就業人數 / 失業率",
+      "source_example": "ak.macro_usa_non_farm()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_unemployment_rate",
+      "function": "macro_usa_unemployment_rate",
+      "group": "us_macro",
+      "label": "非農就業人數 / 失業率",
+      "source_example": "ak.macro_usa_unemployment_rate()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_average_hourly_earnings",
+      "function": "macro_usa_average_hourly_earnings",
+      "group": "us_macro",
+      "label": "平均時薪年率/月率",
+      "source_example": "ak.macro_usa_average_hourly_earnings()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_initial_jobless",
+      "function": "macro_usa_initial_jobless",
+      "group": "us_macro",
+      "label": "初請 / 續請失業金人數",
+      "source_example": "ak.macro_usa_initial_jobless()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_continuing_jobless",
+      "function": "macro_usa_continuing_jobless",
+      "group": "us_macro",
+      "label": "初請 / 續請失業金人數",
+      "source_example": "ak.macro_usa_continuing_jobless()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_adp_employment",
+      "function": "macro_usa_adp_employment",
+      "group": "us_macro",
+      "label": "ADP 小非農 / JOLTs 職缺",
+      "source_example": "ak.macro_usa_adp_employment()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_jolts",
+      "function": "macro_usa_jolts",
+      "group": "us_macro",
+      "label": "ADP 小非農 / JOLTs 職缺",
+      "source_example": "ak.macro_usa_jolts()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_gdp_monthly",
+      "function": "macro_usa_gdp_monthly",
+      "group": "us_macro",
+      "label": "實際 GDP 年化季率",
+      "source_example": "ak.macro_usa_gdp_monthly()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_ism_pmi",
+      "function": "macro_usa_ism_pmi",
+      "group": "us_macro",
+      "label": "ISM 製造業 / 非製造業 PMI",
+      "source_example": "ak.macro_usa_ism_pmi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_ism_non_pmi",
+      "function": "macro_usa_ism_non_pmi",
+      "group": "us_macro",
+      "label": "ISM 製造業 / 非製造業 PMI",
+      "source_example": "ak.macro_usa_ism_non_pmi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_pmi",
+      "function": "macro_usa_pmi",
+      "group": "us_macro",
+      "label": "Markit 製造業 / 服務業 PMI",
+      "source_example": "ak.macro_usa_pmi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_services_pmi",
+      "function": "macro_usa_services_pmi",
+      "group": "us_macro",
+      "label": "Markit 製造業 / 服務業 PMI",
+      "source_example": "ak.macro_usa_services_pmi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_ny_empire_state",
+      "function": "macro_usa_ny_empire_state",
+      "group": "us_macro",
+      "label": "區域聯準會與芝加哥 PMI",
+      "source_example": "ak.macro_usa_ny_empire_state()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_philly_fed",
+      "function": "macro_usa_philly_fed",
+      "group": "us_macro",
+      "label": "區域聯準會與芝加哥 PMI",
+      "source_example": "ak.macro_usa_philly_fed()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_chicago_pmi",
+      "function": "macro_usa_chicago_pmi",
+      "group": "us_macro",
+      "label": "區域聯準會與芝加哥 PMI",
+      "source_example": "ak.macro_usa_chicago_pmi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_industrial_production",
+      "function": "macro_usa_industrial_production",
+      "group": "us_macro",
+      "label": "工業產出 / 產能利用率",
+      "source_example": "ak.macro_usa_industrial_production()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_capacity_utilization",
+      "function": "macro_usa_capacity_utilization",
+      "group": "us_macro",
+      "label": "工業產出 / 產能利用率",
+      "source_example": "ak.macro_usa_capacity_utilization()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_business_inventories",
+      "function": "macro_usa_business_inventories",
+      "group": "us_macro",
+      "label": "商業庫存 / 工廠訂單 / 耐用品",
+      "source_example": "ak.macro_usa_business_inventories()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_factory_orders",
+      "function": "macro_usa_factory_orders",
+      "group": "us_macro",
+      "label": "商業庫存 / 工廠訂單 / 耐用品",
+      "source_example": "ak.macro_usa_factory_orders()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_durable_goods_orders",
+      "function": "macro_usa_durable_goods_orders",
+      "group": "us_macro",
+      "label": "商業庫存 / 工廠訂單 / 耐用品",
+      "source_example": "ak.macro_usa_durable_goods_orders()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_retail_sales",
+      "function": "macro_usa_retail_sales",
+      "group": "us_macro",
+      "label": "零售銷售 / 核心零售銷售",
+      "source_example": "ak.macro_usa_retail_sales()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_core_retail_sales",
+      "function": "macro_usa_core_retail_sales",
+      "group": "us_macro",
+      "label": "零售銷售 / 核心零售銷售",
+      "source_example": "ak.macro_usa_core_retail_sales()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_personal_income",
+      "function": "macro_usa_personal_income",
+      "group": "us_macro",
+      "label": "個人收入 / 個人支出月率",
+      "source_example": "ak.macro_usa_personal_income()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_personal_spending",
+      "function": "macro_usa_personal_spending",
+      "group": "us_macro",
+      "label": "個人收入 / 個人支出月率",
+      "source_example": "ak.macro_usa_personal_spending()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_michigan_consumer_sentiment",
+      "function": "macro_usa_michigan_consumer_sentiment",
+      "group": "us_macro",
+      "label": "密大 / 諮商會消費信心",
+      "source_example": "ak.macro_usa_michigan_consumer_sentiment()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_cb_consumer_confidence",
+      "function": "macro_usa_cb_consumer_confidence",
+      "group": "us_macro",
+      "label": "密大 / 諮商會消費信心",
+      "source_example": "ak.macro_usa_cb_consumer_confidence()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_housing_starts",
+      "function": "macro_usa_housing_starts",
+      "group": "us_macro",
+      "label": "新屋開工 / 營建許可",
+      "source_example": "ak.macro_usa_housing_starts()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_building_permits",
+      "function": "macro_usa_building_permits",
+      "group": "us_macro",
+      "label": "新屋開工 / 營建許可",
+      "source_example": "ak.macro_usa_building_permits()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_existing_home_sales",
+      "function": "macro_usa_existing_home_sales",
+      "group": "us_macro",
+      "label": "成屋 / 新屋 / 成屋簽約銷售",
+      "source_example": "ak.macro_usa_existing_home_sales()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_new_home_sales",
+      "function": "macro_usa_new_home_sales",
+      "group": "us_macro",
+      "label": "成屋 / 新屋 / 成屋簽約銷售",
+      "source_example": "ak.macro_usa_new_home_sales()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_pending_home_sales",
+      "function": "macro_usa_pending_home_sales",
+      "group": "us_macro",
+      "label": "成屋 / 新屋 / 成屋簽約銷售",
+      "source_example": "ak.macro_usa_pending_home_sales()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_spcs20",
+      "function": "macro_usa_spcs20",
+      "group": "us_macro",
+      "label": "S&P/CS 20城房價 / NAHB指數",
+      "source_example": "ak.macro_usa_spcs20()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_nahb_house_market_index",
+      "function": "macro_usa_nahb_house_market_index",
+      "group": "us_macro",
+      "label": "S&P/CS 20城房價 / NAHB指數",
+      "source_example": "ak.macro_usa_nahb_house_market_index()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_government_budget",
+      "function": "macro_usa_government_budget",
+      "group": "us_macro",
+      "label": "政府預算 / 貿易帳 / 經常帳",
+      "source_example": "ak.macro_usa_government_budget()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_trade_balance",
+      "function": "macro_usa_trade_balance",
+      "group": "us_macro",
+      "label": "政府預算 / 貿易帳 / 經常帳",
+      "source_example": "ak.macro_usa_trade_balance()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_current_account",
+      "function": "macro_usa_current_account",
+      "group": "us_macro",
+      "label": "政府預算 / 貿易帳 / 經常帳",
+      "source_example": "ak.macro_usa_current_account()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_bank_credit",
+      "function": "macro_usa_bank_credit",
+      "group": "us_macro",
+      "label": "商業銀行信貸",
+      "source_example": "ak.macro_usa_bank_credit()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_bank_euro_interest_rate",
+      "function": "macro_bank_euro_interest_rate",
+      "group": "international",
+      "label": "歐/日/英/加/澳/紐/瑞央行",
+      "source_example": "ak.macro_bank_euro_interest_rate()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_bank_japan_interest_rate",
+      "function": "macro_bank_japan_interest_rate",
+      "group": "international",
+      "label": "歐/日/英/加/澳/紐/瑞央行",
+      "source_example": "japan",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_bank_england_interest_rate",
+      "function": "macro_bank_england_interest_rate",
+      "group": "international",
+      "label": "歐/日/英/加/澳/紐/瑞央行",
+      "source_example": "england",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_bank_canada_interest_rate",
+      "function": "macro_bank_canada_interest_rate",
+      "group": "international",
+      "label": "歐/日/英/加/澳/紐/瑞央行",
+      "source_example": "canada",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_bank_australia_interest_rate",
+      "function": "macro_bank_australia_interest_rate",
+      "group": "international",
+      "label": "歐/日/英/加/澳/紐/瑞央行",
+      "source_example": "australia",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_bank_newzealand_interest_rate",
+      "function": "macro_bank_newzealand_interest_rate",
+      "group": "international",
+      "label": "歐/日/英/加/澳/紐/瑞央行",
+      "source_example": "newzealand",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_bank_switzerland_interest_rate",
+      "function": "macro_bank_switzerland_interest_rate",
+      "group": "international",
+      "label": "歐/日/英/加/澳/紐/瑞央行",
+      "source_example": "switzerland",
+      "kwargs": {}
+    },
+    {
+      "id": "bond_investing_global",
+      "function": "bond_investing_global",
+      "group": "international",
+      "label": "全球各國 2Y\\~30Y 國債",
+      "source_example": "ak.bond_investing_global(country=\"日本\", index_name=\"日本10年期国债\", period=\"每日\", start_date=\"20200101\", end_date=\"20261204\")",
+      "kwargs": {
+        "country": "日本",
+        "index_name": "日本10年期国债",
+        "period": "每日",
+        "start_date": "20200101",
+        "end_date": "$today"
+      }
+    },
+    {
+      "id": "macro_euro_cpi_yoy",
+      "function": "macro_euro_cpi_yoy",
+      "group": "international",
+      "label": "歐元區 CPI / PMI / 失業率",
+      "source_example": "ak.macro_euro_cpi_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_euro_manufacturing_pmi",
+      "function": "macro_euro_manufacturing_pmi",
+      "group": "international",
+      "label": "歐元區 CPI / PMI / 失業率",
+      "source_example": "ak.macro_euro_manufacturing_pmi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_euro_services_pmi",
+      "function": "macro_euro_services_pmi",
+      "group": "international",
+      "label": "歐元區 CPI / PMI / 失業率",
+      "source_example": "ak.macro_euro_services_pmi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_euro_unemployment_rate_mom",
+      "function": "macro_euro_unemployment_rate_mom",
+      "group": "international",
+      "label": "歐元區 CPI / PMI / 失業率",
+      "source_example": "ak.macro_euro_unemployment_rate_mom()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_germany_ifo",
+      "function": "macro_germany_ifo",
+      "group": "international",
+      "label": "歐元區 CPI / PMI / 失業率",
+      "source_example": "ak.macro_germany_ifo()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_japan_core_cpi_yoy",
+      "function": "macro_japan_core_cpi_yoy",
+      "group": "international",
+      "label": "日本核心 CPI / 短觀 / 失業率",
+      "source_example": "ak.macro_japan_core_cpi_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_japan_tankan",
+      "function": "macro_japan_tankan",
+      "group": "international",
+      "label": "日本核心 CPI / 短觀 / 失業率",
+      "source_example": "ak.macro_japan_tankan()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_japan_unemployment_rate",
+      "function": "macro_japan_unemployment_rate",
+      "group": "international",
+      "label": "日本核心 CPI / 短觀 / 失業率",
+      "source_example": "ak.macro_japan_unemployment_rate()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_uk_cpi_yoy",
+      "function": "macro_uk_cpi_yoy",
+      "group": "international",
+      "label": "英國 / 澳洲 / 瑞士總經",
+      "source_example": "ak.macro_uk_cpi_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_australia_cpi_qoq",
+      "function": "macro_australia_cpi_qoq",
+      "group": "international",
+      "label": "英國 / 澳洲 / 瑞士總經",
+      "source_example": "ak.macro_australia_cpi_qoq()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_swiss_cpi_yoy",
+      "function": "macro_swiss_cpi_yoy",
+      "group": "international",
+      "label": "英國 / 澳洲 / 瑞士總經",
+      "source_example": "ak.macro_swiss_cpi_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_tw_cpi_yoy",
+      "function": "macro_china_tw_cpi_yoy",
+      "group": "international",
+      "label": "台港總經指標",
+      "source_example": "ak.macro_china_tw_cpi_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_tw_gdp_yoy",
+      "function": "macro_china_tw_gdp_yoy",
+      "group": "international",
+      "label": "台港總經指標",
+      "source_example": "gdp_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_tw_exports_yoy",
+      "function": "macro_china_tw_exports_yoy",
+      "group": "international",
+      "label": "台港總經指標",
+      "source_example": "exports_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_hk_cpi_yoy",
+      "function": "macro_china_hk_cpi_yoy",
+      "group": "international",
+      "label": "台港總經指標",
+      "source_example": "ak.macro_china_hk_cpi_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_world_bank",
+      "function": "macro_world_bank",
+      "group": "international",
+      "label": "世界銀行跨國資料庫",
+      "source_example": "ak.macro_world_bank(indicator=\"NY.GDP.MKTP.CD\")",
+      "kwargs": {
+        "indicator": "NY.GDP.MKTP.CD"
+      }
+    },
+    {
+      "id": "futures_foreign_hist_dx",
+      "function": "futures_foreign_hist",
+      "group": "international",
+      "label": "美元指數（DXY）期貨日線",
+      "source_example": "ak.futures_foreign_hist(symbol=\"DX\")",
+      "kwargs": {
+        "symbol": "DX"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "fx_hist_em",
+      "function": "fx_hist_em",
+      "group": "international",
+      "label": "主要貨幣對歷史日線",
+      "source_example": "ak.fx_hist_em(symbol=\"USDCNH\")",
+      "kwargs": {
+        "symbol": "USDCNH"
+      }
+    },
+    {
+      "id": "currency_hist",
+      "function": "currency_hist",
+      "group": "international",
+      "label": "主要貨幣對歷史日線",
+      "source_example": "ak.currency_hist(symbol=\"USD/JPY\")",
+      "kwargs": {
+        "symbol": "USD/JPY"
+      }
+    },
+    {
+      "id": "fx_spot_quote",
+      "function": "fx_spot_quote",
+      "group": "international",
+      "label": "全球外匯即時快照 / 牌價",
+      "source_example": "ak.fx_spot_quote()",
+      "kwargs": {}
+    },
+    {
+      "id": "currency_boc_sina",
+      "function": "currency_boc_sina",
+      "group": "international",
+      "label": "全球外匯即時快照 / 牌價",
+      "source_example": "ak.currency_boc_sina(symbol=\"新台币\")",
+      "kwargs": {
+        "symbol": "新台币"
+      }
+    },
+    {
+      "id": "macro_china_lpr",
+      "function": "macro_china_lpr",
+      "group": "china_macro",
+      "label": "LPR 報價利率（1Y / 5Y）",
+      "source_example": "ak.macro_china_lpr()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_reserve_requirement_ratio",
+      "function": "macro_china_reserve_requirement_ratio",
+      "group": "china_macro",
+      "label": "存款準備金率（RRR）",
+      "source_example": "ak.macro_china_reserve_requirement_ratio()",
+      "kwargs": {}
+    },
+    {
+      "id": "rate_interbank",
+      "function": "rate_interbank",
+      "group": "china_macro",
+      "label": "Shibor 銀行間拆借利率",
+      "source_example": "ak.rate_interbank(market=\"上海银行同业拆借市场\", symbol=\"Shibor人民币\", indicator=\"隔夜\")",
+      "kwargs": {
+        "market": "上海银行同业拆借市场",
+        "symbol": "Shibor人民币",
+        "indicator": "隔夜"
+      }
+    },
+    {
+      "id": "macro_china_pboc_omo",
+      "function": "macro_china_pboc_omo",
+      "group": "china_macro",
+      "label": "央行公開市場操作 / MLF",
+      "source_example": "ak.macro_china_pboc_omo()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_mlf",
+      "function": "macro_china_mlf",
+      "group": "china_macro",
+      "label": "央行公開市場操作 / MLF",
+      "source_example": "ak.macro_china_mlf()",
+      "kwargs": {}
+    },
+    {
+      "id": "bond_china_yield",
+      "function": "bond_china_yield",
+      "group": "china_macro",
+      "label": "中債國債與企業債曲線",
+      "source_example": "ak.bond_china_yield(start_date=\"20240101\", end_date=\"20261204\")",
+      "kwargs": {
+        "start_date": "20240101",
+        "end_date": "$today"
+      },
+      "keys": [
+        "曲线名称",
+        "日期"
+      ],
+      "date_columns": [
+        "日期"
+      ],
+      "start_param": "start_date",
+      "watermark_column": "日期",
+      "window_days": 360
+    },
+    {
+      "id": "macro_china_shrzgm",
+      "function": "macro_china_shrzgm",
+      "group": "china_macro",
+      "label": "社會融資規模增量（社融）",
+      "source_example": "ak.macro_china_shrzgm()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_money_supply",
+      "function": "macro_china_money_supply",
+      "group": "china_macro",
+      "label": "貨幣供應量（M0 / M1 / M2）",
+      "source_example": "ak.macro_china_money_supply()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_new_financial_credit",
+      "function": "macro_china_new_financial_credit",
+      "group": "china_macro",
+      "label": "新增人民幣貸款",
+      "source_example": "ak.macro_china_new_financial_credit()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_fx_reserves",
+      "function": "macro_china_fx_reserves",
+      "group": "china_macro",
+      "label": "外匯存底 / 央行黃金儲備",
+      "source_example": "ak.macro_china_fx_reserves()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_gold_reserves",
+      "function": "macro_china_gold_reserves",
+      "group": "china_macro",
+      "label": "外匯存底 / 央行黃金儲備",
+      "source_example": "ak.macro_china_gold_reserves()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_fiscal_revenue",
+      "function": "macro_china_fiscal_revenue",
+      "group": "china_macro",
+      "label": "國家財政收入 / 支出",
+      "source_example": "ak.macro_china_fiscal_revenue()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_fiscal_expenditure",
+      "function": "macro_china_fiscal_expenditure",
+      "group": "china_macro",
+      "label": "國家財政收入 / 支出",
+      "source_example": "ak.macro_china_fiscal_expenditure()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_exports_yoy",
+      "function": "macro_china_exports_yoy",
+      "group": "china_macro",
+      "label": "進出口年率 / 貿易順差 / FDI",
+      "source_example": "ak.macro_china_exports_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_imports_yoy",
+      "function": "macro_china_imports_yoy",
+      "group": "china_macro",
+      "label": "進出口年率 / 貿易順差 / FDI",
+      "source_example": "imports_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_trade_balance",
+      "function": "macro_china_trade_balance",
+      "group": "china_macro",
+      "label": "進出口年率 / 貿易順差 / FDI",
+      "source_example": "trade_balance()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_fdi",
+      "function": "macro_china_fdi",
+      "group": "china_macro",
+      "label": "進出口年率 / 貿易順差 / FDI",
+      "source_example": "fdi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_customs",
+      "function": "macro_china_customs",
+      "group": "china_macro",
+      "label": "海關重點商品進出口",
+      "source_example": "ak.macro_china_customs()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_pmi",
+      "function": "macro_china_pmi",
+      "group": "china_macro",
+      "label": "官方製造業 / 非製造業 PMI",
+      "source_example": "ak.macro_china_pmi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_non_man_pmi",
+      "function": "macro_china_non_man_pmi",
+      "group": "china_macro",
+      "label": "官方製造業 / 非製造業 PMI",
+      "source_example": "ak.macro_china_non_man_pmi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_cx_pmi_yearly",
+      "function": "macro_china_cx_pmi_yearly",
+      "group": "china_macro",
+      "label": "財新製造業 / 服務業 PMI",
+      "source_example": "ak.macro_china_cx_pmi_yearly()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_cx_services_pmi_yearly",
+      "function": "macro_china_cx_services_pmi_yearly",
+      "group": "china_macro",
+      "label": "財新製造業 / 服務業 PMI",
+      "source_example": "ak.macro_china_cx_services_pmi_yearly()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_cpi",
+      "function": "macro_china_cpi",
+      "group": "china_macro",
+      "label": "中國 CPI / PPI",
+      "source_example": "ak.macro_china_cpi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_cpi_monthly",
+      "function": "macro_china_cpi_monthly",
+      "group": "china_macro",
+      "label": "中國 CPI / PPI",
+      "source_example": "ak.macro_china_cpi_monthly()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_ppi",
+      "function": "macro_china_ppi",
+      "group": "china_macro",
+      "label": "中國 CPI / PPI",
+      "source_example": "ak.macro_china_ppi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_gdp",
+      "function": "macro_china_gdp",
+      "group": "china_macro",
+      "label": "GDP / 工業增加值 / 工業利潤",
+      "source_example": "ak.macro_china_gdp()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_industrial_production_yoy",
+      "function": "macro_china_industrial_production_yoy",
+      "group": "china_macro",
+      "label": "GDP / 工業增加值 / 工業利潤",
+      "source_example": "industrial_production_yoy()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_industrial_profit",
+      "function": "macro_china_industrial_profit",
+      "group": "china_macro",
+      "label": "GDP / 工業增加值 / 工業利潤",
+      "source_example": "industrial_profit()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_consumer_goods_retail",
+      "function": "macro_china_consumer_goods_retail",
+      "group": "china_macro",
+      "label": "社零總額 / 城鎮固定資產投資",
+      "source_example": "ak.macro_china_consumer_goods_retail()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_urban_fixed_investment",
+      "function": "macro_china_urban_fixed_investment",
+      "group": "china_macro",
+      "label": "社零總額 / 城鎮固定資產投資",
+      "source_example": "ak.macro_china_urban_fixed_investment()",
+      "kwargs": {},
+      "reviewed_equivalent": "macro_china_fixed_asset_investment"
+    },
+    {
+      "id": "macro_china_real_estate",
+      "function": "macro_china_real_estate",
+      "group": "china_macro",
+      "label": "房市景氣 / 70城房價",
+      "source_example": "ak.macro_china_real_estate()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_new_house_price",
+      "function": "macro_china_new_house_price",
+      "group": "china_macro",
+      "label": "房市景氣 / 70城房價",
+      "source_example": "ak.macro_china_new_house_price()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_nbs_nation",
+      "function": "macro_china_nbs_nation",
+      "group": "china_macro",
+      "label": "國家統計局全國 / 分省細項",
+      "source_example": "ak.macro_china_nbs_nation(kind=\"月度数据\", path=\"...\", period=\"LAST24\")",
+      "kwargs": {
+        "kind": "月度数据",
+        "path": "价格指数 > 居民消费价格分类指数(上年同月=100) > 全国居民消费价格分类指数(上年同月=100)(2026-)",
+        "period": "LAST24"
+      }
+    },
+    {
+      "id": "macro_china_nbs_region",
+      "function": "macro_china_nbs_region",
+      "group": "china_macro",
+      "label": "國家統計局全國 / 分省細項",
+      "source_example": "ak.macro_china_nbs_region()",
+      "kwargs": {
+        "kind": "分省月度数据",
+        "path": "价格指数 > 居民消费价格分类指数 > 居民消费价格分类指数(上年同月=100)(2026-)",
+        "indicator": null,
+        "region": "北京市",
+        "period": "LAST24"
+      }
+    },
+    {
+      "id": "futures_global_realtime_em",
+      "function": "futures_global_realtime_em",
+      "group": "commodities_shipping",
+      "label": "外盤即時快照 / 歷史日線",
+      "source_example": "ak.futures_global_realtime_em()",
+      "kwargs": {}
+    },
+    {
+      "id": "futures_foreign_hist_gc",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "金",
+      "source_example": "futures_foreign_hist(GC)",
+      "kwargs": {
+        "symbol": "GC"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_si",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "銀",
+      "source_example": "futures_foreign_hist(SI)",
+      "kwargs": {
+        "symbol": "SI"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_pl",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "鉑",
+      "source_example": "futures_foreign_hist(PL)",
+      "kwargs": {
+        "symbol": "PL"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_pa",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "鈀",
+      "source_example": "futures_foreign_hist(PA)",
+      "kwargs": {
+        "symbol": "PA"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_cl",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "WTI",
+      "source_example": "futures_foreign_hist(CL)",
+      "kwargs": {
+        "symbol": "CL"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_oil",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "布蘭特",
+      "source_example": "futures_foreign_hist(OIL)",
+      "kwargs": {
+        "symbol": "OIL"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_ng",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "天然氣",
+      "source_example": "futures_foreign_hist(NG)",
+      "kwargs": {
+        "symbol": "NG"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_cad",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "LME銅",
+      "source_example": "futures_foreign_hist(CAD)",
+      "kwargs": {
+        "symbol": "CAD"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_ahd",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "鋁",
+      "source_example": "futures_foreign_hist(AHD)",
+      "kwargs": {
+        "symbol": "AHD"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_nid",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "鎳",
+      "source_example": "futures_foreign_hist(NID)",
+      "kwargs": {
+        "symbol": "NID"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_zsd",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "鋅",
+      "source_example": "futures_foreign_hist(ZSD)",
+      "kwargs": {
+        "symbol": "ZSD"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_s",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "大豆",
+      "source_example": "futures_foreign_hist(S)",
+      "kwargs": {
+        "symbol": "S"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_c",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "玉米",
+      "source_example": "futures_foreign_hist(C)",
+      "kwargs": {
+        "symbol": "C"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_w",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "小麥",
+      "source_example": "futures_foreign_hist(W)",
+      "kwargs": {
+        "symbol": "W"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_ct",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "棉",
+      "source_example": "futures_foreign_hist(CT)",
+      "kwargs": {
+        "symbol": "CT"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_foreign_hist_sb",
+      "function": "futures_foreign_hist",
+      "group": "commodities_shipping",
+      "label": "糖",
+      "source_example": "futures_foreign_hist(SB)",
+      "kwargs": {
+        "symbol": "SB"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "futures_zh_daily_sina",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "內盤主連日線 / 即時行情",
+      "source_example": "ak.futures_zh_daily_sina(symbol=\"RB0\")",
+      "kwargs": {
+        "symbol": "RB0"
+      }
+    },
+    {
+      "id": "futures_zh_spot",
+      "function": "futures_zh_spot",
+      "group": "commodities_shipping",
+      "label": "內盤主連日線 / 即時行情",
+      "source_example": "ak.futures_zh_spot()",
+      "kwargs": {}
+    },
+    {
+      "id": "futures_zh_daily_sina_hc0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "熱卷",
+      "source_example": "futures_zh_daily_sina(HC0)",
+      "kwargs": {
+        "symbol": "HC0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_i0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "鐵礦",
+      "source_example": "futures_zh_daily_sina(I0)",
+      "kwargs": {
+        "symbol": "I0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_jm0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "焦煤",
+      "source_example": "futures_zh_daily_sina(JM0)",
+      "kwargs": {
+        "symbol": "JM0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_sc0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "原油",
+      "source_example": "futures_zh_daily_sina(SC0)",
+      "kwargs": {
+        "symbol": "SC0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_ma0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "甲醇",
+      "source_example": "futures_zh_daily_sina(MA0)",
+      "kwargs": {
+        "symbol": "MA0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_ta0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "PTA",
+      "source_example": "futures_zh_daily_sina(TA0)",
+      "kwargs": {
+        "symbol": "TA0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_sa0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "純鹼",
+      "source_example": "futures_zh_daily_sina(SA0)",
+      "kwargs": {
+        "symbol": "SA0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_cu0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "滬銅",
+      "source_example": "futures_zh_daily_sina(CU0)",
+      "kwargs": {
+        "symbol": "CU0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_al0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "滬鋁",
+      "source_example": "futures_zh_daily_sina(AL0)",
+      "kwargs": {
+        "symbol": "AL0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_lc0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "碳酸鋰",
+      "source_example": "futures_zh_daily_sina(LC0)",
+      "kwargs": {
+        "symbol": "LC0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_si0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "工業矽",
+      "source_example": "futures_zh_daily_sina(SI0)",
+      "kwargs": {
+        "symbol": "SI0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_m0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "豆粕",
+      "source_example": "futures_zh_daily_sina(M0)",
+      "kwargs": {
+        "symbol": "M0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_p0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "棕櫚油",
+      "source_example": "futures_zh_daily_sina(P0)",
+      "kwargs": {
+        "symbol": "P0"
+      }
+    },
+    {
+      "id": "futures_zh_daily_sina_lh0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "生豬",
+      "source_example": "futures_zh_daily_sina(LH0)",
+      "kwargs": {
+        "symbol": "LH0"
+      }
+    },
+    {
+      "id": "futures_spot_price",
+      "function": "futures_spot_price",
+      "group": "commodities_shipping",
+      "label": "生意社現貨與基差",
+      "source_example": "ak.futures_spot_price(date=\"20261203\")",
+      "kwargs": {
+        "date": "$yesterday"
+      }
+    },
+    {
+      "id": "futures_spot_price_previous",
+      "function": "futures_spot_price_previous",
+      "group": "commodities_shipping",
+      "label": "生意社現貨與基差",
+      "source_example": "ak.futures_spot_price_previous()",
+      "kwargs": {
+        "date": "$yesterday"
+      }
+    },
+    {
+      "id": "spot_price_qh",
+      "function": "spot_price_qh",
+      "group": "commodities_shipping",
+      "label": "單品種期現歷史對照",
+      "source_example": "ak.spot_price_qh(symbol=\"螺纹钢\")",
+      "kwargs": {
+        "symbol": "螺纹钢"
+      }
+    },
+    {
+      "id": "spot_hist_sge",
+      "function": "spot_hist_sge",
+      "group": "commodities_shipping",
+      "label": "上海黃金交易所（SGE）",
+      "source_example": "ak.spot_hist_sge(symbol=\"Au99.99\")",
+      "kwargs": {
+        "symbol": "Au99.99"
+      }
+    },
+    {
+      "id": "spot_golden_benchmark_sge",
+      "function": "spot_golden_benchmark_sge",
+      "group": "commodities_shipping",
+      "label": "上海黃金交易所（SGE）",
+      "source_example": "ak.spot_golden_benchmark_sge()",
+      "kwargs": {}
+    },
+    {
+      "id": "futures_comex_inventory",
+      "function": "futures_comex_inventory",
+      "group": "commodities_shipping",
+      "label": "COMEX 貴金屬庫存",
+      "source_example": "ak.futures_comex_inventory(symbol=\"黄金\")",
+      "kwargs": {
+        "symbol": "黄金"
+      }
+    },
+    {
+      "id": "futures_inventory_em",
+      "function": "futures_inventory_em",
+      "group": "commodities_shipping",
+      "label": "中國商品庫存 / 交易所倉單",
+      "source_example": "ak.futures_inventory_em(symbol=\"沪铜\")",
+      "kwargs": {
+        "symbol": "沪铜"
+      }
+    },
+    {
+      "id": "futures_shfe_warehouse_receipt",
+      "function": "futures_shfe_warehouse_receipt",
+      "group": "commodities_shipping",
+      "label": "中國商品庫存 / 交易所倉單",
+      "source_example": "ak.futures_shfe_warehouse_receipt()",
+      "kwargs": {
+        "date": "$yesterday"
+      }
+    },
+    {
+      "id": "macro_usa_eia_crude_rate",
+      "function": "macro_usa_eia_crude_rate",
+      "group": "commodities_shipping",
+      "label": "美國原油供需與鑽井數",
+      "source_example": "ak.macro_usa_eia_crude_rate()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_api_crude_stock",
+      "function": "macro_usa_api_crude_stock",
+      "group": "commodities_shipping",
+      "label": "美國原油供需與鑽井數",
+      "source_example": "api_crude_stock()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_crude_production",
+      "function": "macro_usa_crude_production",
+      "group": "commodities_shipping",
+      "label": "美國原油供需與鑽井數",
+      "source_example": "crude_production()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_usa_rig_count",
+      "function": "macro_usa_rig_count",
+      "group": "commodities_shipping",
+      "label": "美國原油供需與鑽井數",
+      "source_example": "rig_count()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_cons_gold",
+      "function": "macro_cons_gold",
+      "group": "commodities_shipping",
+      "label": "黃金/白銀 ETF 持倉 & OPEC",
+      "source_example": "ak.macro_cons_gold()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_cons_silver",
+      "function": "macro_cons_silver",
+      "group": "commodities_shipping",
+      "label": "黃金/白銀 ETF 持倉 & OPEC",
+      "source_example": "ak.macro_cons_silver()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_cons_opec_month",
+      "function": "macro_cons_opec_month",
+      "group": "commodities_shipping",
+      "label": "黃金/白銀 ETF 持倉 & OPEC",
+      "source_example": "ak.macro_cons_opec_month()",
+      "kwargs": {}
+    },
+    {
+      "id": "futures_cftc_nc_holding",
+      "function": "futures_cftc_nc_holding",
+      "group": "commodities_shipping",
+      "label": "CFTC 持倉 / 內盤席位龍虎榜",
+      "source_example": "ak.futures_cftc_nc_holding(symbol=\"黄金\")",
+      "kwargs": {
+        "symbol": "黄金"
+      }
+    },
+    {
+      "id": "get_rank_sum_daily",
+      "function": "get_rank_sum_daily",
+      "group": "commodities_shipping",
+      "label": "CFTC 持倉 / 內盤席位龍虎榜",
+      "source_example": "ak.get_rank_sum_daily()",
+      "kwargs": {
+        "start_date": "$yesterday",
+        "end_date": "$yesterday"
+      }
+    },
+    {
+      "id": "energy_carbon_domestic",
+      "function": "energy_carbon_domestic",
+      "group": "commodities_shipping",
+      "label": "中國 / 歐盟碳排放權行情",
+      "source_example": "ak.energy_carbon_domestic(symbol=\"全国\")",
+      "kwargs": {
+        "symbol": "全国"
+      }
+    },
+    {
+      "id": "energy_carbon_eu",
+      "function": "energy_carbon_eu",
+      "group": "commodities_shipping",
+      "label": "中國 / 歐盟碳排放權行情",
+      "source_example": "ak.energy_carbon_eu()",
+      "kwargs": {}
+    },
+    {
+      "id": "index_commodity_price_sina",
+      "function": "index_commodity_price_sina",
+      "group": "commodities_shipping",
+      "label": "CRB / 南華 / 中證商品指數",
+      "source_example": "ak.index_commodity_price_sina(symbol=\"CRB指数\")",
+      "kwargs": {
+        "symbol": "CRB指数"
+      }
+    },
+    {
+      "id": "futures_index_ccidx",
+      "function": "futures_index_ccidx",
+      "group": "commodities_shipping",
+      "label": "CRB / 南華 / 中證商品指數",
+      "source_example": "ak.futures_index_ccidx()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_commodity_price_index",
+      "function": "macro_china_commodity_price_index",
+      "group": "commodities_shipping",
+      "label": "CRB / 南華 / 中證商品指數",
+      "source_example": "ak.macro_china_commodity_price_index()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_china_bdi_index",
+      "function": "macro_china_bdi_index",
+      "group": "commodities_shipping",
+      "label": "波羅的海乾散貨系列",
+      "source_example": "ak.macro_china_bdi_index()",
+      "kwargs": {},
+      "reviewed_equivalent": "macro_shipping_bdi"
+    },
+    {
+      "id": "macro_china_bci_index",
+      "function": "macro_china_bci_index",
+      "group": "commodities_shipping",
+      "label": "波羅的海乾散貨系列",
+      "source_example": "bci_index()",
+      "kwargs": {},
+      "reviewed_equivalent": "macro_shipping_bci"
+    },
+    {
+      "id": "macro_china_bpi_index",
+      "function": "macro_china_bpi_index",
+      "group": "commodities_shipping",
+      "label": "波羅的海乾散貨系列",
+      "source_example": "bpi_index()",
+      "kwargs": {},
+      "reviewed_equivalent": "macro_shipping_bpi"
+    },
+    {
+      "id": "macro_china_bsi_index",
+      "function": "macro_china_bsi_index",
+      "group": "commodities_shipping",
+      "label": "波羅的海乾散貨系列",
+      "source_example": "bsi_index()",
+      "kwargs": {}
+    },
+    {
+      "id": "index_wci_drewry",
+      "function": "index_wci_drewry",
+      "group": "commodities_shipping",
+      "label": "國際與中國貨櫃運價指數",
+      "source_example": "ak.index_wci_drewry(symbol=\"composite\")",
+      "kwargs": {
+        "symbol": "composite"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "macro_shipping_ccfi",
+      "function": "macro_shipping_ccfi",
+      "group": "commodities_shipping",
+      "label": "國際與中國貨櫃運價指數",
+      "source_example": "ak.macro_shipping_ccfi()",
+      "kwargs": {}
+    },
+    {
+      "id": "macro_shipping_scfi",
+      "function": "macro_shipping_scfi",
+      "group": "commodities_shipping",
+      "label": "國際與中國貨櫃運價指數",
+      "source_example": "scfi()",
+      "kwargs": {}
+    },
+    {
+      "id": "futures_zh_daily_sina_ec0",
+      "function": "futures_zh_daily_sina",
+      "group": "commodities_shipping",
+      "label": "歐線集運期貨 / 公路物流",
+      "source_example": "ak.futures_zh_daily_sina(symbol=\"EC0\")",
+      "kwargs": {
+        "symbol": "EC0"
+      }
+    },
+    {
+      "id": "index_price_cflp",
+      "function": "index_price_cflp",
+      "group": "commodities_shipping",
+      "label": "歐線集運期貨 / 公路物流",
+      "source_example": "ak.index_price_cflp(symbol=\"周指数\")",
+      "kwargs": {
+        "symbol": "周指数"
+      }
+    },
+    {
+      "id": "index_us_daily_sina",
+      "function": "index_us_daily_sina",
+      "group": "indices_etf",
+      "label": "美股指數日線 / 全球指數",
+      "source_example": "ak.index_us_daily_sina(symbol=\".IXIC\")",
+      "kwargs": {
+        "symbol": ".IXIC"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "index_global_hist_em",
+      "function": "index_global_hist_em",
+      "group": "indices_etf",
+      "label": "美股指數日線 / 全球指數",
+      "source_example": "ak.index_global_hist_em(symbol=\"纳斯达克\")",
+      "kwargs": {
+        "symbol": "纳斯达克"
+      }
+    },
+    {
+      "id": "index_hk_daily_em",
+      "function": "index_hk_daily_em",
+      "group": "indices_etf",
+      "label": "港股 / A 股指數歷史日線",
+      "source_example": "ak.index_hk_daily_em(symbol=\"HSI\")",
+      "kwargs": {
+        "symbol": "HSI"
+      }
+    },
+    {
+      "id": "index_zh_hist_em",
+      "function": "index_zh_hist_em",
+      "group": "indices_etf",
+      "label": "港股 / A 股指數歷史日線",
+      "source_example": "ak.index_zh_hist_em(symbol=\"000300\", period=\"daily\")",
+      "kwargs": {
+        "symbol": "000300",
+        "period": "daily"
+      }
+    },
+    {
+      "id": "index_vix",
+      "function": "index_vix",
+      "group": "indices_etf",
+      "label": "恐慌指數（VIX）",
+      "source_example": "ak.index_vix()",
+      "kwargs": {}
+    },
+    {
+      "id": "index_value_hist_funddb",
+      "function": "index_value_hist_funddb",
+      "group": "indices_etf",
+      "label": "全球主要股指 PE / PB 百分位",
+      "source_example": "ak.index_value_hist_funddb(symbol=\"标普500\")",
+      "kwargs": {
+        "symbol": "标普500"
+      }
+    },
+    {
+      "id": "index_fear_greed_funddb",
+      "function": "index_fear_greed_funddb",
+      "group": "indices_etf",
+      "label": "恐懼與貪婪指數",
+      "source_example": "ak.index_fear_greed_funddb()",
+      "kwargs": {}
+    },
+    {
+      "id": "stock_us_daily",
+      "function": "stock_us_daily",
+      "group": "indices_etf",
+      "label": "美股 ETF 復權日線",
+      "source_example": "ak.stock_us_daily(symbol=\"SPY\", adjust=\"qfq\")",
+      "kwargs": {
+        "symbol": "SPY",
+        "adjust": "qfq"
+      },
+      "keys": [
+        "date"
+      ],
+      "date_columns": [
+        "date"
+      ]
+    },
+    {
+      "id": "fund_etf_hist_em",
+      "function": "fund_etf_hist_em",
+      "group": "indices_etf",
+      "label": "中國場內 ETF 行情 / 份額 / 持倉",
+      "source_example": "ak.fund_etf_hist_em(symbol=\"513100\")",
+      "kwargs": {
+        "symbol": "513100",
+        "adjust": "qfq",
+        "start_date": "20200101",
+        "end_date": "$today"
+      },
+      "keys": [
+        "日期"
+      ],
+      "date_columns": [
+        "日期"
+      ],
+      "start_param": "start_date",
+      "watermark_column": "日期"
+    },
+    {
+      "id": "fund_etf_scale_sina",
+      "function": "fund_etf_scale_sina",
+      "group": "indices_etf",
+      "label": "中國場內 ETF 行情 / 份額 / 持倉",
+      "source_example": "fund_etf_scale_sina()",
+      "kwargs": {}
+    },
+    {
+      "id": "fund_portfolio_hold_em",
+      "function": "fund_portfolio_hold_em",
+      "group": "indices_etf",
+      "label": "中國場內 ETF 行情 / 份額 / 持倉",
+      "source_example": "fund_portfolio_hold_em()",
+      "kwargs": {
+        "symbol": "513100",
+        "date": "$year"
+      }
+    },
+    {
+      "id": "stock_hsgt_hist_em",
+      "function": "stock_hsgt_hist_em",
+      "group": "indices_etf",
+      "label": "滬深港通 / 兩融餘額",
+      "source_example": "ak.stock_hsgt_hist_em(symbol=\"北向资金\")",
+      "kwargs": {
+        "symbol": "北向资金"
+      }
+    },
+    {
+      "id": "stock_margin_sse",
+      "function": "stock_margin_sse",
+      "group": "indices_etf",
+      "label": "滬深港通 / 兩融餘額",
+      "source_example": "ak.stock_margin_sse()",
+      "kwargs": {
+        "start_date": "20200101",
+        "end_date": "$today"
+      }
+    },
+    {
+      "id": "news_economic_baidu",
+      "function": "news_economic_baidu",
+      "group": "events_tools",
+      "label": "全球財經日曆（前值/預期/今值）",
+      "source_example": "ak.news_economic_baidu(date=\"20261204\")",
+      "kwargs": {
+        "date": "$today"
+      }
+    },
+    {
+      "id": "news_cctv",
+      "function": "news_cctv",
+      "group": "events_tools",
+      "label": "央視《新聞聯播》文字稿",
+      "source_example": "ak.news_cctv(date=\"20261203\")",
+      "kwargs": {
+        "date": "$yesterday"
+      }
+    },
+    {
+      "id": "stock_info_global_cls",
+      "function": "stock_info_global_cls",
+      "group": "events_tools",
+      "label": "7x24 小時全球財經快訊",
+      "source_example": "ak.stock_info_global_cls()",
+      "kwargs": {}
+    },
+    {
+      "id": "index_big_mac",
+      "function": "index_big_mac",
+      "group": "events_tools",
+      "label": "《經濟學人》巨無霸指數",
+      "source_example": "ak.index_big_mac()",
+      "kwargs": {}
+    },
+    {
+      "id": "car_market_total_cpca",
+      "function": "car_market_total_cpca",
+      "group": "events_tools",
+      "label": "汽車銷量 / 電影票房 / 空氣品質",
+      "source_example": "ak.car_market_total_cpca()",
+      "kwargs": {}
+    },
+    {
+      "id": "movie_boxoffice_daily",
+      "function": "movie_boxoffice_daily",
+      "group": "events_tools",
+      "label": "汽車銷量 / 電影票房 / 空氣品質",
+      "source_example": "ak.movie_boxoffice_daily()",
+      "kwargs": {
+        "date": "$yesterday"
+      }
+    },
+    {
+      "id": "air_quality_hist",
+      "function": "air_quality_hist",
+      "group": "events_tools",
+      "label": "汽車銷量 / 電影票房 / 空氣品質",
+      "source_example": "ak.air_quality_hist(city=\"北京\")",
+      "kwargs": {
+        "city": "北京"
+      }
+    },
+    {
+      "id": "weibo_index",
+      "function": "weibo_index",
+      "group": "events_tools",
+      "label": "微博熱度 / 世界 500 強",
+      "source_example": "ak.weibo_index(word=\"黄金\")",
+      "kwargs": {
+        "word": "黄金"
+      }
+    },
+    {
+      "id": "fortune_rank",
+      "function": "fortune_rank",
+      "group": "events_tools",
+      "label": "微博熱度 / 世界 500 強",
+      "source_example": "ak.fortune_rank(year=\"2026\")",
+      "kwargs": {
+        "year": "$year"
+      }
+    },
+    {
+      "id": "tool_trade_date_hist_sina",
+      "function": "tool_trade_date_hist_sina",
+      "group": "events_tools",
+      "label": "交易日曆 / 內建函數搜尋",
+      "source_example": "ak.tool_trade_date_hist_sina()",
+      "kwargs": {},
+      "keys": [
+        "trade_date"
+      ],
+      "date_columns": [
+        "trade_date"
+      ]
+    },
+    {
+      "id": "search",
+      "function": "search",
+      "group": "events_tools",
+      "label": "交易日曆 / 內建函數搜尋",
+      "source_example": "ak.search(keyword=\"cpi\")",
+      "kwargs": {
+        "query": "cpi"
+      },
+      "default": true,
+      "keys": [
+        "接口名"
+      ]
+    },
+    {
+      "id": "index_global_name_table",
+      "function": "index_global_name_table",
+      "group": "indices_etf",
+      "label": "全球指數代碼對照",
+      "source_example": "AKShare 內建索引",
+      "kwargs": {},
+      "default": true,
+      "keys": [
+        "指数名称"
+      ]
+    }
+  ],
+  "vdf_probe_candidates": [
+    [
+      "CN_PMI",
+      "中國 製造業/非製造業 PMI",
+      [
+        "macro_china_pmi",
+        "macro_china_pmi_yearly"
+      ]
+    ],
+    [
+      "CN_CPI",
+      "中國 CPI",
+      [
+        "macro_china_cpi",
+        "macro_china_cpi_monthly"
+      ]
+    ],
+    [
+      "CN_PPI",
+      "中國 PPI",
+      [
+        "macro_china_ppi",
+        "macro_china_ppi_yearly"
+      ]
+    ],
+    [
+      "CN_GDP",
+      "中國 GDP",
+      [
+        "macro_china_gdp",
+        "macro_china_gdp_yearly"
+      ]
+    ],
+    [
+      "CN_M2",
+      "中國 貨幣供給 M0/M1/M2",
+      [
+        "macro_china_money_supply"
+      ]
+    ],
+    [
+      "CN_TRADE",
+      "中國 進出口",
+      [
+        "macro_china_trade_balance",
+        "macro_china_exports_yoy"
+      ]
+    ],
+    [
+      "US_CPI",
+      "美國 CPI",
+      [
+        "macro_usa_cpi_monthly",
+        "macro_usa_core_cpi_monthly"
+      ]
+    ],
+    [
+      "US_PMI",
+      "美國 ISM 製造業/非製造業 PMI",
+      [
+        "macro_usa_ism_pmi",
+        "macro_usa_ism_non_pmi"
+      ]
+    ],
+    [
+      "US_NFP",
+      "美國 非農就業",
+      [
+        "macro_usa_non_farm"
+      ]
+    ],
+    [
+      "US_UNEMP",
+      "美國 失業率",
+      [
+        "macro_usa_unemployment_rate"
+      ]
+    ],
+    [
+      "US_GDP",
+      "美國 GDP",
+      [
+        "macro_usa_gdp_monthly"
+      ]
+    ],
+    [
+      "US_RATE",
+      "美國 聯邦基金利率",
+      [
+        "macro_bank_usa_interest_rate"
+      ]
+    ],
+    [
+      "TW_CPI",
+      "台灣 CPI",
+      [
+        "macro_taiwan_cpi"
+      ]
+    ],
+    [
+      "TW_GDP",
+      "台灣 GDP",
+      [
+        "macro_taiwan_gdp"
+      ]
+    ],
+    [
+      "TW_EXPORT",
+      "台灣 出口年增",
+      [
+        "macro_taiwan_export_yoy"
+      ]
+    ],
+    [
+      "GLOBAL_OIL",
+      "原油",
+      [
+        "macro_info_ws",
+        "energy_oil_hist"
+      ]
+    ]
+  ],
+  "vdf_selection_file": "VDF_AkshareSelection_MacroShipping_v0101.json",
+  "ssot": [
+    {
+      "canonical_id": "US_CPI_YOY",
+      "name_zh": "美國CPI年增率",
+      "name_en": "US CPI YoY",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "美國CPI年率",
+        "美国CPI年率",
+        "CPI年率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_cpi_yoy",
+          "lag_months": 0
+        },
+        {
+          "engine": "fred",
+          "series_id": "CPIAUCSL",
+          "units": "pc1"
+        },
+        {
+          "engine": "bls",
+          "series_id": "CUUR0000SA0",
+          "transform": "yoy"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_CPI_MOM",
+      "name_zh": "美國CPI月增率",
+      "name_en": "US CPI MoM",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "美國CPI月率",
+        "美国CPI月率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_cpi_monthly",
+          "lag_months": 0
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_CORE_CPI_YOY",
+      "name_zh": "美國核心CPI年增率",
+      "name_en": "US Core CPI YoY",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "核心CPI年率",
+        "Core CPI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_core_cpi_yoy"
+        },
+        {
+          "engine": "fred",
+          "series_id": "CPILFESL",
+          "units": "pc1"
+        },
+        {
+          "engine": "bls",
+          "series_id": "CUSR0000SA0L1E",
+          "transform": "yoy"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_CORE_PCE_YOY",
+      "name_zh": "美國核心PCE年增率",
+      "name_en": "US Core PCE YoY",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "核心PCE",
+        "PCE物價年率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_core_pce_price",
+          "lag_months": 1
+        },
+        {
+          "engine": "fred",
+          "series_id": "PCEPILFE",
+          "units": "pc1"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_PPI",
+      "name_zh": "美國PPI",
+      "name_en": "US PPI",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "美國生產者物價",
+        "PPI年率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_ppi"
+        },
+        {
+          "engine": "fred",
+          "series_id": "PPIFIS",
+          "units": "pc1"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_CORE_PPI",
+      "name_zh": "美國核心PPI",
+      "name_en": "US Core PPI",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "核心PPI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_core_ppi"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_UNEMPLOYMENT",
+      "name_zh": "美國失業率",
+      "name_en": "US Unemployment Rate",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "非農失業率",
+        "失業率",
+        "UNRATE"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_unemployment_rate",
+          "lag_months": 1
+        },
+        {
+          "engine": "fred",
+          "series_id": "UNRATE"
+        },
+        {
+          "engine": "bls",
+          "series_id": "LNS14000000"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_NONFARM",
+      "name_zh": "美國非農就業變動",
+      "name_en": "US Nonfarm Payrolls",
+      "grain": "M",
+      "unit": "萬人",
+      "synonyms": [
+        "非農",
+        "新增非農",
+        "NFP"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_non_farm",
+          "lag_months": 1
+        },
+        {
+          "engine": "fred",
+          "series_id": "PAYEMS",
+          "transform": "diff"
+        },
+        {
+          "engine": "bls",
+          "series_id": "CES0000000001",
+          "transform": "diff"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_GDP",
+      "name_zh": "美國實質GDP年化季率",
+      "name_en": "US Real GDP",
+      "grain": "Q",
+      "unit": "%",
+      "synonyms": [
+        "美國GDP",
+        "GDP年化"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_gdp_monthly",
+          "lag_months": 0
+        },
+        {
+          "engine": "fred",
+          "series_id": "A191RL1"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_ISM_MFG",
+      "name_zh": "美國ISM製造業PMI",
+      "name_en": "US ISM Manufacturing PMI",
+      "grain": "M",
+      "unit": "index",
+      "synonyms": [
+        "ISM製造業",
+        "ISM PMI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_ism_pmi",
+          "lag_months": 1
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_ISM_SERVICES",
+      "name_zh": "美國ISM非製造業PMI",
+      "name_en": "US ISM Services PMI",
+      "grain": "M",
+      "unit": "index",
+      "synonyms": [
+        "ISM服務業",
+        "ISM非製造業"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_ism_non_pmi",
+          "lag_months": 1
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_MARKIT_MFG",
+      "name_zh": "美國標普製造業PMI",
+      "name_en": "US S&P Manufacturing PMI",
+      "grain": "M",
+      "unit": "index",
+      "synonyms": [
+        "Markit製造業PMI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_pmi"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_MARKIT_SERVICES",
+      "name_zh": "美國標普服務業PMI",
+      "name_en": "US S&P Services PMI",
+      "grain": "M",
+      "unit": "index",
+      "synonyms": [
+        "Markit服務業PMI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_services_pmi"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_DURABLE_ORDERS",
+      "name_zh": "美國耐久財訂單",
+      "name_en": "US Durable Goods Orders",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "耐久財",
+        "耐用品訂單"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_durable_goods_orders",
+          "lag_months": 1
+        },
+        {
+          "engine": "fred",
+          "series_id": "DGORDER",
+          "units": "pch"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_RETAIL_SALES",
+      "name_zh": "美國零售銷售",
+      "name_en": "US Retail Sales",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "零售銷售月率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_retail_sales",
+          "lag_months": 1
+        },
+        {
+          "engine": "fred",
+          "series_id": "RSAFS",
+          "units": "pch"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_PERSONAL_INCOME",
+      "name_zh": "美國個人收入",
+      "name_en": "US Personal Income",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "個人收入月率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_personal_income",
+          "lag_months": 1
+        },
+        {
+          "engine": "fred",
+          "series_id": "PI",
+          "units": "pch"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_PERSONAL_SPENDING",
+      "name_zh": "美國個人支出",
+      "name_en": "US Personal Spending",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "個人支出月率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_personal_spending",
+          "lag_months": 1
+        },
+        {
+          "engine": "fred",
+          "series_id": "PCE",
+          "units": "pch"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_TRADE_BALANCE",
+      "name_zh": "美國貿易帳",
+      "name_en": "US Trade Balance",
+      "grain": "M",
+      "unit": "USD",
+      "synonyms": [
+        "貿易逆差",
+        "貿易帳"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_trade_balance",
+          "lag_months": 1
+        },
+        {
+          "engine": "fred",
+          "series_id": "BOPGSTB"
+        }
+      ]
+    },
+    {
+      "canonical_id": "US_INDUSTRIAL_PRODUCTION",
+      "name_zh": "美國工業產出",
+      "name_en": "US Industrial Production",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "工業產出月率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_usa_industrial_production",
+          "lag_months": 1
+        },
+        {
+          "engine": "fred",
+          "series_id": "INDPRO",
+          "units": "pch"
+        }
+      ]
+    },
+    {
+      "canonical_id": "EZ_CPI_YOY",
+      "name_zh": "歐元區CPI年增率",
+      "name_en": "Eurozone CPI YoY",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "歐元區CPI",
+        "歐元CPI年率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_euro_cpi_yoy",
+          "lag_months": 1
+        }
+      ]
+    },
+    {
+      "canonical_id": "EZ_MFG_PMI",
+      "name_zh": "歐元區製造業PMI",
+      "name_en": "Eurozone Manufacturing PMI",
+      "grain": "M",
+      "unit": "index",
+      "synonyms": [
+        "歐元區製造業PMI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_euro_manufacturing_pmi"
+        }
+      ]
+    },
+    {
+      "canonical_id": "EZ_SERVICES_PMI",
+      "name_zh": "歐元區服務業PMI",
+      "name_en": "Eurozone Services PMI",
+      "grain": "M",
+      "unit": "index",
+      "synonyms": [
+        "歐元區服務業PMI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_euro_services_pmi"
+        }
+      ]
+    },
+    {
+      "canonical_id": "EZ_UNEMPLOYMENT",
+      "name_zh": "歐元區失業率",
+      "name_en": "Eurozone Unemployment",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "歐元區失業率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_euro_unemployment_rate_mom",
+          "lag_months": 1
+        }
+      ]
+    },
+    {
+      "canonical_id": "JP_CORE_CPI_YOY",
+      "name_zh": "日本核心CPI年增率",
+      "name_en": "Japan Core CPI YoY",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "日本核心CPI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_japan_core_cpi_yoy"
+        }
+      ]
+    },
+    {
+      "canonical_id": "UK_CPI_YOY",
+      "name_zh": "英國CPI年增率",
+      "name_en": "UK CPI YoY",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "英國CPI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_uk_cpi_yoy"
+        }
+      ]
+    },
+    {
+      "canonical_id": "TW_CPI_YOY",
+      "name_zh": "台灣CPI年增率",
+      "name_en": "Taiwan CPI YoY",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "台灣CPI",
+        "臺灣CPI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_china_tw_cpi_yoy"
+        }
+      ]
+    },
+    {
+      "canonical_id": "TW_GDP_YOY",
+      "name_zh": "台灣GDP年增率",
+      "name_en": "Taiwan GDP YoY",
+      "grain": "Q",
+      "unit": "%",
+      "synonyms": [
+        "台灣GDP",
+        "臺灣GDP"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_china_tw_gdp_yoy"
+        }
+      ]
+    },
+    {
+      "canonical_id": "TW_EXPORTS_YOY",
+      "name_zh": "台灣出口年增率",
+      "name_en": "Taiwan Exports YoY",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "台灣出口"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_china_tw_exports_yoy"
+        }
+      ]
+    },
+    {
+      "canonical_id": "CN_MFG_PMI",
+      "name_zh": "中國官方製造業PMI",
+      "name_en": "China NBS Manufacturing PMI",
+      "grain": "M",
+      "unit": "index",
+      "synonyms": [
+        "官方製造業PMI",
+        "中國PMI"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_china_pmi"
+        }
+      ]
+    },
+    {
+      "canonical_id": "CN_EXPORTS_YOY",
+      "name_zh": "中國出口年增率",
+      "name_en": "China Exports YoY",
+      "grain": "M",
+      "unit": "%",
+      "synonyms": [
+        "中國出口年率"
+      ],
+      "engines": [
+        {
+          "engine": "akshare",
+          "job_id": "macro_china_exports_yoy"
+        }
+      ]
+    }
+  ]
+}

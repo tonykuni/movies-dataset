@@ -1,0 +1,64 @@
+{
+  "schema_id": "VDF_FetchEngines_LATEST",
+  "rule": "同一引擎只留這一版。表上 removed 的檔已從這個目錄刪除。",
+  "parquet": "列數小於一個 row group，不切組。新寫的 AKShare Parquet 帶 page index。",
+  "engines": [
+    {
+      "id": "AKShare",
+      "latest": "AKShare/AKShareEngine.py",
+      "params": "AKShare/AKShareEngine.params.json",
+      "removed": []
+    },
+    {
+      "id": "Flow",
+      "latest": "Flow/VDF_FlowEngine.py",
+      "removed": []
+    },
+    {
+      "id": "FetchSuite",
+      "latest": "Flow/VDF_FetchSuite_v0100.py",
+      "removed": []
+    },
+    {
+      "id": "SourceMap",
+      "latest": "Flow/VDF_MDL004_SourceMap_v0101.py",
+      "removed": []
+    },
+    {
+      "id": "MacroMap",
+      "latest": "Flow/VDF_MDL006_MacroMap_v0101.py",
+      "removed": []
+    },
+    {
+      "id": "ActiveEtfHoldings",
+      "latest": "TW_ActiveEtfHoldings.py",
+      "removed": []
+    },
+    {
+      "id": "Top20IndexEtf",
+      "latest": "VIA_Top20IndexEtfEngine.py",
+      "removed": []
+    },
+    {
+      "id": "ConsensusFusion",
+      "latest": "Consensus/VIA_CNYES_FactSet_YFinance_Consensus_Fusion_Engine_v0122.py",
+      "removed": [
+        "Consensus/VIA_CNYES_FactSet_YFinance_Consensus_Fusion_Engine_v0120.py"
+      ]
+    },
+    {
+      "id": "ConsensusMatrix",
+      "latest": "Consensus/VIA_FactSet_YFinance_Consensus_Matrix_Engine_v0112.py",
+      "removed": [
+        "Consensus/VIA_FactSet_YFinance_Consensus_Matrix_Engine_v0111.py"
+      ]
+    },
+    {
+      "id": "MopsRevBatch",
+      "latest": "MopsRev/",
+      "removed": [
+        "VeritasIntelligenceAnalytics/VDF_MopsRevBatch_v0100/"
+      ]
+    }
+  ]
+}

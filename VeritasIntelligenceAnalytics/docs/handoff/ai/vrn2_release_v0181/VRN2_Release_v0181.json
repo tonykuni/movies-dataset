@@ -1,0 +1,58 @@
+{
+ "system": "VRN-2",
+ "independent": true,
+ "release": "VRN2_RoundAll_v0137 (package VRN2_Closeout_v0179 · launcher v0179 · runtime v0168)",
+ "date": "2026-12-03",
+ "trigger": "操作員 2026-12-03「若是頁面上的對照價格應該用報告前一個交易日的close not adj close來計算 upside% 但更新顯現的資料要用adj 包含目標價都要調整 並被主有效無效」· 補充「整個報告兩個月外無效 過了財報公佈日無效」· 頁 = VRN-2 合併表 / 工作台",
+ "requirement": "VRN-REQ037",
+ "workflow": "VRN-WKF026",
+ "handoff_case": "C-vrn2-roundall-v0137",
+ "fixes": {
+  "VRN2_ConsensusJoin_v0108": "v0107 薄尾:Combined 在 ADJ_CLOSE_BEFORE_REPORT 後加 CLOSE_BEFORE_REPORT(未還原 = ADJ_CLOSE_BEFORE_REPORT ÷ adjustment_factor_report)· UPSIDE_REPORT(TARGET_PRICE ÷ CLOSE_BEFORE_REPORT − 1 · 文件對照)· REPORT_VALID_UNTIL(min(報告日 + 2 月, 下一個台股財報法定期限 3/31 · 5/15 · 8/14 · 11/14);非台股 2 月)· REPORT_VALIDITY(有效 / 無效 / 未知 · 每輪重判 · 原因進 STATUS);還原欄不動",
+  "VRN2_Workbench_v0112": "v0111 薄尾:四欄雙語表頭(只增字典 · 不加 CSS · 不改顏色)",
+  "VRN2_Runtime_v0168": "v0167 的 214 個成員一字不改 + 上面兩支",
+  "ActivateVRN-2_v0179": "v0178 + 常數換 runtime v0168 · WORKBENCH v0112 · CONSENSUS_JOIN_ACTIVE v0108 · 收據 v0179 · 自測加 v0179 一項",
+  "VRN2_RoundAll_v0137": "v0136 薄尾:套件 / 發行夾 / 分支 / 啟動器 / runtime / 收據 / 自測清單 / Workbench 鏈 / Combined 欄序 / 貼回包;修正計畫:Combined 缺四欄或「有效」已過期 → combined 重組(+ ⑬a / ⑬ / Workbench)"
+ },
+ "assumption": "財報公佈日 = 台股法定期限推定(VDF 沒有實際公告日);拿到實際公告日再換",
+ "package": {
+  "name": "VRN2_Closeout_v0179.zip",
+  "sha256": "83ef4fa3e78b6366024f06dba86a3fb3954d1a36d1557258a29bd6600575469f",
+  "release_folder": "vrn2_release_v0181",
+  "changed": true,
+  "previous": "VRN2_Closeout_v0178.zip (vrn2_release_v0178 · kept)"
+ },
+ "roundall_previous": [
+  {
+   "name": "VRN2_RoundAll_v0136.py",
+   "sha256": "8a35189b620191d47a9d9598c653b279676638409b0f07db7235f9ef10936979",
+   "status": "base of the v0137 thin tail; file kept in vrn2_release_v0180"
+  }
+ ],
+ "roundall": {
+  "name": "VRN2_RoundAll_v0137.py",
+  "sha256": "c853f364cf162d1b268a73418c131e58f02b2a0a73434565b2ab6d459f7ebe5a",
+  "pinned_package_sha256": "83ef4fa3e78b6366024f06dba86a3fb3954d1a36d1557258a29bd6600575469f",
+  "guide": "VRN2_RoundAll_v0137.md"
+ },
+ "results": {
+  "roundall_selftest_x3": [
+   "[PASS] VRN2_RoundAll v0137 --selftest · 12 項 · 不過 0",
+   "[PASS] VRN2_RoundAll v0137 --selftest · 12 項 · 不過 0",
+   "[PASS] VRN2_RoundAll v0137 --selftest · 12 項 · 不過 0"
+  ],
+  "consensusjoin_v0108_selftest_x3": [
+   "[GREEN] VRN2_ConsensusJoin v0108 自測 全過(11 項)",
+   "[GREEN] VRN2_ConsensusJoin v0108 自測 全過(11 項)",
+   "[GREEN] VRN2_ConsensusJoin v0108 自測 全過(11 項)"
+  ],
+  "workbench_v0112_selftest_x3": [
+   "[PASS] VRN2_Workbench v0112 selftest · 本版 6/6",
+   "[PASS] VRN2_Workbench v0112 selftest · 本版 6/6",
+   "[PASS] VRN2_Workbench v0112 selftest · 本版 6/6"
+  ],
+  "launcher_v0179_selftest": "rc 0 · 27 [PASS](由 install_package 解出的套件夾跑)",
+  "install_package": "GREEN · SHA-256 83ef4fa3e78b · 11 檔逐檔相符",
+  "where": "容器(未在主機實跑)"
+ }
+}

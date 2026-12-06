@@ -1,7 +1,7 @@
 {
  "schema": "VIA.HandoffContinuity.SSOT.v1",
  "version": "v0100",
- "updated_at": "2026-12-01T14:06:07Z",
+ "updated_at": "2026-12-06T15:23:45Z",
  "requirements": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
  "component_inventory": "supportive modules/registry/VIA_Component_Inventory_SSOT_v0100.json",
  "source_contract": "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
@@ -163,7 +163,15 @@
   "functional modules/VRN/VRN_ENG110_TabReport_v0114.py": "55676304020c37491a5c687d7a5410c302370e2ed0ac83515c0335a4ec61e68d",
   "functional modules/VRN/engine/VRN_Evidence_Core.py": "e057cb8601f94960300f89e7f01919d5985351f649c2b5e2d90b7eb5e8eb870f",
   "functional modules/VQG/VQG_AllInOne_v0104.py": "d2a5ca07fa4d29435584c111095a31951075ab585b51cc74b14b22ef48ca1d02",
-  "functional modules/VRN/nonstock_v0310/engine/VIA_NON_STOCK_SUMMARIZER_ENGINE_v0310.py": "86903811ad13b33ec4687105cc8143c0ea88997590807e235fcdf3224dcee5ef"
+  "functional modules/VRN/nonstock_v0310/engine/VIA_NON_STOCK_SUMMARIZER_ENGINE_v0310.py": "86903811ad13b33ec4687105cc8143c0ea88997590807e235fcdf3224dcee5ef",
+  "supportive modules/VeritasCeleritas_v1144.py": "97996fa31e6d593ca7c3a9b3eb772c81c67802128018112a234b7d65fbe53607",
+  "supportive modules/VeritasCeleritas_v1145.py": "fb31249b3906c16baa83e885e4ed85a403d9f656ae50c70c39bb405d1860d351",
+  "supportive modules/VeritasCeleritas_v1146.py": "9d09150e72a7e40c2b2c2c828888fd6153a8c7524ac8333f7779d3d11d9faf70",
+  "supportive modules/VeritasCeleritas_v1147.py": "0de0439343167cad5c34bd4619bb395be4c8e67b1ec40155f5d6fe7403ce19a9",
+  "supportive modules/VeritasAegisNexus_v1653.py": "90290e8b34ad11bfb99ef05b9b5ad2da25682d2bff471d66f488eb17a2d38947",
+  "supportive modules/via_accel_pc_v0100.py": "57fec742bcbd8e5bbd5eec7b8b99d37055e7815544f06ad8c9df94c7f1e0e06f",
+  "supportive modules/via_pc_ast_v0100.py": "baabba7fd74cd8b4442d37fe3b7f4863009e2efc3ffafa5303db664f34f88c69",
+  "supportive modules/network/VeritasAegisNexus_v1653.py": "90290e8b34ad11bfb99ef05b9b5ad2da25682d2bff471d66f488eb17a2d38947"
  },
  "test_cases": {
   "V-vdf-eng053-v0104": {
@@ -293,20 +301,54 @@
   },
   "numbering": {
    "argv": [
-    "CGC_MDL237_NumberingSystem",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0124.py",
     "--selftest"
    ],
    "success_marker": "[來源編號] checks=9; fail=0",
    "scope": "中央編號與歷史類別不變",
    "dependencies": [
-    "supportive modules/registry/CGC_MDL237_NumberingSystem_v*.py",
     "supportive modules/registry/VRN_SourceProvenance_SSOT_v0100.json",
     "supportive modules/registry/VIA_Handoff_Continuity_SSOT_v0100.json",
-    "supportive modules/registry/VIA_Registry_Architecture_SSOT_v*.json"
+    "supportive modules/registry/VIA_Registry_Architecture_SSOT_v*.json",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0100.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0101.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0102.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0103.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0104.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0105.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0106.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0107.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0108.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0109.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0110.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0111.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0112.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0113.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0114.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0115.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0116.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0117.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0118.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0119.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0120.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0121.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0122.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0123.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0124.py"
    ],
-   "timeout_seconds": 600,
-   "updated_at": "2026-11-29T05:51:34Z",
-   "timeout_note": "2026-11-29:180 → 600 秒。自測全過但要 171 秒(v0120–v0124 前版鏈 · 編號冊約 13.4 萬列),加交接閘開銷超過 180 秒(rc 124)。測試內容不跳;加速另案(MDL237 新版比照政策閘 v0109 記憶)。"
+   "timeout_seconds": 1500,
+   "updated_at": "2026-12-03T13:10:00Z",
+   "timeout_note": "2026-11-29:180 → 600 秒。自測全過但要 171 秒(v0120–v0124 前版鏈 · 編號冊約 13.4 萬列),加交接閘開銷超過 180 秒(rc 124)。測試內容不跳;加速另案(MDL237 新版比照政策閘 v0109 記憶)。",
+   "repinned_before": null,
+   "repinned": {
+    "from_argv": [
+     "CGC_MDL237_NumberingSystem",
+     "--selftest"
+    ],
+    "to_version": "v0124",
+    "at": "2026-12-03T13:10:00Z",
+    "why": "2026-12-03:尾版換成 v0125(VCGC-REQ329)後,v0125 自測只驗本版、不重跑前版鏈 → 本案標記(出自 v0124 以前的鏈)不再出現。本案驗的是 v0124 以前的功能,改釘 v0124 本檔(它的自測含整條前版鏈,標記照舊);標記不改。v0125 另立案 C-numbering-v0125。"
+   }
   },
   "entry": {
    "argv": [
@@ -557,16 +599,18 @@
   },
   "numbering_dup_r34": {
    "argv": [
-    "CGC_MDL237_NumberingSystem",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0111.py",
     "--selftest"
    ],
    "success_marker": "[編號 v0111 重號歸位] 自測 9/9 PASS",
    "scope": "同義冊一詞兩主:別名折正典鍵 · 評等記最細鍵;樣本相關紅列歸零,樣本沒有的(麥格理 · 元富)照實留待裁定;不改號(R34 重號授權)",
    "dependencies": [
-    "supportive modules/registry/CGC_MDL237_NumberingSystem_v*.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0111.py",
     "supportive modules/registry/CGC_MDL176_SynonymUnion_v*.py"
    ],
-   "timeout_seconds": 1200
+   "timeout_seconds": 1200,
+   "updated_at": "2026-12-04T20:28:20Z",
+   "repinned_why": "2026-12-04:案的 marker 是 v0111 自測輸出,但 argv 跑家族尾版(v0125 已不重跑前版鏈自測),marker 永遠對不上 → 釘 v0111 檔,驗它原本要證的重號歸位"
   },
   "vrn_docclass": {
    "argv": [
@@ -1352,17 +1396,40 @@
   },
   "numbering_optional": {
    "argv": [
-    "CGC_MDL237_NumberingSystem",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0124.py",
     "--selftest"
    ],
    "success_marker": "[計] CGC_MDL237_NumberingSystem_v0119 本版 12/12 · 前版鏈 PASS",
    "scope": "中央編號可選依賴:缺 pydantic → 標準庫同規則嚴格驗;缺 duckdb → Regex 候選留 REVIEW 不發號;缺 re2 等 → L1 清洗 ABSENT 點名;真樹 collect 照樣收齊(VCGC-REQ139)",
    "dependencies": [
-    "supportive modules/registry/CGC_MDL237_NumberingSystem_v*.py"
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0100.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0101.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0102.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0103.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0104.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0105.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0106.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0107.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0108.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0109.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0110.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0111.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0112.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0113.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0114.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0115.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0116.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0117.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0118.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0119.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0120.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0121.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0122.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0123.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0124.py"
    ],
-   "timeout_seconds": 900,
-   "repinned_before": null,
-   "repinned": {
+   "timeout_seconds": 1500,
+   "repinned_before": {
     "from": "[計] CGC_MDL237_NumberingSystem_v0116 本版 6/6 · v0111 PASS",
     "from_argv": [
      "CGC_MDL237_NumberingSystem",
@@ -1371,7 +1438,17 @@
     "to_version": "tail",
     "at": "2026-11-04T00:00:00+00:00",
     "why": "操作員 2026-11-04 令「開始 VDF / VCGC CLOSE OUT」:重跑本案測試 rc 0、沒有 FAIL 檢查行,只是總行字樣換了(尾版或檢查數變)→ 改釘目前的 PASS 總行;舊標記留在 repinned_before。"
-   }
+   },
+   "repinned": {
+    "from_argv": [
+     "CGC_MDL237_NumberingSystem",
+     "--selftest"
+    ],
+    "to_version": "v0124",
+    "at": "2026-12-03T13:10:00Z",
+    "why": "2026-12-03:尾版換成 v0125(VCGC-REQ329)後,v0125 自測只驗本版、不重跑前版鏈 → 本案標記(出自 v0124 以前的鏈)不再出現。本案驗的是 v0124 以前的功能,改釘 v0124 本檔(它的自測含整條前版鏈,標記照舊);標記不改。v0125 另立案 C-numbering-v0125。"
+   },
+   "updated_at": "2026-12-03T13:10:00Z"
   },
   "nlp_optional": {
    "argv": [
@@ -1442,15 +1519,50 @@
   },
   "numbering_verbs": {
    "argv": [
-    "CGC_MDL237_NumberingSystem",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0124.py",
     "--selftest"
    ],
    "success_marker": "[計] CGC_MDL237_NumberingSystem_v0117 本版 7/7",
    "scope": "中央編號 v0117 未知動詞 / 旗標拒跑 · door 報尾版 · 需求檔 sparse 守門(CI Windows UAT 根因)(VCGC-REQ140)",
    "dependencies": [
-    "supportive modules/registry/CGC_MDL237_NumberingSystem_v*.py"
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0100.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0101.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0102.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0103.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0104.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0105.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0106.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0107.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0108.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0109.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0110.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0111.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0112.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0113.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0114.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0115.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0116.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0117.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0118.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0119.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0120.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0121.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0122.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0123.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0124.py"
    ],
-   "timeout_seconds": 1200
+   "timeout_seconds": 1500,
+   "repinned_before": null,
+   "repinned": {
+    "from_argv": [
+     "CGC_MDL237_NumberingSystem",
+     "--selftest"
+    ],
+    "to_version": "v0124",
+    "at": "2026-12-03T13:10:00Z",
+    "why": "2026-12-03:尾版換成 v0125(VCGC-REQ329)後,v0125 自測只驗本版、不重跑前版鏈 → 本案標記(出自 v0124 以前的鏈)不再出現。本案驗的是 v0124 以前的功能,改釘 v0124 本檔(它的自測含整條前版鏈,標記照舊);標記不改。v0125 另立案 C-numbering-v0125。"
+   },
+   "updated_at": "2026-12-03T13:10:00Z"
   },
   "vdf_unknown_verb": {
    "argv": [
@@ -1557,14 +1669,15 @@
     "SUP_MDL737_SuperAccelModule",
     "--selftest"
    ],
-   "success_marker": "[計] SUP_MDL737_SuperAccelModule_v0110 7/7 PASS",
-   "scope": "網路 / 加速器只認鎖版:SUP_MDL737 v0110 鎖版導向(裸名 import → 鎖冊 v1652 / v1141);凍結檔原樣 · v0116 / v0117 還原(PR #442 審查)(VCGC-REQ141)",
+   "success_marker": "[計] SUP_MDL737_SuperAccelModule_v0111 7/7 PASS",
+   "scope": "網路 / 加速器只認鎖版:SUP_MDL737 v0110 鎖版導向(裸名 import → 鎖冊 v1652 / v1141);凍結檔原樣 · v0116 / v0117 還原(PR #442 審查)(VCGC-REQ141) · 2026-12-06 起鎖冊 v1148 / v1653,尾版 v0111 自測量鎖冊不寫死版號(VCGC-REQ358)",
    "dependencies": [
     "supportive modules/SUP_MDL737_SuperAccelModule_v*.py",
     "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json",
     "supportive modules/network/VeritasAegisNexus_v*.py"
    ],
-   "timeout_seconds": 900
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-06T11:30:00Z"
   },
   "bundle_tool": {
    "argv": [
@@ -2679,7 +2792,7 @@
     "CGC_MDL274_HealthMatrix",
     "--selftest"
    ],
-   "success_marker": "[計] CGC_MDL274_HealthMatrix_v0112 自測 17/17 · PASS",
+   "success_marker": "[計] CGC_MDL274_HealthMatrix v0117 本版 8/8 · PASS",
    "scope": "CGC_MDL274 健康矩陣 v0100–v0112(R59 元件矩陣的底) · 交接覆蓋補測(PR #518,2026-10-10):main 894779cb 前後新增 / 變動的家族沒有交接測試案 → CHANGED_CODE_WITHOUT_TEST;尾版自測在容器實跑 PASS(鏈前版)才登案",
    "dependencies": [
     "supportive modules/registry/CGC_MDL274_HealthMatrix_v*.py"
@@ -3954,7 +4067,7 @@
     "CGC_MDL274_HealthMatrix",
     "--selftest"
    ],
-   "success_marker": "[計] CGC_MDL274_HealthMatrix v0116 本版 12/12 · PASS",
+   "success_marker": "[計] CGC_MDL274_HealthMatrix v0117 本版 8/8 · PASS",
    "scope": "CGC_MDL274_HealthMatrix v0115 設計稿 1a 母系統視覺:冊尾版 tokens + systems.VCGC(燈四色鎖)· 字級套件 v2 本體換成本版(VCGC 頁 · 健康矩陣頁)· portal 後入口頁補套 · v0112 via-theme 讀冊尾版 + systems.VCGC · theme preview 三系統頁首預覽頁(1a / 1b / 1c 各一區,只攤開冊值)· 誠實退路;前版鏈全跑(VCGC-REQ182)",
    "dependencies": [
     "supportive modules/registry/CGC_MDL274_HealthMatrix_v0115.py",
@@ -8970,7 +9083,7 @@
    "success_marker": "[計] VIA_VCGC_ToolModules v0100 自測 OK 2 · FAIL 0",
    "scope": "supportive modules/toolmodules/(VCGC 補強工具模組:metrics · schema · module-check · registration-plan 新增;其餘與 MDL158 重疊,原生優先)",
    "dependencies": [
-    "supportive modules/toolmodules/**"
+    "supportive modules/toolmodules/**/*"
    ],
    "version": "v0100",
    "timeout_seconds": 600,
@@ -10831,6 +10944,1410 @@
    "timeout_seconds": 1800,
    "updated_at": "2026-12-01T13:53:00Z",
    "registered_at": "2026-12-01T13:53:00Z"
+  },
+  "C-vcgc-pf-runner-v0311-r0101": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusionV0311_AccelRunner_v0101.py",
+    "--runner-selftest"
+   ],
+   "success_marker": "[計] VIA_PanoramaFusionV0311_AccelRunner v0101 自測 5/5 PASS",
+   "scope": "PanoramaFusion v0311 runner v0101:經語法樹導入鎖冊網路工具、執行時載到才交原件(原件 SHA 不動)(VCGC-REQ315)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusionV0311_AccelRunner_v0101.py"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-01T14:25:00Z",
+   "registered_at": "2026-12-01T14:25:00Z"
+  },
+  "C-vcgc-pf-runner-v0312-r0102": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusionV0312_AccelRunner_v0102.py",
+    "--runner-selftest"
+   ],
+   "success_marker": "[計] VIA_PanoramaFusionV0312_AccelRunner v0102 自測 5/5 PASS",
+   "scope": "PanoramaFusion v0312 runner v0102:經語法樹導入鎖冊網路工具、執行時載到才交原件(原件 SHA 不動)(VCGC-REQ315)",
+   "dependencies": [
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusionV0312_AccelRunner_v0102.py"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-01T14:25:00Z",
+   "registered_at": "2026-12-01T14:25:00Z"
+  },
+  "C-vcgc-healthmatrix-v0117": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL274_HealthMatrix v0117 本版 8/8 · PASS",
+   "scope": "HealthMatrix v0117:清冊鎖 SHA 的原件,出網橋看治理它的 runner(原件被改 / runner 沒橋 / 沒 runner 照紅)(VCGC-REQ315)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py"
+   ],
+   "version": "v0117",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-01T14:25:00Z",
+   "registered_at": "2026-12-01T14:25:00Z"
+  },
+  "C-mdl280-v0103": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v0103.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL280_VCGCAgentOSHub v0103 自測 15/15 PASS",
+   "scope": "CGC_MDL280 v0103 graphify atlas(VCGC-REQ316)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v0103.py"
+   ],
+   "version": "v0103",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-01T17:34:00Z",
+   "registered_at": "2026-12-01T17:34:00Z"
+  },
+  "C-hub-v0123": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0123.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0123 自測 17/17 PASS",
+   "scope": "VCGC_CommandHub v0123 一支 PS 起全部 · 加速器預載(VCGC-REQ317)",
+   "dependencies": [
+    "VCGC_CommandHub_v0123.py",
+    "Invoke-VIA-One-v0114.ps1"
+   ],
+   "version": "v0123",
+   "timeout_seconds": 1200,
+   "updated_at": "2026-12-01T19:20:00Z",
+   "registered_at": "2026-12-01T19:20:00Z"
+  },
+  "C-mdl124-v0114": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL124_BridgeSweeper v0114 自測 9/9 · PASS",
+   "scope": "CGC_MDL124 v0114 PS 加速器橋掃描承認既有債帳(VCGC-REQ317 連帶)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0114.py",
+    "supportive modules/registry/VIA_CeleritasPolicy_AckDebt_v0102.json"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-01T20:05:00Z",
+   "registered_at": "2026-12-01T20:05:00Z"
+  },
+  "C-hub-v0124": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0124.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0124 自測 13/13 PASS",
+   "scope": "VCGC_CommandHub v0124 PS 設定檔只啟動 Python:profile --emit · gov · 環境補齊 · v0107 薄殼(VCGC-REQ318)",
+   "dependencies": [
+    "VCGC_CommandHub_v0124.py",
+    "VIA_ProfileLoader_v0107.ps1"
+   ],
+   "version": "v0124",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-01T21:40:00Z",
+   "registered_at": "2026-12-01T21:40:00Z"
+  },
+  "C-hub-v0125": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0125.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0125 自測 14/14 PASS",
+   "scope": "VCGC_CommandHub v0125 每天開機更新進 Python(boot-update · VCGC-REQ319)",
+   "dependencies": [
+    "VCGC_CommandHub_v0125.py",
+    "supportive modules/registry/via_boot_update.ps1"
+   ],
+   "version": "v0125",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-02T05:00:00Z",
+   "registered_at": "2026-12-02T05:00:00Z"
+  },
+  "C-sysmgr-v0127": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_SystemManager_v0127.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_SystemManager v0127 selftest 9/9",
+   "scope": "VCGC 管理器 v0127:launch 加加速器生效與改動連動兩道(VCGC-REQ320 A4)",
+   "dependencies": [
+    "supportive modules/registry/CGC_SystemManager_v*.py",
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v*.py",
+    "docs/handoff/ai/VIA_ChangeSync_v*.py"
+   ],
+   "version": "v0127",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-02T07:30:00Z",
+   "registered_at": "2026-12-02T07:30:00Z"
+  },
+  "C-console-v0205": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL149_VeritasCentralGovernanceConsole v0205 自測 9/9 · PASS",
+   "scope": "VCGC 主控台 v0205:邏輯庫 / 因子庫改讀 VRN 自報收據(VCGC-REQ320 A1)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v*.py"
+   ],
+   "version": "v0205",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-02T07:30:00Z",
+   "registered_at": "2026-12-02T07:30:00Z"
+  },
+  "C-hub-v0126": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0126.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0126 自測 12/12 PASS",
+   "scope": "VCGC_CommandHub v0126 一鍵起跑(all · VCGC-REQ321)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py",
+    "supportive modules/registry/CGC_MDL137_RunGate_v*.py",
+    "supportive modules/registry/CGC_MDL135_EnvGovernance_v*.py"
+   ],
+   "version": "v0126",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-02T09:40:00Z",
+   "registered_at": "2026-12-02T09:40:00Z"
+  },
+  "C-oneboot-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "VIA_OneBoot_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_OneBoot v0100 自測 7/7 PASS",
+   "scope": "VIA_OneBoot v0100:Invoke-VIA-One-v0115.ps1 的 Python 本體(找倉 · 拉齊 · 交給中樞;VCGC-REQ321)",
+   "dependencies": [
+    "VIA_OneBoot_v*.py",
+    "Invoke-VIA-One-v0115.ps1"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 600,
+   "updated_at": "2026-12-02T09:40:00Z",
+   "registered_at": "2026-12-02T09:40:00Z"
+  },
+  "C-hub-v0127": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0127.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0127 自測 17/17 PASS",
+   "scope": "VCGC_CommandHub v0127 環境名稱 × 直譯器一致性清單(env-check · VCGC-REQ322)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py",
+    "supportive modules/registry/CGC_MDL135_EnvGovernance_v*.py"
+   ],
+   "version": "v0127",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-02T10:30:00Z",
+   "registered_at": "2026-12-02T10:30:00Z"
+  },
+  "C-hub-v0128": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0128.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0128 自測 19/19 PASS",
+   "scope": "VCGC_CommandHub v0128 三道同步 + 動態進度條(VCGC-REQ323)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py"
+   ],
+   "version": "v0128",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-02T11:20:00Z",
+   "registered_at": "2026-12-02T11:20:00Z"
+  },
+  "C-oneboot-v0101": {
+   "argv": [
+    "--family",
+    "core",
+    "VIA_OneBoot_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_OneBoot v0101 自測 10/10 PASS",
+   "scope": "VIA_OneBoot v0101:拉齊醫生進度條 · 心跳 · 加速器狀態(VCGC-REQ323)",
+   "dependencies": [
+    "VIA_OneBoot_v*.py",
+    "Invoke-VIA-One-v0116.ps1"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 600,
+   "updated_at": "2026-12-02T11:20:00Z",
+   "registered_at": "2026-12-02T11:20:00Z"
+  },
+  "C-tooling-v0107": {
+   "argv": [
+    "CGC_MDL253_ToolingInventory",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL253_ToolingInventory v0107 本版 14/14 · 直接前版 v0106 PASS · 合計 PASS",
+   "scope": "CGC_MDL253 v0107:鎖版全景雜湊照 LF 比 · ENGINE_SPEC 加 VCGC · matrix Rich 系統矩陣(VCGC-REQ324)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL253_ToolingInventory_v0107.py",
+    "supportive modules/registry/CGC_MDL253_ToolingInventory_v0106.py"
+   ],
+   "version": "v0107",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-02T14:20:00Z",
+   "registered_at": "2026-12-02T14:20:00Z"
+  },
+  "C-hub-v0129": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0129.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0129 自測 7/7 PASS",
+   "scope": "VCGC_CommandHub v0129:all 每道起跑才計時、完成即停錶(VCGC-REQ324)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py"
+   ],
+   "version": "v0129",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-02T14:20:00Z",
+   "registered_at": "2026-12-02T14:20:00Z"
+  },
+  "C-hub-v0130": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0130.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0130 自測 11/11 PASS",
+   "scope": "VCGC_CommandHub v0130:all 四道 · VRN 研報夾 · 系統矩陣 · 資料夾連結檢(VCGC-REQ325)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py"
+   ],
+   "version": "v0130",
+   "timeout_seconds": 3000,
+   "updated_at": "2026-12-02T15:20:00Z",
+   "registered_at": "2026-12-02T15:20:00Z"
+  },
+  "C-hub-v0131": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0131.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0131 自測 9/9 PASS",
+   "scope": "VCGC_CommandHub v0131:進度條只讀真進度 · 百分比只往前 · 矩陣道壓 SyntaxWarning(VCGC-REQ326)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py"
+   ],
+   "version": "v0131",
+   "timeout_seconds": 3000,
+   "updated_at": "2026-12-02T20:10:00Z",
+   "registered_at": "2026-12-02T20:10:00Z"
+  },
+  "C-hub-v0132": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0132.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0132 自測 8/8 PASS",
+   "scope": "VCGC_CommandHub v0132:百分比照子階段算 · 跑完前 ≤ 99%(VCGC-REQ327)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py"
+   ],
+   "version": "v0132",
+   "timeout_seconds": 3000,
+   "updated_at": "2026-12-02T20:55:00Z",
+   "registered_at": "2026-12-02T20:55:00Z"
+  },
+  "C-hub-v0133": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0133.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0133 自測 17/17 PASS",
+   "scope": "VCGC_CommandHub v0133:check 全景檢查三道並行 · 最新加速器 · HTML 報告(VCGC-REQ328)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py"
+   ],
+   "version": "v0133",
+   "timeout_seconds": 3000,
+   "updated_at": "2026-12-02T22:50:00Z",
+   "registered_at": "2026-12-02T22:50:00Z"
+  },
+  "C-panorama-v0106": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/VIA_Panorama_v0106.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_Panorama v0106 自測 12/12 PASS",
+   "scope": "VIA_Panorama v0106:交接冊凍結原件算 HOLD(VCGC-REQ330)",
+   "dependencies": [
+    "supportive modules/registry/VIA_Panorama_v*.py"
+   ],
+   "version": "v0106",
+   "timeout_seconds": 600,
+   "updated_at": "2026-12-03T05:45:00Z",
+   "registered_at": "2026-12-03T04:10:00Z"
+  },
+  "C-celeritas-gate-v0110": {
+   "argv": [
+    "CGC_MDL183_CeleritasPolicyGate",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL183_CeleritasPolicyGate v0110 本版 7/7 · 前版 PASS · 合計 PASS",
+   "scope": "CGC_MDL183 v0110(VCGC-REQ332):債帳 history_py × 名冊豁免對帳(v0108 ㊶ 不再 0/1),整條前版鏈照驗",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0110.py",
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0109.py"
+   ],
+   "version": "v0110",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T05:00:00Z",
+   "registered_at": "2026-12-03T05:00:00Z"
+  },
+  "C-vcgc-healthmatrix-v0118": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0118.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL274_HealthMatrix v0118 自測 13/13 PASS",
+   "scope": "HealthMatrix v0118:頁頂三燈提醒(健康 · 驗證 · 主機)+ 問題矩陣(原因 × 系統)· 大表收合(VCGC-REQ331)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0118.py",
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py"
+   ],
+   "version": "v0118",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T05:00:00Z",
+   "registered_at": "2026-12-03T05:00:00Z"
+  },
+  "C-bridge-sweeper-v0107": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/via_bridge_sweeper_v0107.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] via_bridge_sweeper v0107 selftest · 本版 7/7",
+   "scope": "via_bridge_sweeper v0107:名冊單檔豁免 = EXEMPT_ROSTER(夾前綴不收)· 真樹加速 / 網路缺 0(VCGC-REQ333)",
+   "dependencies": [
+    "supportive modules/registry/via_bridge_sweeper_v0107.py",
+    "supportive modules/registry/via_bridge_sweeper_v0106.py"
+   ],
+   "version": "v0107",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-12-03T05:45:00Z",
+   "registered_at": "2026-12-03T05:45:00Z"
+  },
+  "C-vrn-manager-v0293": {
+   "argv": [
+    "functional modules/VRN/VRN_SystemManager_v0293.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_SystemManager v0293] selftest PASS · 7/7",
+   "scope": "VRN_SystemManager_v0293.py(VRN-REQ035 · 讀入口來源;VCGC 流程閘 VRN unmarked)",
+   "dependencies": [
+    "functional modules/VRN/VRN_SystemManager_v0293.py",
+    "functional modules/VRN/VRN_SystemManager_v0292.py"
+   ],
+   "version": "v0293",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-03T12:30:00Z",
+   "registered_at": "2026-12-03T12:30:00Z"
+  },
+  "C-numbering-v0125": {
+   "argv": [
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0125.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] CGC_MDL237_NumberingSystem_v0125 selftest · 10/10",
+   "scope": "中央編號 v0125:FM 標的列讀 VDF 最新冊 · 台股 Yahoo 代號照官方清單(VCGC-REQ329 · VDF-REQ077)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0125.py",
+    "supportive modules/registry/CGC_MDL237_NumberingSystem_v0124.py",
+    "supportive modules/registry/CGC_MDL195_FetchMatrix_v0101.py"
+   ],
+   "version": "v0125",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T13:10:00Z",
+   "registered_at": "2026-12-03T13:10:00Z"
+  },
+  "C-routedeck-v0101": {
+   "argv": [
+    "supportive modules/registry/CGC_MDL196_RouteDeck_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] CGC_MDL196_RouteDeck v0101 selftest · 6/6",
+   "scope": "中央路由面板 RouteDeck v0101(VCGC-REQ329:不再釘 _v0100 VDF 冊)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL196_RouteDeck_v0101.py",
+    "supportive modules/registry/CGC_MDL195_FetchMatrix_v0101.py"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T13:40:00Z",
+   "registered_at": "2026-12-03T13:40:00Z"
+  },
+  "C-ui-engine-v0110": {
+   "argv": [
+    "supportive modules/registry/CGC_MDL261_UIEngine_v0110.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] CGC_MDL261_UIEngine v0110 selftest · 6/6",
+   "scope": "CGC_MDL261_UIEngine v0110(VCGC-REQ329:讀 VDF 最新冊);前版鏈自測不在這一案重跑",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL261_UIEngine_v0110.py",
+    "supportive modules/registry/CGC_MDL261_UIEngine_v0109.py"
+   ],
+   "version": "v0110",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T13:40:00Z",
+   "registered_at": "2026-12-03T13:40:00Z"
+  },
+  "C-params-central-v0113": {
+   "argv": [
+    "supportive modules/registry/via_params_central_v0113.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] via_params_central v0113 selftest · 8/8",
+   "scope": "via_params_central v0113(VCGC-REQ329:VDF 冊接最新版)",
+   "dependencies": [
+    "supportive modules/registry/via_params_central_v0113.py",
+    "supportive modules/registry/via_params_central_v0112.py"
+   ],
+   "version": "v0113",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T13:40:00Z",
+   "registered_at": "2026-12-03T13:40:00Z"
+  },
+  "C-roster-v0102": {
+   "argv": [
+    "supportive modules/registry/CGC_MDL102_CommandRoster_v0102.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_MDL102_CommandRoster v0102 自測 PASS · 28/28",
+   "scope": "短指令整合對位 CommandRoster v0102(VCGC-REQ336:routes 分類 TODO / FORWARD 54 支 · 路由冊下一版只增)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL102_CommandRoster_v0102.py",
+    "supportive modules/registry/CGC_MDL102_CommandRoster_v0101.py",
+    "supportive modules/registry/VIA_ShortCommand_PyRoute_SSOT_v0101.json"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
+  },
+  "C-sysmgr-v0128": {
+   "argv": [
+    "supportive modules/registry/CGC_SystemManager_v0128.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_SystemManager v0128] selftest PASS · 8/8",
+   "scope": "launch --fix 一條龍:檢視後修一輪(VCGC-REQ334:hydra 一輪 · 棘輪 · 收據)",
+   "dependencies": [
+    "supportive modules/registry/CGC_SystemManager_v0128.py",
+    "supportive modules/registry/CGC_MDL158_VIAPanoramaAuditRepair_v0125.py"
+   ],
+   "version": "v0128",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
+  },
+  "C-sysmgr-v0129": {
+   "argv": [
+    "supportive modules/registry/CGC_SystemManager_v0129.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_SystemManager v0129] selftest PASS · 17/17",
+   "scope": "launch --legacy:編排短令 7 支併入 launch(VCGC-REQ337)",
+   "dependencies": [
+    "supportive modules/registry/CGC_SystemManager_v0129.py",
+    "supportive modules/registry/CGC_SystemManager_v0128.py",
+    "Register-VIA-Commands-v0280.ps1"
+   ],
+   "version": "v0129",
+   "timeout_seconds": 2400,
+   "updated_at": "2026-12-03T13:00:00Z",
+   "registered_at": "2026-12-03T13:00:00Z"
+  },
+  "C-bridge-sweeper-v0108": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/via_bridge_sweeper_v0108.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] via_bridge_sweeper v0108 selftest · 本版 7/7",
+   "scope": "via_bridge_sweeper v0108:清冊鎖 SHA 的原件,網路橋看治理它的 runner(HealthMatrix v0117 判法 · REQ315 前例)· 真樹加速 / 網路缺 0 · 分母不變(VCGC-REQ333)",
+   "dependencies": [
+    "supportive modules/registry/via_bridge_sweeper_v0108.py",
+    "supportive modules/registry/via_bridge_sweeper_v0107.py",
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0117.py"
+   ],
+   "version": "v0108",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-12-03T09:30:00Z",
+   "registered_at": "2026-12-03T09:30:00Z"
+  },
+  "C-vrn-finalign-v0100": {
+   "argv": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] VRN_ENG402_FinAlignCheck v0100 selftest · 本版 12/12",
+   "scope": "VRN_ENG402_FinAlignCheck v0100(VRN-REQ036 · 財報列標三系統對齊 · 同年驗算 · rich 矩陣)",
+   "dependencies": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py",
+    "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0110.json"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T16:00:00Z",
+   "registered_at": "2026-12-03T16:00:00Z"
+  },
+  "C-vrn-finalign-v0101": {
+   "argv": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] VRN_ENG402_FinAlignCheck v0101 selftest · 本版 10/10",
+   "scope": "VRN_ENG402_FinAlignCheck v0101(VRN-REQ036 · 收編 InvestmentRegexPattern_VALIDATED 正則第二段 · 冊 v0111 · 開頁照實 · schema 回貼包)",
+   "dependencies": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0101.py",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py",
+    "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0111.json",
+    "functional modules/VRN/InvestmentRegexPattern_VALIDATED.py"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 1200,
+   "updated_at": "2026-12-03T13:30:00Z",
+   "registered_at": "2026-12-03T13:30:00Z"
+  },
+  "C-vrn-finalign-v0102": {
+   "argv": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0102.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] VRN_ENG402_FinAlignCheck v0102 selftest · 本版 7/7",
+   "scope": "VRN_ENG402_FinAlignCheck v0102(VRN-REQ036 · 開頁走乾淨子行程 · 回值照實;主機 v0101 開頁假綠修正)",
+   "dependencies": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0102.py",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0101.py",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py",
+    "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0111.json"
+   ],
+   "version": "v0102",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-03T14:10:00Z",
+   "registered_at": "2026-12-03T14:10:00Z"
+  },
+  "C-vrn2-roundall-v0137": {
+   "argv": [
+    "docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] VRN2_RoundAll v0137 --selftest · 12 項 · 不過 0",
+   "scope": "VRN2_RoundAll v0137(VRN-REQ037 · 套件 VRN2_Closeout_v0179 · Combined 報告對照價 · 有效 / 無效)",
+   "dependencies": [
+    "docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py",
+    "docs/handoff/ai/vrn2_release_v0180/VRN2_RoundAll_v0136.py",
+    "docs/handoff/ai/vrn2_release_v0181/VRN2_Closeout_v0179.zip"
+   ],
+   "version": "v0137",
+   "timeout_seconds": 3600,
+   "updated_at": "2026-12-03T11:19:40Z",
+   "registered_at": "2026-12-03T11:19:40Z"
+  },
+  "C-vrn2-marketfetch-v0114": {
+   "argv": [
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VRN2_MarketFetch v0114 自測 15/15 · PASS",
+   "scope": "VRN2_MarketFetch v0114(VRN-REQ038 · ⑥e 過去視窗已落盤不重跑 · 最新視窗排第一)",
+   "dependencies": [
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0113.py"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-03T13:46:09Z",
+   "registered_at": "2026-12-03T13:46:09Z"
+  },
+  "C-vrn2-roundall-v0138": {
+   "argv": [
+    "docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] VRN2_RoundAll v0138 --selftest · 10 項 · 不過 0",
+   "scope": "VRN2_RoundAll v0138(VRN-REQ039 · 收尾 KPI NILVAL 算對上 · 共用 MarketFetch v0114)",
+   "dependencies": [
+    "docs/handoff/ai/vrn2_release_v0182/VRN2_RoundAll_v0138.py",
+    "docs/handoff/ai/vrn2_release_v0181/VRN2_RoundAll_v0137.py",
+    "docs/handoff/ai/vrn2_release_v0180/VRN2_RoundAll_v0136.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py"
+   ],
+   "version": "v0138",
+   "timeout_seconds": 3600,
+   "updated_at": "2026-12-03T13:46:09Z",
+   "registered_at": "2026-12-03T13:46:09Z"
+  },
+  "C-vrn-finalign-v0103": {
+   "argv": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0103.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] VRN_ENG402_FinAlignCheck v0103 --selftest · 10 項 · 不過 0",
+   "scope": "VRN_ENG402_FinAlignCheck v0103 + VRN_FinLexicon_SSOT v0112(VRN-REQ040 · 子欄種類照冊上順序 · 列標別名只增)",
+   "dependencies": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0103.py",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0102.py",
+    "functional modules/VRN/SSOT/VRN_FinLexicon_SSOT_v0112.json"
+   ],
+   "version": "v0103",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-03T15:10:00Z",
+   "registered_at": "2026-12-03T15:10:00Z"
+  },
+  "C-hostcloseout-v0100": {
+   "argv": [
+    "docs/handoff/ai/VCGC_HostCloseout_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[VCGC_HostCloseout v0100] 自測 17/17 · PASS",
+   "scope": "VCGC_HostCloseout v0100:主機一鍵收尾(降壓 · 兩道同步心跳 · handoff check 判決摘要 · 原子打包 · 本機路徑換記號 · 在哪跑照實標)(VCGC-REQ338)",
+   "dependencies": [
+    "docs/handoff/ai/VCGC_HostCloseout_v0100.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 600,
+   "updated_at": "2026-12-03T20:05:00Z",
+   "registered_at": "2026-12-03T17:40:00Z"
+  },
+  "C-vrn2-marketfetch-v0115": {
+   "argv": [
+    "functional modules/VRN/VRN2_MarketFetch_v0115.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VRN2_MarketFetch v0115 自測 13/13 · PASS",
+   "scope": "VRN2_MarketFetch v0115(VRN-REQ038 · PR #866 審查 P1 ×2:過去視窗整段都有才算落盤 · rc 0/2 每個非休市平日有人有才記帳 · 休市只認引擎事件帳 · v0114 帳列不算數)",
+   "dependencies": [
+    "functional modules/VRN/VRN2_MarketFetch_v0115.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0114.py",
+    "functional modules/VRN/VRN2_MarketFetch_v0113.py"
+   ],
+   "version": "v0115",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-03T20:05:00Z",
+   "registered_at": "2026-12-03T20:05:00Z"
+  },
+  "C-vrn-eng104-v0101": {
+   "argv": [
+    "functional modules/VRN/VRN_ENG104_FilenameCut_v0101.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] VRN_ENG104_FilenameCut v0101 selftest · 23/23",
+   "scope": "VRN_ENG104_FilenameCut v0101(VRN-REQ041 · 檔名切分 → 代號 / 日期 / 公司名局部核對(TWSE · TPEx · yfinance shortName)/ 券商同義字 + 過去紀錄 · 規則冊 JSON · parquet + DuckDB + JSONL 成功帳)",
+   "dependencies": [
+    "functional modules/VRN/VRN_ENG104_FilenameCut_v0101.py",
+    "functional modules/VRN/VRN_ENG104_FilenameCut_v0100.py",
+    "functional modules/VRN/registry/VRN_FilenameIdentity_Rules_v0100.json"
+   ],
+   "version": "v0101",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T21:00:00Z",
+   "registered_at": "2026-12-03T21:00:00Z"
+  },
+  "C-vrn-finalign-v0104": {
+   "argv": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0104.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_ENG402_FinAlignCheck v0104] 自測 8/8 · PASS",
+   "scope": "VRN_ENG402_FinAlignCheck v0104(VRN-REQ036 · PR #866 Codex P2:有資料列而 parquet 沒寫成 → 燈 RED · rc 1 · 頁與收據照新燈)",
+   "dependencies": [
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0104.py",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0103.py",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0101.py",
+    "functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py"
+   ],
+   "version": "v0104",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-03T21:40:00Z",
+   "registered_at": "2026-12-03T21:40:00Z"
+  },
+  "C-mdl124-v0115": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0115.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL124_BridgeSweeper v0115 自測 14/14 · PASS",
+   "scope": "CGC_MDL124 v0115:清冊鎖 SHA 的發布包原件經同夾 runner 同行程載入、且沒有繞過 runner 的入口 = 加速器生效 · --apply 不注原件(VCGC-REQ344 · PR #869 Codex P1)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0115.py",
+    "supportive modules/registry/CGC_MDL124_BridgeSweeper_v0114.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_Release_Manifest_v0311.json",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_Release_Manifest_v0312.json",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusionV0311_AccelRunner_v0101.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusionV0312_AccelRunner_v0102.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusion_Start_v0311.ps1",
+    "supportive modules/VCGC_TokenSavingToolkit/v0312/VIA_PanoramaFusion_SuperEngine_v0312.py",
+    "supportive modules/VCGC_TokenSavingToolkit/v0311/VIA_PanoramaFusion_SuperEngine_v0311.py"
+   ],
+   "version": "v0115",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-04T04:20:00Z",
+   "registered_at": "2026-12-04T03:50:00Z"
+  },
+  "C-cgc-sm-v0130": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_SystemManager_v0130.py",
+    "--selftest"
+   ],
+   "success_marker": "[CGC_SystemManager v0130] 自測 21/21 · PASS",
+   "scope": "CGC_SystemManager v0130:verbs [--json] · version · help(SDD §3 A · VCGC-REQ345)+ card 250 字交接卡(VCGC-REQ346)",
+   "dependencies": [
+    "supportive modules/registry/CGC_SystemManager_v0130.py",
+    "supportive modules/registry/CGC_SystemManager_v0129.py"
+   ],
+   "version": "v0130",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T05:05:00Z",
+   "registered_at": "2026-12-04T06:30:00Z"
+  },
+  "C-vrn-dualtrack-v0100": {
+   "argv": [
+    "functional modules/VRN/VRN_ENG403_DualTrackCloseout_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_ENG403_DualTrackCloseout v0100] 自測 21/21 · PASS",
+   "scope": "VRN_ENG403_DualTrackCloseout v0100(VRN-REQ042 · STOCK / NON-STOCK 雙軌五列 JSON 燈 · 規則冊 JSON · 容器上限 YELLOW)",
+   "dependencies": [
+    "functional modules/VRN/VRN_ENG403_DualTrackCloseout_v0100.py",
+    "functional modules/VRN/registry/VRN_DualTrack_Rules_v0100.json"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T05:05:00Z",
+   "registered_at": "2026-12-04T06:30:00Z"
+  },
+  "C-vrn-sm-v0294": {
+   "argv": [
+    "functional modules/VRN/VRN_SystemManager_v0294.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_SystemManager v0294] selftest PASS · 10/10",
+   "scope": "VRN_SystemManager v0294:dualtrack 動詞(子行程跑 ENG403 尾版 · rc 原樣回傳 · 尾版不在 rc 3)(VRN-REQ042)",
+   "dependencies": [
+    "functional modules/VRN/VRN_SystemManager_v0294.py",
+    "functional modules/VRN/VRN_SystemManager_v0293.py",
+    "functional modules/VRN/VRN_ENG403_DualTrackCloseout_v0100.py"
+   ],
+   "version": "v0294",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T06:30:00Z",
+   "registered_at": "2026-12-04T06:30:00Z"
+  },
+  "C-vdf-eng232-v0110": {
+   "argv": [
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0110.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_ENG232_TWIndexOfficial v0110 自測 15/15 PASS",
+   "scope": "VDF_ENG232_TWIndexOfficial v0110:TWSE 挑戰頁 / 非 JSON 照參數冊重試(DENY 不重試 · 冊缺 FAIL 零外呼 · GAP note 照實)(VDF-REQ078)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0110.py",
+    "functional modules/VDF/engine/VDF_ENG232_TWIndexOfficial_v0109.py",
+    "functional modules/VDF/VDF_Unified_Params_v0107.json"
+   ],
+   "version": "v0110",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T07:05:00Z",
+   "registered_at": "2026-12-04T07:05:00Z"
+  },
+  "C-vdf-eng057-v0114": {
+   "argv": [
+    "functional modules/VDF/engine/VDF_ENG057_TradingValueBackfill_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_ENG057_TradingValueBackfill v0114 自測 18/18 PASS",
+   "scope": "VDF_ENG057_TradingValueBackfill v0114:TWSE MI_INDEX / TPEX 挑戰頁(非 JSON)照參數冊重試(DENY 不重試 · 冊缺 run FAIL 零外呼 · 放棄的日×車道不記 done)(VDF-REQ079)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG057_TradingValueBackfill_v0114.py",
+    "functional modules/VDF/engine/VDF_ENG057_TradingValueBackfill_v0113.py",
+    "functional modules/VDF/VDF_Unified_Params_v0107.json"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T06:35:00Z",
+   "registered_at": "2026-12-04T06:35:00Z"
+  },
+  "C-vdf-mdl012-v0114": {
+   "argv": [
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[selftest] VDF_MDL012_FetchGroups v0114 16/16 PASS",
+   "scope": "VDF_MDL012_FetchGroups v0114:同站擷取依參數冊 host_lanes 名額(多站排序取不互鎖 · 冊缺 rc 3 不起子行程 · hosts 動詞 · 各道同時取閘只建一把)(VDF-REQ080)",
+   "dependencies": [
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0114.py",
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0113.py",
+    "functional modules/VDF/VDF_Unified_Params_v0108.json"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T10:30:00Z",
+   "registered_at": "2026-12-04T10:30:00Z"
+  },
+  "C-vdf-mdl022-v0115": {
+   "argv": [
+    "functional modules/VDF/VDF_MDL022_SafeParallelLaunch_v0115.py",
+    "--selftest"
+   ],
+   "success_marker": "[selftest] VDF_MDL022_SafeParallelLaunch v0115 9/9 PASS",
+   "scope": "VDF_MDL022_SafeParallelLaunch v0115:工作圖加 ⓪e hosts(MDL012 尾版)· ① 擷取 needs gate + hosts · 沒有擷取不加(VDF-REQ080)",
+   "dependencies": [
+    "functional modules/VDF/VDF_MDL022_SafeParallelLaunch_v0115.py",
+    "functional modules/VDF/VDF_MDL022_SafeParallelLaunch_v0114.py",
+    "functional modules/VDF/VDF_Unified_Params_v0108.json",
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0114.py"
+   ],
+   "version": "v0115",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T10:30:00Z",
+   "registered_at": "2026-12-04T10:30:00Z"
+  },
+  "C-vdf-eng064-v0114": {
+   "argv": [
+    "functional modules/VDF/engine/VDF_ENG064_HistoryBackfill_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[selftest] VDF_ENG064_HistoryBackfill v0114 10/10 PASS",
+   "scope": "VDF_ENG064_HistoryBackfill v0114:yfinance 歷史回補 batch · workers · sub · pause_s 讀參數冊 engine_speed.e064(冊缺 run rc 3 零請求 · 只讀動詞照跑)(VDF-REQ081)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG064_HistoryBackfill_v0114.py",
+    "functional modules/VDF/engine/VDF_ENG064_HistoryBackfill_v0113.py",
+    "functional modules/VDF/VDF_Unified_Params_v0109.json"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T07:35:00Z",
+   "registered_at": "2026-12-04T07:35:00Z"
+  },
+  "C-vdf-eng066-v0106": {
+   "argv": [
+    "functional modules/VDF/engine/VDF_ENG066_GlobalUniverse_v0106.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_ENG066_GlobalUniverse v0106 自測 OK 14 · FAIL 0",
+   "scope": "VDF_ENG066_GlobalUniverse v0106:全球日價批內平行(engine_speed.e066 workers · batch · pause_s;DENY 整批照回 · 冊缺 rc 3 零請求)(VDF-REQ081)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG066_GlobalUniverse_v0106.py",
+    "functional modules/VDF/engine/VDF_ENG066_GlobalUniverse_v0105.py",
+    "functional modules/VDF/VDF_Unified_Params_v0109.json"
+   ],
+   "version": "v0106",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T07:35:00Z",
+   "registered_at": "2026-12-04T07:35:00Z"
+  },
+  "C-vdf-eng074-v0109": {
+   "argv": [
+    "functional modules/VDF/engine/VDF_ENG074_FredMacroSSOT_v0109.py",
+    "--selftest"
+   ],
+   "success_marker": "[selftest] VDF_ENG074_FredMacroSSOT v0109 10/10 PASS",
+   "scope": "VDF_ENG074_FredMacroSSOT v0109:FRED workers · rpm 讀參數冊 engine_speed.e074(rpm ≤ rpm_cap · 命令列旗標優先 · 冊缺 rc 3 零請求)(VDF-REQ081)",
+   "dependencies": [
+    "functional modules/VDF/engine/VDF_ENG074_FredMacroSSOT_v0109.py",
+    "functional modules/VDF/engine/VDF_ENG074_FredMacroSSOT_v0108.py",
+    "functional modules/VDF/VDF_Unified_Params_v0109.json"
+   ],
+   "version": "v0109",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T07:35:00Z",
+   "registered_at": "2026-12-04T07:35:00Z"
+  },
+  "C-vdf-mdl004-v0105": {
+   "argv": [
+    "functional modules/VDF/VDF_MDL004_TWFullMarketEngine_v0105.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_MDL004_TWFullMarketEngine v0105 自測 本版 12/12 · 前版 v0104 PASS · 合計 PASS",
+   "scope": "VDF_MDL004_TWFullMarketEngine v0105:拿掉 SMA 殘留(輸出 sma_avgvol_mcap → ytd_mcap · 表頭不列 SMA20/SMA60 · 歷史只抓 ytd,年初 10 天抓 1mo);參數讀 VDF 參數冊 engine_params(冊缺 rc 3)(VDF-REQ082)",
+   "dependencies": [
+    "functional modules/VDF/VDF_MDL004_TWFullMarketEngine_v0105.py",
+    "functional modules/VDF/VDF_MDL004_TWFullMarketEngine_v0104.py",
+    "functional modules/VDF/VDF_Unified_Params_v0110.json"
+   ],
+   "version": "v0105",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T08:27:12Z",
+   "registered_at": "2026-12-04T08:07:28Z"
+  },
+  "C-vdf-mdl012-v0115": {
+   "argv": [
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0115.py",
+    "--selftest"
+   ],
+   "success_marker": "[selftest] VDF_MDL012_FetchGroups v0115 12/12 PASS",
+   "scope": "VDF_MDL012_FetchGroups v0115:每支擷取引擎掛計時(計時帳)· 各道 LPT 快慢搭配 · --jobs auto = 3 · 改掛 run 動詞真正用的 v0107 本體(v0112 列 env · v0114 站名額從此實跑生效)(VDF-REQ083)",
+   "dependencies": [
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0115.py",
+    "functional modules/VDF/VDF_MDL012_FetchGroups_v0114.py",
+    "functional modules/VDF/VDF_Unified_Params_v0110.json"
+   ],
+   "version": "v0115",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T08:07:28Z",
+   "registered_at": "2026-12-04T08:07:28Z"
+  },
+  "C-vrn-sm-v0295": {
+   "argv": [
+    "functional modules/VRN/VRN_SystemManager_v0295.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_SystemManager v0295] selftest PASS · 14/14",
+   "scope": "VRN_SystemManager v0295:頁首印實跑尾版 · extract 頁每列 state / lamp / verdict / next(VRN-REQ043)",
+   "dependencies": [
+    "functional modules/VRN/VRN_SystemManager_v0295.py",
+    "functional modules/VRN/VRN_SystemManager_v0294.py",
+    "functional modules/VRN/VRN_SystemManager_v0119.py"
+   ],
+   "version": "v0295",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T18:27:07Z",
+   "registered_at": "2026-12-04T18:27:07Z"
+  },
+  "C-vrn-sm-v0296": {
+   "argv": [
+    "functional modules/VRN/VRN_SystemManager_v0296.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_SystemManager v0296] selftest PASS · 13/13",
+   "scope": "VRN_SystemManager v0296:版本號衝突先統一換行再比(CRLF 工作樹 · LF main 不算衝突;VRN-REQ044)",
+   "dependencies": [
+    "functional modules/VRN/VRN_SystemManager_v0296.py",
+    "functional modules/VRN/VRN_SystemManager_v0295.py",
+    "functional modules/VRN/VRN_SystemManager_v0229.py"
+   ],
+   "version": "v0296",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T20:06:17Z",
+   "registered_at": "2026-12-04T20:06:17Z"
+  },
+  "C-hub-v0134": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0134.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0134 自測 PASS",
+   "scope": "VCGC_CommandHub v0134:via-ui 中文選擇題主控台 · 健康表零假綠 · 戰情室 HTML(鎖定範本)· profile-check 唯讀(VCGC-REQ351)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py"
+   ],
+   "version": "v0134",
+   "timeout_seconds": 3000,
+   "updated_at": "2026-12-05T10:03:54Z",
+   "registered_at": "2026-12-05T10:03:54Z"
+  },
+  "C-hub-v0135": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0135.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0135 自測 PASS",
+   "scope": "VCGC_CommandHub v0135:emit 快取(--cache-out · 過期判斷 · 選單條件)· profile-check --segments 逐段計時不帶原文 · ProfileLoader v0108 薄殼(VCGC-REQ352)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py",
+    "VIA_ProfileLoader_v*.ps1"
+   ],
+   "version": "v0135",
+   "timeout_seconds": 3000,
+   "updated_at": "2026-12-05T11:35:32Z",
+   "registered_at": "2026-12-05T11:35:32Z"
+  },
+  "C-mdl233-v0111": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0111.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] CGC_MDL233_ToolActivate_v0109 selftest",
+   "scope": "CGC_MDL233 v0110:MDL158 本體解析單次查詢內重用(VCGC-REQ349)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0111.py",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0109.py",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0108.py"
+   ],
+   "version": "v0110",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-12-05T13:30:40Z",
+   "registered_at": "2026-12-05T13:30:40Z"
+  },
+  "C-hub-v0136": {
+   "argv": [
+    "--family",
+    "core",
+    "VCGC_CommandHub_v0136.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VCGC_CommandHub v0136 自測 PASS",
+   "scope": "VCGC_CommandHub v0136:Register 鏈舊短令小殼(stdout 與 emit 快取)· 快取鍵含 Register 尾版 · profile-check Register 鏈 / 慢設定檔轉黃(VCGC-REQ353)",
+   "dependencies": [
+    "VCGC_CommandHub_v*.py"
+   ],
+   "version": "v0136",
+   "timeout_seconds": 3000,
+   "updated_at": "2026-12-05T13:30:40Z",
+   "registered_at": "2026-12-05T13:30:40Z"
+  },
+  "C-mdl149-v0206": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py",
+    "--selftest"
+   ],
+   "success_marker": "[CGC_MDL149_VeritasCentralGovernanceConsole v0206] selftest PASS",
+   "scope": "CGC_MDL149 v0206:元件掃描同名兩份 intake 副本不當來源(VCGC-REQ347)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0205.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0204.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0203.py"
+   ],
+   "version": "v0206",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T15:33:06Z",
+   "registered_at": "2026-12-04T15:33:06Z"
+  },
+  "C-mdl149-v0207": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py",
+    "--selftest"
+   ],
+   "success_marker": "[CGC_MDL149_VeritasCentralGovernanceConsole v0207] selftest PASS",
+   "scope": "CGC_MDL149 v0207:主控台起跑撤 PYTHONHOME(VCGC-REQ348)",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0207.py",
+    "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v0206.py"
+   ],
+   "version": "v0207",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-04T18:01:20Z",
+   "registered_at": "2026-12-04T18:01:20Z"
+  },
+  "C-rule-engine-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_UniversalRuleEngine_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_UniversalRuleEngine v0100 自測 15/15 · PASS",
+   "scope": "萬用規則測試引擎 v0100:規則冊尾版驅動(資料契約 · 公式不變量 · 模糊測試 · AST 守門)· 缺依賴 = 黃 · 目標不在本倉 = 灰 · 無 eval / exec(VCGC-REQ356)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_UniversalRuleEngine_v*.py",
+    "supportive modules/registry/VIA_UniversalTestRules_v*.json",
+    "tests/test_universal_rules_runner.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-05T16:32:06Z",
+   "registered_at": "2026-12-05T16:32:06Z"
+  },
+  "C-rework-guard-v0108": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_ReworkGuard_v0108.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_ReworkGuard v0108 本版 15/15 · PASS",
+   "scope": "重工守門 R14 接萬用規則引擎(pre-commit · CI 照尾版 glob 自動用到;違反 = 紅 · 缺依賴 = 黃 · 引擎不在 = 灰)(VCGC-REQ356)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_ReworkGuard_v*.py",
+    "docs/handoff/ai/VIA_UniversalRuleEngine_v*.py",
+    "docs/handoff/ai/VIA_ChangeSync_v0100.py"
+   ],
+   "version": "v0108",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-05T16:32:06Z",
+   "registered_at": "2026-12-05T16:32:06Z"
+  },
+  "C-vcgc-startup-engine-v0204": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/VCGC_StartupEngine_v0204.py",
+    "selftest"
+   ],
+   "success_marker": "[計] VCGC_StartupEngine v0204 本版 9/9 · 前版 VCGC_StartupEngine_v0203 107/107",
+   "scope": "VCGC_StartupEngine v0204(VCGC-REQ355):inventory 四列(Graphify · OmniRoute 只探測 · agent-mem 認 Claude Code 外掛 · Ponytail)· 開機第 2 道用本版",
+   "dependencies": [
+    "supportive modules/registry/VCGC_StartupEngine_v*.py"
+   ],
+   "version": "v0204",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-05T17:28:29Z",
+   "registered_at": "2026-12-05T17:28:29Z"
+  },
+  "C-mdl233-v0112": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0112.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] CGC_MDL233_ToolActivate_v0112 selftest · 7/7",
+   "scope": "CGC_MDL233 v0112(VCGC-REQ355):graphify(CGC_MDL280 · VIA-TOOL-0270)· agenttools(VCGC_StartupEngine · VIA-TOOL-0271)掛進工具鎖冊",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v*.py",
+    "supportive modules/registry/VIA_EngineVersion_Register_v0100.json",
+    "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v*.py",
+    "supportive modules/registry/VCGC_StartupEngine_v*.py"
+   ],
+   "version": "v0112",
+   "timeout_seconds": 1500,
+   "updated_at": "2026-12-05T17:28:29Z",
+   "registered_at": "2026-12-05T17:28:29Z"
+  },
+  "C-daily-backup-v0106": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_DailyBackup_v0106.py",
+    "--selftest"
+   ],
+   "success_marker": "VIA_DailyBackup v0106 selftest 19/19",
+   "scope": "VIA_DailyBackup v0106(VCGC-REQ357 · full 加速 · CODE.zip 與三閘同時打包 / 同 HEAD 沿用 · 圖沿用 · 20 格動態進度條)",
+   "dependencies": [
+    "docs/handoff/ai/VIA_DailyBackup_v*.py"
+   ],
+   "version": "v0106",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-05T21:50:00Z",
+   "registered_at": "2026-12-05T21:30:00Z"
+  },
+  "C-accel-v1148": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VeritasCeleritas_v1148.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] VeritasCeleritas_v1148 selftest · 15/15",
+   "scope": "VeritasCeleritas_v1148(VCGC-REQ358):唯一加速器 · 一支大引擎(v1147 → v1145 = v1144 + AegisNexus v1653)+ CPU 推理 / BLAS 後端目錄 · 安裝計畫 · 只增不減",
+   "dependencies": [
+    "supportive modules/VeritasCeleritas_v*.py",
+    "supportive modules/VeritasAegisNexus_v1653.py",
+    "supportive modules/via_accel_pc_v0100.py",
+    "supportive modules/via_pc_ast_v0100.py",
+    "supportive modules/VIA_PC_Libraries_v0100.json"
+   ],
+   "version": "v1148",
+   "timeout_seconds": 900,
+   "registered_at": "2026-12-06T11:30:00Z",
+   "updated_at": "2026-12-06T13:00:00Z"
+  },
+  "C-mdl233-v0113": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v0113.py",
+    "--selftest"
+   ],
+   "success_marker": "[PASS] CGC_MDL233_ToolActivate_v0113 selftest · 9/9",
+   "scope": "CGC_MDL233 v0113(VCGC-REQ358):啟用檢查沿合併載入(vars(X).items() → globals())量真本體;版本字串不算參數衝突",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL233_ToolActivate_v*.py",
+    "supportive modules/registry/VIA_EngineVersion_Register_v0100.json",
+    "supportive modules/VeritasCeleritas_v*.py"
+   ],
+   "version": "v0113",
+   "timeout_seconds": 1800,
+   "registered_at": "2026-12-06T11:30:00Z"
+  },
+  "C-nlp-v0114": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/70_VRN_Rules/SUP_MDL866_VIAUnifiedNLPOrchestrator_v0114.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] SUP_MDL866_VIAUnifiedNLPOrchestrator v0114 自測 OK 7 · FAIL 0",
+   "scope": "SUP_MDL866 v0114(VCGC-REQ358 途中):檔面明寫 VERBS 含 --brief(省 Token 門字串檢)+ 加速器橋;行為照 v0113;⑦ v0113 自測沒跑前版鏈 → 往下找到 v0112 照印 v0110 / v0111 / v0112 判決行(nlp_optional · nlp_praddle 標記靠它)",
+   "dependencies": [
+    "supportive modules/70_VRN_Rules/SUP_MDL866_VIAUnifiedNLPOrchestrator_v*.py"
+   ],
+   "version": "v0114",
+   "timeout_seconds": 900,
+   "registered_at": "2026-12-06T13:00:00Z"
+  },
+  "C-mdl225-v0103": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL225_VersionPanorama_v0103.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_MDL225_VersionPanorama_v0103 薄尾 5/5 · v0102 鏈 PASS · 合計 PASS",
+   "scope": "CGC_MDL225 v0103(VCGC-REQ358):版本全景的加速器現役解析跟 SUP_MDL737 家族最大版號走(不釘第 0108 版);換鎖到 v1148 後席位列回綠",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL225_VersionPanorama_v*.py",
+    "supportive modules/SUP_MDL737_SuperAccelModule_v*.py",
+    "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json"
+   ],
+   "version": "v0103",
+   "timeout_seconds": 1500,
+   "registered_at": "2026-12-06T13:30:00Z"
+  },
+  "C-mdl156-v0120": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL156_VIAAcceleratorControl_v0120.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL156_VIAAcceleratorControl v0120 本版 8/8 · PASS",
+   "scope": "CGC_MDL156 v0120(VCGC-REQ358):名冊逐檔收 8 支凍結原件(加速器 / 網路本體鏈)→ CGC_MDL183 不紅、CGC_MDL158 fix 不注;自測核 frozen_sources sha",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL156_VIAAcceleratorControl_v*.py",
+    "supportive modules/VeritasCeleritas_v114*.py",
+    "supportive modules/VeritasAegisNexus_v1653.py",
+    "supportive modules/network/VeritasAegisNexus_v1653.py",
+    "supportive modules/via_accel_pc_v0100.py",
+    "supportive modules/via_pc_ast_v0100.py"
+   ],
+   "version": "v0120",
+   "timeout_seconds": 1800,
+   "registered_at": "2026-12-06T15:00:00Z"
+  },
+  "C-mdl183-v0111": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v0111.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL183_CeleritasPolicyGate v0111 本版 7/7 · 前版 PASS · 合計 PASS",
+   "scope": "CGC_MDL183 v0111(VCGC-REQ359):尾版冊活呼叫查詢一次建索引(每日備份 G2_doctor → envmgr → CGC_MDL230 probe 的慢點);夾具與實樹結果逐字等於 v0103 原尺;v0110 鏈照跑",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL183_CeleritasPolicyGate_v*.py"
+   ],
+   "version": "v0111",
+   "timeout_seconds": 1800,
+   "registered_at": "2026-12-06T13:00:00Z"
+  },
+  "C-vcgc-installgate-special-v0109": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL056_InstallGate_v0109.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] CGC_MDL056_InstallGate v0109 本版 23/23 · PASS",
+   "scope": "CGC_MDL056 v0109(VCGC-REQ362):特殊環境新件三鏡像零安裝規劃(照目標境 Python 版 · 對該境逐條比相依)+ 單獨裝進目標境(uv --python <境> --no-deps 釘版 · 裝後對帳);境不在 / 沒同意 / 別台機器 → 零安裝;v0108 自測照跑",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL056_InstallGate_v*.py",
+    "supportive modules/registry/VIA_EnvGovernance_Baseline_v*.json",
+    "supportive modules/registry/CGC_MDL135_EnvGovernance_v*.py"
+   ],
+   "version": "v0109",
+   "timeout_seconds": 1800,
+   "registered_at": "2026-12-06T14:30:00Z"
+  },
+  "C-vrn-sm-v0297": {
+   "argv": [
+    "functional modules/VRN/VRN_SystemManager_v0297.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_SystemManager v0297] selftest PASS · 17/17",
+   "scope": "VRN_SystemManager v0297:extract 表分類不讓沒數字的說明句投票(VRN-REQ046)",
+   "dependencies": [
+    "functional modules/VRN/VRN_SystemManager_v0297.py",
+    "functional modules/VRN/VRN_SystemManager_v0296.py",
+    "functional modules/VRN/VRN_SystemManager_v0127.py",
+    "functional modules/VRN/VRN_SystemManager_v0271.py",
+    "functional modules/VRN/VRN_SystemManager_v0276.py"
+   ],
+   "version": "v0297",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-06T14:27:05Z",
+   "registered_at": "2026-12-06T14:27:05Z"
+  },
+  "C-vrn-sm-v0298": {
+   "argv": [
+    "functional modules/VRN/VRN_SystemManager_v0298.py",
+    "--selftest"
+   ],
+   "success_marker": "[VRN_SystemManager v0298] selftest PASS · 17/17",
+   "scope": "VRN_SystemManager v0298:extract 列標對照正則只編一次 + 平行佇列取檔;與前版逐條相同(VRN-REQ047)",
+   "dependencies": [
+    "functional modules/VRN/VRN_SystemManager_v0298.py",
+    "functional modules/VRN/VRN_SystemManager_v0297.py",
+    "functional modules/VRN/VRN_SystemManager_v0127.py",
+    "functional modules/VRN/VRN_SystemManager_v0271.py",
+    "functional modules/VRN/VRN_SystemManager_v0276.py"
+   ],
+   "version": "v0298",
+   "timeout_seconds": 900,
+   "updated_at": "2026-12-06T15:23:45Z",
+   "registered_at": "2026-12-06T15:23:45Z"
   }
  },
  "work_items": [
@@ -12893,12 +14410,17 @@
   {
    "id": "VCGC-REQ150:vdf_fetch_groups_v0100",
    "requirement": "VCGC-REQ150",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "MDL012 v0100 擷取大族群(13 群:台股每日 / 月營收 / 指數 / 主動式 ETF 固定全部 · 國際每日 / 國際財報 / 國內選定股財報 / 中國經濟 / NBS / 各國經濟 / 航運 / 美國總經 / 情緒 可增減)· 全族群同一 as-of 日 · DuckDB 目錄監控 fg_* · query 視圖截到 as-of · optimize CHECKPOINT + ANALYZE(VCGC-REQ150) → 已驗:2026-10-04T06:11:46+00:00 rc 0 · 標記見到",
    "next": "handoff test vdf_fetch_groups_v0100 實跑轉 VERIFIED",
    "case": "vdf_fetch_groups_v0100",
-   "receipt": "docs/handoff/evidence/vdf_fetch_groups_v0100.json"
+   "receipt": "docs/handoff/evidence/vdf_fetch_groups_v0100.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VDF-REQ083:C-vdf-mdl012-v0115",
+   "superseded_at": "2026-12-05T16:29:15Z",
+   "updated_at": "2026-12-05T16:29:15Z",
+   "superseded_why": "照操作員 2026-11-19 22:10 裁定甲(VCGC-REQ281 前例):本案跑家族尾版自測,宣告的成功字樣停在舊版;整合 #879 後主控台 v0206 / v0207 使依賴集合變動,重跑 rc 照過或只差字樣(VDF_MDL012_FetchGroups v0115(尾版) 自測 PASS,容器)。由 VDF-REQ083:C-vdf-mdl012-v0115(測現在的尾版,此刻有效綠)接手。不改字樣、不改判法、不刪工作項"
   },
   {
    "id": "VCGC-REQ150:workstation-monitor",
@@ -12913,12 +14435,17 @@
   {
    "id": "VCGC-REQ151:vdf_fetch_groups_v0101",
    "requirement": "VCGC-REQ151",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "MDL012 v0101 ui:族群操作頁(左面板 回母系統 · 跳其他系統 · 功能 · Live log;右面板 ① 輸入 · 引擎 · 運作 · 結果 · 每族群一頁 · 末頁流程圖 + 編號 / 引擎 / SSOT / regex / 同義字 / 輸入輸出參數邏輯矩陣;零 CDN · file:// · SNAPSHOT 內嵌)(VCGC-REQ151) → 已驗:2026-10-04T06:29:19+00:00 rc 0 · 標記見到",
    "next": "handoff test vdf_fetch_groups_v0101 實跑轉 VERIFIED",
    "case": "vdf_fetch_groups_v0101",
-   "receipt": "docs/handoff/evidence/vdf_fetch_groups_v0101.json"
+   "receipt": "docs/handoff/evidence/vdf_fetch_groups_v0101.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VDF-REQ083:C-vdf-mdl012-v0115",
+   "superseded_at": "2026-12-05T16:29:15Z",
+   "updated_at": "2026-12-05T16:29:15Z",
+   "superseded_why": "照操作員 2026-11-19 22:10 裁定甲(VCGC-REQ281 前例):本案跑家族尾版自測,宣告的成功字樣停在舊版;整合 #879 後主控台 v0206 / v0207 使依賴集合變動,重跑 rc 照過或只差字樣(VDF_MDL012_FetchGroups v0115(尾版) 自測 PASS,容器)。由 VDF-REQ083:C-vdf-mdl012-v0115(測現在的尾版,此刻有效綠)接手。不改字樣、不改判法、不刪工作項"
   },
   {
    "id": "VCGC-REQ152:vdf_fetch_groups_v0102",
@@ -12978,12 +14505,17 @@
   {
    "id": "VCGC-REQ154:vdf_fetch_groups_v0103",
    "requirement": "VCGC-REQ154",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "MDL012 v0103 四大類 · TW_FIN 預設 2330 3324 · INTL_FIN 預設 NVDA · 起始日只按大類 · ui-import 只寫差異冪等(VCGC-REQ154)(REQ155 加轉接後重驗) → 已驗:2026-10-04T16:01:07+00:00 rc 0 · 標記見到",
    "next": "handoff test vdf_fetch_groups_v0103 實跑轉 VERIFIED",
    "case": "vdf_fetch_groups_v0103",
-   "receipt": "docs/handoff/evidence/vdf_fetch_groups_v0103.json"
+   "receipt": "docs/handoff/evidence/vdf_fetch_groups_v0103.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VDF-REQ083:C-vdf-mdl012-v0115",
+   "superseded_at": "2026-12-05T16:29:15Z",
+   "updated_at": "2026-12-05T16:29:15Z",
+   "superseded_why": "照操作員 2026-11-19 22:10 裁定甲(VCGC-REQ281 前例):本案跑家族尾版自測,宣告的成功字樣停在舊版;整合 #879 後主控台 v0206 / v0207 使依賴集合變動,重跑 rc 照過或只差字樣(VDF_MDL012_FetchGroups v0115(尾版) 自測 PASS,容器)。由 VDF-REQ083:C-vdf-mdl012-v0115(測現在的尾版,此刻有效綠)接手。不改字樣、不改判法、不刪工作項"
   },
   {
    "id": "VCGC-REQ154:workstation-run",
@@ -13818,12 +15350,17 @@
   {
    "id": "VCGC-REQ179:health_matrix_v0113",
    "requirement": "VCGC-REQ179",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "新交接案 health_matrix_v0113(操作員 2026-10-11 字體 / 階層一致 · 左右面板整齊 · 日期一律 YYYY-MM-DD) → 已驗:2026-10-11T09:52:05+00:00 rc 0 · 標記見到",
    "next": "handoff test health_matrix_v0113 實跑轉 VERIFIED",
    "case": "health_matrix_v0113",
-   "receipt": "docs/handoff/evidence/health_matrix_v0113.json"
+   "receipt": "docs/handoff/evidence/health_matrix_v0113.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ315:C-vcgc-healthmatrix-v0117",
+   "superseded_at": "2026-12-02T10:50:00Z",
+   "updated_at": "2026-12-02T10:50:00Z",
+   "superseded_why": "照操作員 2026-11-19 22:10 裁定甲(前例 VCGC-REQ281 第二批):本案跑家族尾版(CGC_MDL274 現為 v0117),宣告的成功字樣停在舊版 v0113 / v0114,所以證據永遠「沒證到」;單獨跑 v0113 / v0114 的自測在現樹 5/7 · 6/7(舊版的實樹檢,尾版已修)。由 C-vcgc-healthmatrix-v0117(測現在的尾版,rc 0 有效綠)接手。不改字樣、不改判法、不刪工作項。"
   },
   {
    "id": "VCGC-REQ179:vrn_typekit",
@@ -13881,12 +15418,17 @@
   {
    "id": "VCGC-REQ179:health_matrix_v0114",
    "requirement": "VCGC-REQ179",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "新交接案 health_matrix_v0114(操作員 2026-10-11「很多展現都要重新思考整理」→「GO ON」:展現規則) → 已驗:2026-10-11T15:20:44+00:00 rc 0 · 標記見到",
    "next": "handoff test health_matrix_v0114 實跑轉 VERIFIED",
    "case": "health_matrix_v0114",
-   "receipt": "docs/handoff/evidence/health_matrix_v0114.json"
+   "receipt": "docs/handoff/evidence/health_matrix_v0114.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ315:C-vcgc-healthmatrix-v0117",
+   "superseded_at": "2026-12-02T10:50:00Z",
+   "updated_at": "2026-12-02T10:50:00Z",
+   "superseded_why": "照操作員 2026-11-19 22:10 裁定甲(前例 VCGC-REQ281 第二批):本案跑家族尾版(CGC_MDL274 現為 v0117),宣告的成功字樣停在舊版 v0113 / v0114,所以證據永遠「沒證到」;單獨跑 v0113 / v0114 的自測在現樹 5/7 · 6/7(舊版的實樹檢,尾版已修)。由 C-vcgc-healthmatrix-v0117(測現在的尾版,rc 0 有效綠)接手。不改字樣、不改判法、不刪工作項。"
   },
   {
    "id": "VCGC-REQ179:review_pages",
@@ -15110,10 +16652,15 @@
    "receipt": "docs/handoff/evidence/health_matrix_v0113.json",
    "reason": "釘舊版單跑讀到新冊 / 看到新尾版就紅(已發布不原地改)→ 交接冊 repinned 改認家族尾版(舊 argv / 標記留 repinned_before)",
    "next": "桌機 handoff test health_matrix_v0113 同綠",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "verified_at": "2026-11-06T20:12:02+00:00",
    "verified_why": "handoff test health_matrix_v0113 rc 0 · 標記見到",
-   "registered_at": "2026-11-06T20:19:06+00:00"
+   "registered_at": "2026-11-06T20:19:06+00:00",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ315:C-vcgc-healthmatrix-v0117",
+   "superseded_at": "2026-12-02T10:50:00Z",
+   "updated_at": "2026-12-02T10:50:00Z",
+   "superseded_why": "照操作員 2026-11-19 22:10 裁定甲(前例 VCGC-REQ281 第二批):本案跑家族尾版(CGC_MDL274 現為 v0117),宣告的成功字樣停在舊版 v0113 / v0114,所以證據永遠「沒證到」;單獨跑 v0113 / v0114 的自測在現樹 5/7 · 6/7(舊版的實樹檢,尾版已修)。由 C-vcgc-healthmatrix-v0117(測現在的尾版,rc 0 有效綠)接手。不改字樣、不改判法、不刪工作項。"
   },
   {
    "id": "VCGC-REQ187:health_matrix_v0114",
@@ -15123,10 +16670,15 @@
    "receipt": "docs/handoff/evidence/health_matrix_v0114.json",
    "reason": "釘舊版單跑讀到新冊 / 看到新尾版就紅(已發布不原地改)→ 交接冊 repinned 改認家族尾版(舊 argv / 標記留 repinned_before)",
    "next": "桌機 handoff test health_matrix_v0114 同綠",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "verified_at": "2026-11-06T20:12:14+00:00",
    "verified_why": "handoff test health_matrix_v0114 rc 0 · 標記見到",
-   "registered_at": "2026-11-06T20:19:06+00:00"
+   "registered_at": "2026-11-06T20:19:06+00:00",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ315:C-vcgc-healthmatrix-v0117",
+   "superseded_at": "2026-12-02T10:50:00Z",
+   "updated_at": "2026-12-02T10:50:00Z",
+   "superseded_why": "照操作員 2026-11-19 22:10 裁定甲(前例 VCGC-REQ281 第二批):本案跑家族尾版(CGC_MDL274 現為 v0117),宣告的成功字樣停在舊版 v0113 / v0114,所以證據永遠「沒證到」;單獨跑 v0113 / v0114 的自測在現樹 5/7 · 6/7(舊版的實樹檢,尾版已修)。由 C-vcgc-healthmatrix-v0117(測現在的尾版,rc 0 有效綠)接手。不改字樣、不改判法、不刪工作項。"
   },
   {
    "id": "VCGC-REQ187:vcgc_console_v0191",
@@ -17338,11 +18890,11 @@
   {
    "id": "VCGC-REQ236:graphify-omniroute",
    "requirement": "VCGC-REQ236",
-   "state": "BLOCKED",
-   "owner": "操作員",
-   "reason": "操作員 2026-11-19 22:10「先啟動 graphify omniroute」。Graphify:via-vcgc graphify status = ABSENT(容器沒有隔離環境);照倉內 via_graphify_v0101 的做法下載 graphifyy 0.9.100 並核對 wheel SHA-256 相符,安裝那一步被這個工作階段的權限擋下,沒有裝、沒有畫圖。OmniRoute:裝在操作員桌機(%LOCALAPPDATA%\\VIA\\tools\\OmniRoute · 只建不啟動 · 模型金鑰操作員自填),這個工作階段連不到桌機",
-   "next": "桌機:via-vcgc graphify status 看燈 → 缺就貼 via_graphify_v0101 開機行 → via-vcgc graphify run --system VCGC;OmniRoute 照安裝收據上寫的在該夾 npm run start(或桌機連得上時交給 AI 啟動)",
-   "updated_at": "2026-11-19T15:30:00Z",
+   "state": "REVIEW",
+   "owner": "操作員(主機實跑;倉內無收據檔)",
+   "reason": "主機 2026-12-05 `run VCGC_StartupEngine inventory`(v0204):4/4 在用 · GREEN — Graphify FRESH(VCGC 23,906 節點 · VDF 16,215 節點;VRN · VRN_Shared · VQG · AOS STALE)· OmniRoute ONLINE_AUTH_REQUIRED · agent-mem ACTIVE · Ponytail ENABLED(5.3.3)。安裝位置更正:OmniRoute 是 npm 全域套件 v3.8.54(`omniroute` 指令啟動、`omniroute stop` 停;使用者設定 %USERPROFILE%\\.omniroute\\.env),不是 %LOCALAPPDATA%\\VIA\\tools\\OmniRoute(該夾不存在、`npm run start` 報 Missing script)。照裁定 11 只探測。",
+   "next": "—(VRN · VRN_Shared · VQG · AOS 圖過期 → VCGC-REQ354:graphify)",
+   "updated_at": "2026-12-05T20:00:00Z",
    "registered_at": "2026-11-19T15:30:00Z"
   },
   {
@@ -20006,15 +21558,19 @@
    "id": "VCGC-REQ286:C-celeritas-gate-v0107",
    "requirement": "VCGC-REQ286",
    "case": "C-celeritas-gate-v0107",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "加速器政策閘照裁定甲:PS 基線外新缺 18 → 帳上既有債;PY 版史仍被冊指名 2 → 前版鏈帳(尾版先載橋)",
    "next": "主機未實跑",
-   "updated_at": "2026-11-28T01:41:29Z",
+   "updated_at": "2026-12-03T05:00:00Z",
    "registered_at": "2026-11-28T01:03:18Z",
    "verified_at": "2026-11-28T01:41:14+00:00",
    "verified_why": "handoff test C-celeritas-gate-v0107 rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0107.json"
+   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0107.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ332:C-celeritas-gate-v0110",
+   "superseded_at": "2026-12-03T05:00:00Z",
+   "superseded_why": "操作員 2026-11-19 22:10 裁定甲:尾版自測只驗本版與直接前版,舊案記成被尾版接手。本案 C-celeritas-gate-v0107 跑的是家族尾版(argv 只給家族名)的自測,宣告的成功字樣停在舊版([計] CGC_MDL183_CeleritasPolicyGate v0107 本版 7/7 · 前版 PASS · 合計 PASS);由 C-celeritas-gate-v0110(測現在的尾版 v0110)接手。不改字樣、不改判法、不刪工作項(VCGC-REQ332)"
   },
   {
    "id": "VCGC-REQ286:C-lessons-v0104",
@@ -20090,29 +21646,37 @@
    "id": "VCGC-REQ286:C-bridge-sweeper-v0106",
    "requirement": "VCGC-REQ286",
    "case": "C-bridge-sweeper-v0106",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "加速 1197/1206:缺的 9 支全是 VAP 收件夾",
    "next": "主機未實跑",
-   "updated_at": "2026-11-28T01:33:51Z",
+   "updated_at": "2026-12-03T05:45:00Z",
    "registered_at": "2026-11-28T01:29:03Z",
    "verified_at": "2026-11-28T01:31:20+00:00",
    "verified_why": "handoff test C-bridge-sweeper-v0106 rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-bridge-sweeper-v0106.json"
+   "receipt": "docs/handoff/evidence/C-bridge-sweeper-v0106.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ333:C-bridge-sweeper-v0107",
+   "superseded_at": "2026-12-03T05:45:00Z",
+   "superseded_why": "v0106 ⑤ 加速缺 3 = Celeritas 名冊單檔豁免的發布包測試(VCGC-REQ298);v0107 讀名冊單檔豁免後加速缺 0,網路缺 2 另列 BLOCKED 待裁定。不改字樣、不改判法、不刪工作項(VCGC-REQ333)"
   },
   {
    "id": "VCGC-REQ287:C-tooling-v0106",
    "requirement": "VCGC-REQ287",
    "case": "C-tooling-v0106",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "v0105 ⑪ 拔掉自己的修正跑 v0104 → v0104 ⑧ 釘舊世界必紅",
    "next": "主機未實跑",
-   "updated_at": "2026-11-28T05:07:18Z",
+   "updated_at": "2026-12-05T16:29:15Z",
    "registered_at": "2026-11-28T04:58:58Z",
    "verified_at": "2026-11-28T05:00:36+00:00",
    "verified_why": "handoff test C-tooling-v0106 rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-tooling-v0106.json"
+   "receipt": "docs/handoff/evidence/C-tooling-v0106.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ324:C-tooling-v0107",
+   "superseded_at": "2026-12-05T16:29:15Z",
+   "superseded_why": "照操作員 2026-11-19 22:10 裁定甲(VCGC-REQ281 前例):本案跑家族尾版自測,宣告的成功字樣停在舊版;整合 #879 後主控台 v0206 / v0207 使依賴集合變動,重跑 rc 照過或只差字樣(CGC_MDL253_ToolingInventory v0107(尾版) 自測 PASS,容器)。由 VCGC-REQ324:C-tooling-v0107(測現在的尾版,此刻有效綠)接手。不改字樣、不改判法、不刪工作項"
   },
   {
    "id": "VCGC-REQ287:C-sourcelane-v0102",
@@ -20145,11 +21709,13 @@
     "rc": 0
    },
    "next": "—",
-   "updated_at": "2026-12-01T01:52:30+00:00",
+   "updated_at": "2026-12-03T19:10:00Z",
    "registered_at": "2026-11-28T05:36:20Z",
-   "verified_at": "2026-12-01T01:52:30+00:00",
-   "verified_why": "主機收據 rc 0 · 標記見到 · win32 · 15/15(2026-12-01T01:02:08Z;PR #822 合併)",
-   "receipt": "docs/handoff/evidence/C-viaunified-v0100.json"
+   "verified_at": "2026-12-03T19:10:00Z",
+   "verified_why": "主機收據 rc 0 · 標記見到 · win32 py3.12.12(handoff test C-viaunified-v0100 · 2026-12-03T17:25:58Z→17:33:05Z;VCGC_HostCloseout 包貼回)· 相依 105 檔雜湊與分支樹全同",
+   "receipt": "docs/handoff/evidence/C-viaunified-v0100.json",
+   "host_verified_at": "2026-12-03T17:33:05+00:00",
+   "host_receipt": "docs/handoff/evidence/C-viaunified-v0100.json"
   },
   {
    "id": "VCGC-REQ287:C-sourcelane-v0103",
@@ -20181,15 +21747,19 @@
    "id": "VCGC-REQ290:C-celeritas-gate-v0108",
    "requirement": "VCGC-REQ290",
    "case": "C-celeritas-gate-v0108",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "加速器政策閘 v0108:#777 / #782 帶進的 14 支既有 PS 與 1 支凍結測試前版照裁定甲列帳(只增新鍵),檢數照帳",
    "next": "主機未實跑",
-   "updated_at": "2026-11-28T17:56:18+00:00",
+   "updated_at": "2026-12-03T05:00:00Z",
    "registered_at": "2026-11-28T17:31:31Z",
    "verified_at": "2026-11-28T17:56:18+00:00",
    "verified_why": "handoff test C-celeritas-gate-v0108 rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0108.json"
+   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0108.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ332:C-celeritas-gate-v0110",
+   "superseded_at": "2026-12-03T05:00:00Z",
+   "superseded_why": "操作員 2026-11-19 22:10 裁定甲:尾版自測只驗本版與直接前版,舊案記成被尾版接手。本案 C-celeritas-gate-v0108 跑的是家族尾版(argv 只給家族名)的自測,宣告的成功字樣停在舊版([計] CGC_MDL183_CeleritasPolicyGate v0108 本版 7/7 · 前版 PASS · 合計 PASS);由 C-celeritas-gate-v0110(測現在的尾版 v0110)接手。不改字樣、不改判法、不刪工作項(VCGC-REQ332)"
   },
   {
    "id": "VCGC-REQ288:C-vcgc-startup-engine-v0201",
@@ -20237,15 +21807,19 @@
    "id": "VCGC-REQ292:C-celeritas-gate-v0109",
    "requirement": "VCGC-REQ292",
    "case": "C-celeritas-gate-v0109",
-   "state": "VERIFIED",
+   "state": "SUPERSEDED",
    "owner": "AI",
    "reason": "串測 upd 站 600 秒逾時 → 實樹記憶",
    "next": "主機未實跑",
-   "updated_at": "2026-11-29T02:44:51+00:00",
+   "updated_at": "2026-12-03T05:00:00Z",
    "registered_at": "2026-11-29T02:30:53Z",
    "verified_at": "2026-11-29T02:44:51+00:00",
    "verified_why": "handoff test C-celeritas-gate-v0109 rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0109.json"
+   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0109.json",
+   "superseded_from_state": "VERIFIED",
+   "superseded_by": "VCGC-REQ332:C-celeritas-gate-v0110",
+   "superseded_at": "2026-12-03T05:00:00Z",
+   "superseded_why": "操作員 2026-11-19 22:10 裁定甲:尾版自測只驗本版與直接前版,舊案記成被尾版接手。本案 C-celeritas-gate-v0109 跑的是家族尾版(argv 只給家族名)的自測,宣告的成功字樣停在舊版([計] CGC_MDL183_CeleritasPolicyGate v0109 本版 6/6 · 前版 PASS · 合計 PASS);由 C-celeritas-gate-v0110(測現在的尾版 v0110)接手。不改字樣、不改判法、不刪工作項(VCGC-REQ332)"
   },
   {
    "id": "VCGC-REQ293:C-vcgc-startup-engine-v0202",
@@ -20767,17 +22341,18 @@
   },
   {
    "id": "VRN-PENDING-REQ:C-vrn2-vdfbridge-context-v0101",
-   "requirement": null,
+   "requirement": "VRN-REQ045",
    "case": "C-vrn2-vdfbridge-context-v0101",
    "state": "VERIFIED",
    "owner": "VRN",
    "reason": "VRN2_VDFBridge v0101 唯讀上下文(操作員 2026-11-30 同意);需求號由 VRN 自己的冊登(VCGC 不代發)",
-   "next": "VRN_SystemManager 登 VRN-REQ 後回填 requirement",
-   "updated_at": "2026-11-30T15:24:03+00:00",
+   "next": "無(需求號已登 VRN-REQ045)",
+   "updated_at": "2026-12-04T20:29:39Z",
    "registered_at": "2026-11-30T15:24:03+00:00",
    "verified_at": "2026-11-30T15:24:03+00:00",
    "verified_why": "handoff test rc 0 · 標記見到(容器)",
-   "receipt": "docs/handoff/evidence/C-vrn2-vdfbridge-context-v0101.json"
+   "receipt": "docs/handoff/evidence/C-vrn2-vdfbridge-context-v0101.json",
+   "requirement_backfilled_at": "2026-12-04T20:29:39Z"
   },
   {
    "id": "VCGC-REQ308:C-mdl279-v0108",
@@ -20934,12 +22509,13 @@
    "id": "VRN-REQ033:C-vrn-pluginhub-v0101",
    "requirement": "VRN-REQ033",
    "case": "C-vrn-pluginhub-v0101",
-   "state": "IMPLEMENTED",
+   "state": "REVIEW",
    "owner": "AI",
    "reason": "handoff test rc 0 · 本版 13/13 · 前版 v0100 自測要 fitz、容器缺 = SKIP 1(黃,不算驗過)",
    "next": "主機(有 PyMuPDF)跑 handoff test C-vrn-pluginhub-v0101:前版自測不再 SKIP 才轉 VERIFIED(未在主機實跑)",
-   "updated_at": "2026-12-01T09:00:00Z",
-   "registered_at": "2026-12-01T09:00:00Z"
+   "updated_at": "2026-12-04T20:29:39Z",
+   "registered_at": "2026-12-01T09:00:00Z",
+   "state_why": "2026-12-04:IMPLEMENTED 不是交接冊的合法狀態;本版容器 13/13 過,前版自測要 PyMuPDF、容器缺 = SKIP(黃)→ 轉 REVIEW 等主機實跑,不寫成 VERIFIED"
   },
   {
    "id": "VRN-REQ034:C-vrn-pluginhub-v0102",
@@ -20996,6 +22572,1406 @@
    "verified_at": "2026-12-01T14:06:07Z",
    "verified_why": "handoff test rc 0 · 標記見到 · 自測 10/10 ×3(容器;管理器 parquet status 5.5s → 1.4–1.6s · 輸出逐行相同 · stderr 0 行)",
    "receipt": "docs/handoff/evidence/C-vdf-manager-v0214.json"
+  },
+  {
+   "id": "VCGC-REQ315:C-vcgc-pf-runner-v0311-r0101",
+   "requirement": "VCGC-REQ315",
+   "case": "C-vcgc-pf-runner-v0311-r0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 三系統成功啟動 · VCGC 燈紅三列",
+   "next": "handoff test C-vcgc-pf-runner-v0311-r0101;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T14:31:15Z",
+   "registered_at": "2026-12-01T14:25:00Z",
+   "verified_at": "2026-12-01T14:31:15Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 5/5 ×3 · handoff rc 0 · 容器",
+   "receipt": "docs/handoff/evidence/C-vcgc-pf-runner-v0311-r0101.json"
+  },
+  {
+   "id": "VCGC-REQ315:C-vcgc-pf-runner-v0312-r0102",
+   "requirement": "VCGC-REQ315",
+   "case": "C-vcgc-pf-runner-v0312-r0102",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 三系統成功啟動 · VCGC 燈紅三列",
+   "next": "handoff test C-vcgc-pf-runner-v0312-r0102;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T14:31:15Z",
+   "registered_at": "2026-12-01T14:25:00Z",
+   "verified_at": "2026-12-01T14:31:15Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 5/5 ×3 · handoff rc 0 · 容器",
+   "receipt": "docs/handoff/evidence/C-vcgc-pf-runner-v0312-r0102.json"
+  },
+  {
+   "id": "VCGC-REQ315:C-vcgc-healthmatrix-v0117",
+   "requirement": "VCGC-REQ315",
+   "case": "C-vcgc-healthmatrix-v0117",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 三系統成功啟動 · VCGC 燈紅三列",
+   "next": "handoff test C-vcgc-healthmatrix-v0117;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T14:31:15Z",
+   "registered_at": "2026-12-01T14:25:00Z",
+   "verified_at": "2026-12-01T14:31:15Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 8/8 ×3(含 PR 832 Codex P1 / P2 修正) · handoff rc 0 · 實樹 VCGC 紅 3 → 0 · 容器",
+   "receipt": "docs/handoff/evidence/C-vcgc-healthmatrix-v0117.json"
+  },
+  {
+   "id": "VCGC-REQ316:C-mdl280-v0103",
+   "requirement": "VCGC-REQ316",
+   "case": "C-mdl280-v0103",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 GRAPHIFY 跨模組相依圖 · 高耦合熱點",
+   "next": "handoff test C-mdl280-v0103;主機實看(未在主機實跑)",
+   "updated_at": "2026-12-01T17:40:33Z",
+   "registered_at": "2026-12-01T17:34:00Z",
+   "verified_at": "2026-12-01T17:40:33Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 11/11 ×3 · 實圖三系統 atlas 產出 · Chromium 0 錯(容器)",
+   "receipt": "docs/handoff/evidence/C-mdl280-v0103.json"
+  },
+  {
+   "id": "VCGC-REQ317:C-hub-v0123",
+   "requirement": "VCGC-REQ317",
+   "case": "C-hub-v0123",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 一支 PS 起全部 · 加速器 100% 覆蓋",
+   "next": "handoff test C-hub-v0123;主機 pwsh 實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T19:45:00Z",
+   "registered_at": "2026-12-01T19:20:00Z",
+   "verified_at": "2026-12-01T19:45:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 13/13 ×3 · via-cover GREEN(本行程 + 子行程載到 · PY 缺 0)· 經預載起 VDF / VRN / StartupEngine 實跑(容器)",
+   "receipt": "docs/handoff/evidence/C-hub-v0123.json"
+  },
+  {
+   "id": "VCGC-REQ317:C-mdl124-v0114",
+   "requirement": "VCGC-REQ317",
+   "case": "C-mdl124-v0114",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "新 PS 讓 ps_ownpage 重跑,露出 pslint 不認既有債帳",
+   "next": "handoff test C-mdl124-v0114 → ps_ownpage",
+   "updated_at": "2026-12-01T20:20:00Z",
+   "registered_at": "2026-12-01T20:05:00Z",
+   "verified_at": "2026-12-01T20:20:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 9/9 ×3 · ps_ownpage 重跑 GREEN(尾版 722 · 缺加速器 0)(容器)",
+   "receipt": "docs/handoff/evidence/C-mdl124-v0114.json"
+  },
+  {
+   "id": "VCGC-REQ318:C-hub-v0124",
+   "requirement": "VCGC-REQ318",
+   "case": "C-hub-v0124",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 PS 只啟動 PY(第一批:設定檔)",
+   "next": "handoff test C-hub-v0124;主機 pwsh 實跑(未在主機實跑)",
+   "updated_at": "2026-12-01T22:00:00Z",
+   "registered_at": "2026-12-01T21:40:00Z",
+   "verified_at": "2026-12-01T22:00:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 13/13 ×3 · profile --emit 真子行程 · gov plan 經預載實跑(容器)",
+   "receipt": "docs/handoff/evidence/C-hub-v0124.json"
+  },
+  {
+   "id": "VCGC-REQ319:C-hub-v0125",
+   "requirement": "VCGC-REQ319",
+   "case": "C-hub-v0125",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-01 PS 只啟動 PY(第一批:每天開機更新)",
+   "next": "handoff test C-hub-v0125;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T05:20:00Z",
+   "registered_at": "2026-12-02T05:00:00Z",
+   "verified_at": "2026-12-02T05:20:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 14/14 ×3 · 真 --plan 47 步缺件 0(容器)",
+   "receipt": "docs/handoff/evidence/C-hub-v0125.json"
+  },
+  {
+   "id": "VCGC-REQ320:C-sysmgr-v0127",
+   "requirement": "VCGC-REQ320",
+   "case": "C-sysmgr-v0127",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 審查頁 A4",
+   "next": "handoff test C-sysmgr-v0127;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T08:10:00Z",
+   "registered_at": "2026-12-02T07:30:00Z",
+   "verified_at": "2026-12-02T08:10:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 9/9 ×3 · 真 launch 10 道:accel 紅(2 支凍結工具包只有標記)· changesync 跑到(容器)",
+   "receipt": "docs/handoff/evidence/C-sysmgr-v0127.json"
+  },
+  {
+   "id": "VCGC-REQ320:C-console-v0205",
+   "requirement": "VCGC-REQ320",
+   "case": "C-console-v0205",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 審查頁 A1",
+   "next": "handoff test C-console-v0205;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T08:10:00Z",
+   "registered_at": "2026-12-02T07:30:00Z",
+   "verified_at": "2026-12-02T08:10:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 8/8 ×3 · 真 status rc 0 · 邏輯庫 / 因子庫 NODATA(先前 BROKEN;容器)",
+   "receipt": "docs/handoff/evidence/C-console-v0205.json"
+  },
+  {
+   "id": "VCGC-REQ321:C-hub-v0126",
+   "requirement": "VCGC-REQ321",
+   "case": "C-hub-v0126",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 into one ps to handle all above",
+   "next": "handoff test C-hub-v0126;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T10:05:00Z",
+   "registered_at": "2026-12-02T09:40:00Z",
+   "verified_at": "2026-12-02T10:05:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 12/12 ×3 · 真 all --plan 解析三步尾版 · 模擬主機(舊提交 + 本地帳本)拉齊後 all rc 0(容器)",
+   "receipt": "docs/handoff/evidence/C-hub-v0126.json"
+  },
+  {
+   "id": "VCGC-REQ321:C-oneboot-v0100",
+   "requirement": "VCGC-REQ321",
+   "case": "C-oneboot-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 into one ps to handle all above",
+   "next": "handoff test C-oneboot-v0100;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T10:05:00Z",
+   "registered_at": "2026-12-02T09:40:00Z",
+   "verified_at": "2026-12-02T10:05:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 7/7 ×3 · 從 Downloads 找倉 → 醫生快轉 2ba6f01d3→b53b0d96a 帳本行保留 → 中樞 all(容器模擬)",
+   "receipt": "docs/handoff/evidence/C-oneboot-v0100.json"
+  },
+  {
+   "id": "VCGC-REQ322:C-hub-v0127",
+   "requirement": "VCGC-REQ322",
+   "case": "C-hub-v0127",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 重新檢查環境名稱跟內部是否一致 · 更新規劃後自動註冊清單",
+   "next": "handoff test C-hub-v0127;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T10:45:00Z",
+   "registered_at": "2026-12-02T10:30:00Z",
+   "verified_at": "2026-12-02T10:45:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 12/12 ×3 · 真 env-check 讀容器那一跑 rc 2 並登記 latest.json/.md + 帳 +1 列 · 真 all --plan 列 ③b 與 ④ 經 v0127(容器)",
+   "receipt": "docs/handoff/evidence/C-hub-v0127.json"
+  },
+  {
+   "id": "VCGC-REQ323:C-hub-v0128",
+   "requirement": "VCGC-REQ323",
+   "case": "C-hub-v0128",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 卡斷 · 要加入動態進度條及百分比 · 三流程同步推進",
+   "next": "handoff test C-hub-v0128;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T11:40:00Z",
+   "registered_at": "2026-12-02T11:20:00Z",
+   "verified_at": "2026-12-02T11:40:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 14/14 ×3(三道同時跑 · 原地重畫 · 百分比照步數 + n/N · 每道日誌 · 合併 rc · --apply 先單獨跑)(容器)",
+   "receipt": "docs/handoff/evidence/C-hub-v0128.json"
+  },
+  {
+   "id": "VCGC-REQ323:C-oneboot-v0101",
+   "requirement": "VCGC-REQ323",
+   "case": "C-oneboot-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 加入動態進度條 · 加入加速器 · 動態百分比",
+   "next": "handoff test C-oneboot-v0101;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T11:40:00Z",
+   "registered_at": "2026-12-02T11:20:00Z",
+   "verified_at": "2026-12-02T11:40:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 8/8 ×3(拉齊進度條只往前 · 心跳 · 非終端機 · 加速器狀態)(容器)",
+   "receipt": "docs/handoff/evidence/C-oneboot-v0101.json"
+  },
+  {
+   "id": "VCGC-REQ324:C-tooling-v0107",
+   "requirement": "VCGC-REQ324",
+   "case": "C-tooling-v0107",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 主機 VDF engine_list 0 支(CRLF 雜湊)· 要 Rich 系統輸入參數輸出模組矩陣",
+   "next": "handoff test C-tooling-v0107;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T14:50:00Z",
+   "registered_at": "2026-12-02T14:20:00Z",
+   "verified_at": "2026-12-02T14:50:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 14/14 ×3(LF / CRLF / 改內容三態 · 本體換鉤 · VCGC 規格 · 三種寬度不超寬 · --cached / --lamp / --json · 讀不到 rc 1 · 沒裝 rich 指 --json)(容器)",
+   "receipt": "docs/handoff/evidence/C-tooling-v0107.json"
+  },
+  {
+   "id": "VCGC-REQ324:C-hub-v0129",
+   "requirement": "VCGC-REQ324",
+   "case": "C-hub-v0129",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 主機 all 三道同時顯示 727s(VRN 早已略過)",
+   "next": "handoff test C-hub-v0129;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T14:50:00Z",
+   "registered_at": "2026-12-02T14:20:00Z",
+   "verified_at": "2026-12-02T14:50:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 7/7 ×3(先完成的道停錶 · 起跑才計時 · 例外也停錶 · 前版 v0128 PASS)(容器)",
+   "receipt": "docs/handoff/evidence/C-hub-v0129.json"
+  },
+  {
+   "id": "VCGC-REQ325:C-hub-v0130",
+   "requirement": "VCGC-REQ325",
+   "case": "C-hub-v0130",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 integrate into one ps code with 動態進度條 百分比 不卡斷 加速器",
+   "next": "handoff test C-hub-v0130;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T15:40:00Z",
+   "registered_at": "2026-12-02T15:20:00Z",
+   "verified_at": "2026-12-02T15:40:00Z",
+   "receipt": "docs/handoff/evidence/C-hub-v0130.json",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 11/11 ×3(研報夾優先序 · 五道組成(連結道進收據)· 相對路徑解絕對 · --no-matrix · 斷連結 / 檔案佔位 / 不在 · 跑完印矩陣一次 · 前版 v0129 PASS)(容器)"
+  },
+  {
+   "id": "VCGC-REQ326:C-hub-v0131",
+   "requirement": "VCGC-REQ326",
+   "case": "C-hub-v0131",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 啟動 vdf vrn 若有問題邊啟動邊解決",
+   "next": "handoff test C-hub-v0131;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T20:20:00Z",
+   "registered_at": "2026-12-02T20:10:00Z",
+   "verified_at": "2026-12-02T20:20:00Z",
+   "receipt": "docs/handoff/evidence/C-hub-v0131.json",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 9/9 ×3(記憶體行不當進度 · 百分比只往前 · 真跑不跳 93% · 矩陣道壓 SyntaxWarning · 前版 v0130 PASS)(容器)"
+  },
+  {
+   "id": "VCGC-REQ327:C-hub-v0132",
+   "requirement": "VCGC-REQ327",
+   "case": "C-hub-v0132",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 授權容器端照主機路實測並回報結果與速度",
+   "next": "handoff test C-hub-v0132;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T21:05:00Z",
+   "registered_at": "2026-12-02T20:55:00Z",
+   "verified_at": "2026-12-02T21:05:00Z",
+   "receipt": "docs/handoff/evidence/C-hub-v0132.json",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 8/8 ×3(2/2 合格不推 · 換子階段重算 · ≤ 99 · 跑完 100 · 前版 v0131 PASS)(容器)"
+  },
+  {
+   "id": "VCGC-REQ328:C-hub-v0133",
+   "requirement": "VCGC-REQ328",
+   "case": "C-hub-v0133",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-02 令全景檢查寫成 Python、PS 只啟動、三流程並行、帶進度條百分比、先測一次",
+   "next": "handoff test C-hub-v0133;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-02T23:00:00Z",
+   "registered_at": "2026-12-02T22:50:00Z",
+   "verified_at": "2026-12-02T23:00:00Z",
+   "receipt": "docs/handoff/evidence/C-hub-v0133.json",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 17/17 ×3(三道 · --accel-boot · 四答案 HTML · 總燈不冒充綠 · 前版 v0132 PASS)(容器);Codex P1/P1/P2 修:收據要有實跑證據(只有環境燈 / dry = 灰)· 容器總燈最多黃 · 子行程當掉沒寫結果 = 紅;Codex P1 第 4 條修:頁面顏色 · 字型 · 字級只取鎖定範本(尾版 CGC_MDL261_UIEngine design_book / design_css 讀 VIA_UI_Template_SSOT 尾版),沒冊標 UI_TOKENS=灰、不自編色碼;Codex P2 修:系統矩陣的燈改由引擎卡診斷燈決定(--json --cached 的 summary.lamps:有紅紅 · 有黃黃 · 讀不到黃),不再只看 rc;容器實跑矩陣項 黃(VDF 黃 106 · VRN 黃 60 · VCGC 黃 240 · 紅 0)"
+  },
+  {
+   "id": "VCGC-REQ330:C-panorama-v0106",
+   "requirement": "VCGC-REQ330",
+   "case": "C-panorama-v0106",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-03 貼主機 Panorama 頁並選保守作法:凍結原件不注橋,Panorama 改算 HOLD",
+   "next": "主機:via-medic sync --apply 後重開 Panorama(未在主機實跑)",
+   "updated_at": "2026-12-03T04:40:00Z",
+   "registered_at": "2026-12-03T04:10:00Z",
+   "verified_at": "2026-12-03T04:40:00Z",
+   "receipt": "docs/handoff/evidence/C-panorama-v0106.json",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 9/9 ×3(容器);整樹掃描 C ACCEL 620/621 紅 → 616/616 綠 + HOLD 5;registry-sync 退役 0;R5 釘名前版照留(改 glob 會讓元件冊誤退役 v0100–v0105 的 153 個定義);SDD 跳號紅待 PR #852(VCGC-REQ329)併入"
+  },
+  {
+   "id": "VCGC-REQ331:C-vcgc-healthmatrix-v0118",
+   "requirement": "VCGC-REQ331",
+   "case": "C-vcgc-healthmatrix-v0118",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-03:標準範本 · 小字 · 自動排版矩陣 · VRN VDF VCGC 現階段三燈提醒",
+   "next": "handoff test C-vcgc-healthmatrix-v0118;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T13:50:00Z",
+   "registered_at": "2026-12-03T05:00:00Z",
+   "verified_at": "2026-12-03T04:40:36+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-vcgc-healthmatrix-v0118.json"
+  },
+  {
+   "id": "VCGC-REQ332:C-celeritas-gate-v0110",
+   "requirement": "VCGC-REQ332",
+   "case": "C-celeritas-gate-v0110",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "交接案 C-celeritas-gate-v0109 EVIDENCE_INVALID:v0108 ㊶ 凍結前版 0/1(債帳 history_py 與名冊豁免兩把尺)",
+   "next": "handoff test C-celeritas-gate-v0110;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T13:50:00Z",
+   "registered_at": "2026-12-03T05:00:00Z",
+   "verified_at": "2026-12-03T04:42:24+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-celeritas-gate-v0110.json"
+  },
+  {
+   "id": "VCGC-REQ333:C-bridge-sweeper-v0107",
+   "requirement": "VCGC-REQ333",
+   "case": "C-bridge-sweeper-v0107",
+   "state": "SUPERSEDED",
+   "owner": "操作員",
+   "reason": "加速 1212/1212 已綠;網路 56/58:VCGC_TokenSavingToolkit v0311 / v0312 的 VIA_PanoramaFusion_SuperEngine 用 urllib.request(http_json 只連 loopback,自帶 [VIA:NETWORK-BRIDGE] 字樣),兩支被發布清冊 SHA 釘住,不能就地注橋",
+   "next": "待操作員裁定:工具包出 v0313 改接標準網橋,或把兩支 loopback 用戶端列進網路豁免;裁定前 ⑤ 照紅",
+   "updated_at": "2026-12-03T09:30:00Z",
+   "registered_at": "2026-12-03T05:45:00Z",
+   "superseded_from_state": "BLOCKED",
+   "superseded_by": "VCGC-REQ333:C-bridge-sweeper-v0108",
+   "superseded_at": "2026-12-03T09:30:00Z",
+   "superseded_why": "v0108 照 REQ315 前例(清冊鎖原件經 runner 網橋)關掉 ⑤ 網路 56/58;原件不是只連本機,所以沒列豁免"
+  },
+  {
+   "id": "VRN-REQ035:C-vrn-manager-v0293",
+   "requirement": "VRN-REQ035",
+   "case": "C-vrn-manager-v0293",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "v0292 檔面少了 VIA_FROM_VCGC → VCGC 流程閘擋下所有 run;照 VDF v0128 前例讀入口來源",
+   "next": "handoff test C-vrn-manager-v0293;主機 VRN 入口實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T13:50:00Z",
+   "registered_at": "2026-12-03T12:30:00Z",
+   "verified_at": "2026-12-03T05:59:45+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-vrn-manager-v0293.json"
+  },
+  {
+   "id": "VCGC-REQ329:C-numbering-v0125",
+   "requirement": "VCGC-REQ329",
+   "case": "C-numbering-v0125",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "v0125 進 main 時沒立交接案;舊編號案改釘 v0124",
+   "next": "handoff test C-numbering-v0125;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T13:50:00Z",
+   "registered_at": "2026-12-03T13:10:00Z",
+   "verified_at": "2026-12-03T06:12:03+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-numbering-v0125.json"
+  },
+  {
+   "id": "VCGC-REQ329:C-routedeck-v0101",
+   "requirement": "VCGC-REQ329",
+   "case": "C-routedeck-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VCGC-REQ329 的新版進 main 時沒立交接案",
+   "next": "handoff test C-routedeck-v0101;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T13:50:00Z",
+   "registered_at": "2026-12-03T13:40:00Z",
+   "verified_at": "2026-12-03T06:23:04+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-routedeck-v0101.json"
+  },
+  {
+   "id": "VCGC-REQ329:C-ui-engine-v0110",
+   "requirement": "VCGC-REQ329",
+   "case": "C-ui-engine-v0110",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VCGC-REQ329 的新版進 main 時沒立交接案",
+   "next": "handoff test C-ui-engine-v0110;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T13:50:00Z",
+   "registered_at": "2026-12-03T13:40:00Z",
+   "verified_at": "2026-12-03T06:23:16+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-ui-engine-v0110.json"
+  },
+  {
+   "id": "VCGC-REQ329:C-params-central-v0113",
+   "requirement": "VCGC-REQ329",
+   "case": "C-params-central-v0113",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VCGC-REQ329 的新版進 main 時沒立交接案",
+   "next": "handoff test C-params-central-v0113;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T13:50:00Z",
+   "registered_at": "2026-12-03T13:40:00Z",
+   "verified_at": "2026-12-03T06:23:28+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-params-central-v0113.json"
+  },
+  {
+   "id": "VCGC-REQ336:C-roster-v0102",
+   "requirement": "VCGC-REQ336",
+   "case": "C-roster-v0102",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "新尾版立交接案",
+   "next": "主機收據已在;交接閘只剩 checkpoint",
+   "updated_at": "2026-12-03T17:05:00+00:00",
+   "registered_at": "2026-12-03T11:30:00Z",
+   "receipt": "docs/handoff/evidence/C-roster-v0102.json",
+   "verified_at": "2026-12-03T17:05:00+00:00",
+   "host_verified_at": "2026-12-03T11:08:13+00:00",
+   "host_receipt": "docs/handoff/evidence/C-roster-v0102.json",
+   "verified_why": "handoff test C-roster-v0102 rc 0 · marker CGC_MDL102_CommandRoster v0102 自測 PASS · 28/28(收據 2026-12-03T11:08:13+00:00 · win32 py3.12.12 = 主機;檔未變,沿用)· 容器另自測 ×3 連過"
+  },
+  {
+   "id": "VCGC-REQ334:C-sysmgr-v0128",
+   "requirement": "VCGC-REQ334",
+   "case": "C-sysmgr-v0128",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "VCGC-REQ334 的新版進 main(#862)時沒立交接案",
+   "next": "handoff test C-sysmgr-v0128;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-03T11:30:00Z",
+   "registered_at": "2026-12-03T11:30:00Z"
+  },
+  {
+   "id": "VCGC-REQ337:C-sysmgr-v0129",
+   "requirement": "VCGC-REQ337",
+   "case": "C-sysmgr-v0129",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "新尾版立交接案",
+   "next": "主機收據已在(selftest);launch --legacy 實際編排待操作員主機用到時確認",
+   "updated_at": "2026-12-03T17:05:00+00:00",
+   "registered_at": "2026-12-03T13:00:00Z",
+   "receipt": "docs/handoff/evidence/C-sysmgr-v0129.json",
+   "verified_at": "2026-12-03T17:05:00+00:00",
+   "host_verified_at": "2026-12-03T12:11:22+00:00",
+   "host_receipt": "docs/handoff/evidence/C-sysmgr-v0129.json",
+   "verified_why": "handoff test C-sysmgr-v0129 rc 0 · marker CGC_SystemManager v0129 selftest PASS · 17/17(收據 2026-12-03T12:11:22+00:00 · win32 py3.12.12 = 主機;檔未變,沿用)· 容器另自測 ×3 連過"
+  },
+  {
+   "id": "VCGC-REQ333:C-bridge-sweeper-v0108",
+   "requirement": "VCGC-REQ333",
+   "case": "C-bridge-sweeper-v0108",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "via_bridge_sweeper v0108 自測 7/7 × 3(容器);網路 62/62(經 runner 2)",
+   "next": "主機 via-vcgc handoff test C-bridge-sweeper-v0108(未在主機實跑)",
+   "updated_at": "2026-12-03T09:16:28+00:00",
+   "registered_at": "2026-12-03T09:30:00Z",
+   "verified_at": "2026-12-03T09:16:28+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-bridge-sweeper-v0108.json"
+  },
+  {
+   "id": "VRN-REQ036:C-vrn-finalign-v0100",
+   "requirement": "VRN-REQ036",
+   "case": "C-vrn-finalign-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VRN_ENG402 v0100 自測 12/12 ×3(容器);真跑對上 76.7% · 驗算 FAIL 0 · 重疊不一致 7(版面 / 口徑,照實列)",
+   "next": "主機 python \"functional modules/VRN/VRN_ENG402_FinAlignCheck_v0100.py\"(自動開頁;未在主機實跑)· 重疊不一致 7 交 VRN 抽取引擎(版面 / 口徑)",
+   "updated_at": "2026-12-03T09:47:05+00:00",
+   "registered_at": "2026-12-03T16:00:00Z",
+   "verified_at": "2026-12-03T09:47:05+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-vrn-finalign-v0100.json"
+  },
+  {
+   "id": "VRN-REQ036:C-vrn-finalign-v0101",
+   "requirement": "VRN-REQ036",
+   "case": "C-vrn-finalign-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "v0101 自測 10/10 ×3(容器);容器 3009 列對上 2320(正則 +12);主機 v0100 實跑 61% → 待主機跑 v0101",
+   "next": "主機一行跑 v0101 --open → 貼回 schema 回貼包 → 冊 v0112",
+   "updated_at": "2026-12-03T10:20:21+00:00",
+   "registered_at": "2026-12-03T13:30:00Z",
+   "verified_at": "2026-12-03T10:20:21+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-vrn-finalign-v0101.json"
+  },
+  {
+   "id": "VRN-REQ036:C-vrn-finalign-v0102",
+   "requirement": "VRN-REQ036",
+   "case": "C-vrn-finalign-v0102",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "主機 v0101 開頁回 True 但頁被 VIA_NO_OPEN 抑制閘擋下(假綠);v0102 自測 7/7 ×3(容器)",
+   "next": "主機一行跑 v0102 --open,貼回開頁值與回貼包",
+   "updated_at": "2026-12-03T10:28:04+00:00",
+   "registered_at": "2026-12-03T14:10:00Z",
+   "verified_why": "handoff test C-vrn-finalign-v0102 rc 0 · marker 本版 7/7(容器)",
+   "receipt": "docs/handoff/evidence/C-vrn-finalign-v0102.json",
+   "verified_at": "2026-12-03T10:28:04+00:00"
+  },
+  {
+   "id": "VRN-REQ037:C-vrn2-roundall-v0137",
+   "requirement": "VRN-REQ037",
+   "case": "C-vrn2-roundall-v0137",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-03 報告對照價改用未還原收盤 · 有效 / 無效;自測 ×3(容器)",
+   "next": "操作員在工作台走查四欄(雙語表頭 · 有效 / 無效)→ 過了再轉 COVERED;⑥e 市場擷取逾時(MISSING 1)另案",
+   "updated_at": "2026-12-03T13:22:03Z",
+   "registered_at": "2026-12-03T11:19:40Z",
+   "verified_why": "handoff test C-vrn2-roundall-v0137 rc 0 · marker 12 項 · 不過 0(容器 · 含 v0136 126 項子行程)",
+   "receipt": "docs/handoff/evidence/C-vrn2-roundall-v0137.json",
+   "verified_at": "2026-12-03T11:27:35+00:00",
+   "host_evidence": "主機 2026-12-03 21:06 RoundAll v0137(操作員貼回包 VRN2_PasteBack_20261203_210607):套件 v0179 GREEN(83ef4fa3e78b · 11 檔相符 · 來源 GitHub 分支)· 自測全綠(含 ConsensusJoin v0108 · Workbench v0112 · 啟動器 v0179 27 段)· 整輪 YELLOW 紅 0(早上 v0178 那輪 RED:管理器 v0260 自測 1 不過 → 這輪綠)· Combined 52 列 · 四欄緊接 ADJ_CLOSE_BEFORE_REPORT · 欄位標註 v0108 四欄都在 · CLOSE_BEFORE_REPORT 50 列有值(45 列可回算:未四捨五入的 adj ÷ 因子 = 收盤 0 不符 · 45/45 在 0.05 升降單位上)· UPS"
+  },
+  {
+   "id": "VRN-REQ038:C-vrn2-marketfetch-v0114",
+   "requirement": "VRN-REQ038",
+   "case": "C-vrn2-marketfetch-v0114",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "主機 v0137 ⑥e 逾時 1920 秒:過去視窗每輪重跑;v0114 薄尾自測 ×3(容器)",
+   "next": "主機已驗(需求冊 COVERED)· 收尾另需操作員滑鼠走完 VRN 頁(驗收條件)",
+   "updated_at": "2026-12-03T15:59:44+00:00",
+   "registered_at": "2026-12-03T13:46:09Z",
+   "verified_why": "handoff test C-vrn2-marketfetch-v0114 rc 0 · marker 自測 15/15 · PASS(容器 · 含 v0113 子行程)",
+   "receipt": "docs/handoff/evidence/C-vrn2-marketfetch-v0114.json",
+   "verified_at": "2026-12-03T14:14:06+00:00",
+   "host_verified_at": "2026-12-03T15:59:44+00:00",
+   "host_receipt": "docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json",
+   "host_why": "⑥e 沒有逾時 · v0114 略過已落盤過去視窗 7 · 本輪沒有擷取錯誤檔 · 市場資料 OK 51 · MISSING 1(非台股 · 設計上灰)"
+  },
+  {
+   "id": "VRN-REQ039:C-vrn2-roundall-v0138",
+   "requirement": "VRN-REQ039",
+   "case": "C-vrn2-roundall-v0138",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "主機 v0137 收尾 KPI 不符 1 = NILVAL(一致的 n.a.)被算錯;v0138 自測 ×3(容器)",
+   "next": "主機已驗(需求冊 COVERED)· 收尾另需操作員滑鼠走完 VRN 頁(驗收條件)",
+   "updated_at": "2026-12-03T15:59:44+00:00",
+   "registered_at": "2026-12-03T13:46:09Z",
+   "verified_why": "handoff test C-vrn2-roundall-v0138 rc 0 · marker 10 項 · 不過 0(容器 · 含 v0137 12 項 → v0136 子行程)",
+   "receipt": "docs/handoff/evidence/C-vrn2-roundall-v0138.json",
+   "verified_at": "2026-12-03T14:14:37+00:00",
+   "host_verified_at": "2026-12-03T15:59:44+00:00",
+   "host_receipt": "docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json",
+   "host_why": "收尾 KPI 正確性 達標(不符 0)· 基本資料 708/711 待人工 3 · 四點 255/260 待人工 5 · 年度數據 11905/11905 · 原文核對 204/208 待人工 4"
+  },
+  {
+   "id": "VRN-REQ040:C-vrn-finalign-v0103",
+   "requirement": "VRN-REQ040",
+   "case": "C-vrn-finalign-v0103",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "主機 v0137 ENG402 收據 沒對上 438 種列標 · 重疊不一致 237 · 驗算不過 14;冊 v0112 + ENG402 v0103 容器重放 對上 +1739 · 重疊 102 · 驗算 14(新增 0)· 自測 ×3(容器)",
+   "next": "主機已驗(需求冊 COVERED)· 收尾另需操作員滑鼠走完 VRN 頁(驗收條件)",
+   "updated_at": "2026-12-03T15:59:44+00:00",
+   "registered_at": "2026-12-03T15:10:00Z",
+   "verified_why": "handoff test C-vrn-finalign-v0103 rc 0 · marker 10 項 · 不過 0(容器 · 含 v0102 7/7 → v0101 10/10 子行程)",
+   "receipt": "docs/handoff/evidence/C-vrn-finalign-v0103.json",
+   "verified_at": "2026-12-03T14:15:00+00:00",
+   "host_verified_at": "2026-12-03T15:59:44+00:00",
+   "host_receipt": "docs/handoff/evidence/HOST-vrn2-pasteback-20261203_233300.json",
+   "host_why": "應掃 11905 · 已掃 11905 · 略過 0 · 對上 9456(79.4%)· 沒對上 2449(255 種)· 驗算 PASS 275 / FAIL 14 / NA 407 · 重疊多值 580 組 · 不一致 102 · 對到兩鍵 0 · 冊內衝突 0 · 三系統 crosswalk 缺 0 · 與容器重放一致;驗算不過 14 · 重疊不一致 102 照原判交 VRN 擷取端(VRN-REQ036 · #48)"
+  },
+  {
+   "id": "VCGC-REQ338:C-hostcloseout-v0100",
+   "requirement": "VCGC-REQ338",
+   "case": "C-hostcloseout-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "新檔自測過(容器)",
+   "next": "下次主機跑確認包換名成 .zip(⑩b 已在容器以 Windows 規則重現並修過)",
+   "updated_at": "2026-12-03T20:05:00Z",
+   "registered_at": "2026-12-03T17:40:00Z",
+   "receipt": "docs/handoff/evidence/C-hostcloseout-v0100.json",
+   "verified_at": "2026-12-03T16:56:06+00:00",
+   "verified_why": "handoff test rc 0 · 標記見到 自測 14/14(容器;另自測 ×3 連過;未在主機實跑)",
+   "host_run": {
+    "at": "2026-12-03T17:22:39Z",
+    "where": "主機",
+    "lanes_rc": {
+     "A": 0,
+     "B": 0,
+     "C": 1
+    },
+    "accel_loaded": true,
+    "pack": "only .zip.sdd_tmp left: os.fsync on a read-only handle fails on Windows (EBADF) → fixed (r+b) · selftest ⑩b reproduces it"
+   },
+   "review_fix": "PR #866 審查 P1:總燈要求本輪 A 道 rc 0 · handoff check 跑完(崩了沒紅行 ≠ 零紅)· 收據晚於開跑;自測 ⑨b"
+  },
+  {
+   "id": "VRN-REQ038:C-vrn2-marketfetch-v0115",
+   "requirement": "VRN-REQ038",
+   "case": "C-vrn2-marketfetch-v0115",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "PR #866 審查 P1 ×2(v0114 落盤判定只看終點 · rc 2 一律記帳)→ v0115 薄尾",
+   "next": "主機下一輪 ⑥e:看略過 / 新記帳數(v0114 帳列不算數,首輪會多跑那些過去視窗一次)",
+   "updated_at": "2026-12-03T20:15:00Z",
+   "registered_at": "2026-12-03T20:05:00Z",
+   "receipt": "docs/handoff/evidence/C-vrn2-marketfetch-v0115.json",
+   "verified_at": "2026-12-03T20:15:00Z",
+   "verified_why": "handoff test C-vrn2-marketfetch-v0115 rc 0 · marker 自測 13/13 · PASS(容器 · 含 v0114 子行程;另自測 ×3 連過;未在主機實跑)"
+  },
+  {
+   "id": "VRN-REQ041:C-vrn-eng104-v0101",
+   "requirement": "VRN-REQ041",
+   "case": "C-vrn-eng104-v0101",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-03 檔名識別令 + 邏輯 JSON 化令(VCGC-REQ339)→ ENG104 v0101 薄尾 + 規則冊 v0100",
+   "next": "handoff test C-vrn-eng104-v0101;主機實跑 scan --fetch --yf",
+   "updated_at": "2026-12-03T21:05:00Z",
+   "registered_at": "2026-12-03T21:00:00Z",
+   "verified_at": "2026-12-03T21:05:00Z",
+   "receipt": "docs/handoff/evidence/C-vrn-eng104-v0101.json",
+   "verified_why": "handoff test C-vrn-eng104-v0101 rc 0 · marker 自測 23/23 · PASS(容器;另自測 ×3 連過;實跑 3 夾 27 檔 · 未在主機實跑)"
+  },
+  {
+   "id": "VRN-REQ036:C-vrn-finalign-v0104",
+   "requirement": "VRN-REQ036",
+   "case": "C-vrn-finalign-v0104",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "PR #866 Codex P2(parquet 寫入失敗仍 GREEN · rc 0)→ 依操作員裁定 15 另開 PR · v0104 薄尾",
+   "next": "主機下一輪 ENG402 實跑看燈(parquet 寫成 → 燈照原樣;寫不成 → RED · rc 1)",
+   "updated_at": "2026-12-03T21:45:00Z",
+   "registered_at": "2026-12-03T21:40:00Z",
+   "verified_at": "2026-12-03T21:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vrn-finalign-v0104.json",
+   "verified_why": "handoff test C-vrn-finalign-v0104 rc 0 · marker 自測 8/8 · PASS(容器;另自測 ×3 連過;未在主機實跑)"
+  },
+  {
+   "id": "VCGC-REQ344:C-mdl124-v0115",
+   "requirement": "VCGC-REQ344",
+   "case": "C-mdl124-v0115",
+   "state": "VERIFIED",
+   "reason": "操作員 2026-12-04「先做1跟2 VCGC優先」:VCGC 只有標記 2 支(清冊鎖 SHA 原件)→ MDL124 v0115 同一把尺",
+   "next": "主機 launch 的 accel 道看 VCGC 1300/1302(v0311 / v0312 原件仍有直起入口,照實 MARKER_ONLY)",
+   "owner": "AI",
+   "updated_at": "2026-12-04T03:58:00Z",
+   "registered_at": "2026-12-04T03:50:00Z",
+   "verified_at": "2026-12-04T03:58:00Z",
+   "receipt": "docs/handoff/evidence/C-mdl124-v0115.json",
+   "verified_why": "handoff test C-mdl124-v0115 rc 0 · marker 自測 13/13 · PASS(容器;另自測 ×3 連過;--effective --scope vcgc VCGC 1300/1302(v0311 / v0312 原件仍有直起入口,照實 MARKER_ONLY);未在主機實跑)"
+  },
+  {
+   "id": "VCGC-REQ340:audit-20261204",
+   "requirement": "VCGC-REQ340",
+   "state": "PENDING",
+   "reason": "三日九項稽核登錄;③ VCGC 部分 → REQ344,④ → REQ341,⑧ → REQ342,⑨ → REQ343。② 查明(2026-12-05,#887):FNC / CLS 分類表各有重號(24 + 1 對)與缺號;根因 = CGC_MDL237 v0100 新分類碼取 len(表)+1,表有缺號就落到已用的號。重號後到的一方與表尾超出 n 的 2 個搬進從未在 main 用過的缺號,兩表回到 1..n 連續;主機稽核 遺失 0 · 改身分 0 · 重號 0,冊內不一致 3 → 1",
+   "next": "剩:冊內 54 紅列(冊上宣告碼 ≠ 發出號,另案,不改任何一邊)· ⑦ launch --fix 修後再跑一次全景 · VRN 網路橋 9/11 交 VRN · PR #861 / #833 交 VDF / VQG",
+   "owner": "AI",
+   "updated_at": "2026-12-05T20:00:00Z",
+   "registered_at": "2026-12-04T03:50:00Z"
+  },
+  {
+   "id": "VCGC-REQ341:fnc-lib-vcgc",
+   "requirement": "VCGC-REQ341",
+   "state": "PENDING",
+   "reason": "所有動作 FNC-LIB 模塊化,現只有 NLP / LAYOUT / MARKDOWN(REQ296)",
+   "next": "VCGC 先:一批一家族(≤5 檔)盤 FNC / LIB;VDF / VRN 交各自管理器",
+   "owner": "AI",
+   "updated_at": "2026-12-04T03:50:00Z",
+   "registered_at": "2026-12-04T03:50:00Z"
+  },
+  {
+   "id": "VCGC-REQ342:ai-guide-hook",
+   "requirement": "VCGC-REQ342",
+   "state": "BLOCKED",
+   "reason": "Ponytail 採用已答(VCGC-REQ350,主機 ENABLED 5.3.3);剩 PreToolUse 只提示鉤子 = 改專案鉤子設定,仍屬操作員裁定",
+   "next": "操作員裁定 PreToolUse 只提示鉤子(不代跑)要不要加",
+   "owner": "AI",
+   "updated_at": "2026-12-05T20:00:00Z",
+   "registered_at": "2026-12-04T03:50:00Z"
+  },
+  {
+   "id": "VCGC-REQ343:boot-scope",
+   "requirement": "VCGC-REQ343",
+   "state": "PENDING",
+   "reason": "開機檢查沒涵蓋 NLP / LAYOUT / MARKDOWN / VRN",
+   "next": "VCGC_StartupEngine 新版:第 2 道加只讀探測(各系統自報 · SUP_MDL866 hub-status · 鎖冊工具)",
+   "owner": "AI",
+   "updated_at": "2026-12-04T03:50:00Z",
+   "registered_at": "2026-12-04T03:50:00Z"
+  },
+  {
+   "id": "VCGC-REQ345:C-cgc-sm-v0130",
+   "requirement": "VCGC-REQ345",
+   "case": "C-cgc-sm-v0130",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-04「好 先做1跟2」#2:VCGC 管理器自報 verbs --json(SDD §3 A)",
+   "next": "handoff test C-cgc-sm-v0130;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-04T05:05:00Z",
+   "registered_at": "2026-12-04T06:30:00Z",
+   "verified_at": "2026-12-04T06:45:00Z",
+   "receipt": "docs/handoff/evidence/C-cgc-sm-v0130.json",
+   "verified_why": "handoff test C-cgc-sm-v0130 rc 0 · marker 自測 21/21 · PASS(容器;另自測 ×3 連過;verbs 應列 89 = 已列 89 · card 166/250 字 · 未在主機實跑) · PR #870 Codex P1 修正後重測"
+  },
+  {
+   "id": "VCGC-REQ346:C-cgc-sm-v0130",
+   "requirement": "VCGC-REQ346",
+   "case": "C-cgc-sm-v0130",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-04「好 先做1跟2」#1:250 字交接卡由工具產生",
+   "next": "handoff test C-cgc-sm-v0130;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-04T05:05:00Z",
+   "registered_at": "2026-12-04T06:30:00Z",
+   "verified_at": "2026-12-04T06:45:00Z",
+   "receipt": "docs/handoff/evidence/C-cgc-sm-v0130.json",
+   "verified_why": "handoff test C-cgc-sm-v0130 rc 0 · marker 自測 21/21 · PASS(容器;另自測 ×3 連過;verbs 應列 89 = 已列 89 · card 166/250 字 · 未在主機實跑) · PR #870 Codex P1 修正後重測"
+  },
+  {
+   "id": "VRN-REQ042:C-vrn-dualtrack-v0100",
+   "requirement": "VRN-REQ042",
+   "case": "C-vrn-dualtrack-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-04「VRN 雙軌報表收尾」稿:一鍵雙軌 JSON 燈",
+   "next": "handoff test C-vrn-dualtrack-v0100;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-04T05:05:00Z",
+   "registered_at": "2026-12-04T06:30:00Z",
+   "verified_at": "2026-12-04T06:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vrn-dualtrack-v0100.json",
+   "verified_why": "handoff test C-vrn-dualtrack-v0100 rc 0 · marker 自測 21/21 · PASS(容器;另自測 ×3 連過;實跑 YELLOW + PENDING_OWNER_REGISTRY_EXPORT · 應 15 已量 13 略過 2 · 未在主機實跑) · PR #870 Codex P1 修正後重測"
+  },
+  {
+   "id": "VRN-REQ042:C-vrn-sm-v0294",
+   "requirement": "VRN-REQ042",
+   "case": "C-vrn-sm-v0294",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VRN-REQ042:掛成 VRN 自己管理器的 dualtrack 動詞(REQ265)",
+   "next": "handoff test C-vrn-sm-v0294;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-04T06:45:00Z",
+   "registered_at": "2026-12-04T06:30:00Z",
+   "verified_at": "2026-12-04T06:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vrn-sm-v0294.json",
+   "verified_why": "handoff test C-vrn-sm-v0294 rc 0 · marker selftest PASS · 10/10(容器;另自測 ×3 連過;dualtrack 實跑 rc 2 = 黃原樣回傳 · 鏈完整 · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ078:C-vdf-eng232-v0110",
+   "requirement": "VDF-REQ078",
+   "case": "C-vdf-eng232-v0110",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ078:加權 2018-10 被 TWSE 挑戰頁判成 GAP;ENG232 薄尾 v0110 照參數冊重試",
+   "next": "handoff test C-vdf-eng232-v0110;容器補抓跑完驗 tw_index_daily 加權最晚日;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-04T07:10:00Z",
+   "registered_at": "2026-12-04T07:05:00Z",
+   "verified_at": "2026-12-04T07:10:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-eng232-v0110.json",
+   "verified_why": "handoff test C-vdf-eng232-v0110 rc 0 · marker 自測 15/15 PASS(容器;另自測 ×3 連過 · 直接前版 v0109 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ079:C-vdf-eng057-v0114",
+   "requirement": "VDF-REQ079",
+   "case": "C-vdf-eng057-v0114",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ079:tw_trading_daily 停在 2018-07-17(TWSE 挑戰頁當傳輸敗不重試 · 12-02 那輪被外部中斷);ENG057 薄尾 v0114 照參數冊重試;第二個根因:MDL008 子行程預設上限 1800 秒把整段回補收掉(rc124 · 196/4140)→ 擷取冊 v0127 給 e057 列上限 timeout_s 14400",
+   "next": "容器補抓(冊 v0127,上限 4 小時)跑完驗 tw_trading_daily 兩市場最晚日;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-04T09:10:00Z",
+   "registered_at": "2026-12-04T06:35:00Z",
+   "verified_at": "2026-12-04T06:40:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-eng057-v0114.json",
+   "verified_why": "handoff test C-vdf-eng057-v0114 rc 0 · marker 自測 18/18 PASS(容器;另自測 ×3 連過 · 直接前版 v0113 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ080:C-vdf-mdl012-v0114",
+   "requirement": "VDF-REQ080",
+   "case": "C-vdf-mdl012-v0114",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ080:同站並發觸發挑戰頁(容器並行敗 27–30%)→ 依站分道 · host_lanes 參數冊 · 掛 MDL022 工作圖",
+   "next": "handoff test C-vdf-mdl012-v0114;主機實跑量耗時 / 敗率(未在主機實跑)",
+   "updated_at": "2026-12-04T10:45:00Z",
+   "registered_at": "2026-12-04T10:30:00Z",
+   "verified_at": "2026-12-04T10:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-mdl012-v0114.json",
+   "verified_why": "handoff test C-vdf-mdl012-v0114 rc 0 · marker 自測 16/16 PASS(容器;另自測 ×3 連過 · 未在主機實跑) · PR #874 Codex P2(取閘競態)修後重驗"
+  },
+  {
+   "id": "VDF-REQ080:C-vdf-mdl022-v0115",
+   "requirement": "VDF-REQ080",
+   "case": "C-vdf-mdl022-v0115",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ080:同站並發觸發挑戰頁(容器並行敗 27–30%)→ 依站分道 · host_lanes 參數冊 · 掛 MDL022 工作圖",
+   "next": "handoff test C-vdf-mdl022-v0115;主機實跑量耗時 / 敗率(未在主機實跑)",
+   "updated_at": "2026-12-04T10:45:00Z",
+   "registered_at": "2026-12-04T10:30:00Z",
+   "verified_at": "2026-12-04T10:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-mdl022-v0115.json",
+   "verified_why": "handoff test C-vdf-mdl022-v0115 rc 0 · marker 自測 9/9 PASS(容器;另自測 ×3 連過 · 直接前版 v0114 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ081:C-vdf-eng064-v0114",
+   "requirement": "VDF-REQ081",
+   "case": "C-vdf-eng064-v0114",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ081:yfinance / FRED 速度參數寫死在引擎檔(或命令列預設)→ 統一進 VDF 參數冊 engine_speed;全球日價批內平行",
+   "next": "handoff test C-vdf-eng064-v0114;主機實跑量耗時(未在主機實跑)",
+   "updated_at": "2026-12-04T07:45:00Z",
+   "registered_at": "2026-12-04T07:35:00Z",
+   "verified_at": "2026-12-04T07:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-eng064-v0114.json",
+   "verified_why": "handoff test C-vdf-eng064-v0114 rc 0 · marker 自測 10/10 PASS(容器;另自測 ×3 連過 · 直接前版 v0113 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ081:C-vdf-eng066-v0106",
+   "requirement": "VDF-REQ081",
+   "case": "C-vdf-eng066-v0106",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ081:yfinance / FRED 速度參數寫死在引擎檔(或命令列預設)→ 統一進 VDF 參數冊 engine_speed;全球日價批內平行",
+   "next": "handoff test C-vdf-eng066-v0106;主機實跑量耗時(未在主機實跑)",
+   "updated_at": "2026-12-04T07:45:00Z",
+   "registered_at": "2026-12-04T07:35:00Z",
+   "verified_at": "2026-12-04T07:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-eng066-v0106.json",
+   "verified_why": "handoff test C-vdf-eng066-v0106 rc 0 · marker 自測 14/14 PASS(容器;另自測 ×3 連過 · 直接前版 v0105 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ081:C-vdf-eng074-v0109",
+   "requirement": "VDF-REQ081",
+   "case": "C-vdf-eng074-v0109",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF-REQ081:yfinance / FRED 速度參數寫死在引擎檔(或命令列預設)→ 統一進 VDF 參數冊 engine_speed;全球日價批內平行",
+   "next": "handoff test C-vdf-eng074-v0109;主機實跑量耗時(未在主機實跑)",
+   "updated_at": "2026-12-04T07:45:00Z",
+   "registered_at": "2026-12-04T07:35:00Z",
+   "verified_at": "2026-12-04T07:45:00Z",
+   "receipt": "docs/handoff/evidence/C-vdf-eng074-v0109.json",
+   "verified_why": "handoff test C-vdf-eng074-v0109 rc 0 · marker 自測 10/10 PASS(容器;另自測 ×3 連過 · 直接前版 v0108 PASS · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ082:C-vdf-mdl004-v0105",
+   "requirement": "VDF-REQ082",
+   "case": "C-vdf-mdl004-v0105",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF_MDL004_TWFullMarketEngine v0105:拿掉 SMA 殘留(輸出 sma_avgvol_mcap → ytd_mcap · 表頭不列 SMA20/SMA60 · 歷史只抓 ytd,年初 10 天抓 1mo);參數讀 VDF 參數冊 engine_params(冊缺 rc 3)(VDF-REQ082)",
+   "next": "handoff test C-vdf-mdl004-v0105;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-04T08:27:41Z",
+   "registered_at": "2026-12-04T08:07:28Z",
+   "verified_at": "2026-12-04T08:27:41Z",
+   "receipt": "docs/handoff/evidence/C-vdf-mdl004-v0105.json",
+   "verified_why": "handoff test C-vdf-mdl004-v0105 rc 0 · marker 自測 本版 12/12 · 前版 v0104 PASS(容器;自測 ×3 連過 · fetch run 004 fixture 雙閘關 rc 0 · 4/4 在 --home;修前 rc 4 · 0/4 · 未在主機實跑)"
+  },
+  {
+   "id": "VDF-REQ083:C-vdf-mdl012-v0115",
+   "requirement": "VDF-REQ083",
+   "case": "C-vdf-mdl012-v0115",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VDF_MDL012_FetchGroups v0115:每支擷取引擎掛計時(計時帳)· 各道 LPT 快慢搭配 · --jobs auto = 3 · 改掛 run 動詞真正用的 v0107 本體(v0112 列 env · v0114 站名額從此實跑生效)(VDF-REQ083)",
+   "next": "handoff test C-vdf-mdl012-v0115;主機實跑(未在主機實跑)",
+   "updated_at": "2026-12-04T08:15:24Z",
+   "registered_at": "2026-12-04T08:07:28Z",
+   "verified_at": "2026-12-04T08:15:24Z",
+   "receipt": "docs/handoff/evidence/C-vdf-mdl012-v0115.json",
+   "verified_why": "handoff test C-vdf-mdl012-v0115 rc 0 · marker 自測 12/12 PASS(容器;另自測 ×3 連過 · 前版 v0114 16/16 · fixture 整輪計時帳 18 列 · 未在主機實跑)"
+  },
+  {
+   "id": "VRN-REQ043:C-vrn-sm-v0295",
+   "requirement": "VRN-REQ043",
+   "case": "C-vrn-sm-v0295",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VRN-REQ043:擷取頁頁首印實跑尾版 · 每列狀態燈與理由(操作員 2026-12-04)",
+   "next": "handoff test C-vrn-sm-v0295;主機用 v0295 重跑 extract 看 6 份空擷取的 state / verdict(未在主機實跑)",
+   "updated_at": "2026-12-04T18:27:40Z",
+   "registered_at": "2026-12-04T18:27:07Z",
+   "verified_at": "2026-12-04T18:27:40Z",
+   "receipt": "docs/handoff/evidence/C-vrn-sm-v0295.json",
+   "verified_why": "handoff test C-vrn-sm-v0295 rc 0 · marker selftest PASS · 14/14(容器;另自測 ×3 連過;MQ-1560 容器實測 NODATA 掃描件 · 未在主機實跑)"
+  },
+  {
+   "id": "VRN-REQ044:C-vrn-sm-v0296",
+   "requirement": "VRN-REQ044",
+   "case": "C-vrn-sm-v0296",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VRN-REQ044:主機 305 支版本號衝突是 CRLF 誤報(操作員 2026-12-04)",
+   "next": "handoff test C-vrn-sm-v0296;主機重跑 extract 看衝突數(未在主機實跑)",
+   "updated_at": "2026-12-04T20:06:49Z",
+   "registered_at": "2026-12-04T20:06:17Z",
+   "verified_at": "2026-12-04T20:06:49Z",
+   "receipt": "docs/handoff/evidence/C-vrn-sm-v0296.json",
+   "verified_why": "handoff test C-vrn-sm-v0296 rc 0 · marker selftest PASS · 13/13(容器;另自測 ×3 連過;暫存倉重現 CRLF 誤報並證明本版 0 · 未在主機實跑)"
+  },
+  {
+   "id": "VCGC-REQ351:C-hub-v0134",
+   "requirement": "VCGC-REQ351",
+   "case": "C-hub-v0134",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05 貼入「終端機中文選擇題控制台 × 現代化動畫 HTML UI」任務",
+   "next": "handoff test C-hub-v0134;主機 via-ui profile-check --measure(未在主機實跑)",
+   "updated_at": "2026-12-05T10:08:55Z",
+   "registered_at": "2026-12-05T10:03:54Z",
+   "verified_at": "2026-12-05T10:08:55Z",
+   "receipt": "docs/handoff/evidence/C-hub-v0134.json",
+   "verified_why": "handoff test C-hub-v0134 rc 0 · marker 自測 17/17 PASS(容器;另自測 ×3 連過 · SKIP 1 黃 = 容器無 pwsh 時的 Parser 檢查 · 未在主機實跑)"
+  },
+  {
+   "id": "VCGC-REQ352:C-hub-v0135",
+   "requirement": "VCGC-REQ352",
+   "case": "C-hub-v0135",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05「兩個都做」:emit 快取 + profile-check 逐段計時",
+   "next": "handoff test C-hub-v0135;主機 via-ui profile-check --measure --segments(未在主機實跑)",
+   "updated_at": "2026-12-05T11:52:51Z",
+   "registered_at": "2026-12-05T11:35:32Z",
+   "verified_at": "2026-12-05T11:52:51Z",
+   "receipt": "docs/handoff/evidence/C-hub-v0135.json",
+   "verified_why": "handoff test C-hub-v0135 rc 0 · marker 自測 14/14 PASS(容器;含 Codex P2 修正:每份倉各一份快取;另自測 ×3 連過 · SKIP 2 黃 = 容器無 pwsh 時快取檔 / v0108 的 Parser 檢查 · 未在主機實跑)"
+  },
+  {
+   "id": "VCGC-REQ349:C-mdl233-v0110",
+   "requirement": "VCGC-REQ349",
+   "case": "C-mdl233-v0110",
+   "state": "SUPERSEDED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05「Port v0110 alone」:省 Token 步 MDL158 本體解析單次查詢內重用(自草稿 #879 同位元組移植)",
+   "superseded_from_state": "PENDING",
+   "superseded_by": "VCGC-REQ349:C-mdl233-v0111",
+   "superseded_at": "2026-12-05T13:49:41Z",
+   "superseded_why": "操作員 2026-12-05「Port v0110 alone」先以 v0110 檔名落地;開著的草稿 #879 也新增同檔名,CI ReworkGuard R2 紅(撞版號)→ 同內容改發 v0111(兩邊最大號之上)。v0110 檔只在本分支存在過、從未進 main;本工作項不刪,記成被 C-mdl233-v0111 接手。",
+   "registered_at": "2026-12-05T13:30:40Z",
+   "updated_at": "2026-12-05T13:49:41Z"
+  },
+  {
+   "id": "VCGC-REQ349:C-mdl233-v0111",
+   "requirement": "VCGC-REQ349",
+   "case": "C-mdl233-v0111",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05「Port v0110 alone」:省 Token 步 MDL158 本體解析單次查詢內重用(自草稿 #879 同位元組移植)",
+   "next": "handoff test C-mdl233-v0111;工作站 A/B 在乾淨 worktree 重量(未在主機實跑)",
+   "updated_at": "2026-12-05T13:49:55Z",
+   "registered_at": "2026-12-05T13:30:40Z",
+   "verified_at": "2026-12-05T15:20:00Z",
+   "receipt": "docs/handoff/evidence/C-mdl233-v0111.json",
+   "verified_why": "handoff test C-mdl233-v0111 rc 0 · marker 見(容器;另 --selftest ×3 rc 0:逐版與原解析器同答 · 加速器執行時載到 · 前版自測;工作站 A/B 未在主機重量)"
+  },
+  {
+   "id": "VCGC-REQ353:C-hub-v0136",
+   "requirement": "VCGC-REQ353",
+   "case": "C-hub-v0136",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05「Build v0109」:PS 開機 20 秒 · 舊短令用到才載 · profile-check 誤報綠",
+   "next": "handoff test C-hub-v0136;主機 v0136 --selftest(pwsh 實跑)→ via-setup → via-ui profile-check --measure --segments(未在主機實跑)",
+   "updated_at": "2026-12-05T13:49:55Z",
+   "registered_at": "2026-12-05T13:30:40Z",
+   "verified_at": "2026-12-05T13:49:55Z",
+   "receipt": "docs/handoff/evidence/C-hub-v0136.json",
+   "verified_why": "handoff test C-hub-v0136 rc 0 · marker 自測 14/14 PASS(Codex P2 ×5 + P1;第 4 個 P2 = 非同步 UI 指令 via-matrix 也在本窗 · 第 5 個 = 載入器改名的 via-env-grok / via-entry-grok 也有小殼:改當前視窗的舊短令走 Invoke-VIALegacyHere · 本窗點源前後保留既有非小殼函式與別名 · 鏈裡沒寫 global: 的函式 / 變數 / 別名升全域 · 子 pwsh 帶回 exit code · 容器;另自測 ×3 連過 · SKIP 2 黃 = 容器無 pwsh 時小殼實跑與快取 Parser 檢查 · 未在主機實跑) · 第 6 個 = 呼叫會改本窗函式的指令也在本窗(遞移;via-env-grok → via-path;實鏈本窗 224 / 233) · 第 7 個 = 本窗載完還是小殼(選配模組關著,例 VIA_GROK_MATRIX=0 的 via-matrix)就報原因 rc 1,不再重載自己"
+  },
+  {
+   "id": "VCGC-REQ354:disk-measure",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "缺口:沒有 VCGC 動詞回報產檔成長與輪替;最接近 = 全景 scan / SUP_MDL755 sweep(只清溢寫夾)",
+   "next": "CGC_SystemManager 新版掛只讀 disk 動詞",
+   "owner": "AI",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:panorama-rotate",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "寫快照的監控沒有上限",
+   "next": "找寫入者(chain)→ 新版加輪替上限(照 5 份輪替規則)",
+   "owner": "AI",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:temp-outside",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "規則已有(第 5 節),啟動器還沒替子行程設",
+   "next": "StartupEngine / CGC_SystemManager launch 新版只替自己的子行程設這三項",
+   "owner": "AI",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:ai-fullcopy",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "AI 作法造成;改用 git show / 稀疏簽出",
+   "next": "清掉本對話自己的暫存工作樹 + 寫進每日教訓帳",
+   "owner": "AI",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:version-sprawl",
+   "requirement": "VCGC-REQ354",
+   "state": "BLOCKED",
+   "reason": "刪除受待裁定 2 / 9 三條件約束",
+   "next": "chain 逐家族列 N-2 以外候選與大檔;刪除另開 PR 逐檔附三條件證據",
+   "owner": "操作員裁定",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:accel-libs",
+   "requirement": "VCGC-REQ354",
+   "state": "BLOCKED",
+   "reason": "主機四境未量;AI 不代裝",
+   "next": "主機逐境跑 activate 報缺件 → via-health → via-install --plan-check → via-install --from-plan --yes(操作員的手)",
+   "owner": "操作員(主機)",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:net-libs",
+   "requirement": "VCGC-REQ354",
+   "state": "BLOCKED",
+   "reason": "主機未量;playwright 只進隔離境",
+   "next": "併入 accel-libs 同一份安裝計畫",
+   "owner": "操作員(主機)",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:accel-use",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "容器已有引擎矩陣 accel / net 兩欄;主機未跑",
+   "next": "主機跑各系統 engine-matrix,點名標記在、載不到的",
+   "owner": "AI + 操作員",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:threads",
+   "requirement": "VCGC-REQ354",
+   "state": "BLOCKED",
+   "reason": "沒有量測就改 = 違反「慢要先量再說」",
+   "next": "同一批工作分「空庫從頭 / 平常增量」兩種配額實測後再定",
+   "owner": "待裁定",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:vacuous",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "全景已報 SWALLOW / BAREEXC 位置;沒有按系統的清單與收據列數門檻",
+   "next": "按系統出 SWALLOW 清單 + 擷取 / 識別收據強制帶列數(0 列 = 黃)",
+   "owner": "AI",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:req-case",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "沒有一行查得到的對照",
+   "next": "需求冊 × 交接冊 × 盤點冊對照報告(只讀)",
+   "owner": "AI",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:tail-loss",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "工具已有;兩日內的新尾版沒逐一核過",
+   "next": "逐一核 12-03 → 12-05 的新尾版,缺的出新版補",
+   "owner": "AI",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:testpack",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "上傳檔沒有加速器橋、沒有號",
+   "next": "加橋 · 自測 ×3 · 工具候選號 · 鎖冊候選列",
+   "owner": "AI",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:localcheck",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "只能在主機跑;上傳檔沒有加速器橋",
+   "next": "加橋 · 容器跑它的非 Windows 拒絕路徑 · 主機交一行",
+   "owner": "AI + 操作員(主機)",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:ps-to-py",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "既有:StartupEngine 降壓 / 防休眠 / 三道 · CGC_SystemManager launch · ReworkGuard pre-commit · ssot panorama",
+   "next": "出對照表;既有動作沒有的才登缺口",
+   "owner": "AI",
+   "updated_at": "2026-12-05T16:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:graphify",
+   "requirement": "VCGC-REQ354",
+   "state": "PENDING",
+   "reason": "主機 2026-12-05 inventory:VCGC · VDF FRESH;VRN · VRN_Shared · VQG · AOS STALE。主機 2026-12-05 `VIA_DailyBackup_v0105 full --keep 5 --no-install`(操作員貼回):G1 Graphify GREEN(VCGC · VDF · VRN 逐系統建圖)· G2 doctor YELLOW · G3 tools YELLOW · 備份 YELLOW · 890 檔 · 9 系統 zip · git via-hostrun@07afb8fc · extras CODE.zip 3,286,638,270 B(sha fdeab2068052)· BOOKS · BOOKS_FRAMES · GRAPHIFY 22,075,353 B · GATES · 總計 2170 秒;快照在主機備份根(倉外,倉內無收據檔)",
+   "next": "主機跑 inventory 看 VRN 是否轉 FRESH(VRN_Shared · VQG · AOS 不在備份 --sys 預設三系統);下一輪備份用 v0106(VCGC-REQ357)比耗時",
+   "owner": "AI",
+   "updated_at": "2026-12-05T21:45:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:omniroute",
+   "requirement": "VCGC-REQ354",
+   "state": "REVIEW",
+   "reason": "照裁定 11 只探測。主機 2026-12-05:OmniRoute 3.8.54 綁 127.0.0.1、憑證庫設 STORAGE_ENCRYPTION_KEY(金鑰只在主機設定檔,不入倉、不入對話;改前資料庫備份 .bak-20261206-025205);重啟 40.7 秒、無 0.0.0.0 / 缺金鑰警告;inventory ONLINE_AUTH_REQUIRED。容器探測拒絕連線 = 照實(服務只在主機)",
+   "next": "操作員:dashboard http://localhost:20128 確認供應商設定加密後仍可讀;讀不到照備份還原",
+   "owner": "操作員(主機實跑;倉內無收據檔)",
+   "updated_at": "2026-12-05T20:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ354:ponytail-agentmem",
+   "requirement": "VCGC-REQ354",
+   "state": "REVIEW",
+   "reason": "採用已答:VCGC-REQ350(操作員 2026-12-05 ONE-STOP Stage 2 點名使用 Ponytail · Agent-Mem)。主機 2026-12-05 `run VCGC_StartupEngine inventory`(v0204):4/4 在用 · GREEN — Graphify FRESH(VCGC 23,906 節點 · VDF 16,215 節點;VRN · VRN_Shared · VQG · AOS STALE)· OmniRoute ONLINE_AUTH_REQUIRED · agent-mem ACTIVE · Ponytail ENABLED(5.3.3)。容器的 agent-memory MCP 連線失敗(CONNECTION_CLOSED)照實記;只存治理狀態與程式結構",
+   "next": "—",
+   "owner": "操作員(主機實跑;倉內無收據檔)",
+   "updated_at": "2026-12-05T20:00:00Z",
+   "registered_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ347:C-mdl149-v0206",
+   "requirement": "VCGC-REQ347",
+   "case": "C-mdl149-v0206",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "工作站 registry-sync 與容器不一致(885 列 source 受列舉順序左右)",
+   "next": "handoff test C-mdl149-v0206 → registry-sync --apply + 編號",
+   "updated_at": "2026-12-04T18:01:20Z",
+   "registered_at": "2026-12-04T15:33:06Z",
+   "verified_at": "2026-12-04T18:01:20Z",
+   "receipt": "docs/handoff/evidence/C-mdl149-v0206.json",
+   "verified_why": "handoff test C-mdl149-v0206 rc 0 · marker 見(工作站);registry-sync 885 → 21 套用,編號 +10 · 遺失 0 · 改身分 0 · 重號 0"
+  },
+  {
+   "id": "VCGC-REQ348:C-mdl149-v0207",
+   "requirement": "VCGC-REQ348",
+   "case": "C-mdl149-v0207",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "家族子行程載錯版標準庫(SRE module mismatch)",
+   "next": "handoff test C-mdl149-v0207",
+   "updated_at": "2026-12-04T18:53:39Z",
+   "registered_at": "2026-12-04T18:01:20Z",
+   "verified_at": "2026-12-04T18:53:39Z",
+   "receipt": "docs/handoff/evidence/C-mdl149-v0207.json",
+   "verified_why": "handoff test C-mdl149-v0207 rc 0 · marker 見(工作站);selftest ×3 on 3.13.7 與 via_core 3.12.12;修好後 V-vrn-eng112-v0100 · vdf_fetch_integration 主機轉綠"
+  },
+  {
+   "id": "VCGC-REQ356:C-rule-engine-v0100",
+   "requirement": "VCGC-REQ356",
+   "case": "C-rule-engine-v0100",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05 貼上萬用規則引擎稿並答「是」:接 pre-commit 與棘輪",
+   "next": "handoff test C-rule-engine-v0100;主機補裝 pandera · hypothesis(via-health → via-install)後 pytest 規則執行器(未在主機實跑)",
+   "updated_at": "2026-12-05T16:32:06Z",
+   "registered_at": "2026-12-05T16:32:06Z"
+  },
+  {
+   "id": "VCGC-REQ356:C-rework-guard-v0108",
+   "requirement": "VCGC-REQ356",
+   "case": "C-rework-guard-v0108",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05 貼上萬用規則引擎稿並答「是」:接 pre-commit 與棘輪",
+   "next": "handoff test C-rework-guard-v0108;主機補裝 pandera · hypothesis(via-health → via-install)後 pytest 規則執行器(未在主機實跑)",
+   "updated_at": "2026-12-05T16:32:06Z",
+   "registered_at": "2026-12-05T16:32:06Z"
+  },
+  {
+   "id": "VCGC-REQ355:C-vcgc-startup-engine-v0204",
+   "requirement": "VCGC-REQ355",
+   "case": "C-vcgc-startup-engine-v0204",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05 啟動協作工具令;Codex P2(停用外掛不算在用)已修(T9)。主機 2026-12-05 `run VCGC_StartupEngine inventory`(v0204):4/4 在用 · GREEN — Graphify FRESH(VCGC 23,906 節點 · VDF 16,215 節點;VRN · VRN_Shared · VQG · AOS STALE)· OmniRoute ONLINE_AUTH_REQUIRED · agent-mem ACTIVE · Ponytail ENABLED(5.3.3)",
+   "next": "handoff test C-vcgc-startup-engine-v0204(容器;主機實跑已完成)",
+   "updated_at": "2026-12-05T20:00:00Z",
+   "registered_at": "2026-12-05T17:28:29Z"
+  },
+  {
+   "id": "VCGC-REQ355:C-mdl233-v0112",
+   "requirement": "VCGC-REQ355",
+   "case": "C-mdl233-v0112",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05「用 VCGC TOKEN-SAVING TOOLS GRAPHIFY ONIROUTE PONYTAIL AGENT-MEM 啟動全部功能」:graphify · agenttools 兩家啟用進工具鎖冊",
+   "next": "handoff test C-mdl233-v0112(容器;主機 inventory 已 4/4 GREEN)",
+   "updated_at": "2026-12-05T20:00:00Z",
+   "registered_at": "2026-12-05T17:28:29Z"
+  },
+  {
+   "id": "VCGC-REQ357:C-daily-backup-v0106",
+   "requirement": "VCGC-REQ357",
+   "case": "C-daily-backup-v0106",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-05 備份加速 + 動態進度條;容器自測 17/17 ×3",
+   "next": "主機實跑 full 比耗時(上一輪 2170 秒)",
+   "updated_at": "2026-12-05T21:40:00Z",
+   "registered_at": "2026-12-05T21:30:00Z",
+   "receipt": "docs/handoff/evidence/C-daily-backup-v0106.json",
+   "verified_at": "2026-12-05T21:40:00Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器)"
+  },
+  {
+   "id": "VCGC-REQ358:C-accel-v1148",
+   "requirement": "VCGC-REQ358",
+   "case": "C-accel-v1148",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-06 唯一加速器 · 一支大引擎;一支大引擎 v1148 經 VCGC 啟用(v1141 → v1148);容器自測 14/14 ×3",
+   "next": "handoff test C-accel-v1148 → 主機實跑 via-health 與 v1148 report(未在主機實跑)",
+   "updated_at": "2026-12-06T14:10:00Z",
+   "registered_at": "2026-12-06T11:30:00Z",
+   "receipt": "docs/handoff/evidence/C-accel-v1148.json",
+   "verified_at": "2026-12-06T14:10:00Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器)"
+  },
+  {
+   "id": "VCGC-REQ358:C-mdl233-v0113",
+   "requirement": "VCGC-REQ358",
+   "case": "C-mdl233-v0113",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-06 唯一加速器 · 一支大引擎;啟用閘看得懂合併載入;容器自測 9/9",
+   "next": "handoff test C-mdl233-v0113 → 主機實跑 via-health 與 v1148 report(未在主機實跑)",
+   "updated_at": "2026-12-06T14:10:00Z",
+   "registered_at": "2026-12-06T11:30:00Z",
+   "receipt": "docs/handoff/evidence/C-mdl233-v0113.json",
+   "verified_at": "2026-12-06T14:10:00Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器)"
+  },
+  {
+   "id": "VCGC-REQ358:network_lock_seat",
+   "requirement": "VCGC-REQ358",
+   "case": "network_lock_seat",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-06 唯一加速器 · 一支大引擎;鎖冊換 v1148 / v1653;SUP_MDL737 v0111 7/7 ×3",
+   "next": "handoff test network_lock_seat → 主機實跑 via-health 與 v1148 report(未在主機實跑)",
+   "updated_at": "2026-12-06T14:10:00Z",
+   "registered_at": "2026-12-06T11:30:00Z",
+   "receipt": "docs/handoff/evidence/network_lock_seat.json",
+   "verified_at": "2026-12-06T14:10:00Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器)"
+  },
+  {
+   "id": "VCGC-REQ358:C-nlp-v0114",
+   "requirement": "VCGC-REQ358",
+   "case": "C-nlp-v0114",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "main 0b9e31024 直推 SUP_MDL866 v0113 檔面沒寫 --brief → 省 Token 門 RED、registry-sync rc 2;v0114 薄尾明寫動詞表 + 補橋;容器自測 6/6 ×3,token rc 0",
+   "next": "handoff test C-nlp-v0114(未在主機實跑)",
+   "updated_at": "2026-12-06T14:10:00Z",
+   "registered_at": "2026-12-06T13:00:00Z",
+   "receipt": "docs/handoff/evidence/C-nlp-v0114.json",
+   "verified_at": "2026-12-06T14:10:00Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器)"
+  },
+  {
+   "id": "VCGC-REQ358:network-v1653-libs",
+   "requirement": "VCGC-REQ358",
+   "case": "network_lock_seat",
+   "state": "BLOCKED",
+   "owner": "operator",
+   "reason": "VeritasAegisNexus_v1653(一字不動帶入)自測 test_v162_cross 要 pace / lock / limit 各 8 件可匯入,容器各只 1 件 → 缺依賴 = 黃(不是程式退步;v1652 9/9 照過)。這 55 件已併入 v1148 plan 的 net 來源",
+   "next": "主機:python VeritasCeleritas_v1148.py plan → via-health → via-install --plan-check <base 件> → --from-plan --yes;裝後重跑 v1653 --selftest",
+   "updated_at": "2026-12-06T13:00:00Z",
+   "registered_at": "2026-12-06T13:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ358:C-mdl225-v0103",
+   "requirement": "VCGC-REQ358",
+   "case": "C-mdl225-v0103",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "換鎖 v1141 → v1148 後 version_panorama_loader 紅:v0100 本體寫死讀 SUP_MDL737 第 0108 版的 CEL_CANDIDATES(= v1141);v0103 改跟載入器尾版;容器自測 5/5 ×3",
+   "next": "handoff test C-mdl225-v0103 · version_panorama_loader(未在主機實跑)",
+   "updated_at": "2026-12-06T14:10:00Z",
+   "registered_at": "2026-12-06T13:30:00Z",
+   "receipt": "docs/handoff/evidence/C-mdl225-v0103.json",
+   "verified_at": "2026-12-06T14:10:00Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器)"
+  },
+  {
+   "id": "VCGC-REQ358:C-mdl156-v0120",
+   "requirement": "VCGC-REQ358",
+   "case": "C-mdl156-v0120",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "test --quick:CGC_MDL183 v0110 紅(實樹 PY 缺橋點名 v1145 / v1146 / v1147 / via_accel_pc 四支凍結原件 + SUP_MDL737 v0111);v0120 名冊逐檔收 8 支凍結原件,SUP_MDL737 v0111 補橋;CGC_MDL183 v0110 自測回 7/7 PASS(容器)",
+   "next": "handoff test C-mdl156-v0120(未在主機實跑)",
+   "updated_at": "2026-12-06T15:20:00Z",
+   "registered_at": "2026-12-06T15:00:00Z",
+   "receipt": "docs/handoff/evidence/C-mdl156-v0120.json",
+   "verified_at": "2026-12-06T15:20:00Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器)"
+  },
+  {
+   "id": "VCGC-REQ359:C-mdl183-v0111",
+   "requirement": "VCGC-REQ359",
+   "case": "C-mdl183-v0111",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "主機 VIA_DailyBackup full 的 G2_doctor 911 秒;容器量到慢點在 CGC_MDL183 v0103 live_callers(envmgr 106 → 21 秒)",
+   "next": "主機重跑 VIA_DailyBackup full 看 G2_doctor 秒數(未在主機實跑)",
+   "updated_at": "2026-12-06T13:40:00Z",
+   "registered_at": "2026-12-06T13:00:00Z",
+   "receipt": "docs/handoff/evidence/C-mdl183-v0111.json",
+   "verified_at": "2026-12-06T13:40:00Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器)"
+  },
+  {
+   "id": "VCGC-REQ362:C-vcgc-installgate-special-v0109",
+   "requirement": "VCGC-REQ362",
+   "case": "C-vcgc-installgate-special-v0109",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員令「導入 twstock 用 VCGC 下載」;安裝閘以前只把特殊件交給 via-envgov,新件沒路可裝 → 已驗(容器):handoff test C-vcgc-installgate-special-v0109 rc 0 標記見到;主機實跑另見需求冊 next(未在主機實跑)",
+   "next": "主機:via-envgov apply --approve(確保 via_vdf_312)→ via-install --plan-check twstock → via-install --from-plan --yes(未在主機實跑)",
+   "updated_at": "2026-12-06T14:30:00Z",
+   "registered_at": "2026-12-06T14:30:00Z",
+   "receipt": "docs/handoff/evidence/C-vcgc-installgate-special-v0109.json",
+   "resolved": "2026-12-06T14:36:52+00:00"
+  },
+  {
+   "id": "VRN-REQ046:C-vrn-sm-v0297",
+   "requirement": "VRN-REQ046",
+   "case": "C-vrn-sm-v0297",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VCGC×VRN 收尾實測:債券 ETF 周報的說明句被當成財報列標(假 FIN 19 表);容器已驗 r3 = 基線、假 FIN 19 → 10 → 已驗(容器):handoff test C-vrn-sm-v0297 rc 0 標記見到;主機實跑另見需求冊 next(未在主機實跑)",
+   "next": "主機:git pull → VRN_SystemManager v0297 extract 重跑(未在主機實跑);剩下的圖表標題 / 表頭與 JP-2330 要 camelot / tabula 再看",
+   "updated_at": "2026-12-06T14:27:05Z",
+   "registered_at": "2026-12-06T14:27:05Z",
+   "receipt": "docs/handoff/evidence/C-vrn-sm-v0297.json",
+   "resolved": "2026-12-06T14:36:52+00:00"
+  },
+  {
+   "id": "VRN-REQ047:C-vrn-sm-v0298",
+   "requirement": "VRN-REQ047",
+   "case": "C-vrn-sm-v0298",
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "操作員令「實際輸出最快速度調整,結果驗證完全正確啟動實測」;容器 extract 33.5s → 12.4s,66 檔輸出與前版逐欄相同",
+   "next": "主機:git pull → VRN_SystemManager v0298 extract 實跑並量實耗(未在主機實跑)",
+   "updated_at": "2026-12-06T15:23:45Z",
+   "registered_at": "2026-12-06T15:23:45Z"
   }
  ],
  "retired_files": {
@@ -21040,6 +24016,12 @@
    "why": "裁定甲:UIEngine v0109 接手;本版舊判決行已不印,單檔自測不再能證明目標(工作項已 SUPERSEDED)。停用 = 留檔不刪、照舊監看",
    "at": "2026-11-20T13:07:25Z",
    "by": "操作員 2026-11-20「UIEngine標停用」"
+  },
+  "supportive modules/registry/CGC_MDL233_ToolActivate_v0110.py": {
+   "successor": "VCGC-REQ349:C-mdl233-v0111",
+   "why": "操作員 2026-12-05「Port v0110 alone」先以 v0110 檔名落地;開著的草稿 #879 也新增同檔名,CI ReworkGuard R2 紅(撞版號)→ 同內容改發 v0111(兩邊最大號之上)。v0110 檔只在本分支存在過、從未進 main;本工作項不刪,記成被 C-mdl233-v0111 接手。",
+   "at": "2026-12-05T13:49:41Z",
+   "by": "AI(ReworkGuard R2 · 同內容改發 v0111)"
   }
  }
 }

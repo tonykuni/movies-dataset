@@ -1,0 +1,92 @@
+{
+ "book": "VRN_FilenameIdentity_Rules",
+ "version": "v0100",
+ "prior": null,
+ "system": "VRN",
+ "requirement": "VRN-REQ041",
+ "engine": "VRN_ENG104_FilenameCut_v0101.py",
+ "created_utc": "2026-12-03T20:30:00+00:00",
+ "purpose": "Filename identity rules and the identification methods proven so far. The engine reads the newest VRN_FilenameIdentity_Rules_v####.json; thresholds, word lists, field maps and source order live here, not in the .py (operator 2026-12-03: logic in JSON, engine in py). A change = a new version file; this one is never edited after release.",
+ "cut": {
+  "normalize": "NFKC",
+  "cjk_ranges": [["4E00", "9FFF"], ["3400", "4DBF"], ["F900", "FAFF"], ["20000", "2EBEF"]],
+  "kinds": {"C": "Chinese run", "E": "ASCII letter run", "N": "ASCII digit run", "S": "separator (punctuation / space / anything else)"},
+  "strip_extension_max_len": 5
+ },
+ "digits": {
+  "ticker_len": 4,
+  "date_min_len": 5,
+  "long_digits_listed_code_is_ticker": true,
+  "year_like_ticker_needs_name": true
+ },
+ "name_match": {
+  "mode": "contains_either_way",
+  "min_len_zh": 2,
+  "min_len_en": 3,
+  "zh_suffix": ["股份有限公司", "有限公司", "控股", "公司"],
+  "en_suffix": ["CORPORATION", "CORP", "COMPANY", "LIMITED", "LTD", "INCORPORATED", "INC", "CO", "PLC", "GROUP"],
+  "en_fields": ["en", "en_yf"],
+  "zh_fields": ["zh", "en", "en_yf"],
+  "whole_name_beats_broker_alias": true,
+  "report_other_code_names_max": 3
+ },
+ "name_sources": {
+  "order": ["names_file", "vdf_list", "vdf_engine", "yfinance"],
+  "vdf_dir_default": "VIA_Reports/vdf_fetch/dict",
+  "vdf_list_dir": "0-1-TWStockList",
+  "vdf_list_glob": "tw_stock_list_*.parquet",
+  "vdf_engine_glob": "functional modules/VDF/VDF_MDL009_TWStockList_v*.py",
+  "code_fields": ["ticker", "code", "公司代號"],
+  "zh_fields": ["name", "公司簡稱"],
+  "en_fields": ["name_en", "英文簡稱"],
+  "market_field": "market",
+  "en_from_vdf_basic": [
+   {"src": "twse_basic", "code": ["公司代號"], "en": ["英文簡稱"], "api": "TWSE openapi t187ap03_L"},
+   {"src": "tpex_basic", "code": ["SecuritiesCompanyCode", "公司代號"], "en": ["Symbol", "英文簡稱"], "api": "TPEx openapi mopsfin_t187ap03_O (Symbol = English short name)"}
+  ],
+  "yfinance": {
+   "field": "shortName",
+   "suffix": {"TWSE": ".TW", "TPEX": ".TWO"},
+   "gate_env": {"VIA_NET_CONSENT": "YES"},
+   "only_codes_in_filenames": true,
+   "max_calls_per_run": 60,
+   "note": "Yahoo shortName as a second English name (en_yf), only with --yf. Needs the network consent gate and the locked network tool; container filled 7 of 7 on 2026-12-03 (not run on the host)."
+  }
+ },
+ "history": {
+  "files": ["VIA_Reports/vrn2/report_rows/VRN2_ReportRows_latest.json", "VIA_Reports/vrn2/output/VRN2_Summary_latest.json", "VIA_Reports/vrn2/output/VRN2_BasicInfo_latest.json"],
+  "broker_keys": ["BROKER", "broker", "broker_std", "Broker", "BROKER_STD"]
+ },
+ "doc_words": {
+  "market_suffix": ["TT", "TW", "TWO"],
+  "zh": ["個股報告", "研究報告", "個股介紹", "報告", "個股", "產業", "研究", "更新", "展望", "法說會", "法說", "營運", "投資建議", "評等", "目標價", "首次", "季報", "年報", "財報", "點評", "速報", "快報", "簡報", "拜訪", "摘要"],
+  "en": ["COMPANY", "UPDATE", "REPORT", "EQUITY", "RESEARCH", "INITIATION", "INITIATING", "COVERAGE", "EARNINGS", "PREVIEW", "REVIEW", "RESULTS", "NOTE", "FLASH", "KY"],
+  "zh_contains": true
+ },
+ "lamp": {
+  "required": ["code", "broker"],
+  "green": "every required target present, every code confirmed by a name token (or no unexplained text), no conflict, no run naming another code",
+  "yellow": "a required target missing, a run names another code, a company/broker conflict, a code not in the name table, or a code with only unexplained text",
+  "gray": "no name source"
+ },
+ "output": {
+  "dir": "VIA_Reports/vrn2/filename_check",
+  "files_parquet": "VRN_FilenameCheck_files",
+  "parts_parquet": "VRN_FilenameCheck_parts",
+  "duckdb": "VRN_FilenameCheck.duckdb",
+  "views": {"fn_files": "files history", "fn_parts": "parts history", "fn_files_latest": "latest run", "fn_parts_latest": "latest run"},
+  "success_ledger": "VRN_FilenameIdentity_Success_v0100.jsonl",
+  "summary": "VRN_FilenameCheck_latest.json",
+  "note": "Data in parquet; DuckDB only registers views over the parquet files. Other formats (csv / xlsx / html) are a separate conversion step."
+ },
+ "methods": [
+  {"id": "M1-cut", "step": "cut", "how": "NFKC fold, then cut at every Chinese / ASCII letter / ASCII digit / separator boundary", "evidence": {"selftest": "① 17/17 ×3 (container)", "live_scan": "27 of 27 real filenames cut, 3 folders, 應掃 = 已掃, 略過 0 (container 2026-12-03)"}},
+  {"id": "M2-digits", "step": "digits", "how": "4 digits = code (hub ticker_platform); 5+ digits = date when the hub date parser reads it, else a listed code when in the name table (ETF), else NUMBER; a year-like code needs a confirming name token or it is YEAR", "evidence": {"selftest": "② ⑥ ⑨ (container)"}},
+  {"id": "M3-names-vdf", "step": "names", "how": "code → Chinese short name from VDF's stock list file or VDF_MDL009 tail collect() (TWSE STOCK_DAY_ALL + t187ap03_L · TPEx daily close + mopsfin_t187ap03_O)", "evidence": {"live": "1982 codes, all with Chinese names (TWSE 1084 · TPEx 898), container 2026-12-03"}},
+  {"id": "M4-names-en", "step": "names", "how": "English short name through VDF's fetch_json_v0100 on the two basic-data URLs: TWSE 英文簡稱 · TPEx Symbol (full-width folded)", "evidence": {"live": "1982 of 1982 codes with an English name (container 2026-12-03)", "selftest": "⑫"}},
+  {"id": "M5-company", "step": "match", "how": "a Chinese or English run is the company when, after dropping company suffixes and spaces, one contains the other; a whole-name match beats a broker alias inside it (元大金); a partial match that is also a broker = CONFLICT", "evidence": {"selftest": "② ④ ⑦ ⑧", "live_scan": "22 of 22 codes GREEN: 8 confirmed by a Chinese name token, 14 with no name text in the filename; 5 files YELLOW = no stock code (container 2026-12-03)"}},
+  {"id": "M6-other-code", "step": "match", "how": "a run that matches another code's name is reported with that code; nothing is re-assigned", "evidence": {"selftest": "⑤"}},
+  {"id": "M7-broker", "step": "broker", "how": "hub SUP_MDL749 broker_of (broker synonym book) gives the broker code; past VRN output rows give how often it was seen", "evidence": {"selftest": "③ ⑭", "live_scan": "28 broker runs in 27 files; 20 seen in past VRN records, 8 not seen before (container 2026-12-03)"}},
+  {"id": "M8-yfinance", "step": "names", "how": "Yahoo shortName as en_yf for codes in the filenames, behind VIA_NET_CONSENT", "evidence": {"selftest": "fake ticker object", "live": "container 2026-12-03: 7 calls, 7 shortName filled (a first probe got 401 Invalid Crumb); 未在主機實跑"}}
+ ]
+}
