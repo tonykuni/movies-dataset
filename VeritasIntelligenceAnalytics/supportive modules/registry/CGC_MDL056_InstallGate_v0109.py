@@ -198,13 +198,21 @@ def plan_special(special: list, run=None, probe=None, finder=None, say=print) ->
     """特殊件逐境規劃 → {lamp, why, envs:[…]}。不安裝、不建境;同意閘沒開 → GRAY 零網路。"""
     probe = probe or probe_env
     finder = finder or find_env
+    # 同一個目標境的請求(不論來自哪個家族或 override)一起解析、一起驗:
+    # 分開規劃會讓彼此衝突的兩份計畫各自 GREEN,後裝的那份把前一份的相依降版。
     groups = {}
     for x in special:
-        groups.setdefault((x["env"], x["family"]), []).append(x["pkg"])
+        g = groups.setdefault(x["env"], {"fams": [], "pkgs": []})
+        if x["family"] not in g["fams"]:
+            g["fams"].append(x["family"])
+        g["pkgs"].append(x["pkg"])
     envs, lamps, why = [], [], []
-    for (env, fam), pkgs in groups.items():
-        fs = _family_spec(fam) if fam != "override" else {}
-        name, path, py = finder([env] + list(fs.get("alt_envs") or []))
+    for env, g in groups.items():
+        pkgs, specs = g["pkgs"], [_family_spec(f) for f in g["fams"] if f != "override"]
+        fam = "+".join(g["fams"])
+        fs = {"python": next((s["python"] for s in specs if s.get("python")), ""),
+              "alt_envs": [a for s in specs for a in (s.get("alt_envs") or [])]}
+        name, path, py = finder([env] + list(dict.fromkeys(fs["alt_envs"])))
         e = {"env": name, "family": fam, "env_path": path, "env_python": py, "request": pkgs, "python": fs.get("python", ""),
              "pins": [], "requested_pins": [], "already": [], "deps_ok": [], "deps_conflict": [], "deps_unchecked": [],
              "mirrors": [], "ref": None, "lamp": "GRAY", "why": []}
@@ -551,6 +559,16 @@ def selftest() -> int:
             res[0][:2] == ("GREEN", ["httpx==0.28.1", "socksio==1.0.0"]) and res[1][:2] == ("GREEN", ["httpx==0.28.1"])
             and res[2][:2] == ("GREEN", ["app==1.0", "lib==1.2", "speedup==0.3"])
             and res[3][0] == "GREEN" and res[3][1] == ["app==1.0", "speedup==0.3"] and res[3][2] == ["lib==1.2"], res)
+        IDX4 = {"pm4py": ("2.7.0", ["graphviz>=0.13"]), "graphviz": ("0.21", [])}
+        res = []
+        for gv in ("graphviz==0.10", "graphviz>=0.13"):
+            sp = plan_special([{"pkg": "pm4py", "family": "override", "env": "vmt_pm"},
+                               {"pkg": gv, "family": "process_mining", "env": "vmt_pm"}],
+                              run=_fake_run(IDX4, []), probe=probe_of({}), finder=fake_find, say=quiet)
+            res.append((sp["lamp"], len(sp["envs"]), sp["envs"][0]["request"], sp["envs"][0]["pins"]))
+        chk("㉑ 同一個目標境的 override 與家族請求合成一份計畫一起解:pm4py(要 graphviz>=0.13)+ graphviz==0.10 → 一份 · RED 不批;相容時一份 GREEN",
+            res[0][:3] == ("RED", 1, ["pm4py", "graphviz==0.10"])
+            and res[1] == ("GREEN", 1, ["pm4py", "graphviz>=0.13"], ["graphviz==0.21", "pm4py==2.7.0"]), res)
         V0105._TEST["consent"] = False
         calls = []
         sp = plan_special([{"pkg": "twstock", "family": "data_fetch", "env": "via_vdf_312"}], run=_fake_run(IDX, calls),
