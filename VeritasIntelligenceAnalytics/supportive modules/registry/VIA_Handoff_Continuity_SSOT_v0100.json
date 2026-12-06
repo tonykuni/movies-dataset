@@ -12395,6 +12395,39 @@
      "why": "PR #895 Codex P2:同內容的既有目標檔不算本工具的(owned 另記);自測 +⑰"
     }
    ]
+  },
+  "C-vcgc-hostboot-testloop-v0111": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_HostBoot_v0111.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_HostBoot v0111 薄尾 18/18 · PASS",
+   "scope": "VIA_HostBoot v0111(VCGC-REQ365):testloop 主機自動測試迴圈 · 同步 · 三步 · 回饋去路徑 · 底層推送 · 還原改到的已追蹤檔",
+   "dependencies": [
+    "docs/handoff/ai/VIA_HostBoot_v*.py"
+   ],
+   "version": "v0111",
+   "timeout_seconds": 900,
+   "registered_at": "2026-12-06T19:23:41Z",
+   "marker_history": [
+    {
+     "from": "[計] VIA_HostBoot v0111 薄尾 12/12 · PASS",
+     "to": "[計] VIA_HostBoot v0111 薄尾 14/14 · PASS",
+     "why": "主機實錄:pull 被工具收據檔與未追蹤擋路檔擋下 → 同步前清路(先備份)+ 引導模式;自測 +⑬ ⑭"
+    },
+    {
+     "from": "[計] VIA_HostBoot v0111 薄尾 14/14 · PASS",
+     "to": "[計] VIA_HostBoot v0111 薄尾 17/17 · PASS",
+     "why": "PR #896 Codex:P1 上傳摘要改白名單判決行(↳ 問題行 · 例外訊息 · 原始尾行不上傳)· P2 [YELLOW] 當黃 · P2 逾時連子孫一起停;自測 +⑮ ⑯ ⑰"
+    },
+    {
+     "from": "[計] VIA_HostBoot v0111 薄尾 17/17 · PASS",
+     "to": "[計] VIA_HostBoot v0111 薄尾 18/18 · PASS",
+     "why": "PR #896 Codex P2:工具自己的總判行(不帶方括號,例 SystemSplitCopy plan · YELLOW)與 [CONFLICT] 列照實當黃並保留在上傳摘要;自測 +⑱"
+    }
+   ]
   }
  },
  "work_items": [
@@ -24045,6 +24078,19 @@
    "registered_at": "2026-12-06T18:17:28Z",
    "receipt": "docs/handoff/evidence/C-vcgc-splitcopy-v0100.json",
    "resolved": "2026-12-06T18:18:09Z"
+  },
+  {
+   "id": "VCGC-REQ365:C-vcgc-hostboot-testloop-v0111",
+   "requirement": "VCGC-REQ365",
+   "case": "C-vcgc-hostboot-testloop-v0111",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員授權主機自動測試並回饋;雲端連不到主機 → 主機 testloop + 回饋推回 GitHub → 已驗(容器):handoff test 本案 rc 0 標記見到;容器真跑一輪三步燈對;未在主機實跑",
+   "next": "PR 合併 → 主機一行啟動 testloop → AI 讀 origin/host-feedback/testloop 回饋再修(未在主機實跑)",
+   "updated_at": "2026-12-06T19:24:17Z",
+   "registered_at": "2026-12-06T19:23:41Z",
+   "receipt": "docs/handoff/evidence/C-vcgc-hostboot-testloop-v0111.json",
+   "resolved": "2026-12-06T19:24:17Z"
   }
  ],
  "retired_files": {
