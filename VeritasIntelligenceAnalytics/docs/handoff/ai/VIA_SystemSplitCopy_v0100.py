@@ -23,9 +23,9 @@
 清單寫 <dest>/VIA_Reports/system_split/SPLIT_MANIFEST_latest.json(本工具下一輪據此判斷哪些是自己寫的)。
 零網路 · 不刪任何檔 · 不碰 via_database。
 
-用法:python VIA_SystemSplitCopy_v0100.py plan|apply [--dest <夾>] [--no-reports] [--no-archive] [--json] [--rows]
+用法:python VIA_SystemSplitCopy_v<尾版>.py plan|apply [--dest <夾>] [--no-reports] [--no-archive] [--json] [--rows]
       (--rows 印逐檔清單,可導到檔:plan --rows > split_plan.tsv)
-      python VIA_SystemSplitCopy_v0100.py --selftest
+      python VIA_SystemSplitCopy_v<尾版>.py --selftest
 """
 from __future__ import annotations
 # ===== [VIA:ACCEL-BRIDGE:v0100] SuperAccel 加速器橋(批102 全樹導入令;graceful 零行為變更) =====
@@ -247,7 +247,7 @@ def summarize(repo: Path, dest: Path, rows: list) -> dict:
         head = git(repo, "rev-parse", "--short", "HEAD").strip()
     except Exception:  # noqa: BLE001
         pass
-    return {"tool": "VIA_SystemSplitCopy_v0100", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "repo_head": head,
+    return {"tool": Path(__file__).stem, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "repo_head": head,
             "dest": str(dest), "counts": cnt, "should": should, "skipped": cnt.get("SKIP", 0), "per_target": per,
             "skip_reasons": skip_why, "rows": rows}
 
@@ -320,7 +320,7 @@ def main(argv=None) -> int:
     a = list(sys.argv[1:] if argv is None else argv)
     if a[:1] in (["--selftest"], ["selftest"]):
         return selftest()
-    ap = argparse.ArgumentParser(prog="VIA_SystemSplitCopy_v0100.py")
+    ap = argparse.ArgumentParser(prog=Path(__file__).name)
     ap.add_argument("verb", choices=["plan", "apply"])
     ap.add_argument("--dest", default=None)
     ap.add_argument("--no-reports", action="store_true")
