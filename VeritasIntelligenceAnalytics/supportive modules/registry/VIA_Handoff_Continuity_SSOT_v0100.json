@@ -12236,6 +12236,24 @@
    "version": "v0114",
    "timeout_seconds": 900,
    "registered_at": "2026-12-06T13:00:00Z"
+  },
+  "C-mdl225-v0103": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/registry/CGC_MDL225_VersionPanorama_v0103.py",
+    "--selftest"
+   ],
+   "success_marker": "CGC_MDL225_VersionPanorama_v0103 薄尾 5/5 · v0102 鏈 PASS · 合計 PASS",
+   "scope": "CGC_MDL225 v0103(VCGC-REQ358):版本全景的加速器現役解析跟 SUP_MDL737 家族最大版號走(不釘第 0108 版);換鎖到 v1148 後席位列回綠",
+   "dependencies": [
+    "supportive modules/registry/CGC_MDL225_VersionPanorama_v*.py",
+    "supportive modules/SUP_MDL737_SuperAccelModule_v*.py",
+    "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json"
+   ],
+   "version": "v0103",
+   "timeout_seconds": 1500,
+   "registered_at": "2026-12-06T13:30:00Z"
   }
  },
  "work_items": [
@@ -23769,6 +23787,17 @@
    "next": "主機:python VeritasCeleritas_v1148.py plan → via-health → via-install --plan-check <base 件> → --from-plan --yes;裝後重跑 v1653 --selftest",
    "updated_at": "2026-12-06T13:00:00Z",
    "registered_at": "2026-12-06T13:00:00Z"
+  },
+  {
+   "id": "VCGC-REQ358:C-mdl225-v0103",
+   "requirement": "VCGC-REQ358",
+   "case": "C-mdl225-v0103",
+   "state": "OPEN",
+   "owner": "AI",
+   "reason": "換鎖 v1141 → v1148 後 version_panorama_loader 紅:v0100 本體寫死讀 SUP_MDL737 第 0108 版的 CEL_CANDIDATES(= v1141);v0103 改跟載入器尾版;容器自測 5/5 ×3",
+   "next": "handoff test C-mdl225-v0103 · version_panorama_loader",
+   "updated_at": "2026-12-06T13:30:00Z",
+   "registered_at": "2026-12-06T13:30:00Z"
   }
  ],
  "retired_files": {
