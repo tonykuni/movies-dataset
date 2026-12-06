@@ -54,3 +54,6 @@ VeritasIntelligenceAnalytics/functional*modules/VDF/engine/VDF_ENG117_ForwardVin
 VeritasIntelligenceAnalytics/functional*modules/VDF/engine/VDF_ENG117_ForwardVintage_v0102.py -text
 # ToolModules(VIA-SUP-MDL1208):module-check 與 MANIFEST_SHA256 比對的是原始位元;Windows core.autocrlf 會把 LF 轉 CRLF → MODULE_HASH_MISMATCH(Codex P2 · #768)
 VeritasIntelligenceAnalytics/supportive*modules/toolmodules/** -text
+
+# PR #883 Codex P1:VIA_Local_Token_Agent 以原始位元 SHA-256 驗官方安裝檔;Windows core.autocrlf 會把 LF 轉 CRLF → 雜湊不符 → 冷啟失敗。禁 CRLF 轉換。
+VeritasIntelligenceAnalytics/docs/handoff/ai/vcgc_panorama_v0100/codex-install-pinned.ps1 -text
