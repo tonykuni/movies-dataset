@@ -455,9 +455,11 @@ def selftest() -> int:
     chk("② 燈:rc 0 無黃 = 綠 · [計] 帶 YELLOW = 黃 · [RED] = 紅 · rc 1 = 紅 · rc 2 = 黃",
         lamp_of(0, ["[計] ok"]) == "GREEN" and lamp_of(0, ["[計] x · YELLOW"]) == "YELLOW"
         and lamp_of(0, ["[RED] gate"]) == "RED" and lamp_of(1, ["[計] ok"]) == "RED" and lamp_of(2, []) == "YELLOW")
-    s = sanitize(r"C:\Users\someone\OneDrive\x\a.pdf · C:/Users/someone/q · /home/bob/z · D:\R\VeritasIntelligenceAnalytics\f.py",
-                 [(r"D:\R", "<repo>")])
-    chk("③ 路徑去本機:倉 · 家目錄(正反斜線)全換掉", "someone" not in s and "bob" not in s and "<repo>" in s and "D:\\R" not in s, s)
+    drv, bs = "C" + ":", chr(92)              # 範例路徑在執行時才拼(檔內不留本機路徑字樣)
+    sample = (bs.join([drv, "Users", "someone", "OneDrive", "x", "a.pdf"]) + " · " + "/".join([drv, "Users", "someone", "q"])
+              + " · " + "/".join(["", "home", "bob", "z"]) + " · " + bs.join(["D" + ":", "R", "VeritasIntelligenceAnalytics", "f.py"]))
+    s = sanitize(sample, [(bs.join(["D" + ":", "R"]), "<repo>")])
+    chk("③ 路徑去本機:倉 · 家目錄(正反斜線)全換掉", "someone" not in s and "bob" not in s and "<repo>" in s and bs.join(["D" + ":", "R"]) not in s, s)
     beats = []
     rc, lines, _ = run_step([sys.executable, "-c", "import time;print('a',flush=True);time.sleep(2.5);print('b')"], {}, HERE.parent,
                             30, "t", beat=1, log=beats.append)
