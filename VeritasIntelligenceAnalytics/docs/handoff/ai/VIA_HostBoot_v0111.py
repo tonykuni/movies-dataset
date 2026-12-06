@@ -51,6 +51,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -257,11 +258,29 @@ def plan_steps(via: Path, samples: Path, out: Path, py: str) -> list:
     return rows
 
 
+def _kill_tree(p) -> None:
+    """整棵子行程樹停掉(Codex P2 · #896):POSIX 殺整個行程群組;Windows taskkill /T。等它真的結束。"""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+    else:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    try:
+        p.kill()
+    except OSError:
+        pass
+    p.wait()
+
+
 def run_step(argv: list, env: dict, cwd: Path, timeout: int, title: str, beat: int = BEAT, log=say) -> tuple:
-    """子行程跑一支;每 beat 秒至少印一行心跳;逾時整支停掉 rc 124。回 (rc, 全部輸出行, 秒數)。"""
+    """子行程跑一支(自成行程群組);每 beat 秒至少印一行心跳;逾時或 Ctrl+C 連子孫一起停掉(逾時 rc 124)。
+    回 (rc, 全部輸出行, 秒數)。"""
     t0, lines = time.time(), []
+    grp = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
     p = subprocess.Popen(argv, cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", **env})
+                         env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", **env}, **grp)
 
     def pump():
         for b in iter(p.stdout.readline, b""):
@@ -269,31 +288,38 @@ def run_step(argv: list, env: dict, cwd: Path, timeout: int, title: str, beat: i
     th = threading.Thread(target=pump, daemon=True)
     th.start()
     last = time.time()
-    while p.poll() is None:
-        time.sleep(0.2)
-        now = time.time()
-        if now - t0 > timeout:
-            p.kill()
-            p.wait()
-            th.join(5)
-            return 124, lines + [f"[RED] 逾時 {timeout}s,已停掉"], round(time.time() - t0, 1)
-        if now - last >= beat:
-            log(f"… {title} 還在跑 {int(now - t0)}s · 已 {len(lines)} 行" + (f" · 最後:{lines[-1][:80]}" if lines else ""))
-            last = now
+    try:
+        while p.poll() is None:
+            time.sleep(0.2)
+            now = time.time()
+            if now - t0 > timeout:
+                _kill_tree(p)
+                th.join(5)
+                return 124, lines + [f"[RED] 逾時 {timeout}s,已連子行程一起停掉"], round(time.time() - t0, 1)
+            if now - last >= beat:
+                log(f"… {title} 還在跑 {int(now - t0)}s · 已 {len(lines)} 行")
+                last = now
+    except KeyboardInterrupt:
+        _kill_tree(p)
+        raise
     th.join(5)
     return p.returncode, lines, round(time.time() - t0, 1)
 
 
-KEEP_RX = re.compile(r"\[計\]|\[YEL\]|\[RED\]|\[FAIL\]|\[進度|\[注\]|總判|Traceback|Error|錯誤|拒絕|\b(GREEN|YELLOW|RED)\b")
+# 上傳回饋只收「判決行」:行首是各入口自己的狀態標記(白名單)。VRN 的 ↳ 問題行(可能帶財務數值)、
+# 任意尾行一律不上傳;完整日誌只留主機 <out>(Codex P1 · #896)。
+KEEP_RX = re.compile(r"^\s*(?:\[(?:計|進度[^\]]*|OK|YEL|YELLOW|GREEN|RED|FAIL|注|灰|變|引擎戳)\]|總判)")
+_EXC_RX = re.compile(r"^([A-Za-z_][\w.]*(?:Error|Exception|Interrupt|Exit))\b")
+_FRAME_RX = re.compile(r'^\s*File "([^"]+)", line (\d+), in (\S+)\s*$')
 
 
 def lamp_of(rc: int, lines: list) -> str:
-    keep = [x for x in lines if re.search(r"\[計\]|總判|\[RED\]|\[FAIL\]", x)]
     if rc not in (0, 2):
         return "RED"
-    if any(re.search(r"\[RED\]|\[FAIL\]|總判\S*\s*RED|·\s*RED\b", x) for x in keep):
+    stat = [x for x in lines if re.search(r"\[計\]|總判|\[(?:RED|FAIL|YEL|YELLOW)\]", x)]
+    if any(re.search(r"\[(?:RED|FAIL)\]|總判\S*\s*RED|·\s*RED\b", x) for x in stat):
         return "RED"
-    if rc == 2 or any(re.search(r"YELLOW|\[YEL\]", x) for x in lines if re.search(r"\[計\]|總判|\[YEL\]", x)):
+    if rc == 2 or any(re.search(r"\[(?:YEL|YELLOW)\]|\bYELLOW\b", x) for x in stat):
         return "YELLOW"
     return "GREEN"
 
@@ -308,9 +334,19 @@ def sanitize(text: str, subs: list) -> str:
 
 
 def summarize(lines: list, rc: int) -> list:
-    kept = [x for x in lines if KEEP_RX.search(x)][:160]
+    """上傳用摘要:白名單判決行;失敗時另附「程式位置 + 例外類別」(不附例外訊息、不附原始尾行)。"""
+    kept = [x for x in lines if KEEP_RX.match(x) and "↳" not in x][:160]
     if rc not in (0, 2):
-        kept += ["--- 尾 20 行 ---"] + lines[-20:]
+        diag = []
+        for x in lines:
+            m = _FRAME_RX.match(x)
+            if m:
+                diag.append(f'  File "{m.group(1)}", line {m.group(2)}, in {m.group(3)}')
+                continue
+            e = _EXC_RX.match(x.strip())
+            if e:
+                diag.append(f"{e.group(1)}(訊息只留本機)")
+        kept += ["--- 失敗診斷:只有程式位置與例外類別;原始輸出只留本機 <out> ---"] + diag[-12:]
     return kept
 
 
@@ -638,6 +674,23 @@ def selftest() -> int:
         chk("⑭ 引導模式(從 TEMP 單獨起):倉裡沒有新尾版 → 紅、照實說 PR 還沒合;有 → 先清路同步再交給倉裡尾版原參數",
             p1.returncode == 1 and "還沒有" in p1.stdout and p2.returncode == 0
             and f"HANDOFF --repo {repo} testloop --once --no-push" in p2.stdout and not tracked_dirty(repo), (p1.stdout + p2.stdout)[-160:])
+    chk("⑮ 燈:[YELLOW] 狀態行(VIA_DailyBackup check 的寫法)= 黃,不當綠",
+        lamp_of(0, ["[YELLOW] VIA_DailyBackup check · changed 1"]) == "YELLOW" and lamp_of(0, ["[GREEN] ok"]) == "GREEN")
+    secret = "98765" + "4321"
+    sm = summarize(["[計] extract 檔 1 · REVIEW 1 · YELLOW", "  [變] READ → REVIEW · a.pdf · x",
+                    "      ↳ p3 IS · 營收 " + secret + " ≠ 1", "Traceback (most recent call last):",
+                    '  File "x.py", line 7, in f', "ValueError: bad " + secret, "raw tail " + secret], 1)
+    joined = "\n".join(sm)
+    chk("⑯ 上傳摘要只留白名單判決行;↳ 問題行 · 例外訊息 · 原始尾行都不上傳(財務數值不出本機)",
+        secret not in joined and "[計] extract" in joined and "[變] READ" in joined
+        and "ValueError(訊息只留本機)" in joined and 'line 7, in f' in joined, joined[-160:])
+    with tempfile.TemporaryDirectory() as td:
+        flag = Path(td) / "grandchild_ran.txt"
+        kid = ("import subprocess,sys,time;subprocess.Popen([sys.executable,'-c',"
+               f"\"import time,pathlib;time.sleep(3);pathlib.Path(r'{flag}').write_text('x')\"]);time.sleep(30)")
+        rc3, _, _ = run_step([sys.executable, "-c", kid], {}, HERE.parent, 1, "t3", beat=60, log=beats.append)
+        time.sleep(4)
+        chk("⑰ 逾時連子孫一起停掉(子行程開的工作行程不會在回報停掉後繼續寫檔)", rc3 == 124 and not flag.exists())
     chk("⑫ 前版動詞照舊轉給 v0110(TAILAPI 轉接 up 的 run_up)", callable(getattr(sys.modules[__name__], "run_up", None))
         and PRIOR.TAG.endswith("v0110"))
     print(f"  [計] {TAG} 薄尾 {len(ok)}/{len(ok) + len(bad)} · {'PASS' if not bad else 'FAIL'}")
