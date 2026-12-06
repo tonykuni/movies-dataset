@@ -12365,6 +12365,22 @@
    "version": "v0102",
    "timeout_seconds": 900,
    "registered_at": "2026-12-06T17:15:49Z"
+  },
+  "C-vcgc-splitcopy-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "docs/handoff/ai/VIA_SystemSplitCopy_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VIA_SystemSplitCopy v0100 14/14 · PASS",
+   "scope": "VIA_SystemSplitCopy v0100(VCGC-REQ364):分家複製到 00_Shared · 01_VCGC · 02_VDF · 03_VRN · VIA_Reports · _archive;乾跑零寫入 · 原子複製 · 衝突不覆寫 · 冪等",
+   "dependencies": [
+    "docs/handoff/ai/VIA_SystemSplitCopy_v*.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 900,
+   "registered_at": "2026-12-06T18:17:28Z"
   }
  },
  "work_items": [
@@ -24002,6 +24018,19 @@
    "registered_at": "2026-12-06T17:15:49Z",
    "receipt": "docs/handoff/evidence/C-vcgc-envmgr-tailblock-v0102.json",
    "resolved": "2026-12-06T17:16:30+00:00"
+  },
+  {
+   "id": "VCGC-REQ364:C-vcgc-splitcopy-v0100",
+   "requirement": "VCGC-REQ364",
+   "case": "C-vcgc-splitcopy-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員令「VCGC VDF VRN 分開移到指定位置」;定案複製最新完成版本、先乾跑 → 已驗(容器):handoff test C-vcgc-splitcopy-v0100 rc 0 標記見到;容器乾跑三數對得上;未在主機實跑",
+   "next": "PR 合併後主機乾跑 → 確認清單 → apply(未在主機實跑)",
+   "updated_at": "2026-12-06T18:18:09Z",
+   "registered_at": "2026-12-06T18:17:28Z",
+   "receipt": "docs/handoff/evidence/C-vcgc-splitcopy-v0100.json",
+   "resolved": "2026-12-06T18:18:09Z"
   }
  ],
  "retired_files": {
