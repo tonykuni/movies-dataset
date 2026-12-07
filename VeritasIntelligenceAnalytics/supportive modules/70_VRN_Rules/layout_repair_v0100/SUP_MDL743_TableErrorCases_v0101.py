@@ -4,7 +4,7 @@
 """表格 25 種常見擷取錯誤。每種至少兩個修法。不改舊的 LayoutTables。
 
 v0101(PR 899 Codex P2 兩項;v0100 一字不動):
-- 數字列少一欄:先記每列原本的長度,再補空格;shift_right 照原長度往右推。
+- 數字列少一欄:先記每列原本的長度,再補空格;shift_right 照原長度往右推(只推第一格有值的列;第一格本來就是空標籤的不推)。
 - 尾端負號選 keep_text:把原文放回去,不再變成負數。
 
 預設：左上角空的填 ITEM。數字去掉空格後轉成數。文字 TRIM。
@@ -338,7 +338,8 @@ def repair(rows, choices=None):
         fixed = []
         for row in grid:
             size = orig_len.get(id(row), len(row))
-            if size < width and _numbers_only_row(row[:size]):
+            # 只推「科目欄被數字佔走」的列:第一格本來就有、而且是空的 → 標籤位還在,不推(PR 900 Codex P2)。
+            if size < width and size and not _blank(row[0]) and _numbers_only_row(row[:size]):
                 fixed.append([""] * (width - size) + row[:size])
             else:
                 fixed.append(row)
@@ -569,6 +570,8 @@ def selftest() -> int:
     chk("⑬ pad_only 只補右邊", pad_only["grid"][1] == [10, 20, ""], str(pad_only["grid"][1]))
     full = repair([["item", "2025", "2026"], ["營收", "10", "20"], ["30", "40", ""]])
     chk("⑭ 原本就滿寬的列不推", full["grid"][2] == [30, 40, ""], str(full["grid"][2]))
+    blank_label = repair([["item", "2025", "2026"], ["Revenue", "1", "2"], ["", "10"]])
+    chk("⑮ 短列第一格本來就是空標籤 → 不推,10 留在 2025", blank_label["grid"][2] == ["", 10, ""], str(blank_label["grid"][2]))
     print(f"  [計] {VERSION} {sum(ok)}/{len(ok)} · {'PASS' if all(ok) else 'FAIL'}")
     return 0 if all(ok) else 1
 

@@ -11906,7 +11906,7 @@
    "modules": [
     "SUP_MDL743_TableErrorCases_v0101.py"
    ],
-   "evidence": "容器:v0101 --selftest 14/14 ×3(新增 ⑩–⑭);VIA_ACCEL is not None;ast+compile 過;Codex 兩個重現例:keep_text → '10-' · 少一欄 → ['',10,20];v0100 對 v0101 全部 25 樣例 × 52 修法 = 1300 組只差在 SHIFTED_VALUES(shift_right)與 TRAIL_MINUS(keep_text)兩處。",
+   "evidence": "容器:v0101 --selftest 15/15 ×3(新增 ⑩–⑮);VIA_ACCEL is not None;ast+compile 過;Codex 兩個重現例:keep_text → '10-' · 少一欄 → ['',10,20];v0100 對 v0101 全部 25 樣例 × 52 修法 = 1300 組只差在 SHIFTED_VALUES(shift_right)與 TRAIL_MINUS(keep_text)兩處。 PR 900 Codex P2:第一格本來就是空標籤的短列(['','10'])不推,10 留在 2025(⑮)。",
    "next": "VTK/layout/layout_repair_v0100/SUP_MDL743_TableErrorCases_v0100.py 同樣兩個錯,交 VTK 自己出新版;registry-sync --apply 照 REQ369 暫不套用(504 退役問題待裁),元件冊缺這支照實記黃。",
    "registered_at": "2026-12-07T07:27:30Z"
   }
