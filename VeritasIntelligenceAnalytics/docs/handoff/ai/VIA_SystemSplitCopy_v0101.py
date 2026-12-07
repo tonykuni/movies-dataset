@@ -113,7 +113,7 @@ def build_plan(repo: Path, dest: Path, only=None, wip=None, reports: bool = True
         seen.add(r["src"])
         if r["state"] != "SKIP" and r.get("target") not in only:
             r = {"src": r["src"], "target": r.get("target"), "state": "SKIP", "why": SKIP_ONLY}   # 不留 dest/owned/sha:不記成本工具的檔
-        elif wip and r["state"] == "SKIP" and r["why"].startswith("工作樹改過") and r.get("target") in wip:
+        elif wip and r["state"] == "SKIP" and r["why"].startswith("工作樹改過") and r.get("target") in wip and r.get("target") in only:
             r = _state({"src": r["src"], "target": r["target"], "why": WIP_WHY, "wip": True}, via, dest, prior)
         rows.append(r)
     if wip:
@@ -206,8 +206,10 @@ def selftest() -> int:
         (via / "supportive modules/registry/CGC_Y.py").write_text("y1-進行中", encoding="utf-8")  # VCGC 改過沒提交
         p = build_plan(repo, dest, ("01_VCGC", "03_VRN"), ("03_VRN",))
         st = {r["src"]: (r["state"], r.get("target")) for r in p["rows"]}
-        chk("⑨ --only:只排 01_VCGC / 03_VRN;VDF 列成略過、不留 dest",
+        st1 = {r["src"]: r["state"] for r in build_plan(repo, dest, ("01_VCGC",), ("03_VRN",))["rows"]}   # --wip 點名但 --only 沒點名 → 不帶
+        chk("⑨ --only:只排 01_VCGC / 03_VRN;VDF 列成略過、不留 dest;--wip 夾不在 --only 也不帶",
             st.get("functional modules/VDF/D.py") == ("SKIP", "02_VDF")
+            and st1.get("functional modules/VRN/W.py") == "SKIP" and "functional modules/VRN/R_v0101.py" not in st1
             and not any(r.get("dest") for r in p["rows"] if r["src"] == "functional modules/VDF/D.py")
             and set(p["per_target"]) == {"01_VCGC", "03_VRN"}, p["per_target"])
         chk("⑩ VCGC 只帶已提交的尾版;改過沒提交的照 v0100 略過;非尾版不進 _archive(沒點名)",
