@@ -414,3 +414,13 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
   | GitHub · PR · CI | `git status -s` · `git log --since="48 hours ago" --oneline` · `gh pr list` · `gh run list --limit 10` · `gh run view <id> --log-failed` · 重工守門 `check --fetch-prs` | 不拉整份 CI 日誌;不跨系統改檔 |
   | 本機檔案 · 程式碼 | `graphify query/path/explain` → token `read` → `slice` → `digest`;MCP `via_card` / `via_find` / `via_slice` | 不整檔讀大檔、不全倉盲 grep、不印大表 |
 - **Stage 4 改碼 · 測 · 備份**:Ponytail 梯 → 薄尾出新版號(前版一字不動;`ast.parse` + `compile` + `--selftest` ×3)或 `CGC_MDL158 fix`(先乾跑)→ `handoff test <案>` → registry-sync + 編號(`VIA_ChangeSync … apply`;Windows 寫出的冊先對 HEAD 換行,不留整冊 CRLF 改動)→ `handoff checkpoint` → `VIA_DailyBackup` 尾版 + 鎖定帳 `VIA_SuccessLock_Ledger_v0100.jsonl`(原稿 `universal_ledger` · `.sdd_bak` 5 版 · `vcgc_sdd_surgical_patch` 本倉沒有)。測試輸出照 §1 用 `digest` 只留判決行。
+
+**2026-12-07 操作員令「用 VCGC 全部工具啟用 Graphify · OmniRoute · Ponytail · agent-mem,之後每輪照用」(待登需求;REQ 號待 VCGC 登錄,不是律;與上文衝突時以上文與裁定為準)**
+
+- **每輪動工前先清點四樣**(一行,收據 `VIA_Reports/vcgc/startup_v0200/tool_inventory_status.json`):
+  `python3 "$(ls "VeritasIntelligenceAnalytics/supportive modules/registry/"VCGC_StartupEngine_v*.py | sort | tail -1)" inventory`
+- **Graphify**:動到哪個系統、它的圖 STALE 就先重建:`VIA_FROM_VCGC=YES python3 "$(ls "VeritasIntelligenceAnalytics/supportive modules/registry/"CGC_MDL280_VCGCAgentOSHub_v*.py | sort | tail -1)" graphify run --system <系統>`(只跑本機 AST;主機短令 `via-graph build --sys <系統>` 同一件事)。查依賴只讀局部:一個節點 + 最多 15 個鄰居,不讀整份 `graph.json` / `GRAPH_REPORT.md`。
+- **agent-mem**:接手先 `memory_search`(agent-memory MCP);MCP 連不上時,唯讀(`mode=ro`)查外掛資料檔 `memory.db` 的全文索引。只存、只查治理狀態與程式結構,不存、不送研報與市場資料。
+- **OmniRoute**:照裁定 11,只探測 ONLINE 並記收據,不進任何引擎或 VCGC 動詞的執行路徑;容器裡 OFFLINE 照實寫。
+- **Ponytail**:主機 Claude Code 外掛 `ponytail@ponytail`;容器或雲端工作階段沒有它時,手動照 REQ304 極簡梯做(刪掉不寫 → 標準函式庫 → 已裝套件 → 一行 → 最小實作 + 自測)。
+- **收據寫四樣各自的狀態**:OFFLINE · ABSENT · STALE · MCP 連不上都照實寫成黃或灰,不算綠;容器結果標「容器」。
