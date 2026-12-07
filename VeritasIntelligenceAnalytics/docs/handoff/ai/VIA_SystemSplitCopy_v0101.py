@@ -131,6 +131,13 @@ def build_plan(repo: Path, dest: Path, only=None, wip=None, reports: bool = True
 
     rows = []
     for r in plan["rows"]:
+        if wip and r["state"] != "SKIP" and r.get("target") in wip and r["target"] != "VIA_Reports" and not tails.get(r["src"], True):
+            t = r["target"]                                  # 已提交的尾版被進行中的新版蓋過 → 照前版非尾版的判法
+            if archive and "_archive" in only:
+                r = _state({"src": r["src"], "target": "_archive", "why": "非尾版(進行中新版蓋過)→ _archive(原屬 " + t + ")"},
+                           via, dest, prior)
+            else:
+                r = {"src": r["src"], "target": t, "state": "SKIP", "why": "非尾版(進行中新版蓋過;_archive 沒點名)"}
         if r["state"] != "SKIP" and r.get("target") not in only:
             r = {"src": r["src"], "target": r.get("target"), "state": "SKIP", "why": SKIP_ONLY}   # 不留 dest/owned/sha:不記成本工具的檔
         elif wip and r["state"] == "SKIP" and r["why"].startswith("工作樹改過") and r.get("target") in wip and r.get("target") in only:
@@ -239,6 +246,7 @@ def selftest() -> int:
             st.get("functional modules/VRN/W.py") == ("COPY", "03_VRN")
             and st.get("functional modules/VRN/T_v0100.py") == ("SKIP", "03_VRN")
             and st.get("functional modules/VRN/T_v0101.py") == ("COPY", "03_VRN")
+            and st.get("functional modules/VRN/R_v0100.py") == ("SKIP", "03_VRN")     # 已提交前版被沒追蹤的 R_v0101 蓋過
             and st.get("functional modules/VRN/_superseded/Old.py", ("",))[0] == "SKIP"
             and st4.get("VIA_Reports/new.json") is None
             and st.get("functional modules/VRN/R_v0101.py") == ("COPY", "03_VRN")

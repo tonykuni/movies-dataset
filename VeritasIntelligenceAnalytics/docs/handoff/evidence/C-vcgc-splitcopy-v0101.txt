@@ -55,15 +55,16 @@
   [PASS] ⓪ 前版 v0100 自測全過 · rc 0
   [PASS] ⑦ 加速器執行時載到(VIA_ACCEL is not None)
   [PASS] ⑧ --only / --wip 只收六個夾名,其他拒絕
-  [PASS] ⑨ --only:只排 01_VCGC / 03_VRN;VDF 列成略過、不留 dest;--wip 夾不在 --only 也不帶 · {'03_VRN': {'files': 4, 'bytes': 20}, '01_VCGC': {'files': 1, 'bytes': 2}}
+  [PASS] ⑨ --only:只排 01_VCGC / 03_VRN;VDF 列成略過、不留 dest;--wip 夾不在 --only 也不帶 · {'03_VRN': {'files': 3, 'bytes': 19}, '01_VCGC': {'files': 1, 'bytes': 2}}
   [PASS] ⑩ VCGC 只帶已提交的尾版;改過沒提交的照 v0100 略過;非尾版不進 _archive(沒點名)
-  [PASS] ⑪ --wip 03_VRN:改過沒提交 + 沒追蹤新檔都帶,.pyc 不帶;非尾版 / _superseded 不帶;--no-reports 不帶沒追蹤報表 · {'functional modules/VRN/R_v0100.py': ('COPY', '03_VRN'), 'functional modules/VRN/T_v0100.py': ('SKIP', '03_VRN'), 'functional modules/VRN/T_v0101.py': ('COPY', '03_VRN'), 'functional modules/VRN/W.py': ('COPY', '03_VRN'), 'functional modules/VRN/_superseded/Old.py': ('SKIP', '03_VRN'), 'functional modules/VRN/R_v0101.py': ('COPY', '03_VRN')}
-  [PASS] ⑫ apply:只寫兩個夾;WIP 內容是工作樹那份;清單 wip 列有記 · {'SKIP': 5, 'COPIED': 5}
-  [PASS] ⑬ 重跑同內容 = 全部略過不重寫(冪等) · {'SKIP': 5, 'SAME': 5}
+  [PASS] ⑪ --wip 03_VRN:改過沒提交 + 沒追蹤新檔都帶,.pyc 不帶;非尾版 / _superseded 不帶;--no-reports 不帶沒追蹤報表 · {'functional modules/VRN/R_v0100.py': ('SKIP', '03_VRN'), 'functional modules/VRN/T_v0100.py': ('SKIP', '03_VRN'), 'functional modules/VRN/T_v0101.py': ('COPY', '03_VRN'), 'functional modules/VRN/W.py': ('COPY', '03_VRN'), 'functional modules/VRN/_superseded/Old.py': ('SKIP', '03_VRN'), 'functional modules/VRN/R_v0101.py': ('COPY', '03_VRN')}
+  [PASS] ⑫ apply:只寫兩個夾;WIP 內容是工作樹那份;清單 wip 列有記 · {'SKIP': 6, 'COPIED': 4}
+  [PASS] ⑬ 重跑同內容 = 全部略過不重寫(冪等) · {'SKIP': 6, 'SAME': 4}
 [VIA_SystemSplitCopy v0101] [RED] 不認得的夾 ['XX'](只收 00_Shared, 01_VCGC, 02_VDF, 03_VRN, VIA_Reports, _archive) → 拒絕,零寫入
   [PASS] ⑭ --only 錯夾名 → rc 2 零寫入
 [VIA_SystemSplitCopy v0101] [RED] 目標在倉裡面(/home/user/movies-dataset/tmp_x)→ 拒絕,零寫入
   [PASS] ⑮ 目標在倉裡 → rc 2 零寫入
 [計] [VIA_SystemSplitCopy v0101] 10/10
   [同步] SDD 驗證 RED:X-NUM 尾版沒編號(待 CGC_MDL237 --apply):['SUP_MDL866_VIAUnifiedNLPOrchestrator_v0116.py'] → via-vcgc sdd check
-[監控] 已在背景起全景監控 pid 1761 · 閒置 1800 秒自停 · 交接閘 RED · 落後 16 提交 · 快照 9.5h · 未登 10 支(CGC_MDL286_MarkdownEngine · CGC_MDL287_NlpEngine · CGC_MDL288_LayoutEngine …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
+  [同步] 樹有變 · 註冊冊待同步 {'new': 1, 'changed': 7, 'stale': 0, 'expected': 25985, 'recode': 0} · 座位 對齊 → 批准寫入:via-vcgc registry-sync --apply
+[監控] 背景全景監控中 pid 1761 · 觸碰 run --family · 交接閘 RED · 落後 16 提交 · 快照 9.6h · 未登 10 支(CGC_MDL286_MarkdownEngine · CGC_MDL287_NlpEngine · CGC_MDL288_LayoutEngine …) · 頁 /home/user/movies-dataset/VeritasIntelligenceAnalytics/VIA_Reports/panorama/dashboard_latest.html
