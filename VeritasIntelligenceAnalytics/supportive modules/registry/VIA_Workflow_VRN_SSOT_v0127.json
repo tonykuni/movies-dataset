@@ -1894,7 +1894,7 @@
      "engine": "functional modules/VRN/VRN_ENG062_SummarizerV1_v*.py",
      "verb": "--selftest",
      "inside": "VRN",
-     "evidence": "pending:VRN",
+     "evidence": "self:VRN_ENG062_SummarizerV1",
      "what": "待 VRN 出新版號"
     },
     {
@@ -1904,10 +1904,18 @@
      "engine": "functional modules/VRN/VRN_SystemManager_v*.py",
      "verb": "run / closeout",
      "inside": "VRN",
-     "evidence": "pending:host",
+     "evidence": "self:VRN_SystemManager",
      "what": "主機實跑後才轉鎖"
     }
-   ]
+   ],
+   "tests": {
+    "self": "VRN_ENG062_SummarizerV1 下一版 --selftest ×3(待 VRN)",
+    "cross": [
+     "X-REQ",
+     "X-NUM"
+    ],
+    "real": "容器:冊候選 8 測例過;引擎採用與主機實跑未做"
+   }
   }
  ],
  "prior": "VIA_Workflow_VRN_SSOT_v0126.json",

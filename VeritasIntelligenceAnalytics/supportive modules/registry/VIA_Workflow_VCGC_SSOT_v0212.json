@@ -5330,13 +5330,20 @@
      "code": "VCGC-WKF058-STP003",
      "alias": "freeze_lock_ruling",
      "name": "操作員裁定:凍結鎖以哪一版為準 · 根目錄那份是否改指超集",
-     "engine": "supportive modules/20_Registry_SSOT/VIA_SSOT_Unified.py.freeze.lock.json",
+     "engine": "supportive modules/registry/VIA_Requirements_SSOT_v*.json",
      "verb": "(操作員裁定)",
      "inside": "VCGC",
-     "evidence": "pending:operator",
      "what": "待裁定;裁定前不刪不改"
     }
-   ]
+   ],
+   "tests": {
+    "self": "CGC_MDL195_FetchMatrix 尾版 --selftest(⑤ 0050 → book:not_listed)",
+    "cross": [
+     "X-REQ",
+     "X-NUM"
+    ],
+    "real": "容器:副本與正則查證已做;操作員裁定未做;未在主機實跑"
+   }
   }
  ],
  "prior": "VIA_Workflow_VCGC_SSOT_v0211.json",
