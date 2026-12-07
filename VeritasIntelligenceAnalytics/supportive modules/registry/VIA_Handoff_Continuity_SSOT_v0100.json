@@ -12458,6 +12458,41 @@
    "version": "v0101",
    "timeout_seconds": 900,
    "registered_at": "2026-12-07T05:16:37Z"
+  },
+  "C-accel-v1149": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/VeritasCeleritas_v1149.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VeritasCeleritas v1149 11/11",
+   "scope": "VeritasCeleritas_v1149(VCGC-REQ369):v1148 本體 + VTK v1147 nexus 樁與 EXTRA25(去重)+ AegisNexus v1655 的 net_* 新函式(撞名留加速器);只增不減",
+   "dependencies": [
+    "supportive modules/VeritasCeleritas_v*.py",
+    "supportive modules/network/VeritasAegisNexus_v16*.py",
+    "supportive modules/SUP_MDL737_SuperAccelModule_v*.py",
+    "supportive modules/network/VeritasAegisNexus_v1655.py"
+   ],
+   "version": "v1149",
+   "timeout_seconds": 900,
+   "registered_at": "2026-12-07T06:51:32Z"
+  },
+  "C-layout-tableerrors-v0100": {
+   "argv": [
+    "--family",
+    "core",
+    "supportive modules/70_VRN_Rules/layout_repair_v0100/SUP_MDL743_TableErrorCases_v0100.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] v0100 9/9 · PASS",
+   "scope": "SUP_MDL743_TableErrorCases v0100(VCGC-REQ369):表格 25 種常見擷取錯誤 · 每種至少兩個修法;自 VTK 整併到 supportive 一側並掛加速器橋",
+   "dependencies": [
+    "supportive modules/70_VRN_Rules/layout_repair_v0100/SUP_MDL743_TableErrorCases_v*.py"
+   ],
+   "version": "v0100",
+   "timeout_seconds": 600,
+   "registered_at": "2026-12-07T06:51:32Z"
   }
  },
  "work_items": [
@@ -24147,6 +24182,45 @@
    "registered_at": "2026-12-07T05:16:37Z",
    "receipt": "docs/handoff/evidence/C-vcgc-splitcopy-v0101.json",
    "resolved": "2026-12-07T05:16:57Z"
+  },
+  {
+   "id": "VCGC-REQ369:C-accel-v1149",
+   "requirement": "VCGC-REQ369",
+   "case": "C-accel-v1149",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VTK 加速器線(v1146' / v1147')與 AegisNexus v1655 併回 supportive 一側,出 v1149 並經 tools activate 換鎖",
+   "next": "handoff test C-accel-v1149(容器)→ 主機實跑",
+   "registered_at": "2026-12-07T06:51:32Z",
+   "updated_at": "2026-12-07T06:51:58Z",
+   "verified_at": "2026-12-07T06:51:58Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-accel-v1149.json"
+  },
+  {
+   "id": "VCGC-REQ369:C-layout-tableerrors-v0100",
+   "requirement": "VCGC-REQ369",
+   "case": "C-layout-tableerrors-v0100",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "VTK 新版面工具 TableErrorCases v0100 整併到 supportive 一側(掛橋)",
+   "next": "handoff test C-layout-tableerrors-v0100(容器)",
+   "registered_at": "2026-12-07T06:51:32Z",
+   "updated_at": "2026-12-07T06:51:58Z",
+   "verified_at": "2026-12-07T06:51:58Z",
+   "verified_why": "handoff test rc 0 · 標記已見(容器;未在主機實跑)",
+   "receipt": "docs/handoff/evidence/C-layout-tableerrors-v0100.json"
+  },
+  {
+   "id": "VCGC-REQ369:layout-tables-v0102",
+   "requirement": "VCGC-REQ369",
+   "case": null,
+   "state": "PENDING",
+   "owner": "AI",
+   "reason": "LayoutTables v0102 原樣整併(掛橋);原檔沒有自測,也沒有任何 GenericLayoutHub 版本接上(Hub v0104 起 PART_NAMES 釘 v0101)→ 無法在容器驗證行為",
+   "next": "出 GenericLayoutHub 新版接 v0102 並帶自測(要操作員點名才做)",
+   "registered_at": "2026-12-07T06:51:32Z",
+   "updated_at": "2026-12-07T06:51:32Z"
   }
  ],
  "retired_files": {
