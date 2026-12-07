@@ -60,3 +60,15 @@ VIA_FROM_VCGC=YES python3 "$V" functions        # AI 必用功能卡,照卡上�
 - 不自己發號、不宣告收尾成功;要改檔就交新版號檔或差異,說明放哪、怎麼驗。
 
 當前操作與交付說明:`VeritasIntelligenceAnalytics/docs/handoff/README.md`。交接機器判準的正主:`VIA_Handoff_Continuity_SSOT_v0100.json`(`CGC_MDL140_HandoverConsole` 經 VCGC 管理)。
+
+## 2026-12-05 三系統接管驗收
+
+憲章依據為 `CLAUDE.md` 的聯邦自治、REQ258、REQ304、REQ335、REQ339 與第 5 章。以下記錄 12 月 5 日操作員的本輪要求。引用既有裁定與新要求有差異時，收據須保留原規則、候選差異與測試範圍。
+
+- 每階段開始重讀本檔，執行 `python VeritasIntelligenceAnalytics/docs/handoff/daily/lesson_compactor.py <任務詞> …`。最多取兩條相關教訓。既有每日教訓帳為正本；若某部署已配置 `logs/lessons.jsonl`，可用 `--ledger` 指定該部署的來源，並保留來源 SHA-256。空結果與損壞分別回報。
+- 各系統依 `MDL → ENG → CLS → FNC-LIB` 分層。VCGC、VDF、VRN 各自管理入口、號、冊與正式狀態；跨系統只讀已簽收快照。主機、容器、fixture 與真實資料各留獨立收據；pytest 跳過、無測試、無輸入或無實體輸出，該項待驗。
+- 本輪新擷取碼及候選隔離環境驗收鎖定 `curl_cffi==0.17.0`、`aiohttp==3.14.3`、`niquests==3.21.0`、`tenacity==9.2.1`、`playwright==1.65.3`、`uv==0.13.12`、`polars==2.2.0`、`duckdb==2.0.1`、`orjson==3.13.0`。Playwright 限其隔離槽；VRN OCR 槽依實際 Python 3.11、`numpy<2`、無 cv2 驗收。盤點 `httpx`、`requests`、`cv2`、`opencv-*`、`finmind`；本輪新業務碼禁用。既有環境逐槽保留實測差異；向正式基線升版須由既有 InstallGate 校驗相容性及實體輸出。
+- 加速與網路實作沿用鎖冊 SuperAccel / AegisNexus 橋。覆蓋證據含入口、非空執行期後端、子行程實際執行緒限制。既有環境重建、工作版本發行與 LKGC 記錄各走原有歸屬流程。
+- 原子更新使用同目錄唯一 `.sdd_tmp`、flush、`os.fsync()`、內容驗證與 `os.replace()`。多寫者先取得該目標的單寫者鎖；舊版保留最多五代 `.sdd_bak` 與 SHA-256。正式備份由 backup 動詞留下清冊，成功後才更新 LKGC。
+- 依 token 卡用骨架、切片與 ETag。Graphify 限本機 code-only、局部 community/node；OmniRoute 僅於 AI 工具層處理允許外送的程式結構與 schema。工具卡需標明實際載入、探測、版本及收據。需外掛的工具保留各自狀態。資料庫、研報、市場資料與原始日誌留在資料邊界內。
+- 選解法的順序為刪除多餘工作、復用、標準庫、OS 原生、已裝依賴、清楚的一行式、最小實作加測試。有效快取保留；刪除暫存或終止程序前須核對擁有者與執行狀態。同一 scope 最多三輪修復，固定環境與分母比較紅項；阻擋項記錄在責任系統，完成證據由該系統核發。
