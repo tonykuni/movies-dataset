@@ -18,13 +18,13 @@ $env:VIA_FROM_VCGC = "YES"
 $reg = Join-Path $via "supportive modules\registry"
 $face = if ($args.Count -gt 0) { $args[0] } else { "three" }
 $map = @{
-    "markdown" = "CGC_MDL286_MarkdownEngine_v0100.py"
-    "nlp"      = "CGC_MDL287_NlpEngine_v0100.py"
-    "layout"   = "CGC_MDL288_LayoutEngine_v0100.py"
-    "three"    = "CGC_MDL286_MarkdownEngine_v0100.py"
+    "markdown" = "CGC_MDL286_MarkdownEngine_v0101.py"
+    "nlp"      = "CGC_MDL287_NlpEngine_v0101.py"
+    "layout"   = "CGC_MDL288_LayoutEngine_v0101.py"
+    "three"    = "CGC_MDL286_MarkdownEngine_v0101.py"
 }
 if ($face -eq "three") {
-    foreach ($name in @("CGC_MDL286_MarkdownEngine_v0100.py", "CGC_MDL287_NlpEngine_v0100.py", "CGC_MDL288_LayoutEngine_v0100.py")) {
+    foreach ($name in @("CGC_MDL286_MarkdownEngine_v0101.py", "CGC_MDL287_NlpEngine_v0101.py", "CGC_MDL288_LayoutEngine_v0101.py")) {
         Write-Host "======== 只貼黃色 ========" -ForegroundColor Yellow
         & python (Join-Path $reg $name) @args[1..($args.Length)]
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
