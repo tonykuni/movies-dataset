@@ -42,8 +42,10 @@ from pathlib import Path
 
 VERSION = "v0101"
 TAG = f"[VIA_SystemSplitCopy {VERSION}]"
-PRIOR_PATH = Path(__file__).with_name("VIA_SystemSplitCopy_v0100.py")
-_spec = importlib.util.spec_from_file_location("VIA_SystemSplitCopy_v0100", PRIOR_PATH)
+_ME = int(VERSION[1:])
+PRIOR_PATH = max((p for p in Path(__file__).parent.glob("VIA_SystemSplitCopy_v[0-9][0-9][0-9][0-9].py")
+                  if int(p.stem[-4:]) < _ME), key=lambda p: int(p.stem[-4:]))   # 比自己小的最大版(換版不斷)
+_spec = importlib.util.spec_from_file_location(PRIOR_PATH.stem, PRIOR_PATH)
 PRIOR = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(PRIOR)
 PRIOR.TAG = TAG                      # 前版的報表 / 自測標頭印本版名(只改行程內的副本,前版檔不動)
