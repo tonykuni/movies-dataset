@@ -63,6 +63,7 @@ def __getattr__(name):  # 尾版律 TAILAPI:前版公開名稱經本檔轉接
     return getattr(PRIOR, name)
 SKIP_ONLY = "不在 --only(本輪沒點名這個夾)"
 WIP_WHY = "進行中:工作樹改過或沒追蹤(--wip)"
+WIP_RETIRED = "進行中但非尾版 / _superseded 退役 → 不帶(--wip 只帶尾版)"
 JUNK_PARTS = ("__pycache__", ".pytest_cache", ".ipynb_checkpoints")
 JUNK_SUFFIX = (".pyc", ".pyo", ".tmp", ".bak", ".swp")
 
@@ -108,23 +109,34 @@ def build_plan(repo: Path, dest: Path, only=None, wip=None, reports: bool = True
     prior_rows = plan.get("prior_rows", [])
     prior = {r["dest"]: r["sha256"] for r in prior_rows}
     via = repo / VIA
-    rows, seen = [], set()
-    for r in plan["rows"]:
-        seen.add(r["src"])
-        if r["state"] != "SKIP" and r.get("target") not in only:
-            r = {"src": r["src"], "target": r.get("target"), "state": "SKIP", "why": SKIP_ONLY}   # 不留 dest/owned/sha:不記成本工具的檔
-        elif wip and r["state"] == "SKIP" and r["why"].startswith("工作樹改過") and r.get("target") in wip and r.get("target") in only:
-            r = _state({"src": r["src"], "target": r["target"], "why": WIP_WHY, "wip": True}, via, dest, prior)
-        rows.append(r)
+    seen = {r["src"] for r in plan["rows"]}
+    untracked = []
     if wip:
         out = PRIOR.git(repo, "ls-files", "-z", "--others", "--exclude-standard", "--", VIA)
         for l in sorted(x for x in out.split("\0") if x.startswith(VIA + "/")):
             rel = l[len(VIA) + 1:]
             if rel in seen or _junk(rel):
                 continue
-            t, why = PRIOR.classify(rel)
-            if t in wip and t in only:
-                rows.append(_state({"src": rel, "target": t, "why": WIP_WHY, "wip": True}, via, dest, prior))
+            t, _why = PRIOR.classify(rel)
+            if t in wip and t in only and (reports or t != "VIA_Reports"):    # --no-reports 也擋沒追蹤的報表
+                untracked.append((rel, t))
+    # 尾版照前版的判法,但連本輪要帶的沒追蹤檔一起算;報表不分版本
+    scope = [x for x in seen if PRIOR.classify(x)[0] not in (None, "VIA_Reports")] + [u for u, t in untracked if t != "VIA_Reports"]
+    tails = PRIOR.pick_tails(scope) if wip else {}
+
+    def _wip_row(src, t):
+        if t != "VIA_Reports" and (not tails.get(src, True) or "/_superseded/" in "/" + src):
+            return {"src": src, "target": t, "state": "SKIP", "why": WIP_RETIRED}     # 非尾版 / 退役不帶進現役夾
+        return _state({"src": src, "target": t, "why": WIP_WHY, "wip": True}, via, dest, prior)
+
+    rows = []
+    for r in plan["rows"]:
+        if r["state"] != "SKIP" and r.get("target") not in only:
+            r = {"src": r["src"], "target": r.get("target"), "state": "SKIP", "why": SKIP_ONLY}   # 不留 dest/owned/sha:不記成本工具的檔
+        elif wip and r["state"] == "SKIP" and r["why"].startswith("工作樹改過") and r.get("target") in wip and r.get("target") in only:
+            r = _wip_row(r["src"], r["target"])
+        rows.append(r)
+    rows += [_wip_row(u, t) for u, t in untracked]
     out = PRIOR.summarize(repo, dest, rows)
     out.update(tool=Path(__file__).stem, only=list(only), wip=list(wip), prior_rows=prior_rows)
     return out
@@ -192,7 +204,9 @@ def selftest() -> int:
         via = repo / VIA
         files = {"supportive modules/registry/CGC_X_v0100.py": "c", "supportive modules/registry/CGC_X_v0101.py": "c2",
                  "functional modules/VRN/R_v0100.py": "r", "functional modules/VRN/W.py": "w0",
-                 "functional modules/VDF/D.py": "d", "supportive modules/registry/CGC_Y.py": "y0"}
+                 "functional modules/VDF/D.py": "d", "supportive modules/registry/CGC_Y.py": "y0",
+                 "functional modules/VRN/T_v0100.py": "t0", "functional modules/VRN/T_v0101.py": "t1",
+                 "functional modules/VRN/_superseded/Old.py": "o"}
         for k, v in files.items():
             (via / k).parent.mkdir(parents=True, exist_ok=True)
             (via / k).write_text(v, encoding="utf-8")
@@ -204,6 +218,10 @@ def selftest() -> int:
         (via / "functional modules/VRN/__pycache__").mkdir()
         (via / "functional modules/VRN/__pycache__/R.cpython-313.pyc").write_bytes(b"x")
         (via / "supportive modules/registry/CGC_Y.py").write_text("y1-進行中", encoding="utf-8")  # VCGC 改過沒提交
+        (via / "functional modules/VRN/T_v0100.py").write_text("t0-改", encoding="utf-8")       # 非尾版改過 → 不帶
+        (via / "functional modules/VRN/_superseded/Old.py").write_text("o-改", encoding="utf-8")  # 退役改過 → 不帶
+        (via / "VIA_Reports").mkdir()
+        (via / "VIA_Reports/new.json").write_text("{}", encoding="utf-8")                   # 沒追蹤報表
         p = build_plan(repo, dest, ("01_VCGC", "03_VRN"), ("03_VRN",))
         st = {r["src"]: (r["state"], r.get("target")) for r in p["rows"]}
         st1 = {r["src"]: r["state"] for r in build_plan(repo, dest, ("01_VCGC",), ("03_VRN",))["rows"]}   # --wip 點名但 --only 沒點名 → 不帶
@@ -216,8 +234,13 @@ def selftest() -> int:
             st.get("supportive modules/registry/CGC_X_v0101.py") == ("COPY", "01_VCGC")
             and st.get("supportive modules/registry/CGC_X_v0100.py", ("SKIP",))[0] == "SKIP"
             and st.get("supportive modules/registry/CGC_Y.py", ("",))[0] == "SKIP")
-        chk("⑪ --wip 03_VRN:改過沒提交 + 沒追蹤新檔都帶,.pyc 不帶",
+        st4 = {r["src"]: r["state"] for r in build_plan(repo, dest, ("VIA_Reports",), ("VIA_Reports",), reports=False)["rows"]}
+        chk("⑪ --wip 03_VRN:改過沒提交 + 沒追蹤新檔都帶,.pyc 不帶;非尾版 / _superseded 不帶;--no-reports 不帶沒追蹤報表",
             st.get("functional modules/VRN/W.py") == ("COPY", "03_VRN")
+            and st.get("functional modules/VRN/T_v0100.py") == ("SKIP", "03_VRN")
+            and st.get("functional modules/VRN/T_v0101.py") == ("COPY", "03_VRN")
+            and st.get("functional modules/VRN/_superseded/Old.py", ("",))[0] == "SKIP"
+            and st4.get("VIA_Reports/new.json") is None
             and st.get("functional modules/VRN/R_v0101.py") == ("COPY", "03_VRN")
             and not any("__pycache__" in s for s in st), {k: v for k, v in st.items() if "VRN" in k})
         p = PRIOR.apply_plan(p, dest, via)
