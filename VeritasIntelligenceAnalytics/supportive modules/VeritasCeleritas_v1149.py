@@ -53,8 +53,9 @@ _HERE = Path(__file__).resolve().parent
 _ME = int(VERSION[1:])
 PRIOR_PATH = max((p for p in _HERE.glob("VeritasCeleritas_v[0-9][0-9][0-9][0-9].py") if int(p.stem[-4:]) < _ME),
                  key=lambda p: int(p.stem[-4:]))
-NET_MIN = 1655                                       # VTK 線帶進來的網路工具版;network/ 夾裡 ≥ 這版的最新一支
-_NETS = sorted((p for p in (_HERE / "network").glob("VeritasAegisNexus_v[0-9][0-9][0-9][0-9].py") if int(p.stem[-4:]) >= NET_MIN),
+NET_MIN = 1655                                       # VTK 線帶進來的網路工具版;network/merge_parts/ 夾裡 ≥ 這版的最新一支
+_NET_DIR = _HERE / "network" / "merge_parts"       # 不放 network/ 本層:舊載入器在那一層取最新版號,會繞過鎖冊
+_NETS = sorted((p for p in _NET_DIR.glob("VeritasAegisNexus_v[0-9][0-9][0-9][0-9].py") if int(p.stem[-4:]) >= NET_MIN),
                key=lambda p: int(p.stem[-4:]))
 NET_FILE = _NETS[-1].name if _NETS else f"VeritasAegisNexus_v{NET_MIN}"
 
@@ -129,7 +130,7 @@ def _has(name: str) -> bool:
 
 
 # ── 2. AegisNexus v1655 的網路功能(兩邊同名留加速器那一個)────────────────────────
-_NET_PATH = _HERE / "network" / NET_FILE
+_NET_PATH = _NET_DIR / NET_FILE
 _NET = None
 NET_ERROR = ""
 _ADDED_NET: list = []

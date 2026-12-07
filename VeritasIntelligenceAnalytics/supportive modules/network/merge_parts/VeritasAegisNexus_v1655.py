@@ -43,6 +43,7 @@ def _load(path: Path, name: str):
 def _find_body() -> Path | None:
     found = [
         _HERE / "VeritasAegisNexus_v1653.py",
+        _HERE.parent / "VeritasAegisNexus_v1653.py",       # supportive 一側:本檔放 network/merge_parts/,本體在上一層
         _HERE.parent / "accelerator" / "VeritasAegisNexus_v1653.py",
     ]
     cursor = _HERE
