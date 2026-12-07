@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""VRN_ENG404 OcrText v0101 — 把 v0100 點名的文字工具真正跑起來。
+
+路由仍用 v0100，不改那一檔。執行在 ENG407。舊的 MDL005 與 ocr.text_recognition 由執行層呼叫。
+"""
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+
+ENGINE = "VRN_ENG404_OcrText"
+VERSION = "v0101"
+HERE = Path(__file__).resolve().parent
+
+
+def _load(filename: str, key: str):
+    spec = importlib.util.spec_from_file_location(key, HERE / filename)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[key] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+PRIOR = _load("VRN_ENG404_OcrText_v0100.py", "vrn_eng404_v0100")
+RUN = _load("VRN_ENG407_OcrRun_v0100.py", "vrn_eng407_ocrrun")
+
+
+def route(probe: dict) -> dict:
+    return PRIOR.route(probe)
+
+
+def run(path: str | Path, page: int = 1, probe: dict | None = None) -> dict:
+    given = RUN.measure(path, page) if Path(path).is_file() else {"chars": 0, "scan": True, "allow_heavy": False}
+    if probe:
+        given.update(probe)
+    decision = PRIOR.route(given)
+    decision["_lanes"] = [{"name": name, "env": env} for name, _impl, env in PRIOR.LANES[decision["intensity"]]]
+    result = RUN.execute("text", path, page, given, decision)
+    result["engine"] = ENGINE
+    result["version"] = VERSION
+    return result
+
+
+def selftest() -> int:
+    base = PRIOR.selftest()
+    sample = run("/no/such.pdf")
+    ok = sample["state"] == "ERROR"
+    print("PASS 缺檔仍回 ERROR" if ok else "FAIL 缺檔")
+    return 1 if base or not ok else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(selftest())
