@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # [VIA:ACCEL-BRIDGE:v0111]
+# 原 VTK/network/VeritasAegisNexus_v1655.py 的 supportive 複本:改名成 VeritasCeleritas v1149 專用件,不進 VeritasAegisNexus
+# 網路家族(舊載入器與元件冊都取家族最新版號,同名會繞過鎖冊的 v1653)。網路功能不改。
 """VeritasAegisNexus v1655 — 把沒寫進功能的工具寫進去。
 
 底是 v1653 本體，不改它。這 20 個以前只在登記表或 _NET20 名單裡。
@@ -296,7 +298,7 @@ def gap_report() -> dict:
     for _module, name in _GAP:
         fn = globals().get(name)
         code = getattr(fn, "__code__", None)
-        own = code is not None and str(code.co_filename).endswith("VeritasAegisNexus_v1655.py")
+        own = code is not None and str(code.co_filename).endswith(Path(__file__).name)
         if callable(fn) and own:
             written.append(name)
         else:

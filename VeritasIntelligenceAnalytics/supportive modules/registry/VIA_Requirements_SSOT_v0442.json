@@ -11881,17 +11881,17 @@
    "status": "RECORDED",
    "homes": [
     "supportive modules/VeritasCeleritas_v1149.py",
-    "supportive modules/network/merge_parts/VeritasAegisNexus_v1655.py",
+    "supportive modules/network/merge_parts/AccelNetParts_v0100.py",
     "supportive modules/70_VRN_Rules/layout_repair_v0100/"
    ],
    "modules": [
     "VeritasCeleritas_v1149.py",
-    "VeritasAegisNexus_v1655.py",
+    "AccelNetParts_v0100.py",
     "SUP_MDL743_LayoutTables_v0102.py",
     "SUP_MDL743_TableErrorCases_v0100.py"
    ],
-   "evidence": "容器:v1149 --selftest 11/11 ×3;merge:基底 v1148 · 網路 v1655 · 新增 21 · 撞名 286 留加速器 · EXTRA25 實載 6/25 · nexus real;省 Token read 問題 0。 AegisNexus v1655 放 network/merge_parts/:放在 network/ 本層時,舊載入器(SUP_MDL740 v0115,CGC_MDL225 v0100 釘它)取最新版號 → 解析成 v1655、繞過鎖冊的 v1653,CGC_MDL225 ⑦ 轉紅;移到子夾後 CGC_MDL225 v0103 合計 PASS。",
-   "next": "LayoutTables v0102 還沒有任何 Hub 版本接上(Hub PART_NAMES 釘 v0101)→ 要用需出 GenericLayoutHub 新版;網路鎖仍 v1653(v1149 已帶 v1655 的函式)",
+   "evidence": "容器:v1149 --selftest 11/11 ×3;merge:基底 v1148 · 網路 v1655 · 新增 21 · 撞名 286 留加速器 · EXTRA25 實載 6/25 · nexus real;省 Token read 問題 0。 AegisNexus v1655 的複本改名 network/merge_parts/AccelNetParts_v0100.py:放在 network/ 本層時,舊載入器(SUP_MDL740 v0115,CGC_MDL225 v0100 釘它)取最新版號 → 解析成 v1655、繞過鎖冊的 v1653,CGC_MDL225 ⑦ 轉紅;移到子夾後 CGC_MDL225 v0103 合計 PASS。 同名 VeritasAegisNexus_v1655 放子夾時,元件冊仍把它當網路家族尾版,故改名不進該家族(網路鎖仍 v1653)。",
+   "next": "LayoutTables v0102 還沒有任何 Hub 版本接上(Hub PART_NAMES 釘 v0101)→ 要用需出 GenericLayoutHub 新版;網路鎖仍 v1653(v1149 已帶 v1655 的函式);registry-sync --apply 暫不套用:乾淨 origin/main 乾跑也要退役網路本體 v1653 的 504 個元件(疑 VTK/network 同名 279 行檔遮蔽),套用會把鎖定網路引擎的元件標成 RETIRED",
    "registered_at": "2026-12-07T06:46:51Z"
   }
  ],

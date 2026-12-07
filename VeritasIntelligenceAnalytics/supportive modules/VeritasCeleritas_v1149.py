@@ -13,6 +13,7 @@
   1. 載入前先放空的 VeritasAegisNexus 模組(系統真有就不蓋),v1653 那行 `from VeritasAegisNexus import *`
      不再印「No module named」;開機訊息照樣轉到 stderr,不吞。
   2. AegisNexus v1655 的 20 個網路功能(net_hyperlink … net_selectolax · gap_report);兩邊同名時留加速器那一個。
+     複本在 network/merge_parts/AccelNetParts_v0100.py(不叫 VeritasAegisNexus,免得舊載入器 / 元件冊把它當網路家族尾版)。
   3. EXTRA 25(sortedcontainers … httptools):原文照抄 VTK v1147',不跟 _LIB_MAP · EXTRA 15 / 5 / 20 重複;
      沒裝就走標準庫並標 backend。不連網、不開瀏覽器。
 VTK 夾裡的檔一字不動(VTK 自己的冊與夾)。前版 v1148 以下一字不動。
@@ -53,11 +54,10 @@ _HERE = Path(__file__).resolve().parent
 _ME = int(VERSION[1:])
 PRIOR_PATH = max((p for p in _HERE.glob("VeritasCeleritas_v[0-9][0-9][0-9][0-9].py") if int(p.stem[-4:]) < _ME),
                  key=lambda p: int(p.stem[-4:]))
-NET_MIN = 1655                                       # VTK 線帶進來的網路工具版;network/merge_parts/ 夾裡 ≥ 這版的最新一支
-_NET_DIR = _HERE / "network" / "merge_parts"       # 不放 network/ 本層:舊載入器在那一層取最新版號,會繞過鎖冊
-_NETS = sorted((p for p in _NET_DIR.glob("VeritasAegisNexus_v[0-9][0-9][0-9][0-9].py") if int(p.stem[-4:]) >= NET_MIN),
-               key=lambda p: int(p.stem[-4:]))
-NET_FILE = _NETS[-1].name if _NETS else f"VeritasAegisNexus_v{NET_MIN}"
+_NET_DIR = _HERE / "network" / "merge_parts"       # VTK 線 AegisNexus v1655 的複本,改名 AccelNetParts(不進網路家族:
+                                                   # 舊載入器與元件冊都取 VeritasAegisNexus 最新版號,同名會繞過鎖冊的 v1653)
+_NETS = sorted(_NET_DIR.glob("AccelNetParts_v[0-9][0-9][0-9][0-9].py"), key=lambda p: int(p.stem[-4:]))
+NET_FILE = _NETS[-1].name if _NETS else "AccelNetParts_v0100.py"
 
 
 def _load(path: Path, name: str):
