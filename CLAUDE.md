@@ -211,6 +211,10 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 20. (2026-12-05 · VCGC-REQ350)ONE-STOP「Stage 1 未全綠前不做其他動作」對上現況:環境稽核長期 YELLOW(安裝由操作員的手,裁定 8),照字面每個工作階段都會停在第一步。(裁定前:只有 RED 擋;YELLOW 照做並在回覆第一行點名缺什麼;RED 時 AI 只出 `via-envgov plan`,不裝、不做業務。)
 21. (2026-12-05 · VCGC-REQ350)ONE-STOP Stage 2「OmniRoute RTK 壓縮、粗讀分流到低成本 / 本地模型」對上裁定 11 與資料邊界。(裁定前:照裁定 11,只探測 ONLINE 並記收據。)
 22. (2026-12-05 · VCGC-REQ350)ONE-STOP Stage 1 列 `vrn_venv` 零 `cv2`、`vdf_venv` / `vrn_venv` 等境名,對上裁定 13(VRN 既有 `cv2` 照留)與實際境名(`via_vdf_312` · `via_vrn_312` …)。(裁定前:違禁名單照裁定 13;境名以 Baseline 冊為準。)
+23. (2026-12-08 · 待登需求)「VIA AccelNet 很強,全面導入」對上「加速器 = 鎖冊上的工具,換版只經 `via-vcgc tools activate`」「薄尾前版一字不動」「凍結原件不注橋」與「系統獨立:引擎在缺件的境也要載得起來」:全面導入走哪一條?
+    - 甲(單點):`SUP_MDL737` 出新版號,載入時找得到 AccelNet 就呼叫它的 `via_boot.activate()`,找不到照舊;引擎檔一支都不動,已掛橋的引擎全部跟著生效。
+    - 乙(逐檔):用 AccelNet 的 `candidate` 給每支 `.py` 插兩行(`import via_boot as _via_runtime` · `_via_runtime.activate()`)。每個薄尾家族都要出新版號;`via_boot` 不在路徑上引擎就載不起來(硬相依);凍結原件不能動。
+    - (裁定前:不逐檔注入、不改鎖冊、不動 `SUP_MDL737`;只記名稱與實測,用它的功能就走 `VIA_AccelNet.py <動詞>`。)
 
 **2026-11-18 補強三(操作員當晚訊息:「系統獨立主要是避免任一系統尤其是 VCGC 升級更動造成全面癱瘓」「加速器覆蓋每個動作 100%」「45 分鐘太慢」;待登需求,不是律)**
 
@@ -424,3 +428,18 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - **OmniRoute**:照裁定 11,只探測 ONLINE 並記收據,不進任何引擎或 VCGC 動詞的執行路徑;容器裡 OFFLINE 照實寫。
 - **Ponytail**:主機 Claude Code 外掛 `ponytail@ponytail`;容器或雲端工作階段沒有它時,手動照 REQ304 極簡梯做(刪掉不寫 → 標準函式庫 → 已裝套件 → 一行 → 最小實作 + 自測)。
 - **收據寫四樣各自的狀態**:OFFLINE · ABSENT · STALE · MCP 連不上都照實寫成黃或灰,不算綠;容器結果標「容器」。
+
+**2026-12-08 操作員令「這個加速器很強,全面導入;將它的名稱寫在 CLAUDE.md 上」(待登需求;REQ 號待 VCGC 登錄,不是律;與上文衝突時以上文與裁定為準)**
+
+- **名稱:VIA AccelNet**。入口 `VIA_AccelNet.py`;倉內 `VeritasIntelligenceAnalytics/AccelNet_v0101/`(15 檔)。操作員主機另有 `Downloads\VIA_AccelNet_v0100.zip`(63 項 · 1,728,695 bytes · SHA-256 `C638FC0405A6EBE963697DAC639FDD86CB752EA7F36F9B7DF449F96D765DA7A4`);壓縮檔內容 AI 讀不到,只看過檔名清單。
+- **它是什麼**(2026-12-08 容器實查):不是取代鎖冊加速器的另一顆運算核心,是包在外面的一個入口:
+  - `via_boot.activate()`:行程開頭設 CPU 執行緒預算(`OMP_NUM_THREADS` · `MKL_NUM_THREADS` · `OPENBLAS_NUM_THREADS` · `POLARS_MAX_THREADS` = min(4, 核心數 ÷ 2),已設得更小的不放大)。
+  - `native <倉>`:驗鎖冊兩筆 SHA 後載入現役 Celeritas 與 AegisNexus。
+  - `probe`:受治理的單次 JSON 探針(快取 · 冷卻 · 對外閘)。
+  - `candidate` · `audit` · `stage` · `materialize` · `migrate` · `guard-run` · `catalog` · `lookup` · `review` · `vdf-pc` · `verify`。
+- **實測(容器;主機未實跑)**:
+  - `native <倉>` rc 0:鎖冊 accelerator v1149 · network v1653 · 對外閘關 · 分塊運算有回來。
+  - `verify` FAIL:倉內夾沒有 `test_engine.py`(壓縮檔裡有)。
+  - `candidate` 對一支引擎實跑:在 `from __future__` 之後插兩行 `import via_boot as _via_runtime` / `_via_runtime.activate()`。
+  - 省 Token `read` 骨架:15 檔 19 問題(14 支 `.py` 沒掛 `[VIA:ACCEL-BRIDGE]` · 裸 except 1 · 吞例外 2 · 以 `sys.executable` 派別支 1 · 釘死版號 1)。它不在工具鎖冊上。
+- **全面導入怎麼做**:見「待操作員裁定」第 23 項;裁定前照保守的一邊。執行緒預算上限 4 對大運算引擎(Polars · DuckDB)可能變慢,導入前要在主機量過。
