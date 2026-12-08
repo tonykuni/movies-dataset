@@ -1,5 +1,12 @@
 # 給 AI 的讀檔規則(批707;L65 Token 撙節律)
 
+> **本檔索引(2026-12-08 加;本檔是讀檔規則與操作員令的索引,法源是政策冊 `VIA_Policy_Laws_SSOT` 尾版)**
+> ① 系統對等 · 第一步 token 卡 · 工具優先 · 骨架卡 → ② 交接 · 必用功能 · 串測 → ③ 指令一律 Python(REQ266)· 裁定 ⑬ ⑭
+> → ④ 11-16 令 · 六個重工原因 · 補強 → ⑤ 11-18 令 · 11-24 重工守門 / 改動連動 / 環境安裝 → ⑥ **待操作員裁定 1–27**
+> → ⑦ 第五章備份 · 第六章收工稽核 → ⑧ 11-25 補充七節 · VCGC 優先 → ⑨ 11-28 附錄 · 11-30 · 12-03 ×2 · 12-05 一條龍 · 12-07 四工具
+> → ⑩ **12-08 外部稿名稱對照 · 20 加速器顯示代碼 · PS 進度條 · 下載即展開 · MOPS 網路禁令**(本檔最後一段)。
+> 外部稿(其他 AI 寫的提示詞)裡出現本倉沒有的工具名,先查 ⑩ 的對照表,用本倉真的那一個,不照名字另造。
+
 **系統對等獨立(政策 L123 修訂 L120 · L128 VRN 統稱 · L129 各自註冊;操作員 2026-11-13 令「VRN-2 為主 VRN-1 為輔 整合後通稱 VRN」「VRN VDF VCGC 獨立系統 各自註冊」)**:
 VRN · VDF · VCGC(另有 VQG · VAP)各是獨立系統,各是自己系統的入口(VCGC = `CGC_MDL149` 主控台 · VDF = `VDF_SystemManager` 尾版 ·
 VRN = `VRN_SystemManager` 尾版 / `ActivateVRN-2.py`:VRN-2 為主體,VRN-1(另一團隊的倉,不在本倉、只讀)為輔,經 `VRN2_PeerBridge` 借用補強),
@@ -211,6 +218,11 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 20. (2026-12-05 · VCGC-REQ350)ONE-STOP「Stage 1 未全綠前不做其他動作」對上現況:環境稽核長期 YELLOW(安裝由操作員的手,裁定 8),照字面每個工作階段都會停在第一步。(裁定前:只有 RED 擋;YELLOW 照做並在回覆第一行點名缺什麼;RED 時 AI 只出 `via-envgov plan`,不裝、不做業務。)
 21. (2026-12-05 · VCGC-REQ350)ONE-STOP Stage 2「OmniRoute RTK 壓縮、粗讀分流到低成本 / 本地模型」對上裁定 11 與資料邊界。(裁定前:照裁定 11,只探測 ONLINE 並記收據。)
 22. (2026-12-05 · VCGC-REQ350)ONE-STOP Stage 1 列 `vrn_venv` 零 `cv2`、`vdf_venv` / `vrn_venv` 等境名,對上裁定 13(VRN 既有 `cv2` 照留)與實際境名(`via_vdf_312` · `via_vrn_312` …)。(裁定前:違禁名單照裁定 13;境名以 Baseline 冊為準。)
+23. (2026-12-08)「20 個加速器編碼寫進 CLAUDE.md,作為全倉唯一 SSOT」對上本檔開頭(本檔是索引,法源是政策冊;號只存在冊裡)與批 655 方法存檔(`docs/methods/VIA_METHOD_MegaPrompt_20Accel_6Streams_v0100.md`:「母系統既有 25 加速器;本件不當第二本冊」)。(裁定前:本檔只放顯示用代碼對照;正本是方法存檔;實際載入的只認鎖冊 `accelerator`。)
+24. (2026-12-08)「盤點倉內所有 `.ps1`,用 AST 注入錨點、加速器預熱與進度條範本」對上裁定 1(改既有 `.ps1` 不在授權內)與裁定 10 的部分裁定(只授權出新檔 `Register-VIA-Commands`)。(裁定前:只用在新檔與新版號;既有 `.ps1` 列清單、不改。)
+25. (2026-12-08)「`.ps1` 一律 UTF-8 無 BOM,且相容 PowerShell 5.1」:5.1 讀無 BOM 的檔時用系統字碼頁解碼,中文字串與註解會變亂碼,甚至解析失敗。(裁定前:含非 ASCII 字元的 `.ps1` 存 UTF-8 帶 BOM,5.1 / 7 都讀得對;純 ASCII 的可以無 BOM。)
+26. (2026-12-08)MOPS 禁令「不准導入任何網路加速器」對上鎖冊加速器 `VeritasCeleritas_v1149` 內含網路件(`AccelNetParts`,見 2026-12-07 提交 dd69b26d7)與「加速器覆蓋全部引擎」:MOPS 檔的一般 `[VIA:ACCEL-BRIDGE]` 還掛不掛?(裁定前:一般加速器橋照掛,它本身不出網;網路橋、鎖冊網路工具、AccelNet 網路件都不掛。)
+27. (2026-12-08)「CPU 執行緒上限 ≤ 4」對上 11-18「依這台機器的能力同時跑 3~6 道」與 11-28 §4 的執行緒上限環境變數:≤ 4 是每道的運算執行緒,還是總道數?(裁定前:每個子行程的運算執行緒環境變數上限 4;道數照 3~6 與監工。)
 
 **2026-11-18 補強三(操作員當晚訊息:「系統獨立主要是避免任一系統尤其是 VCGC 升級更動造成全面癱瘓」「加速器覆蓋每個動作 100%」「45 分鐘太慢」;待登需求,不是律)**
 
@@ -371,6 +383,7 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 **2026-12-03 操作員令「SSOT-TOOLCHAIN-2026.12:網路工具與加速器版本 · 全 Python 模組化 · 薄殼 PS」(待登需求 VCGC-REQ335;不是律。來源:外部網頁對話稿。只收不違反現行裁定的部分;對不上的列入「待操作員裁定」16–19)**
 
 - **鎖定的仍是工具,不是套件**:加速器 = `VeritasCeleritas_v1141`、網路工具 = `VeritasAegisNexus_v1652`(鎖冊 `VIA_ToolVersion_Lock_v0100.json`,2026-12-03 查過沒有更新版);換版只經 `via-vcgc tools activate … --apply`。
+  **2026-12-08 更正**:鎖冊現為加速器 `VeritasCeleritas_v1149` · 網路工具 `VeritasAegisNexus_v1653` · 省 Token `CGC_MDL158` v0125 · `VCGC_StartupEngine` v0204。以後一律以鎖冊為準,本檔不再寫死版號。
 - **擷取 / 運算套件參考版本**(PyPI 2026-12-03 實查;本表是升級目標,不是現況):
 
   | 套件 | 令列版本 | PyPI 最新 | base(3.13) | via_core_312 | via_vdf_312 |
@@ -424,3 +437,62 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - **OmniRoute**:照裁定 11,只探測 ONLINE 並記收據,不進任何引擎或 VCGC 動詞的執行路徑;容器裡 OFFLINE 照實寫。
 - **Ponytail**:主機 Claude Code 外掛 `ponytail@ponytail`;容器或雲端工作階段沒有它時,手動照 REQ304 極簡梯做(刪掉不寫 → 標準函式庫 → 已裝套件 → 一行 → 最小實作 + 自測)。
 - **收據寫四樣各自的狀態**:OFFLINE · ABSENT · STALE · MCP 連不上都照實寫成黃或灰,不算綠;容器結果標「容器」。
+
+<!-- VIA:CLAUDE-20261208:BEGIN -->
+
+**2026-12-08 操作員令「擷取 CLAUDE.md 與外部稿結合優化:VCGC 20 加速器 · PS AST 進度條範本 · 全引擎下載即展開啟動 · 網路工具與 MOPS 禁令」(待登需求;REQ 號待 VCGC 登錄,不是律。來源:外部對話稿兩段(任務 Prompt + 憲章內文)。只收不違反現行裁定的部分,工具名換成本倉真的有的那一個;對不上的列待裁定 23–27)**
+
+- **外部稿名稱對照**(以後同類稿先查這張;本倉沒有的不照名字另造):
+
+  | 外部稿寫的 | 本倉真的那一個 | 狀態 |
+  |---|---|---|
+  | `vcgc_claude_verb_router.py` | 工具自動載入本檔 + token 卡 `tools` / `verbs` | 不另做 |
+  | `via_vcgc_mcp_server.py` | `CGC_MDL279_MCPServer` 尾版(`.mcp.json`;唯讀 `vcgc_read_card`) | 已有 |
+  | `lesson_compactor.py` · `logs/lessons.jsonl` | `VIA_DailyChecklist_latest.md` · `VIA_DailyLessons_Ledger_v0100.jsonl` | 已有 |
+  | `VCGC_AgentContextOrchestrator_v0100.py` | 同名,在 `supportive modules/registry/` | 已有 |
+  | `VCGC_StartupEngine_v0200.py` | `VCGC_StartupEngine` 尾版(鎖冊 `agenttools`;`inventory` 動詞) | 已有 |
+  | `VCGC_GateRunner_v0100.py` · `.githooks/vcgc_precommit_guard.py` · `Invoke-VcgcMasterGate.ps1` | 重工守門 `VIA_ReworkGuard` 尾版 `check --fetch-prs`(含 pre-commit / CI)+ `VIA_ChangeSync … check` | 不另做;新規則加進重工守門 |
+  | `vcgc_sdd_surgical_patch` · `.sdd_tmp` / `.sdd_bak` 五版 | 薄尾新版號(前版一字不動)+ `CGC_MDL158 fix`(先乾跑)+ 共用冊原子換檔 + 鎖定帳 | 不另做 |
+  | `vcgc.accel_runtime` · `accel_env()` | `[VIA:ACCEL-BRIDGE]` 橋 → `VIA_SuperAccel_Module` → 鎖冊 `accelerator`;生效 = `VIA_ACCEL is not None` | 見待裁定 16 |
+  | `fast_etag_304()` · `get_compact_accel_manifest()` | token `--if-etag` · token `tools` | 已有 |
+  | `vcgc.net_support` · `NetClientPool` · `@net_retry` | `[VIA:NET-BRIDGE]` 橋 → 鎖冊 `network`。`supportive modules/VIA_NetSupport.py` 是 2026-08 的舊輔助層(底層 requests),不是鎖冊網路工具,不升級成新擷取棧 | 見待裁定 16 · 17 |
+  | `universal_ledger.jsonl` | `VIA_SuccessLock_Ledger_v0100.jsonl` + 交接冊已鎖成功數 | 已有 |
+  | `docs/vcgc_memory_vault` | agent-memory MCP(只存治理狀態與程式結構) | 已有 |
+  | `vrn_venv` · `vdf_venv` | Baseline 冊的境名(`via_vrn_312` · `via_vdf_312` …) | 見待裁定 22 |
+  | `Sync-ViaWikiAndBooks.ps1`(第五章 Q2 引用) | 本倉沒有;Graphify 用 `via-graph build --sys <系統>` | 第五章照錄不改 |
+  | `ACC01_AST` … `ACC20_DEPLOY` | 顯示用代碼,見下一點 | 見待裁定 23 |
+
+- **20 加速器顯示用代碼**(不是編號、不進編號冊、不是正本)。正本 = 批 655 方法存檔 `docs/methods/VIA_METHOD_MegaPrompt_20Accel_6Streams_v0100.md`;實際載入的加速器只有鎖冊 `accelerator` 那一支。代碼只用在進度列與收據的「執行中加速器」欄:
+  `ACC01_AST` AST 精準解析 · `ACC02_SEM` 多語言語意模型 · `ACC03_HYDRA` 九頭龍風險預測 · `ACC04_TOPO` 依賴拓撲排序 · `ACC05_SANDBOX` 沙盒隔離執行 ·
+  `ACC06_FIX` 自動修正建議生成 · `ACC07_PANO` 三輪全景式分析 · `ACC08_SSOT` SSOT 對齊 · `ACC09_MATRIX` 視覺化矩陣生成 · `ACC10_CLUSTER` 錯誤分類與分群 ·
+  `ACC11_PERF` 性能與複雜度分析 · `ACC12_SYNC` 多子系統同步檢視 · `ACC13_ROLLBACK` 版本差異與回滾 · `ACC14_RATCHET` 覆蓋率與回歸檢查 · `ACC15_ORDER` 修正順序最佳化 ·
+  `ACC16_PROG` 動態進度條 · `ACC17_NARR` 動態說明 · `ACC18_NONBLOCK` 非阻塞 PowerShell 執行 · `ACC19_MULTI` 多引擎整合 · `ACC20_DEPLOY` 自動部署與環境初始化。
+- **執行期 / 網路套件版本**:外部稿的 `[SSOT-TOOLCHAIN-2026.12]` 清單就是 12-03 段那張表(升級目標,不是現況),不另抄;工具版本以鎖冊為準。
+- **PS 進度條範本**(新增;新 `.ps1` 與新版號適用,既有檔見待裁定 24):
+  - 進度由 Python 報:長任務每一步在 **stderr** 印一行 `[PROGRESS:NN%] <說明>`;stdout 只給資料與 MCP stdio,不混。
+  - PS 只渲染:解析 `\[PROGRESS:(\d+)%\]\s*(.*)` → `Write-Progress` + 一行主控台進度,例 `[████████░░░░░░░░░░░░] 40% | ACC16_PROG + 網路橋 | ETA 00:12`。
+  - 收尾印一張執行摘要:工作數 · 過 · 敗 · 耗時 · 執行緒 · 記憶體 · 執行中加速器 · 備份 / LKGC。
+  - 錨點 `# [AST-ANCHOR: VCGC_ACCEL_HEADER]` · `# [AST-ANCHOR: VCGC_PROGRESS_UI]` 只加在新檔與新版號;PS 加速器標記照舊(`CELERITAS-TEMPLATE-JOIN` + `[VIA:PS-ACCEL`)。
+  - 交付前 `[System.Management.Automation.Language.Parser]::ParseFile`(或 `ParseInput`)0 錯誤;容器沒有 pwsh 時寫「PS 解析沒量」,不寫綠。編碼見待裁定 25。
+- **下載即展開 · 啟動**(對到既有鏈,不另立):
+  - 偵測:`VCGC_StartupEngine` 尾版 `inventory` + `via-health` ①。
+  - 下載與安裝:`via-install --plan-check` → `via-install --from-plan --yes`(三鏡像 · 全部釘版 · 由操作員的手,裁定 8 / 13)。
+  - 展開 / 註冊:registry-sync + 編號。啟動 / 健康探針:StartupEngine 三道(裁定 14)+ 各系統 `engine-matrix` 的 accel / net 兩欄。
+  - 不假綠:OFFLINE · ABSENT · STALE · MCP 連不上照實寫黃 / 灰。
+  - 六類對到鎖冊的家:加速器 `accelerator` · 網路工具 `network` · Layout `layout` / `pdfplumber` / `ocr` / `praddle` · NLP `nlp` · Agent 工具 `graphify` / `agenttools`;Markdown 引擎與 memory vault 鎖冊沒有專屬家,要的話先登需求。
+- **對外擷取引擎與 MOPS 網路禁令**(新增):
+  - 非 MOPS 的對外擷取引擎:照 REQ266 與 11-18「網路工具覆蓋對外擷取的引擎」,經 `[VIA:NET-BRIDGE]` 鎖冊網路工具;新依賴優先用 12-03 段的擷取棧;既有 `requests` / `httpx` 不禁(裁定 17)。
+  - **MOPS(公開資訊觀測站)一律不掛網路工具**。下列任一成立就算 MOPS 檔:檔名 · 路徑 · 類別 · 函式名含 `mops`(不分大小寫);程式裡有 `mops.twse.com.tw` / `mopsov.twse.com.tw` 字串常值;是 MOPS SSOT 條目。這些檔不得加 `[VIA:NET-BRIDGE]`,不得匯入鎖冊網路工具或任何網路加速件(含 AccelNet 網路件)。一般加速器橋見待裁定 26。
+  - 判定用語法樹(匯入 · 呼叫 · 字串常值),不用全文字串搜尋。這條規則加進重工守門當新的一類(pre-commit / CI 紅 = 不推),不另做 `.githooks/vcgc_precommit_guard.py`。守門新版做好前,出新版號或推送前手動跑一次。
+  - **2026-12-08 現況**(檔名掃描,容器):檔名含 mops 的 `.py` 共 2 支。
+    - `supportive modules/network/SUP_MDL629_MopsMonthlyRevenueSeed_v022.py`:**已掛網路橋(違反)**。待操作員確認後出新版號拿掉網路橋,前版不動。
+    - `supportive modules/network/SUP_MDL628_MopsMonthlyRevenueFinalValidator_v0221.py`:只有加速器橋。
+    - 內容打 MOPS 網域、但檔名不含 mops 的檔還沒全倉掃(整樹內容搜尋逾時),跟重工守門新類一起做。
+- **不收**:
+  - 任務 Prompt 的一鍵派送(在操作員的殼設 `VIA_NET_CONSENT=YES`,再叫 AI 讀剪貼簿存成的檔):同意閘只在安裝 / 擷取閘那一步的子行程裡設(裁定 1)。
+  - AI 自動補裝、自動拉起 OmniRoute(裁定 8 · 11 · 13)。
+  - 移除既有 `requests` / `httpx`(裁定 17)。
+  - 整倉 `.ps1` 一次注入(待裁定 24)。
+- 已有、不重抄:pytest 精簡輸出(11-28 §1)· Graphify 只查局部(11-30 · 12-07)· 業務邏輯全在 `.py`、PS 只啟動(L117 · REQ266)· 原子寫入與回滾(11-16「共用冊寫入要鎖」· 11-28 §2)。
+
+<!-- VIA:CLAUDE-20261208:END -->
