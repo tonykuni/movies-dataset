@@ -141,7 +141,7 @@
  "tally": {
   "RECORDED": 48,
   "COVERED": 145,
-  "PARTIAL": 316,
+  "PARTIAL": 317,
   "MISSING": 1
  },
  "requirements": [
@@ -11953,6 +11953,26 @@
    "registered_at": "2026-12-07T09:18:21Z"
   },
   {
+   "code": "VCGC-REQ372",
+   "subsystem": "VCGC",
+   "topic": "CLAUDE.md 合併 12-08 外部稿:外部稿名稱對照 · 20 加速器顯示代碼 · PS 進度條範本 · 下載即展開對到既有鏈 · MOPS 網路禁令(含重工守門新類)",
+   "requirement": "操作員 2026-12-08 附外部對話稿(任務 Prompt + 「VCGC 加速器、PS AST 模板與全引擎展開啟動憲章」)令「請幫我擷取 CLAUDE.md 與下方結合優化」。只收不違反現行裁定的部分;草稿點名的 15 個工具 / 路徑有 10 個本倉沒有,改對到真的那一個。新規則:① MOPS(公開資訊觀測站)檔一律不掛網路橋 / 鎖冊網路工具 / 網路加速件,判定用語法樹,寫進重工守門當新的一類(pre-commit / CI 紅 = 不推);② 新 .ps1 / 新版號用 PS 進度條範本(Python 在 stderr 報 [PROGRESS:NN%],PS 只渲染)與 AST 錨點;③ ACC01~ACC20 只當顯示用代碼。對不上的列待裁定 23–27。",
+   "status": "PARTIAL",
+   "homes": [
+    "CLAUDE.md",
+    "docs/handoff/ai/",
+    "supportive modules/network/"
+   ],
+   "modules": [
+    "CLAUDE.md(<!-- VIA:CLAUDE-20261208 --> 段 · 開頭索引 · 待裁定 23–27)",
+    "VIA_ReworkGuard_v0108.py(待出新版號加 MOPS 網路橋一類)",
+    "SUP_MDL629_MopsMonthlyRevenueSeed_v022.py(已掛網路橋,違反,待確認)"
+   ],
+   "evidence": "容器(origin/main b2343916a):CLAUDE.md 426 → 498 行,舊文缺行 0(PR #903);鎖冊現為 Celeritas v1149 · AegisNexus v1653 · CGC_MDL158 v0125 · StartupEngine v0204(12-03 段寫的 v1141 / v1652 已更正);批 655 方法存檔 docs/methods/VIA_METHOD_MegaPrompt_20Accel_6Streams_v0100.md 明寫不當第二本冊;檔名含 mops 的 .py 2 支:SUP_MDL629 已掛網路橋(違反)· SUP_MDL628 只有加速器橋;內容打 MOPS 網域的檔未全倉掃(整樹內容搜尋逾時)。",
+   "next": "① 操作員看 PR #903 並裁定待裁定 23–27;② 重工守門出新版號加 MOPS 網路橋一類(連同內容打 MOPS 網域的語法樹全倉掃);③ SUP_MDL629 經操作員確認後出新版號拿掉網路橋,前版不動;④ #903 合併後在 main 上補 registry-sync 與編號(開著的 PR 併入後再發)。",
+   "registered_at": "2026-12-08T07:05:00Z"
+  },
+  {
    "code": "VCGC-REQ373",
    "subsystem": "VCGC",
    "topic": "onestop:一個指令整合 Graphify · OmniRoute · Ponytail · agent-mem(檢查 · 安裝計畫 · 部署 · 展開所有動作),搭配省 Token 工具;五類本機工具清單與 DuckDB 索引",
@@ -12558,5 +12578,6 @@
  "why_v0442": "VCGC-REQ369 新登(VTK 新加速器 / 網路 / 版面整併回 supportive 一側;VeritasCeleritas_v1149)",
  "why_v0444": "操作員 2026-12-07「好 開批處理 1 和 2」(主機全景報告複核)+ 插話「Bloomberg \" TT\"」→ +VCGC-REQ371(RECORDED;查證結論:不刪不改,三項交裁定 / VRN);其餘 506 條一字不動",
  "why_v0445": "操作員 2026-12-07「Bloomberg 交給 VRN 收緊」→ +VRN-REQ048(PARTIAL;冊候選已增,引擎待 VRN 下一版);其餘 507 條一字不動",
- "why_v0447": "操作員 2026-12-09 兩則令:+VCGC-REQ373(onestop 一個指令整合四樣協作工具 + 五類本機工具清單 + DuckDB 索引)· +VCGC-REQ374(重新定一個 CLAUDE.md)。版號跳過 v0446、代碼跳過 VCGC-REQ372:開著的 PR #903 已占用;兩邊誰後併,誰出新版合併。其餘 508 條一字不動。"
+ "why_v0447": "操作員 2026-12-09 兩則令:+VCGC-REQ373(onestop)· +VCGC-REQ374(重新定一個 CLAUDE.md)。開著的 PR #903 已用 v0446 與 VCGC-REQ372:版號跳過 v0446;VCGC-REQ372 那一條照 #903 的 v0446 原樣收進本版(同號同內容,不撞號、不跳號),#903 的 why_v0446 一併帶上。其餘 508 條一字不動。",
+ "why_v0446": "+VCGC-REQ372(PR #903 CLAUDE.md 合併 12-08 外部稿;Codex P1 依 AGENTS.md §4 先登冊);其餘一字不動;tally 逐筆重數。"
 }
