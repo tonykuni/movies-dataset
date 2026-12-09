@@ -1,0 +1,545 @@
+{
+ "schema": "VIA-VCGC-ONESTOP-RULES/1.0",
+ "version": "v0100",
+ "ts": "2026-12-09",
+ "why": "操作員 2026-12-09:一個指令整合 Graphify · OmniRoute · Ponytail · agent-mem(檢查 · 安裝計畫 · 部署 · 展開所有動作),搭配 VCGC 省 Token 工具;另把貼上的五類本機工具清單與 DuckDB 管理收進來。參數在本冊,做法在 VCGC_StartupEngine(REQ339)。",
+ "policy": [
+  "安裝只出計畫:via-health → via-install --plan-check → via-install --from-plan --yes,由操作員在主機下(裁定 8);本工具不裝、不 pip、不設同意閘。",
+  "OmniRoute 只探測 ONLINE 並記收據(裁定 11)。",
+  "Graphify 只跑本機 AST;查圖一次一個節點、最多 15 個鄰居。",
+  "DuckDB 只是索引:正本仍是各 JSON / JSONL 冊;parquet 是資料本體,DuckDB 只建 view(REQ339)。不另立 SSOT。",
+  "五類清單是候選:沒裝 = 灰(未採用),不是黃;要採用先進 Baseline 新版,再走安裝閘。違禁名單與既有鎖冊工具優先。"
+ ],
+ "methods": [
+  {
+   "id": "M1",
+   "what": "四樣清點沿用 inventory(v0204)",
+   "evidence": "自測 · 容器實跑"
+  },
+  {
+   "id": "M2",
+   "what": "套件在不在用 importlib.util.find_spec,不匯入、不執行",
+   "evidence": "自測"
+  },
+  {
+   "id": "M3",
+   "what": "五類正本 → parquet → DuckDB view;搜尋用 ILIKE(不下載 fts / vss 擴充,零網路)",
+   "evidence": "自測 · 容器實跑"
+  }
+ ],
+ "actions": {
+  "token": [
+   {
+    "do": "token 卡",
+    "cmd": "VIA_FROM_VCGC=YES python3 \"$V\" token"
+   },
+   {
+    "do": "工具註冊清單",
+    "cmd": "python3 \"$E\" tools"
+   },
+   {
+    "do": "動詞表",
+    "cmd": "python3 \"$E\" verbs"
+   },
+   {
+    "do": "骨架卡",
+    "cmd": "python3 \"$E\" read <檔或夾>"
+   },
+   {
+    "do": "單一定義",
+    "cmd": "python3 \"$E\" slice <檔> <名>"
+   },
+   {
+    "do": "日誌判決行",
+    "cmd": "python3 \"$E\" digest <日誌>"
+   },
+   {
+    "do": "整夾索引",
+    "cmd": "python3 \"$E\" pack <夾>"
+   },
+   {
+    "do": "版本鏈",
+    "cmd": "python3 \"$E\" chain <家族名>"
+   },
+   {
+    "do": "只看差異",
+    "cmd": "python3 \"$E\" delta"
+   },
+   {
+    "do": "批次修補(先乾跑)",
+    "cmd": "python3 \"$E\" fix"
+   },
+   {
+    "do": "三回合盤錯",
+    "cmd": "python3 \"$E\" hydra <夾>"
+   }
+  ],
+  "Graphify": [
+   {
+    "do": "看每張圖新舊",
+    "cmd": "VIA_FROM_VCGC=YES python3 \"$H\" graphify status"
+   },
+   {
+    "do": "重建一個系統的圖(本機 AST)",
+    "cmd": "VIA_FROM_VCGC=YES python3 \"$H\" graphify run --system <VCGC|VDF|VRN|VRN_Shared|VQG|AOS>"
+   },
+   {
+    "do": "主機短令(同一件事)",
+    "cmd": "via-graph build --sys <系統>"
+   },
+   {
+    "do": "查局部(一個節點 + 最多 15 鄰居)",
+    "cmd": "graphify query|path|explain <節點>"
+   }
+  ],
+  "OmniRoute": [
+   {
+    "do": "只探測 ONLINE 並寫收據",
+    "cmd": "python3 \"$S\" inventory"
+   },
+   {
+    "do": "安裝 / 啟動",
+    "cmd": "操作員在主機:via-health → via-install --plan-check → via-install --from-plan --yes → 啟動服務"
+   }
+  ],
+  "Ponytail": [
+   {
+    "do": "看有沒有、有沒有啟用",
+    "cmd": "python3 \"$S\" inventory"
+   },
+   {
+    "do": "安裝 / 啟用",
+    "cmd": "操作員本機 Claude Code:/plugin install ponytail@ponytail"
+   },
+   {
+    "do": "沒有它時",
+    "cmd": "手動照極簡梯:刪掉不寫 → 標準函式庫 → 已裝套件 → 一行 → 最小實作 + 自測"
+   }
+  ],
+  "agent-mem": [
+   {
+    "do": "看外掛與資料檔新舊",
+    "cmd": "python3 \"$S\" inventory"
+   },
+   {
+    "do": "接手先查",
+    "cmd": "agent-memory MCP:memory_search <關鍵字>"
+   },
+   {
+    "do": "MCP 連不上",
+    "cmd": "唯讀(mode=ro)查外掛資料檔 memory.db 的全文索引"
+   }
+  ],
+  "core": [
+   {
+    "do": "五類正本 → parquet + DuckDB view",
+    "cmd": "python3 \"$S\" core build"
+   },
+   {
+    "do": "列出表與列數",
+    "cmd": "python3 \"$S\" core tables"
+   },
+   {
+    "do": "關鍵字查(預設查教訓)",
+    "cmd": "python3 \"$S\" core ask <關鍵字> [--table <表>] [--limit N]"
+   }
+  ]
+ },
+ "libs": {
+  "backup": [
+   {
+    "name": "BorgBackup",
+    "module": "borg",
+    "kind": "pkg"
+   },
+   {
+    "name": "Restic",
+    "module": "restic",
+    "kind": "exe"
+   },
+   {
+    "name": "Duplicity",
+    "module": "duplicity",
+    "kind": "pkg"
+   },
+   {
+    "name": "Dirsync",
+    "module": "dirsync",
+    "kind": "pkg"
+   },
+   {
+    "name": "shutil + tarfile / zipfile",
+    "module": "shutil",
+    "kind": "builtin"
+   },
+   {
+    "name": "PyFilesystem2",
+    "module": "fs",
+    "kind": "pkg"
+   },
+   {
+    "name": "Zstandard",
+    "module": "zstandard",
+    "kind": "pkg"
+   },
+   {
+    "name": "rdiff-backup",
+    "module": "rdiff_backup",
+    "kind": "pkg"
+   },
+   {
+    "name": "Watchdog",
+    "module": "watchdog",
+    "kind": "pkg"
+   },
+   {
+    "name": "sqlite3 backup API",
+    "module": "sqlite3",
+    "kind": "builtin"
+   }
+  ],
+  "lesson": [
+   {
+    "name": "MkDocs",
+    "module": "mkdocs",
+    "kind": "pkg"
+   },
+   {
+    "name": "Whoosh",
+    "module": "whoosh",
+    "kind": "pkg"
+   },
+   {
+    "name": "LanceDB",
+    "module": "lancedb",
+    "kind": "pkg"
+   },
+   {
+    "name": "ChromaDB",
+    "module": "chromadb",
+    "kind": "pkg"
+   },
+   {
+    "name": "Sentence-Transformers",
+    "module": "sentence_transformers",
+    "kind": "pkg"
+   },
+   {
+    "name": "Loguru",
+    "module": "loguru",
+    "kind": "pkg"
+   },
+   {
+    "name": "python-frontmatter",
+    "module": "frontmatter",
+    "kind": "pkg"
+   },
+   {
+    "name": "TinyDB",
+    "module": "tinydb",
+    "kind": "pkg"
+   },
+   {
+    "name": "Sphinx",
+    "module": "sphinx",
+    "kind": "pkg"
+   },
+   {
+    "name": "Jupyter Book",
+    "module": "jupyter_book",
+    "kind": "pkg"
+   }
+  ],
+  "ssot": [
+   {
+    "name": "Pydantic",
+    "module": "pydantic",
+    "kind": "pkg"
+   },
+   {
+    "name": "Hydra",
+    "module": "hydra",
+    "kind": "pkg"
+   },
+   {
+    "name": "OmegaConf",
+    "module": "omegaconf",
+    "kind": "pkg"
+   },
+   {
+    "name": "Dynaconf",
+    "module": "dynaconf",
+    "kind": "pkg"
+   },
+   {
+    "name": "attrs",
+    "module": "attr",
+    "kind": "pkg"
+   },
+   {
+    "name": "jsonschema",
+    "module": "jsonschema",
+    "kind": "pkg"
+   },
+   {
+    "name": "Cerberus",
+    "module": "cerberus",
+    "kind": "pkg"
+   },
+   {
+    "name": "Marshmallow",
+    "module": "marshmallow",
+    "kind": "pkg"
+   },
+   {
+    "name": "tomllib",
+    "module": "tomllib",
+    "kind": "builtin"
+   },
+   {
+    "name": "SQLModel",
+    "module": "sqlmodel",
+    "kind": "pkg"
+   }
+  ],
+  "regex": [
+   {
+    "name": "FlashText",
+    "module": "flashtext",
+    "kind": "pkg"
+   },
+   {
+    "name": "regex",
+    "module": "regex",
+    "kind": "pkg"
+   },
+   {
+    "name": "pyahocorasick",
+    "module": "ahocorasick",
+    "kind": "pkg"
+   },
+   {
+    "name": "RapidFuzz",
+    "module": "rapidfuzz",
+    "kind": "pkg"
+   },
+   {
+    "name": "spaCy",
+    "module": "spacy",
+    "kind": "pkg"
+   },
+   {
+    "name": "trieregex",
+    "module": "trieregex",
+    "kind": "pkg"
+   },
+   {
+    "name": "pyparsing",
+    "module": "pyparsing",
+    "kind": "pkg"
+   },
+   {
+    "name": "ftfy",
+    "module": "ftfy",
+    "kind": "pkg"
+   },
+   {
+    "name": "Unidecode",
+    "module": "unidecode",
+    "kind": "pkg"
+   },
+   {
+    "name": "re",
+    "module": "re",
+    "kind": "builtin"
+   }
+  ],
+  "command": [
+   {
+    "name": "Typer",
+    "module": "typer",
+    "kind": "pkg"
+   },
+   {
+    "name": "Click",
+    "module": "click",
+    "kind": "pkg"
+   },
+   {
+    "name": "argparse",
+    "module": "argparse",
+    "kind": "builtin"
+   },
+   {
+    "name": "Python Fire",
+    "module": "fire",
+    "kind": "pkg"
+   },
+   {
+    "name": "importlib.metadata entry points",
+    "module": "importlib.metadata",
+    "kind": "builtin"
+   },
+   {
+    "name": "Pluggy",
+    "module": "pluggy",
+    "kind": "pkg"
+   },
+   {
+    "name": "class-registry",
+    "module": "class_registry",
+    "kind": "pkg"
+   },
+   {
+    "name": "packaging",
+    "module": "packaging",
+    "kind": "pkg"
+   },
+   {
+    "name": "semver",
+    "module": "semver",
+    "kind": "pkg"
+   },
+   {
+    "name": "MLflow",
+    "module": "mlflow",
+    "kind": "pkg"
+   }
+  ],
+  "engine": [
+   {
+    "name": "DuckDB",
+    "module": "duckdb",
+    "kind": "pkg"
+   },
+   {
+    "name": "PyArrow",
+    "module": "pyarrow",
+    "kind": "pkg"
+   }
+  ]
+ },
+ "core": {
+  "out": "VIA_Reports/vcgc/onestop",
+  "db": "VCGC_OneStop_Core.duckdb",
+  "required": [
+   "duckdb",
+   "pyarrow"
+  ],
+  "tables": [
+   {
+    "table": "backup_logs",
+    "domain": "backup",
+    "kind": "json_files",
+    "glob": "docs/handoff/backup/BACKUP_MANIFEST_*.json",
+    "cols": [
+     "stamp",
+     "at",
+     "engine",
+     "total_files"
+    ]
+   },
+   {
+    "table": "success_locks",
+    "domain": "backup",
+    "kind": "jsonl",
+    "glob": "docs/handoff/daily/VIA_SuccessLock_Ledger_v*.jsonl",
+    "cols": [
+     "locked_at",
+     "git_head",
+     "path",
+     "version",
+     "vcgc_code",
+     "sha256_lf",
+     "what",
+     "evidence"
+    ]
+   },
+   {
+    "table": "lesson_learns",
+    "domain": "lesson",
+    "kind": "jsonl",
+    "glob": "docs/handoff/daily/VIA_DailyLessons_Ledger_v*.jsonl",
+    "cols": [
+     "id",
+     "date",
+     "status",
+     "problem",
+     "cause",
+     "fix",
+     "check",
+     "guard"
+    ]
+   },
+   {
+    "table": "ssot_books",
+    "domain": "ssot",
+    "kind": "book_tails",
+    "glob": "supportive modules/registry/*_v[0-9][0-9][0-9][0-9].json",
+    "cols": [
+     "family",
+     "version",
+     "file",
+     "bytes",
+     "sha256_16",
+     "versions"
+    ]
+   },
+   {
+    "table": "regex_registry",
+    "domain": "regex",
+    "kind": "json_dict",
+    "glob": "supportive modules/registry/VIA_Central_Synonym_Regex_v*.json",
+    "key": "regex",
+    "cols": [
+     "name",
+     "pattern",
+     "owner",
+     "locked",
+     "status",
+     "note"
+    ]
+   },
+   {
+    "table": "synonym_registry",
+    "domain": "regex",
+    "kind": "json_synonyms",
+    "glob": "supportive modules/registry/VIA_Central_Synonym_Regex_v*.json",
+    "key": "synonyms",
+    "cols": [
+     "canonical_name",
+     "alias"
+    ]
+   },
+   {
+    "table": "command_registry",
+    "domain": "command",
+    "kind": "json_list",
+    "glob": "supportive modules/registry/VIA_VCGC_FunctionInventory_SSOT_v*.json",
+    "key": "stations",
+    "cols": [
+     "id",
+     "name",
+     "argv",
+     "version",
+     "updated_at"
+    ]
+   },
+   {
+    "table": "tool_versions",
+    "domain": "command",
+    "kind": "json_list",
+    "glob": "supportive modules/registry/VIA_EngineVersion_Register_v*.json",
+    "key": "rows",
+    "cols": [
+     "family",
+     "role",
+     "file",
+     "code",
+     "registered_at"
+    ]
+   }
+  ],
+  "ask_default": "lesson_learns"
+ }
+}
