@@ -1,6 +1,6 @@
 # VIA 接手必讀(跨 AI 版:ChatGPT · Codex · 其他代理)
 
-本檔是 `CLAUDE.md` 的精簡版,給 Claude 以外的 AI 讀。完整規則、原文與待裁定清單以 `CLAUDE.md` 與政策冊 `VIA_Policy_Laws_SSOT` 尾版為準;兩邊對不上時以那兩份為準,並回報差異。
+本檔是 `CLAUDE.md` 的精簡版,給 Claude 以外的 AI 讀。`CLAUDE.md` 自 2026-12-10 起只放核心與 VCGC 工具閘;完整規則、原文與待裁定 1–28 在規則全冊 `VeritasIntelligenceAnalytics/docs/policy/VIA_CLAUDE_Rulebook_v0100.md`(用省 Token `read` 看段落樹,只讀要的一段)。以 `CLAUDE.md`、規則全冊與政策冊 `VIA_Policy_Laws_SSOT` 尾版為準;對不上時以它們為準,並回報差異。
 操作員授權與當則指令優先;不從舊對話推定沒跑過的實測已成功。〔VCGC-REQ263〕
 
 ## 0 系統身分
@@ -19,7 +19,8 @@ VIA_FROM_VCGC=YES python3 "$V" functions        # AI 必用功能卡,照卡上�
 ```
 - 開工第一則回覆先列前一日教訓(`VeritasIntelligenceAnalytics/docs/handoff/daily/VIA_DailyChecklist_latest.md`,只列條目)。
 
-## 1.5 選動作的順序(VCGC-REQ265)
+## 1.5 VCGC 工具閘 · 選動作的順序(VCGC-REQ265 · VCGC-REQ373)
+- 任何開發動作(讀碼 / 冊 / 日誌、改碼、出新版號、測試、登冊、編號、推送、開 PR、安裝、備份、報告)之前,先到 VCGC 選工具:對照表在 `CLAUDE.md` §1(「要做什麼 → 用哪個 VCGC 工具」),照表用;同一工作階段內卡與收據沒變就沿用,不重印。
 - 先用 VCGC 現成的動作(token 工具 · `tools` / `verbs` · VCGC 動詞 · `via-*` 短指令)→ 再用該系統自己 SystemManager 的動詞 → 都沒有才自己寫,先回報缺口。VCGC 是工具不是閘門;VDF / VRN 的業務動作走它們自己的管理器。
 - 架構規劃稿:`VeritasIntelligenceAnalytics/docs/VIA_SystemArchitecture_SDD_v0100.md`(核准前只做唯讀盤點;SystemManager 動詞照它 §3 的契約)。
 
