@@ -430,6 +430,7 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 
 **2026-12-07 操作員令「用 VCGC 全部工具啟用 Graphify · OmniRoute · Ponytail · agent-mem,之後每輪照用」(待登需求;REQ 號待 VCGC 登錄,不是律;與上文衝突時以上文與裁定為準)**
 
+- **固定順序(操作員 2026-12-09 重申「先讀 CLAUDE.md · 用 VCGC 省 Token 工具 · 啟用 Graphify · OmniRoute · agent-mem · Ponytail 才往下做」)**:每則指令都照 ① 讀本檔 → ② token 卡(上文「第一步」)→ ③ 下一行 `inventory` 清點四樣 → ④ 照下列四項各自啟用或寫明缺什麼 → ⑤ 才做該則指令的事。四樣不在不擋路(照實寫黃 / 灰並往下做),但不得跳過 ①–④。
 - **每輪動工前先清點四樣**(一行,收據 `VIA_Reports/vcgc/startup_v0200/tool_inventory_status.json`):
   `python3 "$(ls "VeritasIntelligenceAnalytics/supportive modules/registry/"VCGC_StartupEngine_v*.py | sort | tail -1)" inventory`
 - **Graphify**:動到哪個系統、它的圖 STALE 就先重建:`VIA_FROM_VCGC=YES python3 "$(ls "VeritasIntelligenceAnalytics/supportive modules/registry/"CGC_MDL280_VCGCAgentOSHub_v*.py | sort | tail -1)" graphify run --system <系統>`(只跑本機 AST;主機短令 `via-graph build --sys <系統>` 同一件事)。查依賴只讀局部:一個節點 + 最多 15 個鄰居,不讀整份 `graph.json` / `GRAPH_REPORT.md`。
