@@ -75,13 +75,95 @@ def __getattr__(name):
     return getattr(PRIOR, name)
 
 
+# 視覺(Codex #910 P1):入口頁的色 · 字 · 字級全取鎖 —— 主題 = VIA_VisualSpecLock 尾版 theme_css();
+# 燈 = VIA_UI_FormatLock 尾版 lamp_css;本檔只加版面骨架,骨架裡只准 var(--…),不寫色碼、字體名、字級 px。
+STRUCT_CSS = """*{box-sizing:border-box}
+body{margin:0;background:var(--vl-bg);color:var(--vl-ink);font-family:var(--vl-font-cjk);font-size:var(--vl-size-base);line-height:1.45}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;background:var(--vl-white);border-bottom:1px solid var(--vl-border)}
+header h1{margin:0;font-size:var(--vl-size-title);color:var(--vl-title);font-weight:600}header .meta{margin-left:auto;color:var(--vl-muted);font-size:var(--vl-size-label)}
+main{max-width:1400px;margin:0 auto;padding:10px 16px 24px}
+h2{margin:14px 0 6px;font-size:var(--vl-size-primary);color:var(--vl-title)}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.tile{min-width:0;padding:7px 9px;background:var(--vl-white);border:1px solid var(--vl-border);border-radius:6px}
+.tile .t{margin:2px 0;font-family:var(--vl-font-mono);font-size:var(--vl-size-primary);font-weight:600}
+.tile strong{font-size:var(--vl-size-primary);color:var(--vl-title)}
+.s{color:var(--vl-muted);font-size:var(--vl-size-label);overflow-wrap:anywhere}.lt{font-size:var(--vl-size-status);font-weight:600;color:var(--vl-muted)}
+.cnt{margin:3px 0}code{padding:0 3px;border-radius:3px;background:var(--vl-row);font-family:var(--vl-font-mono);font-size:var(--vl-size-numeric);overflow-wrap:anywhere}
+a{color:var(--vl-success-ink)}input,button{font-family:inherit;font-size:var(--vl-size-base)}
+@media(max-width:700px){.strip{grid-template-columns:1fr 1fr}.cats{grid-template-columns:1fr}}
+"""
+_THEME: dict = {}
+
+
+def theme() -> dict:
+    """回 {'vars', 'theme_css', 'lamp_css', 'src'};鎖找不到照實寫在 src(頁面退回瀏覽器預設,不自己補色)。"""
+    if _THEME:
+        return _THEME
+    t = {"vars": {}, "theme_css": "", "lamp_css": "", "src": []}
+    tails = sorted(HERE.parent.glob("VIA_VisualSpecLock_v*.py"), key=_vnum)
+    if tails:
+        try:
+            spec = importlib.util.spec_from_file_location("VIA_VisualSpecLock_for_v0104", tails[-1])
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            t["vars"], t["theme_css"] = m.theme_vars() or {}, m.theme_css() or ""
+            t["src"].append("視覺鎖 " + tails[-1].name)
+        except Exception as ex:  # noqa: BLE001
+            t["src"].append(f"視覺鎖載不到({type(ex).__name__})")
+    else:
+        t["src"].append("視覺鎖不在")
+    books = sorted((VIA / "supportive modules" / "registry").glob("VIA_UI_FormatLock_v*.json"), key=_vnum)
+    if books:
+        try:
+            t["lamp_css"] = json.loads(books[-1].read_text(encoding="utf-8")).get("lamp_css", "")
+            t["src"].append("燈 " + books[-1].name)
+        except (OSError, ValueError) as ex:
+            t["src"].append(f"燈鎖讀不到({type(ex).__name__})")
+    _THEME.update(t)
+    return _THEME
+
+
 def _css() -> str:
-    base = vars(PRIOR).get("PRIOR") or PRIOR                   # v0102 模組有 CSS
-    return getattr(base, "CSS", "") or getattr(PRIOR, "CSS", "")
+    t = theme()
+    return t["theme_css"] + "\n" + t["lamp_css"] + "\n" + STRUCT_CSS
+
+
+def _tok(*keys: str) -> str | None:
+    """取鎖裡的實值(跟著 var(--x) 追一層)。"""
+    v = theme()["vars"]
+    for k in keys:
+        x = (v.get(k) or "").strip()
+        m = re.fullmatch(r"var\((--[\w-]+)\)", x)
+        x = (v.get(m.group(1)) or "").strip() if m else x
+        if x:
+            return x
+    return None
+
+
+def _px(*keys: str) -> float | None:
+    """字級 token → 數字(clamp(a,b,c) 取上限 c,圖表沒有 vw)。"""
+    x = _tok(*keys)
+    nums = re.findall(r"([\d.]+)px", x or "")
+    return float(nums[-1]) if nums else None
 
 
 def _color(lamp: str) -> str:
-    return PRIOR.css_color(LVAR[lamp], _css())
+    m = re.search(r"\.lamp\.%s\{background:(#[0-9a-fA-F]{3,8})" % lamp, theme()["lamp_css"])
+    return m.group(1) if m else (_tok("--vl-muted") or "gray")
+
+
+def _line() -> str:
+    return _tok("--vl-border", "--line") or "gray"
+
+
+def _lamp(k: str) -> str:
+    return '<span class="lamp %s"></span><span class="lt">%s</span>' % (k, k)
+
+
+def _font() -> dict:
+    f = {"family": _tok("--vl-font-cjk", "--sans"), "size": _px("--vl-size-primary"), "color": _tok("--vl-ink", "--ink")}
+    return {k: v for k, v in f.items() if v}
 
 
 # ---------------------------------------------------------------- 冊
@@ -213,7 +295,7 @@ def figures(chk: dict) -> dict:
     def link(a, b, v, c):
         src.append(ix[a]); tgt.append(ix[b]); val.append(v); col.append(c)
     n = len(rows)
-    line = PRIOR.css_color("line", _css())
+    line = _line()
     link(entry, sname[0], n + 1, line)
     for a, b in zip(sname[:3], sname[1:4]):
         link(a, b, n + 1, line)
@@ -227,7 +309,7 @@ def figures(chk: dict) -> dict:
                         "node": {"label": labels, "pad": 8, "thickness": 12, "color": node_col},
                         "link": {"source": src, "target": tgt, "value": val, "color": col}}],
               "layout": {"height": max(560, 26 * n), "margin": {"l": 4, "r": 4, "t": 4, "b": 4}, "paper_bgcolor": "rgba(0,0,0,0)",
-                         "font": {"size": 11}}}
+                         "font": _font()}}
     # 交互連結圖:依類別排成一圈,邊 = links
     order = sorted(rows, key=lambda r: (r["category"], r["id"]))
     pos = {r["id"]: (math.cos(2 * math.pi * i / max(1, n)), math.sin(2 * math.pi * i / max(1, n))) for i, r in enumerate(order)}
@@ -244,12 +326,12 @@ def figures(chk: dict) -> dict:
              "customdata": [[r["task"], r["tool"], " · ".join(r.get("links", []))] for r in order],
              "hovertemplate": "%{text} %{customdata[0]}<br>%{customdata[1]}<br>接下來 %{customdata[2]}<extra></extra>"}
     graph = {"data": [edges, nodes], "layout": {"height": 520, "showlegend": False, "margin": {"l": 4, "r": 4, "t": 4, "b": 4},
-                                               "xaxis": {"visible": False}, "yaxis": {"visible": False, "scaleanchor": "x"},
+                                               "xaxis": {"visible": False}, "yaxis": {"visible": False, "scaleanchor": "x"}, "font": _font(),
                                                "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)"}}
     z = [[sum(1 for r in rows if r["category"] == c and r["lamp"] == k) for k in LAMPS] for c in cats]
     heat = {"data": [{"type": "heatmap", "z": z, "x": list(LAMPS), "y": cats, "text": z, "texttemplate": "%{text}", "showscale": False,
-                      "colorscale": [[0, PRIOR.css_color("card", _css())], [1, _color("YELLOW")]], "xgap": 1, "ygap": 1}],
-            "layout": {"height": max(300, 30 * len(cats)), "margin": {"l": 4, "r": 4, "t": 4, "b": 4}, "yaxis": {"autorange": "reversed"},
+                      "colorscale": [[0, _tok("--vl-white", "--white") or "white"], [1, _color("YELLOW")]], "xgap": 1, "ygap": 1}],
+            "layout": {"height": max(300, 30 * len(cats)), "margin": {"l": 4, "r": 4, "t": 4, "b": 4}, "yaxis": {"autorange": "reversed"}, "font": _font(),
                        "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)"}}
     return {"sankey": sankey, "graph": graph, "heat": heat}
 
@@ -282,17 +364,18 @@ def gate_png(chk: dict, path: Path) -> str:
         import seaborn as sns  # noqa: PLC0415
     except ImportError as ex:
         return "GRAY:%s 不在這個境" % ex.name
-    for fn in ("Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", "PingFang TC", "WenQuanYi Zen Hei"):
-        if any(fn == f.name for f in font_manager.fontManager.ttflist):
-            plt.rcParams["font.family"] = fn
-            break
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    fams = [x.strip().strip("'\"") for x in (_tok("--vl-font-cjk", "--sans") or "").split(",")]
+    fn = next((x for x in fams if x in have), None)      # 鎖裡的字體;本機沒有就用 matplotlib 預設(不自選)
+    if fn:
+        plt.rcParams["font.family"] = fn
     rows = chk["rows"]
     cats = sorted({r["category"] for r in rows})
     z = [[sum(1 for r in rows if r["category"] == c and r["lamp"] == k) for k in LAMPS] for c in cats]
     fig, ax = plt.subplots(figsize=(5.2, max(2.6, 0.34 * len(cats))))
     sns.heatmap(z, annot=True, fmt="d", cbar=False, xticklabels=list(LAMPS), yticklabels=cats, ax=ax,
-                cmap=sns.light_palette(_color("YELLOW"), as_cmap=True), linewidths=0.5, linecolor=PRIOR.css_color("line", _css()))
-    ax.tick_params(labelsize=8)
+                cmap=sns.light_palette(_color("YELLOW"), as_cmap=True), linewidths=0.5, linecolor=_line())
+    ax.tick_params(labelsize=_px("--vl-size-label") or "small")
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
@@ -331,7 +414,7 @@ function gateGuide(){var q=document.getElementById('gq').value||'';var out=docum
  var rs=GATE.map(function(r){return [gateScore(r,q),r]}).sort(function(a,b){return b[0]-a[0]});var lead=rs.length?rs[0][0]:0;
  rs=rs.filter(function(x){return x[0]>=Math.max(2,lead*0.6)}).slice(0,3);
  if(!rs.length){out.textContent='⑤ 缺口:'+q+' · 先寫缺口行,照極簡梯做,收據記黃;做好用 gate add 登進冊';return false}
- out.innerHTML=rs.map(function(x){var r=x[1];return '<div><span class="lamp '+r.lamp+'">'+r.lamp+'</span> <a href="#'+r.id+'">'+r.id+' '+r.task+'</a> → '+r.tool+'<div class="s"><code>'+r.cmd.replace(/</g,'&lt;')+'</code></div></div>'}).join('');return false}
+ out.innerHTML=rs.map(function(x){var r=x[1];return '<div><span class="lamp '+r.lamp+'"></span><span class="lt">'+r.lamp+'</span> <a href="#'+r.id+'">'+r.id+' '+r.task+'</a> → '+r.tool+'<div class="s"><code>'+r.cmd.replace(/</g,'&lt;')+'</code></div></div>'}).join('');return false}
 function gateCopy(a){var p=a.getAttribute('data-p');if(navigator.clipboard){navigator.clipboard.writeText(p)};a.textContent='已複製';return false}
 </script>
 """
@@ -342,11 +425,11 @@ def to_html_gate(chk: dict, parts, psrc: str, png_b64: str | None) -> str:
     c = chk["counts"]
     out = ["<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>",
            "<title>VCGC 開發唯一入口</title><style>%s</style></head><body>" % _css(),
-           '<header><span class="lamp big %s">%s</span><h1>VCGC 開發唯一入口 · 工具流程圖</h1><span class="meta">%s · 工具 %d</span></header><main>'
-           % (chk["lamp"], chk["lamp"], e(chk["at"][:16]), len(chk["rows"])),
+           '<header>%s<h1>VCGC 開發唯一入口 · 工具流程圖</h1><span class="meta">%s · 工具 %d</span></header><main>'
+           % (_lamp(chk["lamp"]), e(chk["at"][:16]), len(chk["rows"])),
            '<section class="strip">']
     for k, note in (("GREEN", "工具在、可用"), ("YELLOW", "短令 / MCP 沒接上"), ("RED", "冊上寫的檔不在"), ("GRAY", "主機工具 / 不在倉")):
-        out.append('<div class="tile"><span class="lamp %s">%s</span><div class="t">%d</div><div class="s">%s</div></div>' % (k, k, c[k], note))
+        out.append('<div class="tile">%s<div class="t">%d</div><div class="s">%s</div></div>' % (_lamp(k), c[k], note))
     out.append("</section>")
     out.append("<h2>引導:要做什麼?</h2><div class='tile'><form onsubmit='return gateGuide()'><input id='gq' size='24' "
                "placeholder='例:看大檔 · 推送前 · 部署檢查 · 改冊'> <button>找工具</button></form><div id='ga' class='s'></div></div>")
@@ -354,7 +437,8 @@ def to_html_gate(chk: dict, parts, psrc: str, png_b64: str | None) -> str:
         out += ["<h2>① 入口流程圖(入口 → ①–④ → 類別 → 工具 · 線色 = 燈)</h2>", parts["sankey"],
                 "<h2>② 交互連結(工具 → 接下來的工具)</h2>", parts["graph"],
                 "<h2>③ 類別 × 燈</h2>", parts["heat"]]
-    out.append("<div class='s'>冊 %s · 圖:%s%s</div>" % (e(chk["book"]), e(psrc), " · seaborn 快照在下" if png_b64 else ""))
+    out.append("<div class='s'>冊 %s · 圖:%s%s · 鎖:%s</div>" % (e(chk["book"]), e(psrc), " · seaborn 快照在下" if png_b64 else "",
+                                                                e(" · ".join(theme()["src"]))))
     if png_b64:
         out.append("<img alt='類別 × 燈(seaborn)' style='max-width:100%%' src='data:image/png;base64,%s'>" % png_b64)
     out.append("<h2>④ 固定順序</h2><div class='cats'>")
@@ -365,10 +449,10 @@ def to_html_gate(chk: dict, parts, psrc: str, png_b64: str | None) -> str:
     by = {r["id"]: r for r in chk["rows"]}
     for r in sorted(chk["rows"], key=lambda r: (r["category"], r["id"])):
         nxt = " · ".join("<a href='#%s'>%s %s</a>" % (x, x, e(by[x]["task"])) for x in r.get("links", []) if x in by)
-        out.append("<div class='tile' id='%s'><span class='lamp %s'>%s</span> <strong>%s %s</strong><div class='s'>%s · %s</div>"
+        out.append("<div class='tile' id='%s'>%s <strong>%s %s</strong><div class='s'>%s · %s</div>"
                    "<div class='cnt'><code>%s</code></div>%s<div class='s'>依據:%s</div>%s"
                    "<div class='s'><a href='#' data-p='%s' onclick='return gateCopy(this)'>複製指令</a></div></div>"
-                   % (r["id"], r["lamp"], r["lamp"], r["id"], e(r["task"]), e(r["category"]), e(r["tool"]), e(r["cmd"]),
+                   % (r["id"], _lamp(r["lamp"]), r["id"], e(r["task"]), e(r["category"]), e(r["tool"]), e(r["cmd"]),
                       ("<div class='s'>不要:%s</div>" % e(r["not"])) if r.get("not") else "", e(r["why"]),
                       ("<div class='s'>接下來:%s</div>" % nxt) if nxt else "", e(r["cmd"])))
     out.append("</div></main>")
@@ -547,7 +631,25 @@ def selftest() -> int:
         r = gate_map(via, png=True, cdn=True, out=Path(td) / "out")
         h = (Path(td) / "out" / "GATEMAP_latest.html").read_text(encoding="utf-8")
         chk("map 出三檔 · HTML 有引導框 · 工具卡 · 交互連結錨點", len(r["files"]) == 3 and "gateGuide" in h and "id='T02'" in h and "href='#T01'" in h)
-        chk("map 不新增 CSS(只用看板 CSS)", h.count("<style>") == 1)
+        chk("map 只一段 <style>", h.count("<style>") == 1)
+        th = theme()
+        chk("視覺:主題取 VisualSpecLock 尾版 · 燈取 UI_FormatLock 尾版(原文照搬)",
+            th["theme_css"] and th["theme_css"] in h and th["lamp_css"] and th["lamp_css"] in h, th["src"])
+        chk("視覺:骨架 CSS 沒有色碼 · 字體名 · 字級 px(只准 var(--…))",
+            not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", STRUCT_CSS)
+            and all(v.strip().startswith("var(") for v in re.findall(r"font-size:([^;}]+)", STRUCT_CSS))
+            and all(v.strip() in ("inherit",) or v.strip().startswith("var(") for v in re.findall(r"font-family:([^;}]+)", STRUCT_CSS)))
+        vsl = sorted(HERE.parent.glob("VIA_VisualSpecLock_v*.py"), key=_vnum)
+        if vsl:
+            sp = importlib.util.spec_from_file_location("VSL_audit_v0104", vsl[-1])
+            vm = importlib.util.module_from_spec(sp)
+            sp.loader.exec_module(vm)
+            au = vm.audit_text(h.replace(th["lamp_css"], ""), vm._lock_spec(None))
+            chk("視覺:VisualSpecLock audit 綠(燈色另由燈鎖管)", au["lamp"] == "GREEN", au)
+        fz = figs["sankey"]["layout"]["font"]
+        chk("圖:字級 / 字體取鎖 token(--vl-size-primary · --vl-font-cjk)",
+            fz.get("size") == _px("--vl-size-primary") and fz.get("family") == _tok("--vl-font-cjk"), fz)
+        chk("圖:燈色 = 燈鎖色", _color("RED").lower() in th["lamp_css"].lower(), _color("RED"))
         chk("Mermaid:入口鏈 + 虛線交互連結", "E --> S1" in (Path(td) / "out" / "GATEMAP_latest.mmd").read_text(encoding="utf-8")
             and "T01 -.-> T02" in (Path(td) / "out" / "GATEMAP_latest.mmd").read_text(encoding="utf-8"))
         chk("seaborn 快照:OK 或照實 GRAY", r["png"] == "OK" or str(r["png"]).startswith("GRAY"), r["png"])
