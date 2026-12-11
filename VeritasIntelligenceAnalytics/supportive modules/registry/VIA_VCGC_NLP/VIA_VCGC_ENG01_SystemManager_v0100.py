@@ -590,8 +590,11 @@ def verify(reg_path: Path, rules: dict) -> dict:
             row["why"] = f"只跑到 {p + f + e} 項(基線 {want} 項):測試組不全或沒收集到,不能算過"
             out.append(row)
             continue
-        row["lamp"] = ("GREEN" if p >= b.get("passed", 0) and f + e <= b.get("failed", 0)
-                       else ("YELLOW" if p >= b.get("passed", 0) else "RED"))
+        ok_e = e <= b.get("errors", 0)       # 設定 / 收集錯誤 ≠ 斷言失敗:測試本體沒跑,不能拿來抵基線的「預期失敗」
+        row["lamp"] = ("GREEN" if p >= b.get("passed", 0) and f <= b.get("failed", 0) and ok_e
+                       else ("YELLOW" if p >= b.get("passed", 0) and ok_e else "RED"))
+        if not ok_e:
+            row["why"] = f"設定 / 收集錯誤 {e} 項(基線 {b.get('errors', 0)}):測試本體沒跑,不能算過"
         if p > b.get("passed", 0) and f + e < b.get("failed", 0):
             row["better"] = "比原件基線好(本地來源較完整)"
         fl = s.get("env_flake")
@@ -653,8 +656,15 @@ def stage_sources(src: Path, staging: Path, errors: list) -> list:
         shutil.rmtree(staging)
     staging.mkdir(parents=True)
     zips = [src] if src.is_file() and src.suffix.lower() == ".zip" else sorted(p for p in src.rglob("*.zip") if "_staging" not in p.parts)
+    used = set()
     for z in zips:
-        dest = staging / re.sub(r"[^\w.\-]+", "_", z.stem)[:60]
+        rel = z.relative_to(src).with_suffix("") if src.is_dir() else Path(z.stem)
+        base = re.sub(r"[^\w.\-]+", "_", "_".join(rel.parts))[:60] or "zip"
+        name, k = base, 2
+        while name in used:                  # 不同子夾的同名 zip 各給一個暫存夾,不互相覆蓋、不拼成一套
+            name, k = f"{base}_{k}", k + 1
+        used.add(name)
+        dest = staging / name
         try:
             with zipfile.ZipFile(z) as zf:
                 _safe_extract(zf, dest, errors, str(z))
@@ -1061,6 +1071,25 @@ def selftest() -> int:
             found.get("L04", Path()).name == "flat" and "_staging" in str(found["L04"]) and any(x["lib"] == "L02" for x in miss)
             and sum("跳出" in e["why"] for e in errs) >= 2 and not (t / "work" / "_staging" / "flat_pkg2").exists()
             and before_src == {p: p.read_bytes() for p in hs.rglob("*") if p.is_file()}, (found, miss, errs))
+        hs3 = t / "host3"
+        for sub, fn in (("a", "core.py"), ("b", "adapter.py")):
+            (hs3 / sub).mkdir(parents=True)
+            with zipfile.ZipFile(hs3 / sub / "delivery.zip", "w") as zf:
+                zf.writestr(f"pkg/{fn}", "x = 1\n")
+        stage_sources(hs3, t / "work3" / "_staging", [])
+        pk = [sorted(p.name for p in d.glob("*.py")) for d in (t / "work3" / "_staging").rglob("pkg")]
+        chk("local:不同子夾的同名 zip 各解一個暫存夾(不拼成一套)", sorted(pk) == [["adapter.py"], ["core.py"]], pk)
+        if importlib.util.find_spec("pytest") is not None:
+            st = t / "suite_err"
+            st.mkdir()
+            (st / "test_x.py").write_text("import pytest\n@pytest.fixture\ndef boom():\n    raise RuntimeError('setup')\n"
+                                          "@pytest.mark.parametrize('i', [1, 2, 3])\ndef test_a(boom, i):\n    assert False\n", encoding="utf-8")
+            rp = t / "vreg" / REGISTRY_NAME
+            rp.parent.mkdir()
+            rp.write_text(json.dumps({"modules": [], "alias_map": {}, "suite_roots": {"LX": str(st)}}), encoding="utf-8")
+            vr = verify(rp, {"suites": [{"lib": "LX", "kind": "pytest", "root": "nope", "tests": ".", "baseline": {"passed": 0, "failed": 3}}]})
+            row = vr["suites"][0]
+            chk("verify:設定錯誤不能抵基線的預期失敗(0 過 · 3 錯 → 紅)", row["lamp"] == "RED" and row.get("errors") == 3, row)
         bo = t / "bo.py"
         bo.write_text('with p.open("rb") as s:\nwith p.open("r") as s:\nwith a.open("wb") as k, c.open("w", encoding="utf-8") as l:\n', encoding="utf-8")
         chk("vcgc:二進位 open 不算缺 encoding(工具誤判分到預期)· 文字模式沒給照算",
