@@ -16,8 +16,9 @@ MCP 工具(全部唯讀 · 零網路 · 零寫入):
   card      骨架卡:.py 定義樹(行號 · 簽章 · 首行說明)與 AST 錯誤 · .ps1 函式 · .json 兩層鍵 · .jsonl 欄位次數 · .md 標題;附 etag
   slice     只取一段:.py 給定義名(Class.method)· 任何文字檔給起訖行(一次最多 200 行)
   tails     家族版本鏈:列出同一家族所有版號與尾版
-資料邊界:只收 .py .ps1 .psm1 .json .jsonl .md .txt .yaml .yml .toml .cmd;
-VIA_Reports · via_database · 資料 / 收件夾與 .parquet .duckdb .csv .pdf 等一律拒絕(能離開本機的只有程式碼結構與 schema)。
+資料邊界:只收 .py .ps1 .psm1 .json .jsonl .md .yaml .yml .toml .cmd(不收 .txt:擷取 / OCR 文字多半落成 .txt);
+VIA_Reports · via_database · 資料 / 收件 / 研報 / 擷取與 OCR 產物(staging · ocr_out · docx_struct …)· 輸出 / 日誌 / 快取夾,
+與 .parquet .duckdb .csv .pdf 等一律拒絕;.jsonl 只給欄位結構、不給原列(能離開本機的只有程式碼結構與 schema)。
 stdout 只給 MCP 協定;診斷一律走 stderr。
 
 用法:
@@ -61,9 +62,14 @@ TAG = "[VIA_SystemMCP v0100]"
 VERSION = "v0100"
 PROTOCOL = "2025-06-18"
 SYSTEMS = {"VCGC": "01_VCGC", "VDF": "02_VDF", "VRN": "03_VRN"}
-ALLOW_EXT = {".py", ".ps1", ".psm1", ".json", ".jsonl", ".md", ".txt", ".yaml", ".yml", ".toml", ".cmd"}
-DENY_DIRS = {"via_reports", "via_database", "__pycache__", ".git", "node_modules", "inbox", "_inbox",
-             "data", "_data", "raw", "研報", "收件"}
+ALLOW_EXT = {".py", ".ps1", ".psm1", ".json", ".jsonl", ".md", ".yaml", ".yml", ".toml", ".cmd"}
+# 資料邊界:研報原文、擷取 / OCR / 解析產物、收件、輸出、日誌、快取夾一律不讀(Codex #908:VRN staging/ocr_out/docx_struct)
+DENY_DIRS = {"via_reports", "via_database", "__pycache__", ".git", "node_modules",
+             "data", "_data", "raw", "inbox", "_inbox", "intake", "documents", "embedded_sources",
+             "staging", "ocr_out", "docx_struct", "extracted", "extract", "corpus", "research",
+             "output", "outputs", "out", "output_hub", "reports", "logs", "log", "_vdf_logs",
+             "cache", "_cache", "tmp", "temp", "研報", "收件", "報告"}
+NO_RAW_SLICE = {".jsonl"}   # 帳 / 列資料只給 card 的欄位結構,不給原列
 MAX_BYTES = 4 * 1024 * 1024
 MAX_SLICE = 200
 MAX_FIND = 100
@@ -276,6 +282,8 @@ def t_slice(sysname: str, root: Path, args: dict) -> dict:
     p = resolve_in(root, args.get("path"))
     if not p.is_file():
         raise Denied("找不到這個檔(先用 find)")
+    if p.suffix.lower() in NO_RAW_SLICE:
+        raise Denied(f"{p.suffix} 只給 card 的欄位結構,不給原列")
     text = read_text(p)
     lines = text.split("\n")
     name = str(args.get("name") or "").strip()
@@ -453,14 +461,42 @@ def install(split: Path, apply: bool, python: str) -> int:
     dest_dir.mkdir(parents=True, exist_ok=True)
     if not same_self:
         atomic_write(server, me.read_bytes())
+    bad = 0
+    for key in (f"via-{s.lower()}" for s in SYSTEMS):   # 寫設定前先驗:照要寫進 .mcp.json 的那一行真的起行程、走 stdio
+        st, note = probe(cfg["mcpServers"][key])
+        bad += st != "GREEN"
+        print(f"  {st} {key} {note}")
+    if bad:
+        print(f"{TAG} RED {bad} 支起不來 → .mcp.json 不寫(原檔不動);修好上面那一行(--python 或缺的夾)再跑一次 install --apply")
+        return 1
     if mcp.exists():
         shutil.copy2(mcp, mcp.with_name(f".mcp.json.bak_{time.strftime('%Y%m%d_%H%M%S')}"))
     atomic_write(mcp, (json.dumps(cfg, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-    for sysname, folder in SYSTEMS.items():   # 寫完自驗:每支都能起、能回 tools/list
-        r = handle(sysname, split / folder, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
-        print(f"  {'GREEN' if r and len(r['result']['tools']) == len(TOOLS) else 'RED'} via-{sysname.lower()} tools/list {len(r['result']['tools'])}")
+    print(f"  已寫 {mcp}")
     print("NEXT: 在分家根開 Claude Code(cd 到上面那個分家根再打 claude),第一次會問要不要啟用這三支 MCP → 選同意;/mcp 看三支是否 connected")
     return 0
+
+
+def probe(entry: dict, timeout: int = 60) -> tuple:
+    """照設定檔的 command / args / env 真的起一個 stdio 行程:initialize → tools/list,stdout 只能有 JSON-RPC。"""
+    import subprocess
+    reqs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": PROTOCOL}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}]
+    env = dict(os.environ, **(entry.get("env") or {}))
+    try:
+        p = subprocess.run([entry["command"], *entry["args"]], input="\n".join(json.dumps(r) for r in reqs) + "\n",
+                           capture_output=True, text=True, encoding="utf-8", env=env, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return "RED", f"起不來:{type(e).__name__}: {e}"[:200]
+    try:
+        outs = [json.loads(ln) for ln in p.stdout.splitlines() if ln.strip()]
+    except ValueError:
+        return "RED", f"stdout 混了非 JSON-RPC:{p.stdout[:120]!r}"
+    if p.returncode != 0 or len(outs) != 2 or "result" not in outs[-1]:
+        return "RED", f"rc {p.returncode} · 回 {len(outs)} 則 · stderr {p.stderr.strip()[-160:]!r}"
+    n = len(outs[-1]["result"].get("tools", []))
+    return ("GREEN" if n == len(TOOLS) else "RED"), f"stdio 行程 initialize + tools/list {n}"
 
 
 # ---------------------------------------------------------------- 自測
@@ -487,6 +523,11 @@ def selftest() -> int:
         (vrn / "led.jsonl").write_text('{"x":1,"y":2}\r\n{"x":3}\r\nbad\r\n', encoding="utf-8")
         (vrn / "n.md").write_text("# T\ntext\n## S\n", encoding="utf-8")
         (vrn / "secret.parquet").write_bytes(b"PAR1")
+        for sub, fn in (("staging/ocr_out/docx_struct/x", "text.txt"), ("staging/ocr_out/docx_struct/x", "doc.md"),
+                        ("intake", "paper.md"), ("documents", "r.json")):   # Codex #908 P1:研報 / OCR 產物
+            (vrn / sub).mkdir(parents=True, exist_ok=True)
+            (vrn / sub / fn).write_text("研報原文", encoding="utf-8")
+        (vrn / "note.txt").write_text("x", encoding="utf-8")
         (vrn / "VIA_Reports").mkdir()
         (vrn / "VIA_Reports" / "r.json").write_text("{}", encoding="utf-8")
         (split / "02_VDF" / "vdf_only.py").write_text("x = 1\n", encoding="utf-8")
@@ -515,6 +556,13 @@ def selftest() -> int:
         chk("slice 起訖行收在檔尾", s2["L"] == "2-4")
         t, e = R("tails", {"family": "VRN_SystemManager"})
         chk("tails 尾版", not e and t["count"] == 2 and t["tail"].endswith("v0002.py"))
+        for rp in ("staging/ocr_out/docx_struct/x/text.txt", "staging/ocr_out/docx_struct/x/doc.md", "intake/paper.md", "documents/r.json", "note.txt"):
+            out, e = R("slice", {"path": "functional modules/VRN/" + rp, "start": 1})
+            chk(f"拒研報 / OCR 產物 / .txt:{rp}", e and "研報原文" not in json.dumps(out, ensure_ascii=False))
+        _, e = R("slice", {"path": "functional modules/VRN/led.jsonl", "start": 1})
+        chk(".jsonl 不給原列(只給 card 欄位)", e)
+        f2, _ = R("find", {"query": "doc"})
+        chk("find 不列禁區夾裡的檔", f2["total"] == 0)
         _, e = R("card", {"path": "functional modules/VRN/secret.parquet"})
         chk("拒資料檔 .parquet", e)
         _, e = R("card", {"path": "functional modules/VRN/VIA_Reports/r.json"})
@@ -549,20 +597,31 @@ def selftest() -> int:
         import contextlib
         import io
         with contextlib.redirect_stdout(io.StringIO()):
-            rc = install(split, False, "python")
+            rc = install(split, False, sys.executable)
         chk("install 乾跑零寫入", rc == 0 and (split / ".mcp.json").read_bytes() == before and not (split / SELF_REL).exists())
         with contextlib.redirect_stdout(io.StringIO()):
-            rc = install(split, True, "python")
+            rc = install(split, True, sys.executable)
         cfg = json.loads((split / ".mcp.json").read_text(encoding="utf-8"))
         srv = cfg["mcpServers"]
         chk("install 合併:三支 + 保留既有", rc == 0 and set(srv) == {"other", "via-vcgc", "via-vdf", "via-vrn"})
         chk("install 每支只指自己的夾", srv["via-vdf"]["args"][-1].endswith("02_VDF") and srv["via-vrn"]["args"][2:4] == ["--system", "VRN"])
         chk("install 本體複製到 00_Shared", (split / SELF_REL / Path(__file__).name).exists())
+        st, note = probe(srv["via-vrn"])
+        chk("install 自驗是真的起行程(照 .mcp.json 那一行)", st == "GREEN", note)
+        good = (split / ".mcp.json").read_bytes()
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = install(split, True, str(Path(td) / "no_such_python"))
+        chk("install 直譯器不存在 → RED、rc 1、.mcp.json 不動(Codex #908 P1)",
+            rc == 1 and "RED" in buf.getvalue() and (split / ".mcp.json").read_bytes() == good)
+        shutil.rmtree(split / "02_VDF")
+        st, note = probe(build_config(split, split / SELF_REL / Path(__file__).name, sys.executable, {})["mcpServers"]["via-vdf"])
+        chk("系統夾不在 → 那一支 RED", st == "RED", note)
         chk("install 留備份", any(x.name.startswith(".mcp.json.bak_") for x in split.iterdir()))
         (split / "bad").mkdir()
         (split / "bad" / ".mcp.json").write_text("{not json", encoding="utf-8")
         with contextlib.redirect_stdout(io.StringIO()):
-            rc = install(split / "bad", True, "python")
+            rc = install(split / "bad", True, sys.executable)
         chk("install 既有設定壞了不覆寫", rc == 2 and (split / "bad" / ".mcp.json").read_text(encoding="utf-8") == "{not json")
 
     chk("不匯入任何 CGC_ / VDF_ / VRN_ 模組(系統獨立)",
