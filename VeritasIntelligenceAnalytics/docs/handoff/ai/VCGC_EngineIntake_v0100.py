@@ -135,17 +135,27 @@ def iter_items(src: Path, book: dict, errors: list):
             if info.file_size > lim["max_py_bytes"] and ext != ".zip":
                 yield (f"{label}!{info.filename}", Path(info.filename).name, None)
                 continue
-            raw = z.read(info)
-            if ext == ".zip" and depth < lim["nested_zip_depth"]:
-                yield from from_zip(f"{label}!{info.filename}", raw, depth + 1)
-            elif ext != ".zip":
+            member = f"{label}!{info.filename}"
+            if ext == ".zip" and depth >= lim["nested_zip_depth"]:
+                errors.append({"src": member, "why": f"巢狀 zip 超過 {lim['nested_zip_depth']} 層,沒展開(清點不完整)"})
+                yield (member, Path(info.filename).name, None)
+                continue
+            try:
+                raw = z.read(info)
+            except (zipfile.BadZipFile, OSError, RuntimeError, ValueError, EOFError) as ex:   # 壞 CRC · 加密 · 截斷
+                errors.append({"src": member, "why": f"zip 成員讀不到:{ex}"})
+                yield (member, Path(info.filename).name, None)
+                continue
+            if ext == ".zip":
+                yield from from_zip(member, raw, depth + 1)
+            else:
                 yield (f"{label}!{info.filename}", Path(info.filename).name, raw)
 
     if src.is_file():
         if src.suffix.lower() == ".zip":
             try:
                 yield from from_zip(str(src), src.read_bytes(), 1)
-            except OSError as ex:
+            except (OSError, zipfile.BadZipFile) as ex:
                 errors.append({"src": str(src), "why": f"讀不到:{ex}"})
         else:
             try:
@@ -565,6 +575,23 @@ def selftest() -> int:
             z.writestr("inner.zip", inner.getvalue())
         (src / "bundle_v1_9_0.zip").write_bytes(zb.getvalue())
         (src / "broken.zip").write_bytes(b"not a zip")
+        crc = io.BytesIO()
+        with zipfile.ZipFile(crc, "w", zipfile.ZIP_STORED) as z:
+            z.writestr("Crc_v0100.py", "x = 1\n")
+            z.writestr("Ok_v0100.py", "y = 2\n")
+        cb = bytearray(crc.getvalue())
+        cb[cb.index(b"x = 1")] = ord("z")                                  # 改內文不改 CRC → 壞 CRC
+        (src / "badcrc.zip").write_bytes(bytes(cb))
+        l3 = io.BytesIO()
+        with zipfile.ZipFile(l3, "w") as z3:
+            z3.writestr("L3_v0100.py", "x = 3\n")
+        l2 = io.BytesIO()
+        with zipfile.ZipFile(l2, "w") as z2:
+            z2.writestr("lvl3.zip", l3.getvalue())
+        l1 = io.BytesIO()
+        with zipfile.ZipFile(l1, "w") as z1:
+            z1.writestr("lvl2.zip", l2.getvalue())
+        (src / "deep3.zip").write_bytes(l1.getvalue())
         repo = t / "repo"
         (repo / "supportive modules").mkdir(parents=True)
         (repo / "supportive modules" / "NLP_Good_v0101.py").write_text(good, encoding="utf-8")
@@ -579,6 +606,10 @@ def selftest() -> int:
         chk("清點:夾 + zip + 巢狀 zip 都讀到(含 NLP_Deep)", {"NLP_Good_v0101.py", "NLP_Zip_v0100.py", "NLP_Deep_v0100.py", "notes.md"} <= set(by), sorted(by))
         chk("注入:真橋 REAL · 只有標記 MARKER_ONLY · 沒有 NONE",
             by["NLP_Good_v0101.py"]["accel"] == "REAL" and by["NLP_Marker_v0100.py"]["accel"] == "MARKER_ONLY" and by["NLP_Diverge_v0100.py"]["accel"] == "NONE")
+        chk("zip 成員壞 CRC:記錯誤、同包其他成員照讀、批次不中斷",
+            any("Crc_v0100.py" in x["src"] for x in res["errors"]) and "Ok_v0100.py" in by, [x for x in res["errors"] if "badcrc" in x["src"]])
+        chk("巢狀超過深度:不默默消失 → 記錯誤 + 列一筆(不算全看過)",
+            any("lvl3.zip" in x["src"] and "超過" in x["why"] for x in res["errors"]) and "lvl3.zip" in by, [x for x in res["errors"] if "deep3" in x["src"]])
         chk("注入:只匯入沒標記 = IMPORT_ONLY(不是 REAL,黃燈不放行)",
             by["ImpOnly_v0100.py"]["accel"] == "IMPORT_ONLY" and by["ImpOnly_v0100.py"]["lamp"] != "GREEN", by["ImpOnly_v0100.py"].get("accel"))
         chk("超過大小:只清點(灰)· 不進模塊化計畫 · 批次沒中斷",
