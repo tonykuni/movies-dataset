@@ -912,6 +912,10 @@ def selftest() -> int:
         rvo = review({"review": [{"key": "vrn_monitor", "zh": "VRN monitor", "owner": "VRN", "tool": "../03_VRN/functional modules/VRN/VRN_SystemManager_v*.py",
                                   "args": ["monitor"], "cwd": "../03_VRN"}]}, via, [], [], t)
         (sysd / "VRN_SystemManager_v0101.py").unlink()
+        live = load_rules(find_via())
+        chk("冊:別系統的步驟(叫它的管理器 · 讀它的收據)都標 owner,不算進 VCGC 總燈",
+            all(st.get("owner") for st in live["review"] if st.get("builtin") == "monitor" or str(st.get("tool", "")).startswith("../")),
+            [st["key"] for st in live["review"] if (st.get("builtin") == "monitor" or str(st.get("tool", "")).startswith("../")) and not st.get("owner")])
         chk("別系統自己的燈帶 owner(照列;run 的 VCGC 總燈不算它)", rvo[0]["lamp"] == "RED" and rvo[0]["owner"] == "VRN", rvo)
         chk("旁邊系統的管理器:叫 03_VRN 自己的 monitor(在它自己的夾跑)· 02_VDF 不在 → 灰、不跑",
             rvs[0]["lamp"] == "GREEN" and "cwd=03_VRN" in rvs[0]["summary"] and rvs[1]["lamp"] == "GRAY" and "旁邊沒有" in rvs[1]["summary"], rvs)
