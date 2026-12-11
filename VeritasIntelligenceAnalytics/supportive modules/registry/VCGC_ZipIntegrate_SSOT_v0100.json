@@ -67,6 +67,32 @@
    "dest": "VIA_Reports/vcgc/received/",
    "policy": "replace_with_backup",
    "why": "報告頁不是程式:放 received 夾供對照,不進註冊"
+  },
+  {
+   "key": "specsync",
+   "zh": "HTML U/I 規格同步工具(外部交付 .py,各版號都收)",
+   "glob": "VIA_HTML_UI_SpecSync_v*.py",
+   "kind": "file",
+   "all": true,
+   "dest": "docs/handoff/ai/",
+   "policy": "add_only",
+   "why": "操作員 2026-12-12 00:01:「VIA_HTML_UI_SpecSync_v0100.py · v0101 (1).py · README_zh_TW.md · deployment_evidence (1).json 整合進去」;外部交付:只補缺、已有不同內容 = CONFLICT 待裁;落完由 EngineIntake / hydra / 編譯檢視"
+  },
+  {
+   "key": "specsync_doc",
+   "zh": "HTML U/I 規格同步工具說明(README)",
+   "glob": "README_zh_TW*.md",
+   "kind": "file",
+   "dest": "docs/handoff/ai/VIA_HTML_UI_SpecSync/",
+   "policy": "add_only"
+  },
+  {
+   "key": "specsync_evidence",
+   "zh": "HTML U/I 規格同步工具部署證據",
+   "glob": "deployment_evidence*.json",
+   "kind": "file",
+   "dest": "docs/handoff/ai/VIA_HTML_UI_SpecSync/",
+   "policy": "add_only"
   }
  ],
  "review": [
@@ -300,5 +326,6 @@
    "VDF": "操作員 2026-12-11 23:31:VDF 已經收尾"
   },
   "why": "VCGC 只讀別系統自己寫的收據(不執行它們的 SystemManager、不寫它們的夾);超過 48 小時 = 黃(過期);沒有收據 = 灰"
- }
+ },
+ "rules_precedence": "冊取執行中這支工具旁邊的那本(整合包帶的最新)優先;同版號也取它 —— 免得先讀到 01_VCGC 上一輪的舊冊"
 }

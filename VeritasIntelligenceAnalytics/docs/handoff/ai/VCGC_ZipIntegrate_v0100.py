@@ -99,9 +99,10 @@ def locate_via() -> Path:
 
 
 def load_rules(via: Path) -> dict:
-    p = tail(via, "supportive modules/registry/VCGC_ZipIntegrate_SSOT_v*.json")
-    if p is None:
-        p = tail(find_via(), "supportive modules/registry/VCGC_ZipIntegrate_SSOT_v*.json")
+    """冊:執行中這支工具旁邊那本優先(整合包帶的最新;同版號也取它),01_VCGC 裡的較新版號才用它 —— 免得先讀到上一輪留下的舊冊。"""
+    pat = "supportive modules/registry/VCGC_ZipIntegrate_SSOT_v*.json"
+    own, there = tail(find_via(), pat), tail(via, pat)
+    p = own if (own is not None and (there is None or _ver(own) >= _ver(there))) else there
     if p is None:
         raise FileNotFoundError("找不到 VCGC_ZipIntegrate_SSOT_v*.json")
     d = json.loads(p.read_text(encoding="utf-8"))
@@ -118,11 +119,23 @@ def src_dirs(rules: dict, override: list | None) -> list:
     return [Path(os.path.expanduser(x)) for x in raw if Path(os.path.expanduser(x)).is_dir()]
 
 
+def clean_name(name: str) -> str:
+    """瀏覽器重複下載加的「 (1)」拿掉:X_v0101 (1).py → X_v0101.py。"""
+    return re.sub(r" \(\d+\)(?=\.[^.]+$)", "", name)
+
+
 def pick(rules: dict, dirs: list) -> list:
-    """每一包:所有來源夾裡符合 glob 的,取修改時間最新的那個;其餘記被取代。"""
+    """每一包:所有來源夾裡符合 glob 的,取修改時間最新的那個;其餘記被取代。all=true 的包(版號鏈)每個檔名各取最新一個。"""
     out = []
     for pk in rules["packages"]:
         found = sorted({p.resolve() for d in dirs for p in d.glob(pk["glob"]) if p.is_file()}, key=lambda p: (p.stat().st_mtime, p.name))
+        if pk.get("all") and found:
+            by = {}
+            for p in found:
+                by.setdefault(clean_name(p.name), []).append(p)
+            for name, ps in sorted(by.items()):
+                out.append({"pkg": dict(pk, key=f"{pk['key']}:{name}"), "chosen": ps[-1], "superseded": [str(p) for p in ps[:-1]]})
+            continue
         out.append({"pkg": pk, "chosen": found[-1] if found else None, "superseded": [str(p) for p in found[:-1]]})
     return out
 
@@ -174,8 +187,7 @@ def integrate(rules: dict, via: Path, dirs: list, apply: bool, ts: str) -> dict:
             continue
         items = []
         if p.get("kind") == "file":
-            items.append((pk["chosen"].name, p["dest"] + pk["chosen"].name.split(" (")[0].replace(".html", "") + ".html"
-                          if " (" in pk["chosen"].name else p["dest"] + pk["chosen"].name, pk["chosen"].read_bytes(), "VCGC"))
+            items.append((pk["chosen"].name, p["dest"] + clean_name(pk["chosen"].name), pk["chosen"].read_bytes(), ""))
         else:
             try:
                 zf = zipfile.ZipFile(pk["chosen"])
@@ -407,7 +419,7 @@ def review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) -
                    summary=(m.group(0) if m else (f"{st['summary_key']}: {json.dumps(sj, ensure_ascii=False)[:150]}" if sj is not None
                                                       else (lines[0][:160] if lines else ""))),
                    tail=[ln[:200] for ln in lines[-8:]],
-                   reds=[ln[:200] for ln in lines if re.search(r"\bRED\b|✗|Traceback", ln)][:8])
+                   reds=[ln[:200] for ln in lines if re.search(r"\bRED\b|✗|Traceback|Error|錯", ln)][:12])
         res.append(row)
     return res
 
@@ -476,7 +488,7 @@ def paste_pack(res: dict) -> list:
     for r in res["review"]:
         L.append(f"  {r['lamp']:6} 檢 {r['key']:13} {r.get('summary', '')[:110]}")
         if r["lamp"] in ("RED", "YELLOW"):
-            for ln in (r.get("reds") or r.get("bad") or [])[:3]:
+            for ln in [x for x in (r.get("reds") or r.get("bad") or []) if x.strip(" ↳RED")][:(7 if r["lamp"] == "RED" else 2)]:
                 L.append(f"           ↳ {ln[:140]}")
     for r in [r for r in res["integrate"]["rows"] if r["status"] in ("CONFLICT", "REFUSED", "MISSING")][:10]:
         L.append(f"  {r['lamp']:6} {r['status']:8} {r['rel'] or r['member']}")
@@ -506,7 +518,7 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
                                   "superseded": [], "counts": dict(c), "lamp": "RED" if c["MISSING"] else "GREEN"})
         integ["rows"] += fill
     py = sorted({r["rel"] for r in integ["rows"] if r.get("rel") and r["rel"].endswith(".py") and r["status"] in ("NEW", "SAME", "UPDATED", "FILLED")})
-    zips = [Path(p["chosen"]) for p in integ["packages"] if p["chosen"] and p["chosen"].endswith(".zip")]
+    zips = [Path(p["chosen"]) for p in integ["packages"] if p["chosen"] and Path(p["chosen"]).suffix.lower() in (".zip", ".py")]   # 清點:zip + 外部交付 .py
     rv = review(rules, via, zips, py, out) if verb in ("run", "review") else []
     il = max((p.get("lamp", "GRAY") for p in integ["packages"]), key=lambda x: RANK[x], default="GRAY")
     vl = max((r["lamp"] for r in rv), key=lambda x: RANK[x], default="GRAY")
@@ -594,6 +606,10 @@ def selftest() -> int:
         mkzip("VIA_Panorama_Engines_20261211 (3).zip", {"supportive modules/P.py": "REPO = 1\n", "functional modules/VRN/x.py": "v = 1\n",
                                                          "supportive modules/Q.py": "q = (\n", "VIA_Panorama_Engines_MANIFEST.json": json.dumps(man)}, 2000)
         (dl / "GATEMAP_latest.html").write_text("<html></html>", encoding="utf-8")
+        (dl / "VIA_HTML_UI_SpecSync_v0100.py").write_text("A = 1\n", encoding="utf-8")
+        (dl / "VIA_HTML_UI_SpecSync_v0101 (1).py").write_text("B = 2\n", encoding="utf-8")
+        (dl / "README_zh_TW.md").write_text("# 說明\n", encoding="utf-8")
+        (dl / "deployment_evidence (1).json").write_text("{}", encoding="utf-8")
         mkzip("VIA_VCGC_Integrate_20261211.zip", {"supportive modules/registry/VIA_VCGC_NLP/M.py": "V6 = 1\n"}, 500)
 
         before = sorted(p.relative_to(t).as_posix() for p in t.rglob("*") if p.is_file())
@@ -620,6 +636,10 @@ def selftest() -> int:
         chk("VRN 的檔不代寫(FOREIGN · 灰)· manifest 放報告夾", rows[("panorama", "functional modules/VRN/x.py")]["status"] == "FOREIGN"
             and not (via / "functional modules/VRN/x.py").exists() and (via / "VIA_Reports/vcgc/integrate/VIA_Panorama_Engines_MANIFEST.json").is_file())
         chk("GATEMAP 頁放 received 夾", (via / "VIA_Reports/vcgc/received/GATEMAP_latest.html").is_file())
+        chk("外部交付單檔:版號鏈每個都收(v0100 · v0101)、「 (1)」拿掉 · README / 部署證據放專屬夾",
+            (via / "docs/handoff/ai/VIA_HTML_UI_SpecSync_v0100.py").is_file() and (via / "docs/handoff/ai/VIA_HTML_UI_SpecSync_v0101.py").read_text() == "B = 2\n"
+            and (via / "docs/handoff/ai/VIA_HTML_UI_SpecSync/README_zh_TW.md").is_file()
+            and (via / "docs/handoff/ai/VIA_HTML_UI_SpecSync/deployment_evidence.json").is_file())
         cr = next(r for r in r1["review"] if r["key"] == "compile")
         chk("整合進來的 .py 全編譯:壞的那支(Q.py)判紅並點名", cr["lamp"] == "RED" and any("Q.py" in b for b in cr["bad"]), cr)
         pp = (via / "VIA_Reports/vcgc/integrate/INTEGRATE_paste.txt").read_text(encoding="utf-8").splitlines()
@@ -650,6 +670,16 @@ def selftest() -> int:
             r_bad["page"] is None and r_bad["page_block"]["lamp"] == "RED" and r_bad["lamp"] == "RED"
             and r_noeng["page"] is None and r_noeng["page_block"]["lamp"] == "YELLOW"
             and not (via / "VIA_Reports/vcgc/integrate/INTEGRATE_latest.html").exists(), (r_bad.get("page_block"), r_noeng.get("page_block")))
+        rp_ = via / "supportive modules/registry/VCGC_ZipIntegrate_SSOT_v0100.json"
+        keep_r = rp_.read_bytes() if rp_.exists() else None
+        rp_.parent.mkdir(parents=True, exist_ok=True)
+        rp_.write_text(json.dumps({"book": "old", "packages": [], "review": []}), encoding="utf-8")
+        lr = load_rules(via)
+        if keep_r is None:
+            rp_.unlink()
+        else:
+            rp_.write_bytes(keep_r)
+        chk("冊:執行中工具旁邊那本優先(01_VCGC 同版號的舊冊不搶先)", lr.get("book") != "old" and "shared_fill" in lr, lr.get("book"))
         r2 = run("run", via, [str(dl)], rules)
         e2 = next(p for p in r2["integrate"]["packages"] if p["key"] == "eng01")
         chk("重跑:已整合的全 SAME / STALE,不再搬、不再換", e2["counts"] == {"STALE": 1, "SAME": 1} and len(list(via.glob("_retired/intake_*/**/M.py"))) == 1, e2["counts"])
