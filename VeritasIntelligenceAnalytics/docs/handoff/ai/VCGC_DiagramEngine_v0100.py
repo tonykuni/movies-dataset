@@ -35,6 +35,7 @@ except Exception:  # noqa: BLE001
 # ===== [VIA:ACCEL-BRIDGE:END] =====
 
 import argparse
+import contextlib
 import base64
 import hashlib
 import html
@@ -595,7 +596,7 @@ def main(argv=None) -> int:
             r["page"] = conform(Path(a.html).read_text(encoding="utf-8"), lock)
         print(json.dumps(r, ensure_ascii=False, indent=1))
         return 0 if lock["_ok"] and (not a.html or r["page"]["lamp"] == "GREEN") else 1
-    out = Path(a.out) if a.out else VIA / "VIA_Reports" / "vcgc" / "diagram"
+    out = (Path(a.out) if a.out else VIA / "VIA_Reports" / "vcgc" / "diagram").resolve()   # 相對路徑也要能轉成 file:// 開頁
     res = build(out)
     print(f"[{TAG}] {res['lamp']} · 工具家族 {res.get('families', 0)} · NLP 模組 {res.get('modules', 0)} · 圖 {res.get('counts', {})}")
     for f in res.get("figures", []):
@@ -662,7 +663,7 @@ def selftest() -> int:
         chk("偵測看渲染前提:有 mermaid / graphviz 包但沒 mmdc / dot / d2 → 黃;Plotly · Seaborn 只要包",
             all(not dd[k]["have"] and dd[k]["lamp"] == "YELLOW" for k in ("mermaid", "graphviz", "d2", "diagrams"))
             and dd["plotly"]["have"] and dd["seaborn"]["have"], {k: (v["have"], v["missing"]) for k, v in dd.items()})
-        if importlib.util.find_spec("matplotlib") is not None:
+        if all(importlib.util.find_spec(m) is not None for m in ("matplotlib", "seaborn", "pandas")):   # 熱度圖真的會畫才驗字型
             import matplotlib
             import matplotlib.pyplot as plt
             seen, real_sub, before = [], plt.subplots, list(matplotlib.rcParams["font.family"])
@@ -674,6 +675,18 @@ def selftest() -> int:
             fams = mpl_fonts(lock)
             chk("Seaborn 字型照鎖冊堆疊(本機有的鎖冊字族 + 通用族),畫完不汙染全域",
                 seen == [fams] and fams[-1] == "sans-serif" and list(matplotlib.rcParams["font.family"]) == before, (seen, fams, before))
+        import os
+        opened, real_open, cwd = [], webbrowser.open, os.getcwd()
+        webbrowser.open = lambda u, *a, **k: opened.append(u) or True
+        try:
+            os.chdir(t)
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_rel = main(["build", "--out", "rel_charts", "--open"])
+        finally:
+            os.chdir(cwd)
+            webbrowser.open = real_open
+        chk("build --out <相對路徑> --open:不倒、開的是絕對 file:// 頁",
+            rc_rel in (0, 1) and len(opened) == 1 and opened[0].startswith("file://") and (t / "rel_charts" / "DIAGRAM_latest.html").is_file(), (rc_rel, opened))
         chk("React Flow = 灰(只產資料)· 不會讓總燈變紅", next(f for f in res["figures"] if f["key"] == "reactflow")["lamp"] == "GRAY")
         res2 = build(t / "out2", reg=reg, via=via, force_missing={"mermaid", "graphviz", "plotly", "seaborn", "diagrams", "d2"})
         chk("後端全沒裝:不倒、總燈黃、各圖退成原文", res2["lamp"] == "YELLOW" and "<pre>" in (t / "out2" / "DIAGRAM_latest.html").read_text(encoding="utf-8"), res2["counts"])
