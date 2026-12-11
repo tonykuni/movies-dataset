@@ -3909,7 +3909,7 @@ def def_self_test(output):
         check("input_not_overwritten",(raw/"sample.txt").read_text(encoding="utf-8")=="你好,世界!")
         docs = root/"dedup.jsonl"
         a = "這是研究報告中的共同背景敘述，市場持續關注半導體產業發展與長期競爭優勢，EPS 12.50元。"
-        docs.write_text("\n".join(def_json({"id":i,"text":t}) for i,t in enumerate((a,a,a.replace("12.50","12.51"),a+"新增觀察。")))+"\n{bad}\n",encoding="utf-8")
+        docs.write_bytes(("\n".join(def_json({"id":i,"text":t}) for i,t in enumerate((a,a,a.replace("12.50","12.51"),a+"新增觀察。")))+"\n{bad}\n").encode("utf-8"))  # VIA_VCGC_ENG01:Windows 的 write_text 把 \n 換成 \r\n,引擎照原位元組留錯列 → 自測要的 b"{bad}\n" 對不上
         d = def_dedup(docs,root/"dedup",cfg)
         check("dedup_exact",d["counts"].get("DUPLICATE",0)>=1)
         check("changed_eps_preserved","12.51" in (Path(d["output"])/"retained.jsonl").read_text(encoding="utf-8"))
