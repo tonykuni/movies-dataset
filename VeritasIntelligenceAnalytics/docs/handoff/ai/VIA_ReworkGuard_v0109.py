@@ -139,7 +139,12 @@ def selftest() -> int:
     chk("32 位十六進位 · 混合英數 · 無底線小寫長串 · 兩段蛇形 · ghp_ → 照樣紅",
         hits["fred.py"] and hits["mixed.py"] and hits["lowerkey.py"] and hits["two.py"] and hits["gh.py"], hits)
     chk("BASE.d_secret 換成本版", BASE.d_secret is d_secret)
-    chk("加速器橋執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None)
+    acc_file = next((q / "supportive modules" / "VIA_SuperAccel_Module.py" for q in Path(__file__).resolve().parents
+                     if (q / "supportive modules" / "VIA_SuperAccel_Module.py").exists()), None)
+    if acc_file is None:                 # 同 v0108:CI 把守門抽到暫存夾跑,樹上沒有加速器 → 灰,不算數
+        print("  [GRAY] 加速器橋:這棵樹上沒有 VIA_SuperAccel_Module.py(CI 暫存夾)→ 載入檢查未跑", flush=True)
+    else:
+        chk("加速器橋執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None, str(acc_file))
     n = sum(ok)
     print(f"[{'PASS' if n == len(ok) else 'FAIL'}] {TAG} selftest · {n}/{len(ok)}")
     return 0 if n == len(ok) else 1
