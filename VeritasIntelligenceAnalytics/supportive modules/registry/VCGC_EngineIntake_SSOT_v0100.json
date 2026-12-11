@@ -1,0 +1,40 @@
+{
+ "schema": "VIA.EngineIntake.v1",
+ "version": "v0100",
+ "owner": "VCGC",
+ "ts": "2026-12-11T08:10:00Z",
+ "req": "VCGC-REQ381",
+ "operator_order": "2026-12-11「用 vcgc 工具去清點並模塊化這些 NLP 引擎,情景是檢視注入、AST 類別分類 … 一個 PS TO HANDLE ALL 20 個加速器 動態進度條 不卡斷」",
+ "rule": "只讀:不執行任何來源程式、不寫回來源、不解壓到來源旁;zip 在記憶體裡讀成員。只留結構(檔名 · 類別 · 函式名 · 匯入 · 雜湊),不留內文。",
+ "limits": {"max_files": 20000, "max_zip_members": 20000, "max_py_bytes": 4000000, "nested_zip_depth": 2},
+ "skip_dirs": ["__pycache__", ".git", ".venv", "venv", "node_modules", ".pytest_cache", ".ipynb_checkpoints", "site-packages", "dist-info"],
+ "code_ext": [".py"],
+ "inventory_ext": [".json", ".md", ".txt", ".ps1", ".yaml", ".yml", ".toml", ".html", ".csv", ".jsonl", ".whl"],
+ "bridges": {
+  "accel": {"marker": "[VIA:ACCEL-BRIDGE", "imports": ["VIA_SuperAccel_Module"]},
+  "net": {"marker": "[VIA:NET-BRIDGE", "imports": ["VeritasAegisNexus", "via_net", "SUP_MDL740"]},
+  "mops": {"names": ["mops"], "hosts": ["mops.twse.com.tw", "mopsov.twse.com.tw"]},
+  "talib": {"imports": ["talib"]}
+ },
+ "scenarios": {
+  "nlp": {"zh": "NLP 引擎", "hint_imports": ["jieba", "spacy", "nltk", "opencc", "yake", "rapidfuzz", "gensim", "sentence_transformers", "transformers", "markitdown", "model2vec", "flashtext"],
+          "hint_names": ["nlp", "segment", "tokeniz", "keyword", "summar", "entity", "semantic", "embed", "lexicon", "synonym", "normaliz"]}
+ },
+ "categories": [
+  {"key": "ingestion", "zh": "資料匯入", "en": "Ingestion", "kw": ["intake", "ingest", "load", "read_", "import_", "收件", "收容", "scan_folder", "loader"]},
+  {"key": "network", "zh": "網路擷取", "en": "Network / Fetching", "kw": ["fetch", "http", "request", "download", "crawl", "scrape", "url", "api_", "aiohttp", "httpx", "requests"]},
+  {"key": "parsing", "zh": "解析", "en": "Parsing", "kw": ["parse", "pdf", "docx", "html", "markdown", "layout", "ocr", "extract", "table", "regex", "ast_"]},
+  {"key": "normalization", "zh": "正規化", "en": "Normalization", "kw": ["normaliz", "clean", "repair", "nfkc", "canonical", "synonym", "alias", "standardiz", "opencc"]},
+  {"key": "transformation", "zh": "轉換", "en": "Transformation", "kw": ["transform", "convert", "map_", "merge", "pivot", "reshape", "to_markdown", "to_json", "render_"]},
+  {"key": "analytics_nlp", "zh": "分析與 NLP", "en": "Analytics / NLP", "kw": ["nlp", "segment", "tokeniz", "keyword", "summar", "entity", "semantic", "embed", "similar", "topic", "sentiment", "classif", "jieba", "spacy", "yake", "lexicon"]},
+  {"key": "validation", "zh": "驗證", "en": "Validation", "kw": ["validat", "verify", "check", "assert", "audit", "gate", "conform", "schema"]},
+  {"key": "persistence_io", "zh": "儲存與輸出入", "en": "Persistence / I/O", "kw": ["save", "write", "dump", "duckdb", "sqlite", "parquet", "store", "cache", "persist", "ledger"]},
+  {"key": "orchestration", "zh": "流程編排", "en": "Orchestration", "kw": ["orchestrat", "pipeline", "manager", "hub", "bridge", "router", "dispatch", "run_all", "workflow", "engine", "plugin"]},
+  {"key": "ui_reporting", "zh": "介面與報告", "en": "UI / Reporting", "kw": ["html", "report", "dashboard", "ui_", "render", "page", "matrix", "chart", "plot"]},
+  {"key": "security_governance", "zh": "安全與治理", "en": "Security / Governance", "kw": ["govern", "policy", "ssot", "lock", "consent", "secret", "permission", "registry", "numbering"]},
+  {"key": "testing_debug", "zh": "測試與除錯", "en": "Testing / Debug", "kw": ["selftest", "test_", "debug", "fixture", "mock", "smoke"]},
+  {"key": "configuration", "zh": "設定", "en": "Configuration", "kw": ["config", "setting", "param", "env", "option", "argparse"]},
+  {"key": "concurrency_performance", "zh": "平行與效能", "en": "Concurrency / Performance", "kw": ["thread", "async", "parallel", "pool", "concurrent", "accel", "batch", "worker", "lazy"]},
+  {"key": "utility", "zh": "通用工具", "en": "Utility", "kw": ["util", "helper", "common", "tools"]}
+ ]
+}

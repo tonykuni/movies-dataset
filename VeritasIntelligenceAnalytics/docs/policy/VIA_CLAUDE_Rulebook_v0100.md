@@ -568,3 +568,8 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 
 - 部署到分家夾只經 `docs/handoff/ai/VIA_SystemSplitCopy` 尾版(v0102 起):先 `plan --only 01_VCGC`(乾跑)再 `apply`。v0102 起前版鏈跟尾版同夾、01_VCGC 帶 00_Shared 與 VDF / VRN registry 冊的副本、01_VCGC 的工具鎖冊副本換前綴;不刪任何檔、衝突不覆寫。
 - 不在 01_VCGC 裡手改檔:改倉 → 提交 → 再部署;部署後在 01_VCGC 裡跑 token 卡 · `tools` · `gate check` 驗。工具註冊十八家(v0115 起 +wftax · cputoolkit · splitcopy)。
+
+**2026-12-11 操作員令「用 vcgc 工具清點並模塊化這些 NLP 引擎,情景是檢視注入 AST 類別分類 · 一個 PS 跑 20 加速器 · 動態進度條 · 不卡斷」(待登需求 VCGC-REQ381;不是律)**
+
+- 下載的引擎件(檔 · 夾 · zip)先跑 `docs/handoff/ai/VCGC_EngineIntake` 尾版 `run --src … --scenario nlp`(只讀、不執行來源、zip 在記憶體讀),操作員端一支 `docs/handoff/ps/Invoke-VCGC-EngineIntake-v0100.ps1`。
+- 看三件事:對倉(SAME 不用收 · NEW / NEWER 走 `CGC_MDL057_Intake` 收件出薄尾新版號)· 注入(只有標記沒有真匯入 = 假加速 = 黃)· 模塊化(跨家族同一函式先抽共用,分岔先裁定哪一版)。
