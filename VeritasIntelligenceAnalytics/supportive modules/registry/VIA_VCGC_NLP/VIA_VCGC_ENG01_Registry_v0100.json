@@ -1,0 +1,2939 @@
+{
+ "schema": "VIA_VCGC_ENG01_Registry",
+ "version": "v0100",
+ "manager": "VIA_VCGC_ENG01_SystemManager_v0100.py",
+ "built_at": "2026-12-12T06:56:38",
+ "rules": "VIA_VCGC_ENG01_BuildRules_v0100.json",
+ "zone": {
+  "code": "NLP",
+  "package": "VIA_VCGC_NLP",
+  "cls_dir": "CLS",
+  "fnc_dir": "FNC_LIB",
+  "res_dir": "RES",
+  "version_tag": "v0100",
+  "name_pattern": "VIA_VCGC_{kind}{num:02d}_{cap}_{stem}_{ver}"
+ },
+ "numbering": {
+  "status": "PROPOSED",
+  "why": "CLAUDE.md §4:開著的 PR #902 帶號冊,正式編號延到它合併後;本區號碼(ENG01 · CLS## · FNC##)先擬定,不寫入任何號冊",
+  "manager": "VIA_VCGC_ENG01"
+ },
+ "boundary": "原檔屬 VRN(functional modules/VRN/…)與 VDF;VCGC 只讀不寫(CLAUDE.md §0)→ 改名搬動 = 在 VCGC 區產生改名後的副本,原檔不動,由 VRN 自己的管理器決定退役",
+ "package_import": "sys.path 加入 VIA_VCGC_NLP 的上一層(supportive modules/registry)後 import VIA_VCGC_NLP.<CLS|FNC_LIB>.<新名>",
+ "counts": {
+  "modules": 49,
+  "CLS": 32,
+  "FNC": 17,
+  "functions": 275,
+  "classes": 53,
+  "methods": 267,
+  "resources": 3,
+  "by_cap": {
+   "bilingual": 2,
+   "extract": 1,
+   "infra": 3,
+   "ingest": 2,
+   "markdown": 4,
+   "mindmap": 5,
+   "ml": 5,
+   "recon": 11,
+   "segment": 1,
+   "summ": 1,
+   "system": 14
+  },
+  "errors": 0,
+  "missing": 0
+ },
+ "manager_entry": {
+  "id": "VIA_VCGC_ENG01",
+  "file": "VIA_VCGC_ENG01_SystemManager_v0100.py",
+  "status": "PROPOSED",
+  "verbs": [
+   "plan",
+   "build",
+   "list",
+   "show",
+   "check",
+   "verify",
+   "compat",
+   "--selftest"
+  ]
+ },
+ "alias_map": {
+  "via_nlp_engine.discussion_ops": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS01_MindMap_DiscussionOps_v0100",
+  "via_nlp_engine.knowledge": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS02_MindMap_Knowledge_v0100",
+  "via_nlp_engine.translation": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS03_Bilingual_Translation_v0100",
+  "via_nlp_engine.layout_analysis": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS04_Markdown_LayoutAnalysis_v0100",
+  "via_nlp_engine.table_ops": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS05_Markdown_TableOps_v0100",
+  "via_nlp_engine.summarization": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS06_Summarize_Summarization_v0100",
+  "via_nlp_engine.code_reconstruction": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS07_Reconstruct_CodeReconstruction_v0100",
+  "via_nlp_engine.code_restoration": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS08_Reconstruct_CodeRestoration_v0100",
+  "via_nlp_engine.content_roles": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS09_Reconstruct_ContentRoles_v0100",
+  "via_nlp_engine.context_reconstruction": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS10_Reconstruct_ContextReconstruction_v0100",
+  "via_nlp_engine.discourse": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS11_Reconstruct_Discourse_v0100",
+  "via_nlp_engine.function_classifier": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS12_Reconstruct_FunctionClassifier_v0100",
+  "via_nlp_engine.instruction_ops": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS13_Reconstruct_InstructionOps_v0100",
+  "via_nlp_engine.module_composition": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS14_Reconstruct_ModuleComposition_v0100",
+  "via_nlp_engine.template_reconstruction": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS15_Reconstruct_TemplateReconstruction_v0100",
+  "via_nlp_engine.adapters": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS16_Extract_Adapters_v0100",
+  "via_nlp_engine.cpu_augmentation": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS17_Model_CpuAugmentation_v0100",
+  "via_nlp_engine.learning": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS18_Model_Learning_v0100",
+  "via_nlp_engine.provider_registry": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS19_Model_ProviderRegistry_v0100",
+  "via_nlp_engine.text_ops": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS20_Segment_TextOps_v0100",
+  "via_nlp_engine.audit": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS21_Store_Audit_v0100",
+  "via_nlp_engine.cache": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS22_Store_Cache_v0100",
+  "via_nlp_engine.jobs": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS23_Store_Jobs_v0100",
+  "via_nlp_engine.api": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS24_System_Api_v0100",
+  "via_nlp_engine.engine": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS25_System_Engine_v0100",
+  "via_nlp_engine.model_pool": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS26_System_ModelPool_v0100",
+  "via_nlp_engine.resources": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS27_System_Resources_v0100",
+  "via_nlp_engine.routing": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS28_System_Routing_v0100",
+  "via_nlp_engine.schemas": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS29_System_Schemas_v0100",
+  "via_nlp_engine.system_manager": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS30_System_SystemManager_v0100",
+  "via_nlp_engine.knowledge_body_ops": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC01_MindMap_KnowledgeBodyOps_v0100",
+  "via_nlp_engine.mindmap_enrichment": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC02_MindMap_MindmapEnrichment_v0100",
+  "via_nlp_engine.mindmap_evolution": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC03_MindMap_MindmapEvolution_v0100",
+  "via_nlp_engine.bilingual_ops": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC04_Bilingual_BilingualOps_v0100",
+  "via_nlp_engine.evaluation": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC09_Model_Evaluation_v0100",
+  "via_nlp_engine.bundle_ops": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC11_Ingest_BundleOps_v0100",
+  "via_nlp_engine.ingest": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC12_Ingest_Ingest_v0100",
+  "via_nlp_engine.cli": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC14_System_Cli_v0100",
+  "via_nlp_engine.config": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC15_System_Config_v0100",
+  "via_nlp_engine": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC16_System_PackageApi_v0100",
+  "via_nlp_engine.__main__": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC17_System_PackageMain_v0100",
+  "VUSIPE": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC10_Model_VUSIPE_v0100",
+  "adapter": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS31_System_VusipeAdapter_v0100",
+  "v3.via_content_reconstructor": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC07_Reconstruct_ContentReconstructorV3_v0100",
+  "v5.via_nlp_reconstruction_v5": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC08_Reconstruct_NlpReconstructionV5_v0100",
+  "via_ssot_runtime": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS32_System_SsotRuntimeV5_v0100"
+ },
+ "modules": [
+  {
+   "id": "VIA_VCGC_CLS01",
+   "num": 1,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS01_MindMap_DiscussionOps_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS01_MindMap_DiscussionOps_v0100",
+   "path": "CLS/VIA_VCGC_CLS01_MindMap_DiscussionOps_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/discussion_ops.py",
+   "rel": "discussion_ops.py",
+   "origin_sha256": "824c1cdbd86337c6b8a7b2bff233250289d09dd1fdd26513c94915a98049c3c7",
+   "cap": "mindmap",
+   "cap_tag": "MindMap",
+   "cap_zh": "心智圖 · 知識體",
+   "functions": [
+    "_sha256_text",
+    "_normalize_unit",
+    "_normalize_parameter_value",
+    "_unit_status",
+    "_is_parameter_name"
+   ],
+   "classes": [
+    {
+     "name": "DiscussionKnowledgeReconstructor",
+     "methods": [
+      "__init__",
+      "build",
+      "_role_sort_key",
+      "_parameter_candidates",
+      "_parameter_conflicts"
+     ]
+    }
+   ],
+   "sha256": "f3cda2a0ad58cd0ebff0df1a473149c34f8e053330bdb165c5b0a2c9ef3c68a6",
+   "edits": [
+    {
+     "line": 11,
+     "kind": "import",
+     "old": "from .discourse import infer_content_roles",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS11_Reconstruct_Discourse_v0100 import infer_content_roles"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS02",
+   "num": 2,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS02_MindMap_Knowledge_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS02_MindMap_Knowledge_v0100",
+   "path": "CLS/VIA_VCGC_CLS02_MindMap_Knowledge_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/knowledge.py",
+   "rel": "knowledge.py",
+   "origin_sha256": "5c68856ad724e366c761745fd4e8e9295090274188409bc4c861d89ffdfe25cf",
+   "cap": "mindmap",
+   "cap_tag": "MindMap",
+   "cap_zh": "心智圖 · 知識體",
+   "functions": [
+    "_sha256_text",
+    "_json_safe",
+    "_inside",
+    "_split_large_exact",
+    "SPACE_CLEAN"
+   ],
+   "classes": [
+    {
+     "name": "RawSegment",
+     "methods": [
+      "to_dict"
+     ]
+    },
+    {
+     "name": "LosslessSegmenter",
+     "methods": [
+      "__init__",
+      "segment"
+     ]
+    },
+    {
+     "name": "CodeExtractor",
+     "methods": [
+      "extract",
+      "_line_records",
+      "_unfenced_block",
+      "_language",
+      "_language_detection",
+      "_guess_language",
+      "_build_block",
+      "_inspect",
+      "_balanced_syntax",
+      "_powershell_ast"
+     ]
+    },
+    {
+     "name": "KnowledgeBuilder",
+     "methods": [
+      "__init__",
+      "reorganize",
+      "_organized_sections",
+      "_code_blueprint",
+      "knowledge",
+      "govern",
+      "_title",
+      "_ssot",
+      "_via_keywords",
+      "_mind_map",
+      "enrich_semantic_graph"
+     ]
+    }
+   ],
+   "sha256": "f853add39d52fc221c2a09a4c847ae53d0ce5533a191836753312e5dc20d8d31",
+   "edits": [
+    {
+     "line": 41,
+     "kind": "import",
+     "old": "from .table_ops import TextTableExtractor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS05_Markdown_TableOps_v0100 import TextTableExtractor"
+    },
+    {
+     "line": 40,
+     "kind": "import",
+     "old": "from .text_ops import TextProcessor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS20_Segment_TextOps_v0100 import TextProcessor"
+    },
+    {
+     "line": 39,
+     "kind": "import",
+     "old": "from .template_reconstruction import StandardTemplateReconstructor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS15_Reconstruct_TemplateReconstruction_v0100 import StandardTemplateReconstructor"
+    },
+    {
+     "line": 38,
+     "kind": "import",
+     "old": "from .provider_registry import LocalProviderRegistry",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS19_Model_ProviderRegistry_v0100 import LocalProviderRegistry"
+    },
+    {
+     "line": 37,
+     "kind": "import",
+     "old": "from .module_composition import ModuleCompositionRegistry",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS14_Reconstruct_ModuleComposition_v0100 import ModuleCompositionRegistry"
+    },
+    {
+     "line": 36,
+     "kind": "import",
+     "old": "from .mindmap_evolution import build_mind_map_evolution",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC03_MindMap_MindmapEvolution_v0100 import build_mind_map_evolution"
+    },
+    {
+     "line": 35,
+     "kind": "import",
+     "old": "from .mindmap_enrichment import enrich_mind_map_v15",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC02_MindMap_MindmapEnrichment_v0100 import enrich_mind_map_v15"
+    },
+    {
+     "line": 34,
+     "kind": "import",
+     "old": "from .layout_analysis import MarkdownLayoutAnalyzer",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS04_Markdown_LayoutAnalysis_v0100 import MarkdownLayoutAnalyzer"
+    },
+    {
+     "line": 33,
+     "kind": "import",
+     "old": "from .knowledge_body_ops import build_bilingual_knowledge_body",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC01_MindMap_KnowledgeBodyOps_v0100 import build_bilingual_knowledge_body"
+    },
+    {
+     "line": 32,
+     "kind": "import",
+     "old": "from .instruction_ops import InstructionReconstructor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS13_Reconstruct_InstructionOps_v0100 import InstructionReconstructor"
+    },
+    {
+     "line": 31,
+     "kind": "import",
+     "old": "from .function_classifier import FunctionClassifier",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS12_Reconstruct_FunctionClassifier_v0100 import FunctionClassifier"
+    },
+    {
+     "line": 30,
+     "kind": "import",
+     "old": "from .discussion_ops import DiscussionKnowledgeReconstructor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS01_MindMap_DiscussionOps_v0100 import DiscussionKnowledgeReconstructor"
+    },
+    {
+     "line": 29,
+     "kind": "import",
+     "old": "from .cpu_augmentation import CPUNLPAugmentor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS17_Model_CpuAugmentation_v0100 import CPUNLPAugmentor"
+    },
+    {
+     "line": 28,
+     "kind": "import",
+     "old": "from .content_roles import ContentRoleAnalyzer",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS09_Reconstruct_ContentRoles_v0100 import ContentRoleAnalyzer"
+    },
+    {
+     "line": 27,
+     "kind": "import",
+     "old": "from .context_reconstruction import ContextReconstructor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS10_Reconstruct_ContextReconstruction_v0100 import ContextReconstructor"
+    },
+    {
+     "line": 26,
+     "kind": "import",
+     "old": "from .bilingual_ops import decorate_mind_map",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC04_Bilingual_BilingualOps_v0100 import decorate_mind_map"
+    },
+    {
+     "line": 25,
+     "kind": "import",
+     "old": "from .code_restoration import CodeRestorer",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS08_Reconstruct_CodeRestoration_v0100 import CodeRestorer"
+    },
+    {
+     "line": 24,
+     "kind": "import",
+     "old": "from .code_reconstruction import CodeDiscussionReconstructor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS07_Reconstruct_CodeReconstruction_v0100 import CodeDiscussionReconstructor"
+    },
+    {
+     "line": 18,
+     "kind": "import",
+     "old": "from .discourse import CPUHierarchicalTopicOrganizer, build_dialogue_flow, build_refinement_ledger, infer_content_roles",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS11_Reconstruct_Discourse_v0100 import CPUHierarchicalTopicOrganizer, build_dialogue_flow, build_refinement_ledger, infer_content_roles"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS03",
+   "num": 3,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS03_Bilingual_Translation_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS03_Bilingual_Translation_v0100",
+   "path": "CLS/VIA_VCGC_CLS03_Bilingual_Translation_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/translation.py",
+   "rel": "translation.py",
+   "origin_sha256": "0fe2c16b3ffabd6a61aa77f64903f549d00fbcf058deb82fe21699e0775fb5c0",
+   "cap": "bilingual",
+   "cap_tag": "Bilingual",
+   "cap_zh": "雙語 · 翻譯 · 語言偵測",
+   "functions": [
+    "_hash",
+    "_chunk_exact",
+    "_prose_and_code_parts"
+   ],
+   "classes": [
+    {
+     "name": "TranslationMemory",
+     "methods": [
+      "__init__",
+      "key",
+      "get",
+      "set",
+      "close"
+     ]
+    },
+    {
+     "name": "TranslationService",
+     "methods": [
+      "__init__",
+      "translate",
+      "_provider"
+     ]
+    }
+   ],
+   "sha256": "9a848e359c5bbf330d1fda3780a083917505e801168d144dc7af5fd0ad851ed0",
+   "edits": [
+    {
+     "line": 14,
+     "kind": "import",
+     "old": "from .knowledge import FENCED_CODE_RE",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS02_MindMap_Knowledge_v0100 import FENCED_CODE_RE"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS04",
+   "num": 4,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS04_Markdown_LayoutAnalysis_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS04_Markdown_LayoutAnalysis_v0100",
+   "path": "CLS/VIA_VCGC_CLS04_Markdown_LayoutAnalysis_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/layout_analysis.py",
+   "rel": "layout_analysis.py",
+   "origin_sha256": "bf92633bfc89c4485f19ba09c8463d2fd9ea860f9b5bc193c87205021b57ef4c",
+   "cap": "markdown",
+   "cap_tag": "Markdown",
+   "cap_zh": "Markdown · 版面 · 表格 · 外觀",
+   "functions": [
+    "_sha256"
+   ],
+   "classes": [
+    {
+     "name": "MarkdownLayoutAnalyzer",
+     "methods": [
+      "build",
+      "_blocks",
+      "_consume_until",
+      "_line_type",
+      "_attributes",
+      "_inline_marks"
+     ]
+    }
+   ],
+   "sha256": "26c50af8984fa07752355bc090ffc042601ffe760eda5b86322724d2714540b1",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS05",
+   "num": 5,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS05_Markdown_TableOps_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS05_Markdown_TableOps_v0100",
+   "path": "CLS/VIA_VCGC_CLS05_Markdown_TableOps_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/table_ops.py",
+   "rel": "table_ops.py",
+   "origin_sha256": "f13a93f917149cc7ad0429a9be96645317187948fe92fb00250acbcd7dad3d1a",
+   "cap": "markdown",
+   "cap_tag": "Markdown",
+   "cap_zh": "Markdown · 版面 · 表格 · 外觀",
+   "functions": [
+    "_sha256",
+    "_pipe_cells"
+   ],
+   "classes": [
+    {
+     "name": "StructuredTable",
+     "methods": [
+      "to_dict"
+     ]
+    },
+    {
+     "name": "TextTableExtractor",
+     "methods": [
+      "__init__",
+      "extract",
+      "_markdown_candidates",
+      "_key_value_candidates",
+      "_parse_candidate"
+     ]
+    }
+   ],
+   "sha256": "916a1c99b436562a623de17751d8a21a76f9c7a2414f59d3543f0bea3e789abb",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS06",
+   "num": 6,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS06_Summarize_Summarization_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS06_Summarize_Summarization_v0100",
+   "path": "CLS/VIA_VCGC_CLS06_Summarize_Summarization_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/summarization.py",
+   "rel": "summarization.py",
+   "origin_sha256": "ce5533a931cdc8bcc77ce6c2381ea890094e2a6f0ba0fd83e549f68a7bc0440e",
+   "cap": "summ",
+   "cap_tag": "Summarize",
+   "cap_zh": "摘要",
+   "functions": [
+    "_sha256",
+    "_fingerprint"
+   ],
+   "classes": [
+    {
+     "name": "CompleteEvidenceSummarizer",
+     "methods": [
+      "__init__",
+      "summarize",
+      "_build_chunks",
+      "_score_units",
+      "_bounded_units",
+      "_select"
+     ]
+    }
+   ],
+   "sha256": "9c77fac4d0fe606030532679321b9468b459a89df0bb73e8e8f4ffe3bce728d2",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS07",
+   "num": 7,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS07_Reconstruct_CodeReconstruction_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS07_Reconstruct_CodeReconstruction_v0100",
+   "path": "CLS/VIA_VCGC_CLS07_Reconstruct_CodeReconstruction_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/code_reconstruction.py",
+   "rel": "code_reconstruction.py",
+   "origin_sha256": "4a4d772600c9d3f5760d8996c24db275a24da13677a2ad4f727e6859d8799ebb",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "_sha256_text",
+    "_family_signature",
+    "_syntax_rank"
+   ],
+   "classes": [
+    {
+     "name": "CodeDiscussionReconstructor",
+     "methods": [
+      "__init__",
+      "build",
+      "_symbol_registry",
+      "_interface_graph",
+      "_language_summary"
+     ]
+    }
+   ],
+   "sha256": "5ceba3e8287c59ab5c48d76671625632ec4295c436e8ece1979e4fb96a3aa97b",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS08",
+   "num": 8,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS08_Reconstruct_CodeRestoration_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS08_Reconstruct_CodeRestoration_v0100",
+   "path": "CLS/VIA_VCGC_CLS08_Reconstruct_CodeRestoration_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/code_restoration.py",
+   "rel": "code_restoration.py",
+   "origin_sha256": "ef7e1d544c3a35e53b47698a8e1382ab8db894df9684ef82949130c40b23215c",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "_stable_id"
+   ],
+   "classes": [
+    {
+     "name": "CodeRestorer",
+     "methods": [
+      "build"
+     ]
+    }
+   ],
+   "sha256": "3457ebc2fec43a8cb1ddf77035b0df46fd153360d25700289b76ec2718cb6b46",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS09",
+   "num": 9,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS09_Reconstruct_ContentRoles_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS09_Reconstruct_ContentRoles_v0100",
+   "path": "CLS/VIA_VCGC_CLS09_Reconstruct_ContentRoles_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/content_roles.py",
+   "rel": "content_roles.py",
+   "origin_sha256": "e40bfff2c2eb3a6e957ccc7a776af614e033995111fd82963ad34edf6c4791a8",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "_sha256",
+    "_normalized_fingerprint"
+   ],
+   "classes": [
+    {
+     "name": "ContentRoleAnalyzer",
+     "methods": [
+      "__init__",
+      "build",
+      "_atomic_items",
+      "_classify",
+      "_fact_tokens",
+      "_role"
+     ]
+    }
+   ],
+   "sha256": "5aef68cef01f6c9c9601b6a36de216f7fb990bd5083f5cbfa0af9174422873e6",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS10",
+   "num": 10,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS10_Reconstruct_ContextReconstruction_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS10_Reconstruct_ContextReconstruction_v0100",
+   "path": "CLS/VIA_VCGC_CLS10_Reconstruct_ContextReconstruction_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/context_reconstruction.py",
+   "rel": "context_reconstruction.py",
+   "origin_sha256": "0f99b29482dd1b290dfcd2897196b6165793bc1ee87c708b2d23538d0e8c8b59",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "_stable_id"
+   ],
+   "classes": [
+    {
+     "name": "ContextReconstructor",
+     "methods": [
+      "build",
+      "_document_mode",
+      "_labels",
+      "_threads",
+      "_reply_links",
+      "_issues"
+     ]
+    }
+   ],
+   "sha256": "7d6a8d8daf6cae1a9119b63b8fb678072c77da9c4b7e99f2c3c481d722f4aea9",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS11",
+   "num": 11,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS11_Reconstruct_Discourse_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS11_Reconstruct_Discourse_v0100",
+   "path": "CLS/VIA_VCGC_CLS11_Reconstruct_Discourse_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/discourse.py",
+   "rel": "discourse.py",
+   "origin_sha256": "f40059d77d24c04e0fa5f83d93d4f19f557d9352983da87844a03e1785b47e41",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "_counter_cosine",
+    "_weighted_similarity",
+    "infer_content_roles",
+    "_canonical_fact",
+    "_fact_counter",
+    "_fact_integrity",
+    "build_refinement_ledger",
+    "build_dialogue_flow"
+   ],
+   "classes": [
+    {
+     "name": "CPUHierarchicalTopicOrganizer",
+     "methods": [
+      "__init__",
+      "_features",
+      "_anchors",
+      "_new_cluster",
+      "_merge_into",
+      "_merge_clusters",
+      "_consolidate",
+      "organize"
+     ]
+    }
+   ],
+   "sha256": "64141d8d0991454d33627f5b3a1c31b5e212ce5629d5af0220948b9b113c6f00",
+   "edits": [
+    {
+     "line": 11,
+     "kind": "import",
+     "old": "from .text_ops import TextProcessor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS20_Segment_TextOps_v0100 import TextProcessor"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS12",
+   "num": 12,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS12_Reconstruct_FunctionClassifier_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS12_Reconstruct_FunctionClassifier_v0100",
+   "path": "CLS/VIA_VCGC_CLS12_Reconstruct_FunctionClassifier_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/function_classifier.py",
+   "rel": "function_classifier.py",
+   "origin_sha256": "8eb70df08e8cbc5a4491a098fb4ddb20a023e3d61d6dfe73f7486ffa7681ed1c",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "_stable_id"
+   ],
+   "classes": [
+    {
+     "name": "FunctionClassifier",
+     "methods": [
+      "build",
+      "_classify_symbol"
+     ]
+    }
+   ],
+   "sha256": "42cd59e98d24d3bf58c402f8dc4ab81c301c110339bef1754f8ef1276a021fd2",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS13",
+   "num": 13,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS13_Reconstruct_InstructionOps_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS13_Reconstruct_InstructionOps_v0100",
+   "path": "CLS/VIA_VCGC_CLS13_Reconstruct_InstructionOps_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/instruction_ops.py",
+   "rel": "instruction_ops.py",
+   "origin_sha256": "dbf9b47270087663b28b0a2f021f780c8c8f3127de1ce560716b02a7442f1238",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "_sha256_text",
+    "_normalize",
+    "_instruction_type",
+    "_command_shell"
+   ],
+   "classes": [
+    {
+     "name": "InstructionReconstructor",
+     "methods": [
+      "build",
+      "_step_projection",
+      "_natural_instructions",
+      "_command_units",
+      "_dependencies",
+      "_procedures"
+     ]
+    }
+   ],
+   "sha256": "711619f9a1458c6019b856759ea6cf4fd2df366ec65b8217681441771c994d8c",
+   "edits": [
+    {
+     "line": 9,
+     "kind": "import",
+     "old": "from .bilingual_ops import ROLE_LABELS, bilingual_label, build_glossary, detect_language",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC04_Bilingual_BilingualOps_v0100 import ROLE_LABELS, bilingual_label, build_glossary, detect_language"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS14",
+   "num": 14,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS14_Reconstruct_ModuleComposition_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS14_Reconstruct_ModuleComposition_v0100",
+   "path": "CLS/VIA_VCGC_CLS14_Reconstruct_ModuleComposition_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/module_composition.py",
+   "rel": "module_composition.py",
+   "origin_sha256": "bfd80e04d15993d79b095965b21c594b0a8d0df2784afce9f388646662575baf",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "_stable_id",
+    "_canonical_json",
+    "_library_kind"
+   ],
+   "classes": [
+    {
+     "name": "ModuleCompositionRegistry",
+     "methods": [
+      "__init__",
+      "build",
+      "_classification_index",
+      "_parameter_component",
+      "_block_interface_issues",
+      "_parameter_registry",
+      "_dependency_graph",
+      "_apply_dependency_state",
+      "_functional_groups",
+      "_macro_architecture",
+      "_decision_cards",
+      "enrich_mind_map"
+     ]
+    }
+   ],
+   "sha256": "70ca9df7d80c84aba0c6945d9ce40b7521898381e34ae6a269e84d579d68f587",
+   "edits": [
+    {
+     "line": 15,
+     "kind": "import",
+     "old": "from .system_manager import macro_module_catalog",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS30_System_SystemManager_v0100 import macro_module_catalog"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS15",
+   "num": 15,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS15_Reconstruct_TemplateReconstruction_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS15_Reconstruct_TemplateReconstruction_v0100",
+   "path": "CLS/VIA_VCGC_CLS15_Reconstruct_TemplateReconstruction_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/template_reconstruction.py",
+   "rel": "template_reconstruction.py",
+   "origin_sha256": "35d711b0dcc2d752afb8b8a478ae526cb3833ef747f6c75a1d4edf67517189d1",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "_stable_id"
+   ],
+   "classes": [
+    {
+     "name": "StandardTemplateReconstructor",
+     "methods": [
+      "build"
+     ]
+    }
+   ],
+   "sha256": "60d37016e2d71257c64ac722e0d88ce87b39113088e7c2f23bed16553ad3c0ed",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS16",
+   "num": 16,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS16_Extract_Adapters_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS16_Extract_Adapters_v0100",
+   "path": "CLS/VIA_VCGC_CLS16_Extract_Adapters_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/adapters.py",
+   "rel": "adapters.py",
+   "origin_sha256": "713c085ac2e371ff574dbd77b62eedb418e6c0754193b74e1deaad4e8274a322",
+   "cap": "extract",
+   "cap_tag": "Extract",
+   "cap_zh": "關鍵詞 · 實體 · 事實擷取",
+   "functions": [
+    "safe_extract_json"
+   ],
+   "classes": [
+    {
+     "name": "OptionalNLPAdapters",
+     "methods": [
+      "__init__",
+      "spacy_entities",
+      "embeddings",
+      "ollama_generate"
+     ]
+    }
+   ],
+   "sha256": "3be127619ff16ce7b053aabd1e9d7571851a2d632488f5129a428b599f411235",
+   "edits": [
+    {
+     "line": 10,
+     "kind": "import",
+     "old": "from .model_pool import LazyModelPool",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS26_System_ModelPool_v0100 import LazyModelPool"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS17",
+   "num": 17,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS17_Model_CpuAugmentation_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS17_Model_CpuAugmentation_v0100",
+   "path": "CLS/VIA_VCGC_CLS17_Model_CpuAugmentation_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/cpu_augmentation.py",
+   "rel": "cpu_augmentation.py",
+   "origin_sha256": "3fd6746b37cefa2f0a67a9a3e0513d8797bb2b04e49faef014cf826a73485ca9",
+   "cap": "ml",
+   "cap_tag": "Model",
+   "cap_zh": "模型 · 嵌入 · 學習 · 評估",
+   "functions": [
+    "_sha256_text",
+    "_available",
+    "_merged_config",
+    "_fact_signature",
+    "decode_bytes_with_cpu_detector",
+    "provider_groups"
+   ],
+   "classes": [
+    {
+     "name": "CPUNLPAugmentor",
+     "methods": [
+      "__init__",
+      "build",
+      "_disabled",
+      "_provider_status",
+      "_use",
+      "_aliases",
+      "_repair_candidate",
+      "_sentence_analysis",
+      "_fallback_sentences",
+      "_language_analysis",
+      "_fuzzy_alias_candidates",
+      "_exact_alias_matches",
+      "_alias_boundary_ok",
+      "_shingles",
+      "_near_duplicate_candidates",
+      "_validate_graph",
+      "_validate_contract",
+      "_lexicon_index"
+     ]
+    }
+   ],
+   "sha256": "3e93f74d3abf52480058032cd34709b987d3805d5288097480f9d18012a849f2",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS18",
+   "num": 18,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS18_Model_Learning_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS18_Model_Learning_v0100",
+   "path": "CLS/VIA_VCGC_CLS18_Model_Learning_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/learning.py",
+   "rel": "learning.py",
+   "origin_sha256": "12ba1fdfab96aa60cc1b20f8dd31f1d6f4251c3af068ac4b17a3a30f8465fb0c",
+   "cap": "ml",
+   "cap_tag": "Model",
+   "cap_zh": "模型 · 嵌入 · 學習 · 評估",
+   "functions": [
+    "_macro_f1",
+    "_balanced_accuracy",
+    "_per_class_metrics",
+    "_normalized_example"
+   ],
+   "classes": [
+    {
+     "name": "FeedbackStore",
+     "methods": [
+      "__init__",
+      "add",
+      "labeled_examples",
+      "count",
+      "close"
+     ]
+    },
+    {
+     "name": "GovernedClassifier",
+     "methods": [
+      "__init__",
+      "_new_bundle",
+      "_transform",
+      "_sha256",
+      "_load_verified",
+      "predict",
+      "evolve",
+      "_candidate_report",
+      "_prune_candidates",
+      "status",
+      "fingerprint"
+     ]
+    }
+   ],
+   "sha256": "3b8f8dab93819742dbdd7f34b5487b6acdd89deecf3f344cf40f9bb4a678bd9c",
+   "edits": [
+    {
+     "line": 18,
+     "kind": "import",
+     "old": "from .schemas import FeedbackRecord",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS29_System_Schemas_v0100 import FeedbackRecord"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS19",
+   "num": 19,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS19_Model_ProviderRegistry_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS19_Model_ProviderRegistry_v0100",
+   "path": "CLS/VIA_VCGC_CLS19_Model_ProviderRegistry_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/provider_registry.py",
+   "rel": "provider_registry.py",
+   "origin_sha256": "7f878715e3e229ed0753341a126b4cc355179ddf9d83f1e2639d764e2d6c93e3",
+   "cap": "ml",
+   "cap_tag": "Model",
+   "cap_zh": "模型 · 嵌入 · 學習 · 評估",
+   "functions": [],
+   "classes": [
+    {
+     "name": "LocalProviderRegistry",
+     "methods": [
+      "__init__",
+      "status",
+      "_inspect_group",
+      "_python_candidate",
+      "_node_candidate",
+      "_executable_candidate"
+     ]
+    }
+   ],
+   "sha256": "a38a2636c018f8dd306dc08ce2a4452660b263dc5d9b33f8bb941a5972ddb37b",
+   "edits": [
+    {
+     "line": 17,
+     "kind": "import",
+     "old": "from .cpu_augmentation import CPU_PROVIDER_REGISTRY_SCHEMA, provider_groups",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS17_Model_CpuAugmentation_v0100 import CPU_PROVIDER_REGISTRY_SCHEMA, provider_groups"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS20",
+   "num": 20,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS20_Segment_TextOps_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS20_Segment_TextOps_v0100",
+   "path": "CLS/VIA_VCGC_CLS20_Segment_TextOps_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/text_ops.py",
+   "rel": "text_ops.py",
+   "origin_sha256": "5bfedc886bcb582e549748a1ed6d8c8b5bcdeffcc4a90cba1a63c3c1510c50e5",
+   "cap": "segment",
+   "cap_tag": "Segment",
+   "cap_zh": "斷句 · 切段 · 分詞",
+   "functions": [
+    "chunk_text"
+   ],
+   "classes": [
+    {
+     "name": "TextProcessor",
+     "methods": [
+      "__init__",
+      "sanitize",
+      "normalize",
+      "detect_language",
+      "detect_document_type",
+      "split_sentences",
+      "_apply_lexicon",
+      "repair",
+      "tokenize",
+      "keywords",
+      "classify_rules",
+      "entities",
+      "summarize",
+      "summarize_complete",
+      "structure",
+      "analyze"
+     ]
+    }
+   ],
+   "sha256": "016e3b6e2fc5619e95cda4d618fc5e97b81216b66a79c81742f2d2a18017de05",
+   "edits": [
+    {
+     "line": 231,
+     "kind": "import",
+     "old": "from .summarization import CompleteEvidenceSummarizer",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS06_Summarize_Summarization_v0100 import CompleteEvidenceSummarizer"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS21",
+   "num": 21,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS21_Store_Audit_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS21_Store_Audit_v0100",
+   "path": "CLS/VIA_VCGC_CLS21_Store_Audit_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/audit.py",
+   "rel": "audit.py",
+   "origin_sha256": "24463538c3859db75be7082de045fa941bbe05e9afc372900bbf2cd250ee4694",
+   "cap": "infra",
+   "cap_tag": "Store",
+   "cap_zh": "儲存 · 快取 · 佇列 · 稽核 · 雜湊",
+   "functions": [
+    "redact_text"
+   ],
+   "classes": [
+    {
+     "name": "AuditLogger",
+     "methods": [
+      "__init__",
+      "_recover_last_hash",
+      "append",
+      "verify",
+      "_redact"
+     ]
+    }
+   ],
+   "sha256": "c8d86e382c827928f5420b89313f21a7ec710b80a7c72c3160fc15c9dff5f624",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS22",
+   "num": 22,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS22_Store_Cache_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS22_Store_Cache_v0100",
+   "path": "CLS/VIA_VCGC_CLS22_Store_Cache_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/cache.py",
+   "rel": "cache.py",
+   "origin_sha256": "d4266d5ef90435d8ae0b16a27be18dc09fffd36bc5177fb0e324956da37f4ad2",
+   "cap": "infra",
+   "cap_tag": "Store",
+   "cap_zh": "儲存 · 快取 · 佇列 · 稽核 · 雜湊",
+   "functions": [],
+   "classes": [
+    {
+     "name": "SQLiteCache",
+     "methods": [
+      "__init__",
+      "make_key",
+      "get",
+      "set",
+      "_prune_locked",
+      "checkpoint_get",
+      "checkpoint_set",
+      "close"
+     ]
+    }
+   ],
+   "sha256": "54d1c89c963a5aeded83f7bfd3e72ff6bc3c6621bdc2097ff24067b3cef88b89",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS23",
+   "num": 23,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS23_Store_Jobs_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS23_Store_Jobs_v0100",
+   "path": "CLS/VIA_VCGC_CLS23_Store_Jobs_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/jobs.py",
+   "rel": "jobs.py",
+   "origin_sha256": "f6a4d77ce91d5b882f11ec30a73dcf8fb948f8058cdb04428d7a7218be81e3e0",
+   "cap": "infra",
+   "cap_tag": "Store",
+   "cap_zh": "儲存 · 快取 · 佇列 · 稽核 · 雜湊",
+   "functions": [
+    "atomic_write_json"
+   ],
+   "classes": [
+    {
+     "name": "JobQueue",
+     "methods": [
+      "__init__",
+      "submit",
+      "claim_next",
+      "complete",
+      "fail",
+      "status",
+      "recover_stale"
+     ]
+    }
+   ],
+   "sha256": "e449d77932891beafd5b8a666e6a7ab3102f9dd2aceaa8c75d6eaef84613450f",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS24",
+   "num": 24,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS24_System_Api_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS24_System_Api_v0100",
+   "path": "CLS/VIA_VCGC_CLS24_System_Api_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/api.py",
+   "rel": "api.py",
+   "origin_sha256": "58d4f1aef0d7cd29d94ffdbfe1442b0a2b429722c89ee2d54b067c51af540f15",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [
+    "create_app"
+   ],
+   "classes": [
+    {
+     "name": "TokenBucketLimiter",
+     "methods": [
+      "__init__",
+      "allow"
+     ]
+    }
+   ],
+   "sha256": "d32cd25b6798a6cb1c40edd78c8cf25e7ac2b0d308e716bfe5dd7cc190aa246d",
+   "edits": [
+    {
+     "line": 13,
+     "kind": "import",
+     "old": "from .engine import VIAEngine",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS25_System_Engine_v0100 import VIAEngine"
+    },
+    {
+     "kind": "anchor",
+     "old": "from __future__ import annotations\n",
+     "new": "# VIA_VCGC_ENG01:這支不用延後註解(原件第 3 行 from __future__ import annotations)——FastAPI 解不到 create_app 內的區域模型(ProcessBody),裝了 FastAPI 的環境一匯入就 PydanticUndefinedAnnotation\n",
+     "why": "操作員主機 2026-12-11 實跑:CLS24 匯入 PydanticUndefinedAnnotation: name 'ProcessBody' is not defined;原件同碼同錯(容器沒裝 FastAPI 才沒現形);只改 VCGC 副本,VRN 原件不動"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS25",
+   "num": 25,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS25_System_Engine_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS25_System_Engine_v0100",
+   "path": "CLS/VIA_VCGC_CLS25_System_Engine_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/engine.py",
+   "rel": "engine.py",
+   "origin_sha256": "6647f3bf89591fde1fe674fc5762f4c39220ac3d68ff3d1ce71dd27335e60df9",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [],
+   "classes": [
+    {
+     "name": "VIAEngine",
+     "methods": [
+      "__init__",
+      "start",
+      "close",
+      "__enter__",
+      "__exit__",
+      "_on_pressure",
+      "_validate_request",
+      "process",
+      "_dispatch",
+      "_translate",
+      "_classify",
+      "_semantic_enrich",
+      "_dedupe_entities",
+      "_llm_summary",
+      "_llm_structure",
+      "process_batch",
+      "submit_feedback",
+      "evolve",
+      "submit_job",
+      "_job_worker",
+      "health"
+     ]
+    }
+   ],
+   "sha256": "1b1591ca137bc1ec18f3087746566d3decf6b4f578c9bf4d51450dfa63631875",
+   "edits": [
+    {
+     "line": 27,
+     "kind": "import",
+     "old": "from .system_manager import build_default_system_manager",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS30_System_SystemManager_v0100 import build_default_system_manager"
+    },
+    {
+     "line": 26,
+     "kind": "import",
+     "old": "from .translation import TranslationMemory, TranslationService",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS03_Bilingual_Translation_v0100 import TranslationMemory, TranslationService"
+    },
+    {
+     "line": 25,
+     "kind": "import",
+     "old": "from .text_ops import TextProcessor, chunk_text",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS20_Segment_TextOps_v0100 import TextProcessor, chunk_text"
+    },
+    {
+     "line": 24,
+     "kind": "import",
+     "old": "from .schemas import FeedbackRecord, ProcessRequest, ProcessResult",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS29_System_Schemas_v0100 import FeedbackRecord, ProcessRequest, ProcessResult"
+    },
+    {
+     "line": 23,
+     "kind": "import",
+     "old": "from .routing import TaskRouter",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS28_System_Routing_v0100 import TaskRouter"
+    },
+    {
+     "line": 22,
+     "kind": "import",
+     "old": "from .resources import ResourceMonitor, ResourcePressureError, ResourceWatchdog",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS27_System_Resources_v0100 import ResourceMonitor, ResourcePressureError, ResourceWatchdog"
+    },
+    {
+     "line": 21,
+     "kind": "import",
+     "old": "from .model_pool import LazyModelPool",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS26_System_ModelPool_v0100 import LazyModelPool"
+    },
+    {
+     "line": 20,
+     "kind": "import",
+     "old": "from .learning import FeedbackStore, GovernedClassifier",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS18_Model_Learning_v0100 import FeedbackStore, GovernedClassifier"
+    },
+    {
+     "line": 19,
+     "kind": "import",
+     "old": "from .knowledge import KnowledgeBuilder",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS02_MindMap_Knowledge_v0100 import KnowledgeBuilder"
+    },
+    {
+     "line": 18,
+     "kind": "import",
+     "old": "from .jobs import JobQueue",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS23_Store_Jobs_v0100 import JobQueue"
+    },
+    {
+     "line": 17,
+     "kind": "import",
+     "old": "from .config import load_config",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC15_System_Config_v0100 import load_config"
+    },
+    {
+     "line": 16,
+     "kind": "import",
+     "old": "from .cache import SQLiteCache",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS22_Store_Cache_v0100 import SQLiteCache"
+    },
+    {
+     "line": 15,
+     "kind": "import",
+     "old": "from .audit import AuditLogger",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS21_Store_Audit_v0100 import AuditLogger"
+    },
+    {
+     "line": 14,
+     "kind": "import",
+     "old": "from .adapters import OptionalNLPAdapters, safe_extract_json",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS16_Extract_Adapters_v0100 import OptionalNLPAdapters, safe_extract_json"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS26",
+   "num": 26,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS26_System_ModelPool_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS26_System_ModelPool_v0100",
+   "path": "CLS/VIA_VCGC_CLS26_System_ModelPool_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/model_pool.py",
+   "rel": "model_pool.py",
+   "origin_sha256": "7cb41bf27e070a6eba885dd92aebe1d6cb5f8215270e2fb045353ba8257f4637",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [],
+   "classes": [
+    {
+     "name": "ModelEntry",
+     "methods": []
+    },
+    {
+     "name": "LazyModelPool",
+     "methods": [
+      "__init__",
+      "get_or_load",
+      "_make_room",
+      "estimated_mb",
+      "evict_idle",
+      "_evict_locked",
+      "status"
+     ]
+    }
+   ],
+   "sha256": "2719225753ea48db5239bc63958c1777f09a68093f5bcec04b186fc2063946f3",
+   "edits": [
+    {
+     "line": 11,
+     "kind": "import",
+     "old": "from .resources import ResourceMonitor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS27_System_Resources_v0100 import ResourceMonitor"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS27",
+   "num": 27,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS27_System_Resources_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS27_System_Resources_v0100",
+   "path": "CLS/VIA_VCGC_CLS27_System_Resources_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/resources.py",
+   "rel": "resources.py",
+   "origin_sha256": "581080cb4fef23ca72b0cb0ff21e5106f94cdf0d88b5f52602733ec2a0621e21",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [
+    "_utc_now",
+    "_fallback_memory"
+   ],
+   "classes": [
+    {
+     "name": "ResourcePressureError",
+     "methods": []
+    },
+    {
+     "name": "ResourceMonitor",
+     "methods": [
+      "__init__",
+      "snapshot",
+      "_pressure",
+      "admit",
+      "adaptive_batch_size",
+      "release_memory",
+      "health"
+     ]
+    },
+    {
+     "name": "ResourceWatchdog",
+     "methods": [
+      "__init__",
+      "start",
+      "stop",
+      "_run"
+     ]
+    }
+   ],
+   "sha256": "21528f2b7afefc4df14d63acca6f7741a9a492f1b0653f24f46721c5fe18ef72",
+   "edits": [
+    {
+     "line": 15,
+     "kind": "import",
+     "old": "from .schemas import ResourceSnapshot",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS29_System_Schemas_v0100 import ResourceSnapshot"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS28",
+   "num": 28,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS28_System_Routing_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS28_System_Routing_v0100",
+   "path": "CLS/VIA_VCGC_CLS28_System_Routing_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/routing.py",
+   "rel": "routing.py",
+   "origin_sha256": "5e0e8fcb76d59ca55f382e8aad5e322f526d6ff5f039eaa06fe969ec3e6493e0",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [],
+   "classes": [
+    {
+     "name": "TaskRouter",
+     "methods": [
+      "__init__",
+      "decide"
+     ]
+    }
+   ],
+   "sha256": "05b03bdade6fe2da96c1b883ec9f7e037e13f0d4664351d775dffb9006793646",
+   "edits": [
+    {
+     "line": 7,
+     "kind": "import",
+     "old": "from .schemas import ProcessRequest, ResourceSnapshot, RouteDecision",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS29_System_Schemas_v0100 import ProcessRequest, ResourceSnapshot, RouteDecision"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS29",
+   "num": 29,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS29_System_Schemas_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS29_System_Schemas_v0100",
+   "path": "CLS/VIA_VCGC_CLS29_System_Schemas_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/schemas.py",
+   "rel": "schemas.py",
+   "origin_sha256": "5732b4eb2ece47322c9f9938c71166f70c86b129d83e8180f60f002057c11a44",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [],
+   "classes": [
+    {
+     "name": "ProcessRequest",
+     "methods": []
+    },
+    {
+     "name": "RouteDecision",
+     "methods": []
+    },
+    {
+     "name": "ResourceSnapshot",
+     "methods": []
+    },
+    {
+     "name": "ProcessResult",
+     "methods": [
+      "to_dict"
+     ]
+    },
+    {
+     "name": "FeedbackRecord",
+     "methods": []
+    },
+    {
+     "name": "BatchItem",
+     "methods": []
+    }
+   ],
+   "sha256": "84d6e06807d10c5a21d5477b78e3a5f8d16e0091900e1cbdc2a7d860fe823afb",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS30",
+   "num": 30,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS30_System_SystemManager_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS30_System_SystemManager_v0100",
+   "path": "CLS/VIA_VCGC_CLS30_System_SystemManager_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/system_manager.py",
+   "rel": "system_manager.py",
+   "origin_sha256": "b6d0bd2b00ce5f7c88fb7ad2235d990e9b07610704c47b84c6a23f7cd0ff4abc",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [
+    "build_default_system_manager",
+    "macro_module_catalog"
+   ],
+   "classes": [
+    {
+     "name": "SystemModuleRegistration",
+     "methods": [
+      "status",
+      "invoke"
+     ]
+    },
+    {
+     "name": "VIASystemManager",
+     "methods": [
+      "__init__",
+      "register",
+      "start",
+      "stop",
+      "dispatch",
+      "validate_topology",
+      "health"
+     ]
+    }
+   ],
+   "sha256": "7444604bc395d0e13c47c8b6d5e02ffaeba950c39d56a026723d8a7d7301a5eb",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS31",
+   "num": 31,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS31_System_VusipeAdapter_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS31_System_VusipeAdapter_v0100",
+   "path": "CLS/VIA_VCGC_CLS31_System_VusipeAdapter_v0100.py",
+   "lib": "L04",
+   "lib_title": "VUSIPE 通用語意外掛引擎",
+   "origin": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/Veritas_Universal_Semantic_Intelligence_Plugin_Engine_v0100_FINAL/Veritas_Universal_Semantic_Intelligence_Plugin_Engine_v0100/adapter.py",
+   "rel": "adapter.py",
+   "origin_sha256": "10917dbe05730489f1b30ef93c326d6c8e1bafba7a362cfb86ed826b0dac2b29",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [
+    "run_jsonl",
+    "make_handler",
+    "run_http",
+    "build_parser",
+    "main"
+   ],
+   "classes": [
+    {
+     "name": "GenericModuleAdapter",
+     "methods": [
+      "__init__",
+      "invoke",
+      "close",
+      "__enter__",
+      "__exit__"
+     ]
+    }
+   ],
+   "sha256": "d772f25faa3ce0a778f42f1df62121616a8a2a0b06c06797a7239f8689e8e485",
+   "edits": [
+    {
+     "line": 18,
+     "kind": "import",
+     "old": "from VUSIPE import UniversalSemanticPlugin, create_plugin",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC10_Model_VUSIPE_v0100 import UniversalSemanticPlugin, create_plugin"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_CLS32",
+   "num": 32,
+   "kind": "CLS",
+   "new_name": "VIA_VCGC_CLS32_System_SsotRuntimeV5_v0100",
+   "module": "VIA_VCGC_NLP.CLS.VIA_VCGC_CLS32_System_SsotRuntimeV5_v0100",
+   "path": "CLS/VIA_VCGC_CLS32_System_SsotRuntimeV5_v0100.py",
+   "lib": "L09",
+   "lib_title": "VIA-NLP v5 內容重建(ENG-018 包)",
+   "origin": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/VIA_NLP_v5_Delivery/VIA_NLP_v5_Delivery/via_ssot_runtime.py",
+   "rel": "via_ssot_runtime.py",
+   "origin_sha256": "895100fe247bb48d8d05d704e79c7691390467cda4d03cb3a4f18f211ab9be43",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [
+    "main"
+   ],
+   "classes": [
+    {
+     "name": "SSOTRegistry",
+     "methods": [
+      "__init__",
+      "resolve_engine",
+      "acceleration_plan",
+      "dependencies",
+      "summary"
+     ]
+    }
+   ],
+   "sha256": "9f5bf9763cbe62731b005ae73cf824c55fd85a193d0f0eadd26d74ba449ab6a2",
+   "edits": [
+    {
+     "kind": "anchor",
+     "old": "DEFAULT_REGISTRY = Path(__file__).with_name(\"VIA_SSOT_Engine_Registry_v5.json\")",
+     "new": "DEFAULT_REGISTRY = Path(__file__).resolve().parents[1] / \"RES\" / \"L09\" / \"VIA_SSOT_Engine_Registry_v5.json\"  # VIA_VCGC_ENG01",
+     "why": "登錄冊改指 RES/L09(倉內原包本來就缺這檔,行為同原件)"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC01",
+   "num": 1,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC01_MindMap_KnowledgeBodyOps_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC01_MindMap_KnowledgeBodyOps_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC01_MindMap_KnowledgeBodyOps_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/knowledge_body_ops.py",
+   "rel": "knowledge_body_ops.py",
+   "origin_sha256": "e578048ab385d3caa318f8e4cb638ece6e821b8503b6f0816591bf5cc8a719c6",
+   "cap": "mindmap",
+   "cap_tag": "MindMap",
+   "cap_zh": "心智圖 · 知識體",
+   "functions": [
+    "build_bilingual_knowledge_body"
+   ],
+   "classes": [],
+   "sha256": "837c953742b9d729bc9f470418f5ee3e782008c43579c1918b210d9610794585",
+   "edits": [
+    {
+     "line": 7,
+     "kind": "import",
+     "old": "from .bilingual_ops import bilingual_label, build_glossary",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC04_Bilingual_BilingualOps_v0100 import bilingual_label, build_glossary"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC02",
+   "num": 2,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC02_MindMap_MindmapEnrichment_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC02_MindMap_MindmapEnrichment_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC02_MindMap_MindmapEnrichment_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/mindmap_enrichment.py",
+   "rel": "mindmap_enrichment.py",
+   "origin_sha256": "17539e1e31a7c958763468d26358faa146bfa2ff32d0e1326a5ba6396e702151",
+   "cap": "mindmap",
+   "cap_tag": "MindMap",
+   "cap_zh": "心智圖 · 知識體",
+   "functions": [
+    "enrich_mind_map_v15"
+   ],
+   "classes": [],
+   "sha256": "ad53520a7c5eaa25461ce356ec5ee80f13ee465f30187e5246891dae44ba03f7",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC03",
+   "num": 3,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC03_MindMap_MindmapEvolution_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC03_MindMap_MindmapEvolution_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC03_MindMap_MindmapEvolution_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/mindmap_evolution.py",
+   "rel": "mindmap_evolution.py",
+   "origin_sha256": "655cb1fe8ecec960e21055f434e3559f35bc7bb6b5a57be7fe23246cc7c7694c",
+   "cap": "mindmap",
+   "cap_tag": "MindMap",
+   "cap_zh": "心智圖 · 知識體",
+   "functions": [
+    "_canonical_json",
+    "_sha256_json",
+    "_node_identity",
+    "_node_payload_hash",
+    "load_previous_reconstruction",
+    "build_mind_map_evolution"
+   ],
+   "classes": [],
+   "sha256": "97877babdf0078b6d671981f4c3fd11d21bc274642dbff744d7a757e01f05d44",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC04",
+   "num": 4,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC04_Bilingual_BilingualOps_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC04_Bilingual_BilingualOps_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC04_Bilingual_BilingualOps_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/bilingual_ops.py",
+   "rel": "bilingual_ops.py",
+   "origin_sha256": "5d6af037c3d7e1b52ae530d5bee8a2e0ba8b68ed9463f9117d6dbd020737d621",
+   "cap": "bilingual",
+   "cap_tag": "Bilingual",
+   "cap_zh": "雙語 · 翻譯 · 語言偵測",
+   "functions": [
+    "detect_language",
+    "build_glossary",
+    "bilingual_label",
+    "decorate_mind_map",
+    "_human_projection"
+   ],
+   "classes": [],
+   "sha256": "bb213c36b295f4296b158dfc980e130387d8e26796d951f020761cbc7e3a95d2",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC05",
+   "num": 5,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC05_Markdown_AppearanceReconstruction_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC05_Markdown_AppearanceReconstruction_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC05_Markdown_AppearanceReconstruction_v0100.py",
+   "lib": "L03",
+   "lib_title": "MarkdownEditingEngine(v1.9.0 內嵌 markdown)",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_OneEngine_v1_9_0/embedded_sources/markdown/appearance_reconstruction.py",
+   "rel": "appearance_reconstruction.py",
+   "origin_sha256": "2baf5d69476ab68b8ca48784feec8a6ac9f1c5b1613cbacfe18adae9203259b2",
+   "cap": "markdown",
+   "cap_tag": "Markdown",
+   "cap_zh": "Markdown · 版面 · 表格 · 外觀",
+   "functions": [
+    "def_sha256_bytes",
+    "def_atomic_write_bytes",
+    "def_atomic_write_json",
+    "def_split_lines_lossless",
+    "def_line_role",
+    "def_build_appearance_ledger",
+    "def_snapshot_paths",
+    "def_capture_appearance",
+    "def_verify_appearance_snapshot",
+    "def_preview_appearance_restore",
+    "def_validate_destination",
+    "def_restore_appearance_snapshot"
+   ],
+   "classes": [],
+   "sha256": "71c328df2ad79c72333c1d67ab015ce2607e9b2b2de7c9f231b5c96f467c57ba",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC06",
+   "num": 6,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC06_Markdown_SemanticReconstruction_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC06_Markdown_SemanticReconstruction_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC06_Markdown_SemanticReconstruction_v0100.py",
+   "lib": "L03",
+   "lib_title": "MarkdownEditingEngine(v1.9.0 內嵌 markdown)",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_OneEngine_v1_9_0/embedded_sources/markdown/semantic_reconstruction.py",
+   "rel": "semantic_reconstruction.py",
+   "origin_sha256": "11a32f849ab2e8cd80c67e3cd533156c0caf0443f7af9a3d76972be20be431da",
+   "cap": "markdown",
+   "cap_tag": "Markdown",
+   "cap_zh": "Markdown · 版面 · 表格 · 外觀",
+   "functions": [
+    "def_sha256_text",
+    "def_normalize_semantic_text",
+    "def_finding",
+    "def_count_unescaped_pipes",
+    "def_split_pipe_row",
+    "def_is_delimiter_cells",
+    "def_is_delimiter_like_cells",
+    "def_find_frontmatter_range",
+    "def_find_fence_ranges",
+    "def_index_ranges",
+    "def_find_table_ranges",
+    "def_is_structural_start",
+    "def_classify_blocks",
+    "def_make_block",
+    "def_sentence_source",
+    "def_period_is_boundary",
+    "def_split_sentences",
+    "def_terms",
+    "def_jaccard",
+    "def_build_sentences",
+    "def_detect_text_failures",
+    "def_analyze_tables",
+    "def_heading_context",
+    "def_information_kind",
+    "def_build_information_units",
+    "def_reconstruction_signature",
+    "def_analysis_gate",
+    "def_analyze_markdown_text",
+    "def_analyze_markdown_file",
+    "def_compare_reconstruction",
+    "def_safe_repair_markdown_text",
+    "def_write_structure_sidecar",
+    "def_write_reconstruction_indexes"
+   ],
+   "classes": [],
+   "sha256": "3a8654bc1943c912863c0f2b96e9cb8557f05745086d0788fdd8534cd52d6b77",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC07",
+   "num": 7,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC07_Reconstruct_ContentReconstructorV3_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC07_Reconstruct_ContentReconstructorV3_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC07_Reconstruct_ContentReconstructorV3_v0100.py",
+   "lib": "L09",
+   "lib_title": "VIA-NLP v5 內容重建(ENG-018 包)",
+   "origin": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/VIA_NLP_v5_Delivery/VIA_NLP_v5_Delivery/v3/via_content_reconstructor.py",
+   "rel": "v3/via_content_reconstructor.py",
+   "origin_sha256": "21d0924ce516f842a75e590867d26beb493e74a107bef53e035f7b35bcfff639",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "sha256_bytes",
+    "sha256_text",
+    "stable_id",
+    "decode_bytes",
+    "extract_docx_text",
+    "extract_source_text",
+    "protected_spans",
+    "_mask_protected",
+    "_restore_protected",
+    "normalize_text",
+    "correct_text",
+    "split_units",
+    "classify_unit",
+    "extract_parameters",
+    "reconstruct_commands",
+    "reconstruct_specifications",
+    "summarize_units",
+    "html_projection",
+    "reconstruct_file",
+    "reconstruct_paths",
+    "write_outputs",
+    "main"
+   ],
+   "classes": [],
+   "sha256": "2b767868bf2bdddefef8e640f79a4ea46cd901930785d911cb874801f0da4a8b",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC08",
+   "num": 8,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC08_Reconstruct_NlpReconstructionV5_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC08_Reconstruct_NlpReconstructionV5_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC08_Reconstruct_NlpReconstructionV5_v0100.py",
+   "lib": "L09",
+   "lib_title": "VIA-NLP v5 內容重建(ENG-018 包)",
+   "origin": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/VIA_NLP_v5_Delivery/VIA_NLP_v5_Delivery/v5/via_nlp_reconstruction_v5.py",
+   "rel": "v5/via_nlp_reconstruction_v5.py",
+   "origin_sha256": "a6cb2d85259398dcdcfd0df72ca67297676bfa168d288e9215fff3136fd15712",
+   "cap": "recon",
+   "cap_tag": "Reconstruct",
+   "cap_zh": "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "functions": [
+    "load_lexicon",
+    "flatten_synonyms",
+    "normalize_for_match",
+    "token_terms",
+    "factor_matches",
+    "regex_matches",
+    "language_profile",
+    "extract_speaker",
+    "topic_anchor",
+    "jaccard",
+    "enrich_units",
+    "build_topic_episodes",
+    "attach_topics",
+    "canonical_parameter_name",
+    "classify_value",
+    "enrich_parameters",
+    "command_signature",
+    "merge_similar_commands",
+    "build_enhanced_summary",
+    "reconstruct_v5_file",
+    "reconstruct_v5_paths",
+    "write_v5_outputs",
+    "main"
+   ],
+   "classes": [],
+   "sha256": "e02d1f7de874d1f03cbc60ac985365d20121e5bad4089376a6164842c5375351",
+   "edits": [
+    {
+     "line": 16,
+     "kind": "import",
+     "old": "from v3.via_content_reconstructor import reconstruct_file, reconstruct_paths as reconstruct_v3_paths, sha256_text, stable_id",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC07_Reconstruct_ContentReconstructorV3_v0100 import reconstruct_file, reconstruct_paths as reconstruct_v3_paths, sha256_text, stable_id"
+    },
+    {
+     "kind": "anchor",
+     "old": "LEXICON_PATH = ROOT / \"VIA_NLP_SSOT_Lexicon_v5.json\"",
+     "new": "LEXICON_PATH = Path(__file__).resolve().parents[1] / \"RES\" / \"L09\" / \"VIA_NLP_SSOT_Lexicon_v5.json\"  # VIA_VCGC_ENG01",
+     "why": "字庫改指 RES/L09(倉內原包本來就缺這檔,行為同原件)"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC09",
+   "num": 9,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC09_Model_Evaluation_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC09_Model_Evaluation_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC09_Model_Evaluation_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/evaluation.py",
+   "rel": "evaluation.py",
+   "origin_sha256": "b50f0e42e8c17551cdf0c1cf2a5fca52522225b5d6cc0fa2a1786ed388484a0c",
+   "cap": "ml",
+   "cap_tag": "Model",
+   "cap_zh": "模型 · 嵌入 · 學習 · 評估",
+   "functions": [
+    "_safe_div",
+    "precision_recall_f1",
+    "bcubed_scores",
+    "topic_labels",
+    "return_pairs",
+    "evaluate_topic_output"
+   ],
+   "classes": [
+    {
+     "name": "TopicThresholdCalibrator",
+     "methods": [
+      "__init__",
+      "calibrate"
+     ]
+    }
+   ],
+   "sha256": "6f0f6f8e24c0d77ac2e66119b3c9184477ea92464b427991271743485134ef0a",
+   "edits": [
+    {
+     "line": 11,
+     "kind": "import",
+     "old": "from .text_ops import TextProcessor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS20_Segment_TextOps_v0100 import TextProcessor"
+    },
+    {
+     "line": 10,
+     "kind": "import",
+     "old": "from .discourse import CPUHierarchicalTopicOrganizer, build_dialogue_flow",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS11_Reconstruct_Discourse_v0100 import CPUHierarchicalTopicOrganizer, build_dialogue_flow"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC10",
+   "num": 10,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC10_Model_VUSIPE_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC10_Model_VUSIPE_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC10_Model_VUSIPE_v0100.py",
+   "lib": "L04",
+   "lib_title": "VUSIPE 通用語意外掛引擎",
+   "origin": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/Veritas_Universal_Semantic_Intelligence_Plugin_Engine_v0100_FINAL/Veritas_Universal_Semantic_Intelligence_Plugin_Engine_v0100/VUSIPE.py",
+   "rel": "VUSIPE.py",
+   "origin_sha256": "0f5f27f768d0d9fd32502a12e4211753215d0a0ba0b2ea5eca4f1f815dd95199",
+   "cap": "ml",
+   "cap_tag": "Model",
+   "cap_zh": "模型 · 嵌入 · 學習 · 評估",
+   "functions": [
+    "utc_timestamp",
+    "stable_json",
+    "blake2s",
+    "stable_id",
+    "atomic_write",
+    "append_jsonl",
+    "read_text_source",
+    "normalize_text",
+    "detect_language",
+    "split_sentences",
+    "segment_text",
+    "tokenize",
+    "extract_keywords",
+    "extract_entities",
+    "extract_actions",
+    "summarize_text",
+    "extract_relations",
+    "hashed_embedding",
+    "cosine",
+    "tiny_neural_embedding",
+    "embed_text",
+    "new_linear_model",
+    "predict_scores",
+    "predict_label",
+    "train_linear_model",
+    "evaluate_model",
+    "capability_manifest",
+    "create_plugin",
+    "invoke_json",
+    "run_self_test",
+    "build_parser",
+    "main"
+   ],
+   "classes": [
+    {
+     "name": "LinearModel",
+     "methods": []
+    },
+    {
+     "name": "KnowledgeLibrary",
+     "methods": [
+      "__init__",
+      "close",
+      "upsert_candidate",
+      "search",
+      "add_feedback",
+      "feedback_samples"
+     ]
+    },
+    {
+     "name": "ModelRegistry",
+     "methods": [
+      "__init__",
+      "save_candidate",
+      "load_model",
+      "champion",
+      "promote_if_better"
+     ]
+    },
+    {
+     "name": "UniversalSemanticPlugin",
+     "methods": [
+      "__init__",
+      "close",
+      "analyze",
+      "invoke"
+     ]
+    }
+   ],
+   "sha256": "519e4ebb12d9ba9f575af5f6ecc4be6e80ad118ff6b6a985756cd2875ae268d4",
+   "edits": [
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC11",
+   "num": 11,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC11_Ingest_BundleOps_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC11_Ingest_BundleOps_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC11_Ingest_BundleOps_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/bundle_ops.py",
+   "rel": "bundle_ops.py",
+   "origin_sha256": "27f91fee1db54ee873fa45bfbbdcfe2039103b88f984072fbae8c0d4182d508e",
+   "cap": "ingest",
+   "cap_tag": "Ingest",
+   "cap_zh": "讀檔 · 解碼 · 匯入",
+   "functions": [
+    "_sha256_bytes",
+    "_sha256_text",
+    "_iter_input_files",
+    "read_document_bundle",
+    "export_reconstruction_package",
+    "_atomic_write_text",
+    "_write_deterministic_zip",
+    "_handoff_markdown"
+   ],
+   "classes": [],
+   "sha256": "f456dc802a33028c7d196cd7a555645b2801c41dbee648aadabee8a685bfd0f5",
+   "edits": [
+    {
+     "line": 13,
+     "kind": "import",
+     "old": "from .ingest import DEFAULT_MAX_FILE_BYTES, MARKITDOWN_EXTENSIONS, SUPPORTED_EXTENSIONS, read_local_document",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC12_Ingest_Ingest_v0100 import DEFAULT_MAX_FILE_BYTES, MARKITDOWN_EXTENSIONS, SUPPORTED_EXTENSIONS, read_local_document"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC12",
+   "num": 12,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC12_Ingest_Ingest_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC12_Ingest_Ingest_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC12_Ingest_Ingest_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/ingest.py",
+   "rel": "ingest.py",
+   "origin_sha256": "931edaaa68b6cf5f8fab15bf0832291aaedbc8ecd0acff9a357e79045a81ac2e",
+   "cap": "ingest",
+   "cap_tag": "Ingest",
+   "cap_zh": "讀檔 · 解碼 · 匯入",
+   "functions": [
+    "_decode_bytes",
+    "_decode_bytes_detailed",
+    "_flatten_json",
+    "_read_docx_stdlib",
+    "read_local_document",
+    "_read_with_markitdown"
+   ],
+   "classes": [
+    {
+     "name": "_HTMLTextExtractor",
+     "methods": [
+      "__init__",
+      "handle_starttag",
+      "handle_endtag",
+      "handle_data",
+      "text"
+     ]
+    }
+   ],
+   "sha256": "9492a86ba8d73704db3183b16f9e0484bd08582e01ef5edeecde19e7bae44df5",
+   "edits": [
+    {
+     "line": 16,
+     "kind": "import",
+     "old": "from .cpu_augmentation import decode_bytes_with_cpu_detector",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS17_Model_CpuAugmentation_v0100 import decode_bytes_with_cpu_detector"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC13",
+   "num": 13,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC13_System_OneEngineCore190_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC13_System_OneEngineCore190_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC13_System_OneEngineCore190_v0100.py",
+   "lib": "L01",
+   "lib_title": "VIA_NLP_OneEngine v1.9.0(單檔主幹)",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_OneEngine_v1_9_0/VIA_NLP_OneEngine_v1_9_0.py",
+   "rel": "VIA_NLP_OneEngine_v1_9_0.py",
+   "origin_sha256": "8a02d0474c3bf472e47133b8ea91ad726b746e540f5f3ae7bc87fa5f19d05eb3",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [
+    "def_json",
+    "def_sha",
+    "def_config",
+    "def_atomic_write",
+    "def_writer_lock",
+    "def_database",
+    "def_runtime",
+    "def_legacy",
+    "def_legacy_analysis",
+    "def_markdown_analysis",
+    "def_structural_ranges",
+    "def_mask",
+    "def_unmask",
+    "def_facts",
+    "def_clean_controls",
+    "def_quotes",
+    "def_unwrap",
+    "def_normalize",
+    "def_health",
+    "def_local_model",
+    "def_model_memory_gate",
+    "def_predict_prose",
+    "def_content_signature",
+    "def_model_projection",
+    "def_valid_tw_id",
+    "def_redact",
+    "def_sentence_spans",
+    "def_chunks",
+    "def_process",
+    "def_read_records",
+    "def_work_record",
+    "def_run_dir",
+    "def_progress",
+    "def_batch",
+    "def_flush_records",
+    "def_shingles",
+    "def_jaccard",
+    "def_minhash_bands",
+    "def_file_sha",
+    "def_dedup",
+    "def_report",
+    "def_self_test",
+    "def_main"
+   ],
+   "classes": [],
+   "sha256": "a7cc837e0a6ea6f9338264c060583d259651996ebe631a195114462075964f33",
+   "edits": [
+    {
+     "kind": "anchor",
+     "old": "docs.write_text(\"\\n\".join(def_json({\"id\":i,\"text\":t}) for i,t in enumerate((a,a,a.replace(\"12.50\",\"12.51\"),a+\"新增觀察。\")))+\"\\n{bad}\\n\",encoding=\"utf-8\")",
+     "new": "docs.write_bytes((\"\\n\".join(def_json({\"id\":i,\"text\":t}) for i,t in enumerate((a,a,a.replace(\"12.50\",\"12.51\"),a+\"新增觀察。\")))+\"\\n{bad}\\n\").encode(\"utf-8\"))  # VIA_VCGC_ENG01:Windows 的 write_text 把 \\n 換成 \\r\\n,引擎照原位元組留錯列 → 自測要的 b\"{bad}\\n\" 對不上",
+     "why": "操作員主機 2026-12-12 06:51 實跑:L01 self-test FAIL dedup_invalid_retained。自測夾具用 write_text 寫 JSONL,Windows 換行成 \\r\\n;引擎照原位元組把壞列寫進 errors.jsonl(這是對的:保留證據),所以 b\"{bad}\\r\\n\" ≠ b\"{bad}\\n\"。改的是自測夾具,不改引擎;原件 VRN 那份不動"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC14",
+   "num": 14,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC14_System_Cli_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC14_System_Cli_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC14_System_Cli_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/cli.py",
+   "rel": "cli.py",
+   "origin_sha256": "ddbd1e072afbd0bf9cf717bc881f1324b5d26d9eaefdfb8b54880f4999b66356",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [
+    "_read_input",
+    "_json_print",
+    "build_parser",
+    "main"
+   ],
+   "classes": [],
+   "sha256": "7f121ebe562752620b3eb0e2e511aa37179ef22e7f6b9b8fa1ad497c178285a8",
+   "edits": [
+    {
+     "line": 108,
+     "kind": "import",
+     "old": "from .api import create_app",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS24_System_Api_v0100 import create_app"
+    },
+    {
+     "line": 15,
+     "kind": "import",
+     "old": "from .provider_registry import LocalProviderRegistry",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS19_Model_ProviderRegistry_v0100 import LocalProviderRegistry"
+    },
+    {
+     "line": 14,
+     "kind": "import",
+     "old": "from .mindmap_evolution import build_mind_map_evolution, load_previous_reconstruction",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC03_MindMap_MindmapEvolution_v0100 import build_mind_map_evolution, load_previous_reconstruction"
+    },
+    {
+     "line": 13,
+     "kind": "import",
+     "old": "from .ingest import read_local_document",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC12_Ingest_Ingest_v0100 import read_local_document"
+    },
+    {
+     "line": 12,
+     "kind": "import",
+     "old": "from .engine import VIAEngine",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS25_System_Engine_v0100 import VIAEngine"
+    },
+    {
+     "line": 11,
+     "kind": "import",
+     "old": "from .bundle_ops import export_reconstruction_package, read_document_bundle",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC11_Ingest_BundleOps_v0100 import export_reconstruction_package, read_document_bundle"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC15",
+   "num": 15,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC15_System_Config_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC15_System_Config_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC15_System_Config_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/config.py",
+   "rel": "config.py",
+   "origin_sha256": "22682330527aec2d05821d7354097864ff61e449d999d157ccb2cee88068dabb",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [
+    "_deep_merge",
+    "_parse_env_value",
+    "_apply_env",
+    "_resolve_project_path",
+    "validate_config",
+    "load_config"
+   ],
+   "classes": [],
+   "sha256": "65974d3771ec8d2f3b450380ffc961922f1a1eac036350029a28c2ad63e24f18",
+   "edits": [
+    {
+     "kind": "anchor",
+     "old": "PROJECT_ROOT = Path(__file__).resolve().parents[2]",
+     "new": "PROJECT_ROOT = Path(__file__).resolve().parents[1] / \"RES\" / \"L02\"  # VIA_VCGC_ENG01:搬到 FNC_LIB 後設定檔在 RES/L02",
+     "why": "原本靠 src/ 兩層上找 config/;搬家後改指 RES/L02"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC16",
+   "num": 16,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC16_System_PackageApi_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC16_System_PackageApi_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC16_System_PackageApi_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/__init__.py",
+   "rel": "__init__.py",
+   "origin_sha256": "f322a7074793e6d0e198533d96d30be5f8fed354ff236bcac7eceb172fa21b8c",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [],
+   "classes": [],
+   "sha256": "20370b6900f88ba8cd5656c8690a371297bfdfa4c0e1a5447e839b99fb297c6c",
+   "edits": [
+    {
+     "line": 15,
+     "kind": "import",
+     "old": "from .summarization import CompleteEvidenceSummarizer, SUMMARY_SCHEMA",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS06_Summarize_Summarization_v0100 import CompleteEvidenceSummarizer, SUMMARY_SCHEMA"
+    },
+    {
+     "line": 14,
+     "kind": "import",
+     "old": "from .schemas import ProcessRequest, ProcessResult",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS29_System_Schemas_v0100 import ProcessRequest, ProcessResult"
+    },
+    {
+     "line": 13,
+     "kind": "import",
+     "old": "from .evaluation import TopicThresholdCalibrator, evaluate_topic_output",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC09_Model_Evaluation_v0100 import TopicThresholdCalibrator, evaluate_topic_output"
+    },
+    {
+     "line": 12,
+     "kind": "import",
+     "old": "from .engine import VIAEngine",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS25_System_Engine_v0100 import VIAEngine"
+    },
+    {
+     "line": 11,
+     "kind": "import",
+     "old": "from .mindmap_evolution import build_mind_map_evolution, load_previous_reconstruction",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC03_MindMap_MindmapEvolution_v0100 import build_mind_map_evolution, load_previous_reconstruction"
+    },
+    {
+     "line": 10,
+     "kind": "import",
+     "old": "from .system_manager import VIASystemManager, build_default_system_manager",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS30_System_SystemManager_v0100 import VIASystemManager, build_default_system_manager"
+    },
+    {
+     "line": 9,
+     "kind": "import",
+     "old": "from .module_composition import ModuleCompositionRegistry",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS14_Reconstruct_ModuleComposition_v0100 import ModuleCompositionRegistry"
+    },
+    {
+     "line": 8,
+     "kind": "import",
+     "old": "from .instruction_ops import InstructionReconstructor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS13_Reconstruct_InstructionOps_v0100 import InstructionReconstructor"
+    },
+    {
+     "line": 7,
+     "kind": "import",
+     "old": "from .discussion_ops import DiscussionKnowledgeReconstructor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS01_MindMap_DiscussionOps_v0100 import DiscussionKnowledgeReconstructor"
+    },
+    {
+     "line": 6,
+     "kind": "import",
+     "old": "from .content_roles import ContentRoleAnalyzer",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS09_Reconstruct_ContentRoles_v0100 import ContentRoleAnalyzer"
+    },
+    {
+     "line": 5,
+     "kind": "import",
+     "old": "from .cpu_augmentation import CPUNLPAugmentor, decode_bytes_with_cpu_detector",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS17_Model_CpuAugmentation_v0100 import CPUNLPAugmentor, decode_bytes_with_cpu_detector"
+    },
+    {
+     "line": 4,
+     "kind": "import",
+     "old": "from .code_reconstruction import CodeDiscussionReconstructor",
+     "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS07_Reconstruct_CodeReconstruction_v0100 import CodeDiscussionReconstructor"
+    },
+    {
+     "line": 3,
+     "kind": "import",
+     "old": "from .bundle_ops import export_reconstruction_package, read_document_bundle",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC11_Ingest_BundleOps_v0100 import export_reconstruction_package, read_document_bundle"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": false
+  },
+  {
+   "id": "VIA_VCGC_FNC17",
+   "num": 17,
+   "kind": "FNC",
+   "new_name": "VIA_VCGC_FNC17_System_PackageMain_v0100",
+   "module": "VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC17_System_PackageMain_v0100",
+   "path": "FNC_LIB/VIA_VCGC_FNC17_System_PackageMain_v0100.py",
+   "lib": "L02",
+   "lib_title": "via_nlp_engine 套件 v1.8.0",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine/__main__.py",
+   "rel": "__main__.py",
+   "origin_sha256": "e014c07c71c5daede3fe8520fd696eaaed07cb19d77c01c14147273d0f9ed71b",
+   "cap": "system",
+   "cap_tag": "System",
+   "cap_zh": "系統 · 編排 · CLI · API · 資源",
+   "functions": [],
+   "classes": [],
+   "sha256": "07aaecdce262973cfeea9ef52861e48ad7be370f7ba3224b215e785c1c2f4e03",
+   "edits": [
+    {
+     "line": 1,
+     "kind": "import",
+     "old": "from .cli import main",
+     "new": "from VIA_VCGC_NLP.FNC_LIB.VIA_VCGC_FNC14_System_Cli_v0100 import main"
+    },
+    {
+     "kind": "bridge",
+     "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
+    }
+   ],
+   "status": "PROPOSED",
+   "entry_only": true
+  }
+ ],
+ "resources": [
+  {
+   "lib": "L02",
+   "path": "RES/L02/config/default.json",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/config/default.json",
+   "sha256": "d9c205af3c0229f39e3f5cb216a4292ed25c59c7c1b85e03abad449d1b2aba6b"
+  },
+  {
+   "lib": "L02",
+   "path": "RES/L02/config/governance.json",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/config/governance.json",
+   "sha256": "1be673582c7e70fcb488f87a0de14ca2d18cd92e073182206eed6bbf75853d2d"
+  },
+  {
+   "lib": "L02",
+   "path": "RES/L02/data/lexicon/ssot_lexicon.json",
+   "origin": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/data/lexicon/ssot_lexicon.json",
+   "sha256": "9201144ec226261868fd8eeaa09ba82e89610c16b0ef55c525a0713e794ee559"
+  }
+ ],
+ "resource_roots": [
+  "RES/L02/config",
+  "RES/L02/data",
+  "RES/L09"
+ ],
+ "linked_not_moved": [
+  {
+   "code": "L05",
+   "path": "supportive modules/70_VRN_Rules/SUP_MDL866_VIAUnifiedNLPOrchestrator_v0114.py",
+   "why": "工具鎖 nlp 家族釘在這條薄尾鏈(token 卡 brief 用它);搬了鏈會斷,只登記"
+  },
+  {
+   "code": "L06",
+   "path": "supportive modules/registry/CGC_MDL197_NlpOneEngine_v0100.py",
+   "why": "VCGC 既有登記檢查器,已在 01_VCGC;只登記"
+  },
+  {
+   "code": "L07",
+   "path": "supportive modules/VIA_NLP_System/NLP_SystemManager_v0100.py",
+   "why": "NLP 名冊外門(只做檢查);由 ENG01 取代其登記職能,原檔不動"
+  },
+  {
+   "code": "L08",
+   "path": "functional modules/VRN/VRN_ENG078_NLPOneBridge_v0102.py",
+   "why": "VRN 的橋;VCGC 不改 VRN 檔,VRN 要改匯入由 VRN 自己出新版"
+  },
+  {
+   "code": "L10",
+   "path": "VIA_Reports/handover/evidence_b532_unified_nlp/VDF_ENG086_QuantGuardOneBridge_v0100.py",
+   "why": "VDF 的橋(證據包附帶);不屬 NLP 內容,只登記"
+  }
+ ],
+ "variants": [
+  {
+   "name": "_canonical_json",
+   "variants": 2,
+   "where": [
+    "L02::VIA_VCGC_CLS14::_canonical_json",
+    "L02::VIA_VCGC_FNC03::_canonical_json"
+   ],
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  {
+   "name": "_sha256_text",
+   "variants": 3,
+   "where": [
+    "L02::VIA_VCGC_CLS01::_sha256_text",
+    "L02::VIA_VCGC_CLS02::_sha256_text",
+    "L02::VIA_VCGC_CLS07::_sha256_text",
+    "L02::VIA_VCGC_CLS13::_sha256_text",
+    "L02::VIA_VCGC_CLS17::_sha256_text",
+    "L02::VIA_VCGC_FNC11::_sha256_text"
+   ],
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  {
+   "name": "_stable_id",
+   "variants": 4,
+   "where": [
+    "L02::VIA_VCGC_CLS08::_stable_id",
+    "L02::VIA_VCGC_CLS10::_stable_id",
+    "L02::VIA_VCGC_CLS12::_stable_id",
+    "L02::VIA_VCGC_CLS14::_stable_id",
+    "L02::VIA_VCGC_CLS15::_stable_id"
+   ],
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  {
+   "name": "build_parser",
+   "variants": 3,
+   "where": [
+    "L02::VIA_VCGC_FNC14::build_parser",
+    "L04::VIA_VCGC_CLS31::build_parser",
+    "L04::VIA_VCGC_FNC10::build_parser"
+   ],
+   "ruling": "KEEP_LOCAL",
+   "why": "各工具自己的命令列入口,名字相同是慣例不是衝突;合併會讓工具失去自己的參數"
+  },
+  {
+   "name": "def_jaccard",
+   "variants": 2,
+   "where": [
+    "L01::VIA_VCGC_FNC13::def_jaccard",
+    "L03::VIA_VCGC_FNC06::def_jaccard"
+   ],
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
+  },
+  {
+   "name": "detect_language",
+   "variants": 2,
+   "where": [
+    "L02::VIA_VCGC_FNC04::detect_language",
+    "L04::VIA_VCGC_FNC10::detect_language"
+   ],
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
+  },
+  {
+   "name": "main",
+   "variants": 6,
+   "where": [
+    "L02::VIA_VCGC_FNC14::main",
+    "L04::VIA_VCGC_CLS31::main",
+    "L04::VIA_VCGC_FNC10::main",
+    "L09::VIA_VCGC_CLS32::main",
+    "L09::VIA_VCGC_FNC07::main",
+    "L09::VIA_VCGC_FNC08::main"
+   ],
+   "ruling": "KEEP_LOCAL",
+   "why": "各工具自己的命令列入口,名字相同是慣例不是衝突;合併會讓工具失去自己的參數"
+  },
+  {
+   "name": "normalize_text",
+   "variants": 2,
+   "where": [
+    "L04::VIA_VCGC_FNC10::normalize_text",
+    "L09::VIA_VCGC_FNC07::normalize_text"
+   ],
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
+  },
+  {
+   "name": "stable_id",
+   "variants": 2,
+   "where": [
+    "L04::VIA_VCGC_FNC10::stable_id",
+    "L09::VIA_VCGC_FNC07::stable_id"
+   ],
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  }
+ ],
+ "variant_ruling_by": "AI 裁決(操作員 12-11 17:52「主動幫她解決問題」+ 偏好「你懂你決定」;裁示「分岔全部保留,以 來源::名 區分」):全部 KEEP_LOCAL,不合併、不刪;新出現的分岔名仍記 PENDING",
+ "missing": [],
+ "errors": [],
+ "refused": false,
+ "retired_resources": []
+}

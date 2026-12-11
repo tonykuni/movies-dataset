@@ -573,3 +573,10 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 
 - 下載的引擎件(檔 · 夾 · zip)先跑 `docs/handoff/ai/VCGC_EngineIntake` 尾版 `run --src … --scenario nlp`(只讀、不執行來源、zip 在記憶體讀),操作員端一支 `docs/handoff/ps/Invoke-VCGC-EngineIntake-v0100.ps1`。
 - 看三件事:對倉(SAME 不用收 · NEW / NEWER 走 `CGC_MDL057_Intake` 收件出薄尾新版號)· 注入(只有標記沒有真匯入 = 假加速 = 黃)· 模塊化(跨家族同一函式先抽共用,分岔先裁定哪一版)。
+
+**2026-12-11 17:24 操作員令「先把所有功能展開模塊化 CLS FNC-LIB … 01_VCGC 裡的從新命名按功能重組統一,有一個 VIA_VCGC_ENG01_SystemManager 來統合註冊,註冊 json 掛在他身上,這區重新編號」+「用 vcgc 工具進行」(裁示:NLP 10 套先做 · 直接改名搬動 · 擬定號 · 分岔全部保留;待登需求 VCGC-REQ382;不是律)**
+
+- 本區管理器 = `supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager` 尾版;規則冊 `VIA_VCGC_ENG01_BuildRules` 尾版(功能分類正則 · 庫清單 · 路徑錨 · 資源 · 測試組);註冊冊 `VIA_VCGC_ENG01_Registry_v0100.json` 掛在同夾(build --apply 產出,不手改)。新名 `VIA_VCGC_{CLS|FNC}##_{功能}_{原名}_v0100`,CLS = 以類別為主的檔、FNC = FNC-LIB 函式檔;號碼(ENG01 · CLS## · FNC##)一律 PROPOSED,#902 合併後才走 registry-sync / NumberingSystem 轉正。
+- 「搬動」在 VCGC 這一側 = 產生改名後的副本:只改匯入(語法樹改指新名)· 規則冊列的路徑錨 · 檔頭加速器橋,其餘位元組不動,每一處改動記在註冊冊 `edits`;VRN / VDF 的原檔不動(§0),要退役由 VRN 自己的管理器決定。L05(SUP_MDL866 薄尾鏈,工具鎖 nlp 家族)· L06 · L07 · L08(VRN)· L10(VDF)只登記不搬。
+- 驗收:`check`(雜湊 · 語法 · 每支匯入 · 原檔符號一個不少)綠;`verify`(原件自己的測試組改跑新位置,經相容別名 via_nlp_engine / VUSIPE / v5…)不低於原件基線。同名不同內容的函式不自動合併,記在註冊冊 `variants` 待操作員裁決。工具鎖 `tools` 家族登錄要 VIA-TOOL 號,同樣延到 #902 合併後。
+- 重工守門 `VIA_ReworkGuard_v0109`(薄尾):R11「*KEY* = 長常數」不再把小寫蛇形標籤(至少三段純小寫英文字,如 `tokenizer_used = "unicode_rules_not_linguistic_ws"`)當金鑰;真金鑰樣式照樣紅。CI 跑 main 上的守門檔,本版合併前 CI 的 rework-guard 對 FNC13 那支仍會誤報紅一條。

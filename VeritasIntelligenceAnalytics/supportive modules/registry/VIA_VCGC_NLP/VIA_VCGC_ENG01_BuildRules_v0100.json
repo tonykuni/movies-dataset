@@ -1,0 +1,390 @@
+{
+ "schema": "VIA_VCGC_ENG01_BuildRules",
+ "version": "v0100",
+ "owner": "VCGC",
+ "ts": "2026-12-11T09:40:00Z",
+ "req": "VCGC-REQ382",
+ "operator_order": "2026-12-11 17:24「先把所有功能展開模塊化 CLS FNC-LIB 全部展開 … 01_VCGC 裡的從新命名按功能重組統一,有一個 VIA_VCGC_ENG01_SystemManager 來統合註冊,註冊 json 掛在他身上,這區重新編號」+ 17:25「用 vcgc 工具進行」;AskUserQuestion:範圍 = NLP 10 套先做 · 做法 = 直接改名搬動 · 編號 = 擬定號(#902 合併後轉正)· 分岔 = 全部保留以 來源::名 區分",
+ "boundary": "原檔屬 VRN(functional modules/VRN/…)與 VDF;VCGC 只讀不寫(CLAUDE.md §0)→ 改名搬動 = 在 VCGC 區產生改名後的副本,原檔不動,由 VRN 自己的管理器決定退役",
+ "zone": {
+  "code": "NLP",
+  "package": "VIA_VCGC_NLP",
+  "cls_dir": "CLS",
+  "fnc_dir": "FNC_LIB",
+  "res_dir": "RES",
+  "version_tag": "v0100",
+  "name_pattern": "VIA_VCGC_{kind}{num:02d}_{cap}_{stem}_{ver}"
+ },
+ "numbering": {
+  "status": "PROPOSED",
+  "why": "CLAUDE.md §4:開著的 PR #902 帶號冊,正式編號延到它合併後;本區號碼(ENG01 · CLS## · FNC##)先擬定,不寫入任何號冊",
+  "manager": "VIA_VCGC_ENG01"
+ },
+ "capabilities": [
+  [
+   "mindmap",
+   "MindMap",
+   "心智圖 · 知識體",
+   "mind_?map|knowledge_body|knowledge|glossary|refinement_ledger"
+  ],
+  [
+   "bilingual",
+   "Bilingual",
+   "雙語 · 翻譯 · 語言偵測",
+   "translat|bilingual|detect_language|language_profile|language_analysis|_language|projection"
+  ],
+  [
+   "markdown",
+   "Markdown",
+   "Markdown · 版面 · 表格 · 外觀",
+   "markdown|(^|_)tables?(_|$)|table_ops|tableextract|structuredtable|layout|pipe|fence|frontmatter|appearance|delimiter|heading|line_role|structural|block|html_projection|inline_marks|attributes|cells|sidecar"
+  ],
+  [
+   "summ",
+   "Summarize",
+   "摘要",
+   "summar"
+  ],
+  [
+   "recon",
+   "Reconstruct",
+   "重建(討論 · 程式 · 指令 · 脈絡 · 模板)",
+   "reconstruct|restor|template|discussion|instruction|command|procedure|context|dialogue|thread|reply|topic|episode|discourse|code|symbol|interface|composition|parameter|function_?class|module|speaker|anchor|cluster|organi[sz]e|role|issue|step"
+  ],
+  [
+   "extract",
+   "Extract",
+   "關鍵詞 · 實體 · 事實擷取",
+   "keyword|entit|fact|action|relation|terms|factor_matches|regex_matches|lexicon|alias|synonym|information|extract_"
+  ],
+  [
+   "dedup",
+   "Dedup",
+   "去重 · 相似度 · 指紋",
+   "dedup|jaccard|minhash|shingle|near_dup|similar|cosine|signature|fingerprint|compare|merge"
+  ],
+  [
+   "ml",
+   "Model",
+   "模型 · 嵌入 · 學習 · 評估",
+   "embed|model|predict|train|classif|learn|feedback|evolve|calibrat|evaluat|f1|precision|accuracy|metric|bcubed|champion|promote|candidate|neural|linear|score|spacy|ollama|llm|semantic|prose|enrich|augment|provider"
+  ],
+  [
+   "segment",
+   "Segment",
+   "斷句 · 切段 · 分詞",
+   "sentence|segment|chunk|span|tokeni|split|unit|period_is_boundary|unwrap"
+  ],
+  [
+   "normalize",
+   "Normalize",
+   "正規化 · 清洗 · 修復 · 遮罩",
+   "normaliz|sanitiz|repair|clean|mask|correct|quote|control|redact|valid_tw_id|failures|gate"
+  ],
+  [
+   "ingest",
+   "Ingest",
+   "讀檔 · 解碼 · 匯入",
+   "read|ingest|decode|docx|load|input|source|extract|handle_|text$|_flatten|markitdown|records"
+  ],
+  [
+   "infra",
+   "Store",
+   "儲存 · 快取 · 佇列 · 稽核 · 雜湊",
+   "json|sha|hash|blake|atomic|write|cache|job|queue|audit|lock|database|checkpoint|stable_id|utc|timestamp|flush|close|get$|set$|key$|add$|count|upsert|search|snapshot|ledger|index|registry|status|claim|complete|fail|recover|path|dir|file"
+  ],
+  [
+   "system",
+   "System",
+   "系統 · 編排 · CLI · API · 資源",
+   ".*"
+  ]
+ ],
+ "system_first": "^(main|_?build_parser|self_?test|selftest|run_self_test|check|start|stop|dispatch|health|create_app|_?process|process_batch|batch|progress|invoke|invoke_json|create_plugin|capability_manifest|make_handler|run_http|run_jsonl|status|validate_config|load_config|_deep_merge|_parse_env_value|_apply_env|_resolve_project_path|decide|admit|adaptive_batch_size|release_memory|snapshot|_pressure|_run|get_or_load|_make_room|estimated_mb|evict_idle|_evict_locked|_on_pressure|_validate_request|_dispatch|submit_job|_job_worker|resolve_engine|acceleration_plan|dependencies|summary|validate_topology|macro_module_catalog|build_default_system_manager|def_main|def_self_test|def_health|def_config|def_runtime|def_legacy|def_legacy_analysis|def_markdown_analysis|def_local_model|def_model_memory_gate|def_process|def_batch|def_progress|def_run_dir|def_report|report|_fallback_memory|_utc_now|allow)$",
+ "file_cap_rule": "檔的功能 = 檔內頂層函式 + 類別方法分類的加權多數(公開名 1 票 · 底線開頭的內部名 0.3 票);同票取表上較前",
+ "kind_rule": "檔內類別方法數 ≥ 頂層函式數 → CLS,否則 FNC(FNC-LIB)",
+ "libs": [
+  {
+   "code": "L01",
+   "title": "VIA_NLP_OneEngine v1.9.0(單檔主幹)",
+   "root": "functional modules/VRN/references/intake/VIA_NLP_OneEngine_v1_9_0",
+   "files": [
+    "VIA_NLP_OneEngine_v1_9_0.py"
+   ],
+   "stem_override": {
+    "VIA_NLP_OneEngine_v1_9_0.py": "OneEngineCore190"
+   }
+  },
+  {
+   "code": "L02",
+   "title": "via_nlp_engine 套件 v1.8.0",
+   "root": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/src/via_nlp_engine",
+   "glob": "*.py",
+   "package": "via_nlp_engine",
+   "stem_override": {
+    "__init__.py": "PackageApi",
+    "__main__.py": "PackageMain"
+   }
+  },
+  {
+   "code": "L03",
+   "title": "MarkdownEditingEngine(v1.9.0 內嵌 markdown)",
+   "root": "functional modules/VRN/references/intake/VIA_NLP_OneEngine_v1_9_0/embedded_sources/markdown",
+   "glob": "*.py"
+  },
+  {
+   "code": "L04",
+   "title": "VUSIPE 通用語意外掛引擎",
+   "root": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/Veritas_Universal_Semantic_Intelligence_Plugin_Engine_v0100_FINAL/Veritas_Universal_Semantic_Intelligence_Plugin_Engine_v0100",
+   "files": [
+    "VUSIPE.py",
+    "adapter.py"
+   ],
+   "abs_modules": {
+    "VUSIPE": "VUSIPE.py",
+    "adapter": "adapter.py"
+   },
+   "stem_override": {
+    "adapter.py": "VusipeAdapter"
+   }
+  },
+  {
+   "code": "L09",
+   "title": "VIA-NLP v5 內容重建(ENG-018 包)",
+   "root": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/VIA_NLP_v5_Delivery/VIA_NLP_v5_Delivery",
+   "files": [
+    "v3/via_content_reconstructor.py",
+    "v5/via_nlp_reconstruction_v5.py",
+    "via_ssot_runtime.py"
+   ],
+   "abs_modules": {
+    "v3.via_content_reconstructor": "v3/via_content_reconstructor.py",
+    "v5.via_nlp_reconstruction_v5": "v5/via_nlp_reconstruction_v5.py",
+    "via_ssot_runtime": "via_ssot_runtime.py"
+   },
+   "stem_override": {
+    "v3/via_content_reconstructor.py": "ContentReconstructorV3",
+    "v5/via_nlp_reconstruction_v5.py": "NlpReconstructionV5",
+    "via_ssot_runtime.py": "SsotRuntimeV5"
+   }
+  }
+ ],
+ "linked_not_moved": [
+  {
+   "code": "L05",
+   "path": "supportive modules/70_VRN_Rules/SUP_MDL866_VIAUnifiedNLPOrchestrator_v0114.py",
+   "why": "工具鎖 nlp 家族釘在這條薄尾鏈(token 卡 brief 用它);搬了鏈會斷,只登記"
+  },
+  {
+   "code": "L06",
+   "path": "supportive modules/registry/CGC_MDL197_NlpOneEngine_v0100.py",
+   "why": "VCGC 既有登記檢查器,已在 01_VCGC;只登記"
+  },
+  {
+   "code": "L07",
+   "path": "supportive modules/VIA_NLP_System/NLP_SystemManager_v0100.py",
+   "why": "NLP 名冊外門(只做檢查);由 ENG01 取代其登記職能,原檔不動"
+  },
+  {
+   "code": "L08",
+   "path": "functional modules/VRN/VRN_ENG078_NLPOneBridge_v0102.py",
+   "why": "VRN 的橋;VCGC 不改 VRN 檔,VRN 要改匯入由 VRN 自己出新版"
+  },
+  {
+   "code": "L10",
+   "path": "VIA_Reports/handover/evidence_b532_unified_nlp/VDF_ENG086_QuantGuardOneBridge_v0100.py",
+   "why": "VDF 的橋(證據包附帶);不屬 NLP 內容,只登記"
+  }
+ ],
+ "edits": [
+  {
+   "lib": "L02",
+   "file": "config.py",
+   "old": "PROJECT_ROOT = Path(__file__).resolve().parents[2]",
+   "new": "PROJECT_ROOT = Path(__file__).resolve().parents[1] / \"RES\" / \"L02\"  # VIA_VCGC_ENG01:搬到 FNC_LIB 後設定檔在 RES/L02",
+   "why": "原本靠 src/ 兩層上找 config/;搬家後改指 RES/L02"
+  },
+  {
+   "lib": "L09",
+   "file": "v5/via_nlp_reconstruction_v5.py",
+   "old": "LEXICON_PATH = ROOT / \"VIA_NLP_SSOT_Lexicon_v5.json\"",
+   "new": "LEXICON_PATH = Path(__file__).resolve().parents[1] / \"RES\" / \"L09\" / \"VIA_NLP_SSOT_Lexicon_v5.json\"  # VIA_VCGC_ENG01",
+   "why": "字庫改指 RES/L09(倉內原包本來就缺這檔,行為同原件)"
+  },
+  {
+   "lib": "L09",
+   "file": "via_ssot_runtime.py",
+   "old": "DEFAULT_REGISTRY = Path(__file__).with_name(\"VIA_SSOT_Engine_Registry_v5.json\")",
+   "new": "DEFAULT_REGISTRY = Path(__file__).resolve().parents[1] / \"RES\" / \"L09\" / \"VIA_SSOT_Engine_Registry_v5.json\"  # VIA_VCGC_ENG01",
+   "why": "登錄冊改指 RES/L09(倉內原包本來就缺這檔,行為同原件)"
+  },
+  {
+   "lib": "L02",
+   "file": "api.py",
+   "old": "from __future__ import annotations\n",
+   "new": "# VIA_VCGC_ENG01:這支不用延後註解(原件第 3 行 from __future__ import annotations)——FastAPI 解不到 create_app 內的區域模型(ProcessBody),裝了 FastAPI 的環境一匯入就 PydanticUndefinedAnnotation\n",
+   "why": "操作員主機 2026-12-11 實跑:CLS24 匯入 PydanticUndefinedAnnotation: name 'ProcessBody' is not defined;原件同碼同錯(容器沒裝 FastAPI 才沒現形);只改 VCGC 副本,VRN 原件不動"
+  },
+  {
+   "lib": "L01",
+   "file": "VIA_NLP_OneEngine_v1_9_0.py",
+   "old": "docs.write_text(\"\\n\".join(def_json({\"id\":i,\"text\":t}) for i,t in enumerate((a,a,a.replace(\"12.50\",\"12.51\"),a+\"新增觀察。\")))+\"\\n{bad}\\n\",encoding=\"utf-8\")",
+   "new": "docs.write_bytes((\"\\n\".join(def_json({\"id\":i,\"text\":t}) for i,t in enumerate((a,a,a.replace(\"12.50\",\"12.51\"),a+\"新增觀察。\")))+\"\\n{bad}\\n\").encode(\"utf-8\"))  # VIA_VCGC_ENG01:Windows 的 write_text 把 \\n 換成 \\r\\n,引擎照原位元組留錯列 → 自測要的 b\"{bad}\\n\" 對不上",
+   "why": "操作員主機 2026-12-12 06:51 實跑:L01 self-test FAIL dedup_invalid_retained。自測夾具用 write_text 寫 JSONL,Windows 換行成 \\r\\n;引擎照原位元組把壞列寫進 errors.jsonl(這是對的:保留證據),所以 b\"{bad}\\r\\n\" ≠ b\"{bad}\\n\"。改的是自測夾具,不改引擎;原件 VRN 那份不動"
+  }
+ ],
+ "resources": [
+  {
+   "lib": "L02",
+   "from": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/config",
+   "to": "RES/L02/config",
+   "local_from": "../../config"
+  },
+  {
+   "lib": "L02",
+   "from": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/data",
+   "to": "RES/L02/data",
+   "local_from": "../../data"
+  },
+  {
+   "lib": "L09",
+   "from": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/VIA_NLP_v5_Delivery/VIA_NLP_v5_Delivery/VIA_NLP_SSOT_Lexicon_v5.json",
+   "to": "RES/L09",
+   "optional": true,
+   "local_from": "VIA_NLP_SSOT_Lexicon_v5.json"
+  },
+  {
+   "lib": "L09",
+   "from": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/VIA_NLP_v5_Delivery/VIA_NLP_v5_Delivery/VIA_SSOT_Engine_Registry_v5.json",
+   "to": "RES/L09",
+   "optional": true,
+   "local_from": "VIA_SSOT_Engine_Registry_v5.json"
+  }
+ ],
+ "suites": [
+  {
+   "lib": "L02",
+   "kind": "pytest",
+   "root": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0",
+   "tests": "tests",
+   "hide": [
+    "src"
+   ],
+   "baseline": {
+    "passed": 115,
+    "failed": 0
+   },
+   "env_flake": {
+    "pattern": "ResourcePressureError",
+    "why": "原件引擎的資源守門(resources.py:CPU ≥ critical_cpu_percent 98 即拒收請求)在容器冷快取時偶發;原件冷跑 20 次 2 敗、改名版 20 次 4 敗,失敗訊息全是 Critical host pressure,與改名無關",
+    "lamp": "YELLOW"
+   },
+   "local_root": "../.."
+  },
+  {
+   "lib": "L04",
+   "kind": "pytest",
+   "root": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/Veritas_Universal_Semantic_Intelligence_Plugin_Engine_v0100_FINAL/Veritas_Universal_Semantic_Intelligence_Plugin_Engine_v0100",
+   "tests": "tests",
+   "hide": [
+    "VUSIPE.py",
+    "adapter.py"
+   ],
+   "baseline": {
+    "passed": 26,
+    "failed": 0
+   },
+   "local_root": "."
+  },
+  {
+   "lib": "L09",
+   "kind": "pytest",
+   "root": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/VIA_NLP_v5_Delivery/VIA_NLP_v5_Delivery",
+   "tests": "v5/test_via_nlp_reconstruction_v5.py",
+   "hide": [
+    "v3",
+    "v5/via_nlp_reconstruction_v5.py",
+    "via_ssot_runtime.py"
+   ],
+   "baseline": {
+    "passed": 0,
+    "failed": 3,
+    "why": "倉內原包缺 VIA_NLP_SSOT_Lexicon_v5.json,原件本來就 3 敗"
+   },
+   "local_root": "."
+  },
+  {
+   "lib": "L01",
+   "kind": "cli",
+   "args": [
+    "self-test",
+    "--output",
+    "{tmp}"
+   ],
+   "baseline": {
+    "rc": 0
+   },
+   "report": {
+    "file": "selftest.json",
+    "items": "tests",
+    "status": "status",
+    "ok": "PASS",
+    "name": "name",
+    "detail": "detail"
+   },
+   "report_why": "L01 自測把 34 項結果寫在 --output 夾的 selftest.json;紅時列出 FAIL 的項目(主機 2026-12-12 rc 1,輸出尾巴只有進度列)"
+  }
+ ],
+ "name_overrides": {
+  "_safe_div": "ml",
+  "return_pairs": "ml",
+  "_syntax_rank": "recon",
+  "_inside": "recon",
+  "_library_kind": "recon",
+  "text": "ingest",
+  "def_flush_records": "infra",
+  "_node_payload_hash": "infra",
+  "_stable_id": "infra"
+ },
+ "private_weight": 0.3,
+ "variant_rulings": {
+  "main": {
+   "ruling": "KEEP_LOCAL",
+   "why": "各工具自己的命令列入口,名字相同是慣例不是衝突;合併會讓工具失去自己的參數"
+  },
+  "build_parser": {
+   "ruling": "KEEP_LOCAL",
+   "why": "各工具自己的命令列入口,名字相同是慣例不是衝突;合併會讓工具失去自己的參數"
+  },
+  "_sha256_text": {
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  "_stable_id": {
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  "_canonical_json": {
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  "stable_id": {
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  "detect_language": {
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
+  },
+  "normalize_text": {
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
+  },
+  "def_jaccard": {
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
+  }
+ },
+ "variant_ruling_by": "AI 裁決(操作員 12-11 17:52「主動幫她解決問題」+ 偏好「你懂你決定」;裁示「分岔全部保留,以 來源::名 區分」):全部 KEEP_LOCAL,不合併、不刪;新出現的分岔名仍記 PENDING",
+ "local_mode": "local --src <夾>:來源夾只讀;zip 解到 <輸出>/_staging;每套依 files(或舊註冊冊記的檔)定位;資源用 local_from(相對於定位到的庫夾);測試組用 local_root;號碼沿用倉內註冊冊(lib:rel 釘號)"
+}
