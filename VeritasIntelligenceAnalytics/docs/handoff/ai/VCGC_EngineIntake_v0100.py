@@ -103,6 +103,16 @@ def family_of(name: str) -> tuple[str, str]:
     return stem[:m.start()], ver
 
 
+def family_key(label: str, name: str) -> tuple[str, str]:
+    """兩邊(下載件 · 倉)同一套家族鍵:沒版號的套件內模組(__init__ · cli …)以「上層夾/名」當家族。"""
+    fam, ver = family_of(name)
+    if not ver:
+        parts = re.split(r"[!/\\]", label)
+        parent = parts[-2] if len(parts) > 1 else ""
+        fam = f"{parent}/{fam}" if parent else fam
+    return fam, ver
+
+
 def _ver_key(v: str) -> tuple:
     return tuple(int(x) for x in re.findall(r"\d+", v)) if v else ()
 
@@ -276,7 +286,7 @@ def repo_index(repo_via: Path | None) -> dict:
             idx["sha"].add(hashlib.sha256(norm_bytes(p.read_bytes())).hexdigest())
         except OSError:
             continue
-        fam, ver = family_of(p.name)
+        fam, ver = family_key(p.as_posix(), p.name)
         idx["vers"][fam].add(_ver_key(ver))
         if _ver_key(ver) > _ver_key(idx["fam"].get(fam, "")) or fam not in idx["fam"]:
             idx["fam"][fam] = ver
@@ -297,13 +307,15 @@ def run(srcs: list, scenario: str | None = "nlp", repo_via: Path | None = None, 
         progress(10 + 70 * i / total, f"{ACC[0]} 清點 {src.name}")
         for label, name, raw in iter_items(src, book, errors):
             ext = Path(name).suffix.lower()
-            fam, ver = family_of(name)
-            if not ver:                                   # 沒版號的套件內模組(__init__ · cli …)以「上層夾/名」當家族,免得跨套件混成一家
-                parent = re.split(r"[!/\\]", label)[-2] if len(re.split(r"[!/\\]", label)) > 1 else ""
-                fam = f"{parent}/{fam}" if parent else fam
+            fam, ver = family_key(label, name)
             r = {"source": str(src), "item": label, "name": name, "ext": ext, "family": fam, "version": ver}
             if raw is None:
-                r.update(lamp="RED" if label.endswith(".zip") else "GRAY", why="讀不到 / 太大(只記名)")
+                if label.endswith(".zip"):
+                    r.update(lamp="RED", why="讀不到 / 沒展開(只記名)")
+                elif ext in book["code_ext"]:
+                    r.update(lamp="YELLOW", why="太大沒剖析(清點不完整:橋 · 對倉都沒查)")
+                else:
+                    r.update(lamp="GRAY", why="太大(只記名)")
                 rows.append(r)
                 continue
             r["sha"] = hashlib.sha256(norm_bytes(raw)).hexdigest()
@@ -569,6 +581,8 @@ def selftest() -> int:
         (src / "Broken_v0100.py").write_text(bad, encoding="utf-8")
         (src / "Mops_v0100.py").write_text(mops, encoding="utf-8")
         (src / "Ta_v0100.py").write_text(tal, encoding="utf-8")
+        (src / "pkgx").mkdir()
+        (src / "pkgx" / "engine.py").write_text("x = 'download'\n", encoding="utf-8")
         (src / "ImpOnly_v0100.py").write_text(imponly, encoding="utf-8")
         (src / "Huge_v0100.py").write_text("x = 1\n" + "#" * 4000, encoding="utf-8")   # 自測把上限壓低 → 只清點
         (src / "notes.md").write_text("# x", encoding="utf-8")
@@ -602,6 +616,8 @@ def selftest() -> int:
         (repo / "supportive modules").mkdir(parents=True)
         (repo / "supportive modules" / "NLP_Good_v0101.py").write_text(good, encoding="utf-8")
         (repo / "supportive modules" / "NLP_Marker_v0102.py").write_text("x=1\n", encoding="utf-8")
+        (repo / "supportive modules" / "pkgx").mkdir()
+        (repo / "supportive modules" / "pkgx" / "engine.py").write_text("x = 'repo'\n", encoding="utf-8")
         (repo / "supportive modules" / "NLP_Diverge_v0100.py").write_text("x = 'repo'\n", encoding="utf-8")   # 同版號、不同內容
         before = {p: p.read_bytes() for p in src.rglob("*") if p.is_file()}
         bk = json.loads((reg / f"{BOOK_STEM}_v0100.json").read_text(encoding="utf-8") or "{}")
@@ -619,8 +635,8 @@ def selftest() -> int:
             any("lvl3.zip" in x["src"] and "超過" in x["why"] for x in res["errors"]) and "lvl3.zip" in by, [x for x in res["errors"] if "deep3" in x["src"]])
         chk("注入:只匯入沒標記 = IMPORT_ONLY(不是 REAL,黃燈不放行)",
             by["ImpOnly_v0100.py"]["accel"] == "IMPORT_ONLY" and by["ImpOnly_v0100.py"]["lamp"] != "GREEN", by["ImpOnly_v0100.py"].get("accel"))
-        chk("超過大小:只清點(灰)· 不進模塊化計畫 · 批次沒中斷",
-            by["Huge_v0100.py"]["lamp"] == "GRAY" and all("Huge_v0100" not in f["tail"] for f in res["plan"]["families"]), by["Huge_v0100.py"])
+        chk("超過大小的 .py:黃(清點不完整)· 不進模塊化計畫 · 批次沒中斷",
+            by["Huge_v0100.py"]["lamp"] == "YELLOW" and all("Huge_v0100" not in f["tail"] for f in res["plan"]["families"]), by["Huge_v0100.py"])
         chk("指紋含簽名:keyword_rank(x) vs keyword_rank(x=1) 本體相同仍算分岔",
             any(x["function"] == "keyword_rank" and x.get("variants", 0) >= 3 for x in res["plan"]["divergent"]), res["plan"]["divergent"])
         chk("紅:語法剖不過 · TA-Lib · MOPS 掛網路橋 · 壞 zip",
@@ -633,6 +649,9 @@ def selftest() -> int:
             by["NLP_Good_v0101.py"]["repo"] == "SAME" and by["NLP_Marker_v0100.py"]["repo"] == "REPO_NEWER")
         chk("對倉:同家族同版號但內容不同 = CONFLICT(黃,不當成已在倉)",
             by["NLP_Diverge_v0100.py"]["repo"] == "CONFLICT" and by["NLP_Diverge_v0100.py"]["lamp"] == "YELLOW", by["NLP_Diverge_v0100.py"].get("repo"))
+        chk("沒版號套件模組:兩邊同一家族鍵 pkgx/engine → 內容不同 = CONFLICT(不是 NEW)",
+            any(r["family"] == "pkgx/engine" and r.get("repo") == "CONFLICT" for r in res["rows"]),
+            [(r["family"], r.get("repo")) for r in res["rows"] if r["name"] == "engine.py"])
         chk("對倉:倉裡沒有這家族 = NEW", by["ImpOnly_v0100.py"]["repo"] == "NEW", by["ImpOnly_v0100.py"].get("repo"))
         p = res["plan"]
         chk("模塊化:完全重複一組(CRLF 版)· 跨家族同一函式 segment_text · keyword_rank 分岔",
