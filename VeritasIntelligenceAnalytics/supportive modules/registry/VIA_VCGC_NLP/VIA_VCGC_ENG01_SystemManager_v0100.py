@@ -23,6 +23,7 @@
   check                   註冊冊 ↔ 檔:雜湊 · 語法 · 每支都匯入得了 · 原檔符號一個不少
   verify                  原件自己的測試組改跑新位置(相容別名 via_nlp_engine / VUSIPE / v5 …),比對基線
   compat                  印出在自己程式裡掛相容別名的兩行寫法
+  vcgc                    交給 VCGC 省 Token 工具(鎖冊 token 那支):pack 索引 + hydra 乾跑,發現分 要修 / 改良候選 / 預期;不自動改搬家副本
   local --src <夾> [--out <夾>]   本地處理:來源夾(散檔 · 夾 · zip · 巢狀 zip)只讀 → zip 解到 <輸出>/_staging →
                           依檔名定位十套 → 改名重組 → 註冊 → check → verify;在來源夾留一份「VIA_VCGC_ENG01_指令說明.txt」
                           (--no-guide 不留);之後 list / show / check / verify 加 --reg <本地註冊冊>
@@ -612,6 +613,7 @@ LOCAL_GUIDE = """VIA_VCGC_ENG01 本地處理指令(VCGC 工具;本檔由 local �
   python "{mgr}" show  VIA_VCGC_CLS05 --reg "{reg}"   一支的類別 · 函式 · 原檔 · 改動
   python "{mgr}" check  --reg "{reg}"             雜湊 · 語法 · 匯入 · 符號不少
   python "{mgr}" verify --reg "{reg}"             原件測試組改跑新位置,比基線
+  python "{mgr}" vcgc   --reg "{reg}"             交給 VCGC 省 Token 工具:pack 索引 + hydra 乾跑(要修 / 改良候選 / 預期)
 燈:綠 = 好 · 黃 = 環境或比基線差一點(看說明)· 紅 = 要修 · 灰 = 沒有可比的
 規矩:來源一個位元組都不改;zip 只解到輸出夾下的 _staging(不解到來源旁);號碼是擬定號(PROPOSED)。
 """
@@ -747,18 +749,95 @@ def run_local(rules: dict, via: Path, a) -> int:
         base = {k: val for k, val in s["baseline"].items() if k != "why"}
         print(f"  {s['lamp']:6} {s['lib']} {s['kind']} 基線 {base} → " + (s.get("summary") or (f"rc {s.get('rc')}" if "rc" in s else s.get("why", "")))
               + (f" · {s['env_flake']}" if s.get("env_flake") else "") + (f" · {s['better']}" if s.get("better") else ""))
+    t = vcgc_optimize(out / REGISTRY_NAME, via)
+    print_vcgc(t)
+    (out_root / "VIA_VCGC_ENG01_TokenReport_latest.json").write_text(json.dumps(t, ensure_ascii=False, indent=1), encoding="utf-8")
     if not a.no_guide:
         guide = LOCAL_GUIDE.format(src=src, out=out, mgr=Path(__file__).resolve(), reg=out / REGISTRY_NAME)
         try:
-            (src if src.is_dir() else src.parent).joinpath("VIA_VCGC_ENG01_指令說明.txt").write_text(guide, encoding="utf-8-sig")
+            (src if src.is_dir() else src.parent).joinpath("VIA_VCGC_ENG01_指令說明.txt").write_text(guide, encoding="utf-8")
             print(f"  [指令說明] {(src if src.is_dir() else src.parent) / 'VIA_VCGC_ENG01_指令說明.txt'}")
         except OSError as ex:
             print(f"  [指令說明] 寫不進來源夾:{ex}")
     print(f"  [註冊冊] {out / REGISTRY_NAME}")
-    lamp = "RED" if "RED" in (c["lamp"], v["lamp"]) else ("YELLOW" if "YELLOW" in (c["lamp"], v["lamp"]) else "GREEN")
+    lamp = "RED" if "RED" in (c["lamp"], v["lamp"], t["lamp"]) else ("YELLOW" if "YELLOW" in (c["lamp"], v["lamp"], t["lamp"]) else "GREEN")
     print("NEXT: " + {"GREEN": "全綠:本地結果可用;要進倉再把來源交給 VCGC 收件", "YELLOW": "黃:看上面說明(環境 / 灰 = 沒可比的)",
                       "RED": "紅:把上面紅那幾行貼回 AI"}[lamp])
     return 0 if lamp != "RED" else 1
+
+
+# ---------------------------------------------------------------- 交給 VCGC 省 Token 工具(鎖冊 token 那支):pack 索引 + hydra 乾跑 → 分類
+def token_tool(via: Path) -> Path | None:
+    """鎖冊 token 那支;分家副本的鎖冊路徑前綴是 01_VCGC/,倉內是 VeritasIntelligenceAnalytics/;都找不到就取同夾 CGC_MDL158 尾版。"""
+    lock = via / "supportive modules" / "registry" / "VIA_ToolVersion_Lock_v0100.json"
+    if lock.is_file():
+        try:
+            rel = json.loads(lock.read_text(encoding="utf-8"))["token"]["path"]
+            for cand in (via.parent / rel, via / Path(*Path(rel).parts[1:])):
+                if cand.is_file():
+                    return cand
+        except (ValueError, KeyError, TypeError) as ex:
+            print(f"[{TAG}] 鎖冊讀不到 token 路徑({type(ex).__name__}),改取同夾 CGC_MDL158 尾版", file=sys.stderr)
+    tails = sorted((via / "supportive modules" / "registry").glob("CGC_MDL158_VIAPanoramaAuditRepair_v*.py"), key=lambda p: p.name)
+    return tails[-1] if tails else None
+
+
+def _binary_open(path: Path, line) -> bool:
+    """那一行的每個 open(...):不是二進位模式的都有給 encoding → 真的不用改(工具把 'rb' 當 'r')。"""
+    try:
+        text = path.read_text(encoding="utf-8").splitlines()[int(line) - 1]
+    except (OSError, ValueError, IndexError, TypeError):
+        return False
+    calls = re.findall(r"open\(\s*[\"']([^\"']*)[\"']([^)]*)\)", text)
+    return bool(calls) and all("b" in mode or "encoding" in rest for mode, rest in calls)
+
+
+def vcgc_optimize(reg_path: Path, via: Path) -> dict:
+    """只讀:pack(省 Token 索引)+ hydra(不帶 --apply)。搬家副本不自動改(位元組規則);發現分成 要修 / 改良候選 / 預期(灰)。"""
+    reg = json.loads(reg_path.read_text(encoding="utf-8"))
+    zone = reg_path.parent
+    tool = token_tool(via) if via else None
+    out = {"tool": str(tool) if tool else None, "lamp": "GRAY", "pack": None, "hydra": None, "buckets": {}, "rows": []}
+    if tool is None:
+        out["why"] = "找不到鎖冊 token 工具(CGC_MDL158)"
+        return out
+    env = dict(os.environ, VIA_FROM_VCGC="YES")
+    progress(20, f"{ACC[10]} 省 Token 索引 pack")
+    cp = subprocess.run([sys.executable, "-W", "ignore", str(tool), "pack", str(zone)], capture_output=True, text=True, timeout=900, env=env)
+    m = re.search(r"索引≈(\d+).*?位元組≈(\d+)", cp.stdout or "")
+    out["pack"] = {"rc": cp.returncode, "index_tokens": int(m.group(1)) if m else None, "bytes": int(m.group(2)) if m else None}
+    progress(50, f"{ACC[2]} 九頭龍掃描 hydra(乾跑)")
+    cp = subprocess.run([sys.executable, "-W", "ignore", str(tool), "hydra", str(zone)], capture_output=True, text=True, timeout=1800, env=env)
+    rp = re.search(r"戰報 → (\S+\.json)", cp.stdout or "")
+    if not rp or not Path(rp.group(1)).is_file():
+        out.update(lamp="YELLOW", why=f"hydra 沒產戰報(rc {cp.returncode})")
+        return out
+    rep_ = json.loads(Path(rp.group(1)).read_text(encoding="utf-8"))
+    out["hydra"] = {"report": rp.group(1), "lamp": rep_["report"].get("lamp"), "by_class": rep_["report"].get("by_class")}
+    aliases = set(reg.get("alias_map", {})) | {"mypkg", "mypkg.engine", "adapter", "Core"}
+    for f in rep_["before"].get("findings", []):
+        name = f["file"]
+        moved = name.startswith(("CLS/", "FNC_LIB/"))
+        mod = re.search(r"匯入 (\S+) 找不到", f.get("detail", ""))
+        if f["cls"] == "UNRESOLVED" and mod and (mod.group(1).split(".")[0] in {a.split(".")[0] for a in aliases} or not moved):
+            b = "expected"
+            why = "原名經相容別名 / 自測假模組 / 主幹執行期才解出的套件"
+        elif f["cls"] == "UNRESOLVED" and mod and not mod.group(1).startswith("VIA_VCGC"):
+            b = "expected"
+            why = "選配套件(原件包在 try 裡,沒裝走退路)"
+        elif f["cls"] == "ENCODING" and _binary_open(zone / name, f.get("line")):
+            b = "expected"
+            why = "那一行是二進位模式 open(\"rb\"/\"wb\"/\"a+b\"),不需要 encoding(工具誤判)"
+        elif moved:
+            b = "candidate"
+            why = "原件寫法;搬家只改匯入 · 錨 · 橋,不改其餘位元組 → 列入下一版(v0101)改良候選"
+        else:
+            b = "fix"
+            why = "管理器自己的碼,要修"
+        out["buckets"][b] = out["buckets"].get(b, 0) + 1
+        out["rows"].append({"id": f.get("id"), "file": name, "line": f.get("line"), "cls": f["cls"], "detail": f.get("detail"), "bucket": b, "why": why})
+    out["lamp"] = "RED" if out["buckets"].get("fix") else ("YELLOW" if out["buckets"].get("candidate") else "GREEN")
+    return out
 
 # ---------------------------------------------------------------- 顯示
 def print_plan(reg: dict) -> None:
@@ -776,9 +855,23 @@ def print_plan(reg: dict) -> None:
     print(f"  分岔 {len(reg['variants'])} 個名字(全部保留;已裁 {len(reg['variants']) - pend} · 待裁 {pend})")
 
 
+
+def print_vcgc(r: dict) -> None:
+    p = r.get("pack") or {}
+    print(f"[{TAG}] VCGC 省 Token 工具 {r['lamp']} · 工具 {Path(r['tool']).name if r.get('tool') else '—'}"
+          + (f" · 索引 ≈{p.get('index_tokens')} token 涵蓋 {p.get('bytes', 0):,} 位元組" if p.get("index_tokens") else ""))
+    if r.get("hydra"):
+        b = r["buckets"]
+        print(f"  hydra(乾跑){r['hydra']['lamp']} · {r['hydra']['by_class']} → 要修 {b.get('fix', 0)} · 改良候選 {b.get('candidate', 0)} · 預期 {b.get('expected', 0)}")
+        for x in r["rows"]:
+            if x["bucket"] != "expected":
+                print(f"  {('紅' if x['bucket'] == 'fix' else '黃')} {x['cls']:10} {x['file']}:{x['line']} — {x['detail'][:70]}")
+    elif r.get("why"):
+        print(f"  {r['why']}")
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=TAG)
-    ap.add_argument("verb", nargs="?", choices=["plan", "build", "list", "show", "check", "verify", "compat", "local"], default="plan")
+    ap.add_argument("verb", nargs="?", choices=["plan", "build", "list", "show", "check", "verify", "compat", "local", "vcgc"], default="plan")
     ap.add_argument("arg", nargs="?")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--cap")
@@ -797,6 +890,16 @@ def main(argv=None) -> int:
     regp = Path(a.reg) if a.reg else HERE / REGISTRY_NAME
     if a.verb == "local":
         return run_local(rules, via, a)
+    if a.verb == "vcgc":
+        if not regp.is_file():
+            print(f"[{TAG}] 註冊冊還沒產生:先 build --apply 或 local")
+            return 2
+        r = vcgc_optimize(regp, via)
+        print(json.dumps(r, ensure_ascii=False, indent=1) if a.json else "", end="")
+        if not a.json:
+            print_vcgc(r)
+        (regp.parent / "VIA_VCGC_ENG01_TokenReport_latest.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8") if a.reg else None
+        return 0 if r["lamp"] != "RED" else 1
     if a.verb in ("plan", "build"):
         reg = build(rules, via, HERE, apply=(a.verb == "build" and a.apply))
         print(json.dumps(reg, ensure_ascii=False, indent=1) if a.json else "", end="")
@@ -932,6 +1035,10 @@ def selftest() -> int:
         chk("local:zip 解到暫存(不解到來源旁 · 跳出路徑擋下)· 依檔名定位 L04 · 缺 L02 照實列 · 來源不變",
             found.get("L04", Path()).name == "flat" and "_staging" in str(found["L04"]) and any(x["lib"] == "L02" for x in miss)
             and any("跳出" in e["why"] for e in errs) and before_src == {p: p.read_bytes() for p in hs.rglob("*")}, (found, miss, errs))
+        bo = t / "bo.py"
+        bo.write_text('with p.open("rb") as s:\nwith p.open("r") as s:\nwith a.open("wb") as k, c.open("w", encoding="utf-8") as l:\n', encoding="utf-8")
+        chk("vcgc:二進位 open 不算缺 encoding(工具誤判分到預期)· 文字模式沒給照算",
+            _binary_open(bo, 1) and not _binary_open(bo, 2) and _binary_open(bo, 3))
         sys.meta_path[:] = [f for f in sys.meta_path if not isinstance(f, _Alias)]
         for k in [k for k in sys.modules if k.startswith(("mypkg", "adapter", "Core", "VIA_VCGC_STNLP"))]:
             del sys.modules[k]
