@@ -538,6 +538,7 @@ _m.install_compat(__import__("pathlib").Path({reg!r}))
 
 
 def verify(reg_path: Path, rules: dict) -> dict:
+    reg_path = Path(reg_path).resolve()                 # 寫進 conftest 的路徑要是絕對路徑(pytest 在暫存夾跑)
     reg = json.loads(reg_path.read_text(encoding="utf-8"))
     via = find_via(reg_path.parent)
     out = []
@@ -666,7 +667,7 @@ def stage_sources(src: Path, staging: Path, errors: list) -> list:
                     _safe_extract(zf, inner.with_suffix(""), errors, str(inner))
             except (zipfile.BadZipFile, OSError) as ex:
                 errors.append({"origin": str(inner), "why": f"巢狀 zip 讀不到:{ex}"})
-    return [src if src.is_dir() else src.parent, staging]
+    return [src, staging] if src.is_dir() else [staging]   # 指定單一 zip:只找它解出來的內容,不看旁邊的其他交付件
 
 
 def locate_libs(rules: dict, roots: list, old_reg: dict | None) -> tuple[dict, list]:
@@ -896,7 +897,7 @@ def main(argv=None) -> int:
         return selftest()
     rules = load_rules()
     via = find_via()
-    regp = Path(a.reg) if a.reg else HERE / REGISTRY_NAME
+    regp = Path(a.reg).expanduser().resolve() if a.reg else HERE / REGISTRY_NAME
     if a.verb == "local":
         return run_local(rules, via, a)
     if a.verb == "vcgc":
@@ -1043,14 +1044,23 @@ def selftest() -> int:
                 zf.write(p, f"deliv/flat/{p.name}")
             zf.writestr("../evil.py", "x=1")
             zf.writestr("../flat_pkg2/sib.py", "x=1")        # 同名前綴的兄弟夾(字串開頭比對會放行)
-        before_src = {p: p.read_bytes() for p in hs.rglob("*")}
+        before_src = {p: p.read_bytes() for p in hs.rglob("*") if p.is_file()}
         errs = []
         roots = stage_sources(hs, t / "work" / "_staging", errs)
         found, miss = locate_libs(r2, roots, {"modules": reg["modules"]})
+        hs2 = t / "host2"
+        sib = hs2 / "old" / "flat"
+        sib.mkdir(parents=True)
+        shutil.copyfile(hs / "flat_pkg.zip", hs2 / "flat_pkg.zip")
+        for p in flat.glob("*.py"):
+            (sib / p.name).write_text("# old\n" + p.read_text(encoding="utf-8"), encoding="utf-8")
+        roots1 = stage_sources(hs2 / "flat_pkg.zip", t / "work1" / "_staging", [])
+        f1, _m1 = locate_libs(r2, roots1, {"modules": reg["modules"]})
+        chk("local:指定單一 zip 只找它的內容(旁邊舊交付件不會被選)", "_staging" in str(f1.get("L04", "")) and roots1 == [t / "work1" / "_staging"], (roots1, f1))
         chk("local:zip 解到暫存(不解到來源旁 · 跳出路徑擋下)· 依檔名定位 L04 · 缺 L02 照實列 · 來源不變",
             found.get("L04", Path()).name == "flat" and "_staging" in str(found["L04"]) and any(x["lib"] == "L02" for x in miss)
             and sum("跳出" in e["why"] for e in errs) >= 2 and not (t / "work" / "_staging" / "flat_pkg2").exists()
-            and before_src == {p: p.read_bytes() for p in hs.rglob("*")}, (found, miss, errs))
+            and before_src == {p: p.read_bytes() for p in hs.rglob("*") if p.is_file()}, (found, miss, errs))
         bo = t / "bo.py"
         bo.write_text('with p.open("rb") as s:\nwith p.open("r") as s:\nwith a.open("wb") as k, c.open("w", encoding="utf-8") as l:\n', encoding="utf-8")
         chk("vcgc:二進位 open 不算缺 encoding(工具誤判分到預期)· 文字模式沒給照算",
