@@ -7,7 +7,10 @@ VCGC-REQ382 誤判:NLP OneEngine 主幹搬到 VIA_VCGC_NLP 時,`tokenizer_used =
 (變數名含 token、值是四個以上小寫英文字用底線接起來的說明標籤)被當成金鑰 → R11 紅。同 v0103 的前例(VIA 版號檔名本體不算):
   looks_secret 再排除「全小寫英文字 + 底線、至少三段」的標籤;其餘照舊 —— ghp_ / sk- / AKIA / xox 樣式照樣紅,
   *KEY* = 32 位十六進位、混合英數長常數照樣紅;值不印。
-注意:CI 的 rework-guard 跑 base(main)上的守門檔,本版要合併進 main 後 CI 才會用到。
+另:R2 疊在本 PR 上面的開著 PR(頭含本 HEAD,例 #915 疊在 #914 上)只比它在本 HEAD 之上新增的,
+不再拿它從 base 起整段(含本 PR 自己的檔與號)跟本 PR 比 —— 前版只略過「疊在下面」的(祖先),疊在上面的會撞自己。
+自測的加速器檢查:樹上沒有 VIA_SuperAccel_Module.py(CI 暫存夾)→ 灰、不算數(同 v0108)。
+注意:CI 的 rework-guard 跑 base 分支上的守門檔,本版要進到 base 後 CI 才會用到。
 用法同前版:python VIA_ReworkGuard_v0109.py check [--fetch-prs] | report | causes | hook … | --selftest
 """
 from __future__ import annotations
@@ -77,6 +80,37 @@ def d_secret(repo, files) -> list:
     return out
 
 
+_PREV_OPENPR = BASE.d_openpr                            # v0104 批次版(PRIOR._install 已換上)
+
+
+def _v0101():
+    m = PRIOR
+    while m is not None and "v0101" not in getattr(m, "__name__", ""):
+        m = getattr(m, "PRIOR", None)
+    return m
+
+
+def d_openpr(repo, base, ch, fetch: bool, open_prs: set | None = None) -> list:
+    """同 v0104;疊在本 PR 上面的開著 PR(頭含本 HEAD)改以本 HEAD 為起點比,只看它自己新增的。"""
+    if fetch:
+        BASE.git(repo, "fetch", "-q", "origin", "+refs/pull/*/head:refs/remotes/pr/*", check=False)
+    op = BASE.open_pr_list() if open_prs is None else {str(x) for x in open_prs}
+    if op is None:                                    # 沒有開著清單(本機只亮黃):照前版
+        return _PREV_OPENPR(repo, base, ch, False, None)
+    try:
+        desc = {r.split("/")[-1] for r in BASE.git(repo, "for-each-ref", "--format=%(refname)", "--contains=HEAD",
+                                                    "refs/remotes/pr/").split() if r}
+    except RuntimeError:
+        desc = set()
+    desc &= op
+    out = _PREV_OPENPR(repo, base, ch, False, op - desc)
+    if desc:
+        above = [x for x in _PREV_OPENPR(repo, "HEAD", ch, False, desc) if x[0] != "GRAY"]
+        if above:
+            out = [x for x in out if x[0] != "GRAY"] + above
+    return out
+
+
 def run_check(*a, **kw) -> dict:
     r = PRIOR.run_check(*a, **kw)
     r["tool"] = TAG
@@ -86,6 +120,10 @@ def run_check(*a, **kw) -> dict:
 def _install():
     PRIOR._install()
     BASE.d_secret = d_secret
+    BASE.d_openpr = d_openpr
+    v1 = _v0101()
+    if v1 is not None:
+        v1.d_openpr = d_openpr
     BASE.run_check = run_check
     BASE.TAG = TAG
     for c in BASE.CAUSES:
@@ -139,6 +177,42 @@ def selftest() -> int:
     chk("32 位十六進位 · 混合英數 · 無底線小寫長串 · 兩段蛇形 · ghp_ → 照樣紅",
         hits["fred.py"] and hits["mixed.py"] and hits["lowerkey.py"] and hits["two.py"] and hits["gh.py"], hits)
     chk("BASE.d_secret 換成本版", BASE.d_secret is d_secret)
+    import os
+    import shutil
+    import subprocess
+    td2 = Path(tempfile.mkdtemp(prefix="via_rework109_"))
+    env = dict(os.environ, GIT_AUTHOR_NAME="fx", GIT_AUTHOR_EMAIL="fx@fx", GIT_COMMITTER_NAME="fx", GIT_COMMITTER_EMAIL="fx@fx")
+
+    def g(*a):
+        return subprocess.run(["git", "-C", str(td2), *a], capture_output=True, text=True, env=env, check=True).stdout.strip()
+    try:
+        g("init", "-q", "-b", "main")
+        (td2 / "a.txt").write_text("a\n", encoding="utf-8")
+        g("add", "-A"); g("commit", "-q", "-m", "base")
+        g("update-ref", "refs/remotes/origin/main", "HEAD")
+        b0 = g("rev-parse", "HEAD")
+        g("checkout", "-q", "-b", "mine")
+        (td2 / "Tool_v0100.py").write_text("X = 1\n", encoding="utf-8")
+        g("add", "-A"); g("commit", "-q", "-m", "mine")
+        g("checkout", "-q", "-b", "above")
+        (td2 / "Next_v0100.py").write_text("Y = 1\n", encoding="utf-8")
+        g("add", "-A"); g("commit", "-q", "-m", "above")
+        g("update-ref", "refs/remotes/pr/7", "HEAD")                      # 疊在上面(含 mine 的檔)
+        g("checkout", "-q", "-b", "side", b0)
+        (td2 / "Tool_v0100.py").write_text("Z = 2\n", encoding="utf-8")
+        g("add", "-A"); g("commit", "-q", "-m", "side")
+        g("update-ref", "refs/remotes/pr/8", "HEAD")                      # 旁支 · 真撞同檔名
+        g("checkout", "-q", "mine")
+        ch = {"A": ["Tool_v0100.py"], "U": [], "M": [], "D": []}
+        stacked = d_openpr(str(td2), "origin/main", ch, False, {"7"})
+        both = d_openpr(str(td2), "origin/main", ch, False, {"7", "8"})
+        prev = _PREV_OPENPR(str(td2), "origin/main", ch, False, {"7"})
+    finally:
+        shutil.rmtree(td2, ignore_errors=True)
+    chk("R2:疊在上面的開著 PR(含本 PR 的檔)不算撞;旁支真撞照樣紅(前版會誤紅)",
+        not any(x[0] == "RED" for x in stacked) and any(x[0] == "RED" and "#8" in x[2] for x in both)
+        and not any("#7" in x[2] for x in both) and any(x[0] == "RED" and "#7" in x[2] for x in prev), (stacked, both, prev))
+    chk("BASE.d_openpr 換成本版", BASE.d_openpr is d_openpr)
     acc_file = next((q / "supportive modules" / "VIA_SuperAccel_Module.py" for q in Path(__file__).resolve().parents
                      if (q / "supportive modules" / "VIA_SuperAccel_Module.py").exists()), None)
     if acc_file is None:                 # 同 v0108:CI 把守門抽到暫存夾跑,樹上沒有加速器 → 灰,不算數
