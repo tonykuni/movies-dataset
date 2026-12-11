@@ -70,6 +70,14 @@ DENY_DIRS = {"via_reports", "via_database", "__pycache__", ".git", "node_modules
              "output", "outputs", "out", "output_hub", "reports", "logs", "log", "_vdf_logs",
              "cache", "_cache", "tmp", "temp", "研報", "收件", "報告"}
 NO_RAW_SLICE = {".jsonl"}   # 帳 / 列資料只給 card 的欄位結構,不給原列
+# .json 原文只給「核准的設定 / 冊」:在這些夾底下,或檔名是工具設定;其餘 .json 只給 card 的鍵結構(Codex #908:VDF 財報資料 .json)
+RAW_JSON_DIRS = {"registry", "ssot", "config", "configs", "schema", "schemas", "contracts", "policy", "_registry"}
+RAW_JSON_NAMES = {"package.json", "tsconfig.json", ".mcp.json", "settings.json", "pyproject.json"}
+
+
+def raw_json_ok(root: Path, p: Path) -> bool:
+    parts = [x.lower() for x in p.relative_to(root).parts[:-1]]
+    return p.name.lower() in RAW_JSON_NAMES or any(x in RAW_JSON_DIRS for x in parts)
 MAX_BYTES = 4 * 1024 * 1024
 MAX_SLICE = 200
 MAX_FIND = 100
@@ -284,12 +292,30 @@ def t_slice(sysname: str, root: Path, args: dict) -> dict:
         raise Denied("找不到這個檔(先用 find)")
     if p.suffix.lower() in NO_RAW_SLICE:
         raise Denied(f"{p.suffix} 只給 card 的欄位結構,不給原列")
+    if p.suffix.lower() == ".json" and not raw_json_ok(root, p):
+        raise Denied("這支 .json 不在核准的冊 / 設定夾(registry · SSOT · config · schema …),只給 card 的鍵結構")
+    name = str(args.get("name") or "").strip()
+    if not name:                                  # 起訖行:逐行串流,大檔也只讀到 end 為止(Codex #908 P2)
+        start = max(1, int(args.get("start") or 1))
+        end = int(args.get("end") or start + MAX_SLICE - 1)
+        end = min(end, start + MAX_SLICE - 1)
+        got = []
+        with p.open("r", encoding="utf-8-sig", errors="replace", newline=None) as fh:
+            for i, ln in enumerate(fh, 1):
+                if i > end:
+                    break
+                if i >= start:
+                    got.append(f"{i:>6}  {ln.rstrip(chr(10))}")
+        if not got:
+            raise Denied(f"起始行 {start} 超過檔尾")
+        last = start + len(got) - 1
+        return {"system": sysname, "path": rel_of(root, p), "L": f"{start}-{last}", "truncated": len(got) >= MAX_SLICE,
+                "text": "\n".join(got)}
+    if p.suffix.lower() != ".py":
+        raise Denied("name 只用在 .py;其他檔給 start / end")
     text = read_text(p)
     lines = text.split("\n")
-    name = str(args.get("name") or "").strip()
     if name:
-        if p.suffix.lower() != ".py":
-            raise Denied("name 只用在 .py;其他檔給 start / end")
         tree = ast.parse(text)
         body, node = tree.body, None
         for part in name.split("."):
@@ -300,9 +326,6 @@ def t_slice(sysname: str, root: Path, args: dict) -> dict:
         start, end = node.lineno, getattr(node, "end_lineno", node.lineno)
         if node.decorator_list:
             start = min(d.lineno for d in node.decorator_list)
-    else:
-        start = int(args.get("start") or 1)
-        end = int(args.get("end") or start + MAX_SLICE - 1)
     start = max(1, start)
     end = min(len(lines), end, start + MAX_SLICE - 1)
     return {"system": sysname, "path": rel_of(root, p), "L": f"{start}-{end}", "truncated": end - start + 1 >= MAX_SLICE,
@@ -507,7 +530,7 @@ def selftest() -> int:
     def chk(n, cond, note=""):
         nonlocal ok, fail
         ok, fail = ok + bool(cond), fail + (not cond)
-        print(f"  [{'OK' if cond else 'NG'}] {n}{(' · ' + note) if note and not cond else ''}")
+        print(f"  [{'OK' if cond else 'NG'}] {n}{(' · ' + str(note)[:200]) if note and not cond else ''}")
 
     with tempfile.TemporaryDirectory() as td:
         split = Path(td) / "VeritasIntelligenceAnalytics"
@@ -528,6 +551,9 @@ def selftest() -> int:
             (vrn / sub).mkdir(parents=True, exist_ok=True)
             (vrn / sub / fn).write_text("研報原文", encoding="utf-8")
         (vrn / "note.txt").write_text("x", encoding="utf-8")
+        (vrn / "StockReportFinancialData.json").write_text('[{"MetricRaw": "營收", "ValueRaw": "123"}]', encoding="utf-8")
+        (vrn / "registry").mkdir()
+        (vrn / "registry" / "Big_SSOT_v0100.json").write_text("{\n" + '  "k": 1,\n' * 500000 + '  "end": 0\n}\n', encoding="utf-8")
         (vrn / "VIA_Reports").mkdir()
         (vrn / "VIA_Reports" / "r.json").write_text("{}", encoding="utf-8")
         (split / "02_VDF" / "vdf_only.py").write_text("x = 1\n", encoding="utf-8")
@@ -535,7 +561,7 @@ def selftest() -> int:
         R = lambda n, a=None: call_tool("VRN", root, n, a or {})  # noqa: E731
 
         info, e = R("sys_info")
-        chk("sys_info 只數白名單、不進禁區", not e and info["files"] == 5, str(info.get("files")))
+        chk("sys_info 只數白名單、不進禁區", not e and info["files"] == 7, str(info.get("files")))
         f, e = R("find", {"query": "VRN_SystemManager_v*.py"})
         chk("find glob", not e and f["total"] == 2)
         c, e = R("card", {"path": "functional modules/VRN/VRN_SystemManager_v0002.py"})
@@ -553,7 +579,7 @@ def selftest() -> int:
         s, e = R("slice", {"path": "functional modules/VRN/VRN_SystemManager_v0002.py", "name": "M.run"})
         chk("slice 定義名", not e and s["L"] == "6-7" and "return x" in s["text"])
         s2, _ = R("slice", {"path": "functional modules/VRN/n.md", "start": 2, "end": 9999})
-        chk("slice 起訖行收在檔尾", s2["L"] == "2-4")
+        chk("slice 起訖行收在檔尾(檔只有 3 行)", s2["L"] == "2-3", s2)
         t, e = R("tails", {"family": "VRN_SystemManager"})
         chk("tails 尾版", not e and t["count"] == 2 and t["tail"].endswith("v0002.py"))
         for rp in ("staging/ocr_out/docx_struct/x/text.txt", "staging/ocr_out/docx_struct/x/doc.md", "intake/paper.md", "documents/r.json", "note.txt"):
@@ -561,6 +587,15 @@ def selftest() -> int:
             chk(f"拒研報 / OCR 產物 / .txt:{rp}", e and "研報原文" not in json.dumps(out, ensure_ascii=False))
         _, e = R("slice", {"path": "functional modules/VRN/led.jsonl", "start": 1})
         chk(".jsonl 不給原列(只給 card 欄位)", e)
+        out, e = R("slice", {"path": "functional modules/VRN/StockReportFinancialData.json", "start": 1})
+        chk("資料 .json 不給原文(Codex #908 P1)", e and "ValueRaw" not in json.dumps(out, ensure_ascii=False), out)
+        c3, e = R("card", {"path": "functional modules/VRN/StockReportFinancialData.json"})
+        chk("資料 .json 仍給 card 結構", not e and c3["kind"] == "json")
+        big = vrn / "registry" / "Big_SSOT_v0100.json"
+        out, e = R("slice", {"path": "functional modules/VRN/registry/Big_SSOT_v0100.json", "start": 1, "end": 5})
+        chk("registry 大冊(> 4 MB)起訖行串流可讀(Codex #908 P2)", big.stat().st_size > MAX_BYTES and not e and out["L"] == "1-5", out)
+        _, e = R("slice", {"path": "functional modules/VRN/n.md", "start": 99})
+        chk("起始行超過檔尾回錯", e)
         f2, _ = R("find", {"query": "doc"})
         chk("find 不列禁區夾裡的檔", f2["total"] == 0)
         _, e = R("card", {"path": "functional modules/VRN/secret.parquet"})
