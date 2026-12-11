@@ -1,0 +1,116 @@
+{
+ "schema": "VCGC_DiagramEngine_SSOT",
+ "version": "v0100",
+ "owner": "VCGC",
+ "ts": "2026-12-11T10:40:00Z",
+ "req": "VCGC-REQ383",
+ "operator_order": "2026-12-11 18:18 五個繪圖工具(Mermaid · Graphviz · Diagrams · D2 · React Flow)→ 做繪圖引擎,搭配 Plotly · Seaborn;視覺取圖表視覺鎖冊",
+ "visual_lock": "VCGC_ChartVisualLock_SSOT 尾版",
+ "backends": [
+  {
+   "key": "mermaid",
+   "zh": "Mermaid 流程圖",
+   "rank": 1,
+   "detect": {
+    "cli": [
+     "mmdc"
+    ],
+    "py": [
+     "mermaid"
+    ]
+   },
+   "family": "webui",
+   "role": "文字定義流程圖:工具家族圖;沒有渲染器時頁上放原文(.mmd 一樣產出)"
+  },
+  {
+   "key": "graphviz",
+   "zh": "Graphviz 自動排版",
+   "rank": 2,
+   "detect": {
+    "cli": [
+     "dot"
+    ],
+    "py": [
+     "graphviz"
+    ]
+   },
+   "family": "process_mining",
+   "role": "大型拓撲:NLP 區 ENG01 → 功能 → 模組地圖(dot -Tsvg)"
+  },
+  {
+   "key": "diagrams",
+   "zh": "Diagrams(Python 架構圖)",
+   "rank": 3,
+   "detect": {
+    "py": [
+     "diagrams"
+    ],
+    "needs": [
+     "dot"
+    ]
+   },
+   "family": "plot_ui",
+   "role": "Python 程式畫架構圖:ENG01 與十套來源的架構圖(PNG)"
+  },
+  {
+   "key": "d2",
+   "zh": "D2(Terrastruct)",
+   "rank": 4,
+   "detect": {
+    "cli": [
+     "d2"
+    ]
+   },
+   "family": "external_cli",
+   "role": "宣告式繪圖:工具家族圖的 D2 版(.d2 一定產出,有 d2 才渲染 SVG)"
+  },
+  {
+   "key": "reactflow",
+   "zh": "React Flow(@xyflow/react)",
+   "rank": 5,
+   "detect": {
+    "cli": [
+     "node"
+    ]
+   },
+   "family": "external_js",
+   "role": "前端可拖曳節點畫布:本引擎只產 nodes / edges JSON(React Flow 格式),不建 Node 專案 → 灰"
+  },
+  {
+   "key": "plotly",
+   "zh": "Plotly(互動圖)",
+   "rank": 6,
+   "detect": {
+    "py": [
+     "plotly"
+    ]
+   },
+   "family": "plot_ui",
+   "role": "NLP 區 功能 → 類型 → 模組 旭日圖(離線內嵌 plotly.js)"
+  },
+  {
+   "key": "seaborn",
+   "zh": "Seaborn / Matplotlib(靜態圖)",
+   "rank": 7,
+   "detect": {
+    "py": [
+     "seaborn",
+     "matplotlib"
+    ]
+   },
+   "family": "plot_ui",
+   "role": "功能 × 來源庫 熱度圖(PNG 內嵌)"
+  }
+ ],
+ "lamps": {
+  "GREEN": "裝了且這次有產圖",
+  "YELLOW": "沒裝(該圖退成原文或略過;裝件走 via-install)",
+  "GRAY": "設計上不在本引擎(前端元件只產資料)",
+  "RED": "裝了卻產圖失敗 · 視覺鎖冊驗不過"
+ },
+ "sources": {
+  "tool_lock": "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json",
+  "eng01_registry": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_Registry_v0100.json"
+ },
+ "out": "VIA_Reports/vcgc/diagram"
+}

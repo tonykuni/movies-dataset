@@ -1,0 +1,636 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# [VIA:ACCEL-BRIDGE:v0111]
+"""VCGC_DiagramEngine v0100 — VCGC 繪圖引擎:Mermaid · Graphviz · Diagrams · D2 · React Flow + Plotly · Seaborn,視覺全取圖表視覺鎖冊。
+
+操作員 2026-12-11 18:18:貼「VCGC · VRN 系統圖」頁 +「視覺鎖定 風格鎖定 顏色鎖定 HEADER 上鎖凍住」+ 五個繪圖工具;
+裁示:出一本圖表視覺鎖冊 · 做繪圖引擎,搭配 PLOTLY SEABORN(VCGC-REQ383)。
+缺口:VIA_VisualSpecLock / UI_FormatLock 只管表格頁,沒有圖;ToolBoard 只畫入口閘;沒有一支把五種繪圖後端與 Plotly / Seaborn 接起來 → 本檔。
+
+規則:
+  視覺 = 冊 `supportive modules/registry/VCGC_ChartVisualLock_SSOT` 尾版:先驗 lock_sha256(不符 = 紅、不出圖);
+         頁面 CSS 只用 tokens(var(--…));圖的配色只用 series / sequential / lamps;HEADER 照鎖冊 header.html 三行(品牌 · 標題 · 說明)。
+  後端 = 冊 `VCGC_DiagramEngine_SSOT` 尾版 backends(偵測 · 角色 · 所屬環境家族);沒裝 = 黃(該圖退成原文),React Flow = 灰(只產 nodes/edges JSON)。
+  資料 = 只讀:工具鎖冊家族 · VIA_VCGC_ENG01 註冊冊(NLP 區 49 支)。不連外(Google 字型連結失敗就退系統字)、不碰 TA-Lib、不讀寫同意閘。
+動詞:
+  check                 後端燈(裝了沒 · 哪個環境家族)+ 視覺鎖冊驗證
+  build [--open]        出 VIA_Reports/vcgc/diagram/DIAGRAM_latest.html + 各圖檔(.svg .png .mmd .dot .d2 .json)
+  lock [--html <頁>]    驗鎖冊;給 --html 再驗那頁的 <style> 與內嵌 SVG 只用鎖冊色
+  --selftest
+"""
+from __future__ import annotations
+# ===== [VIA:ACCEL-BRIDGE:v0111] SuperAccel 加速器橋(graceful;執行時載得到才算) =====
+try:
+    import sys as _sa_sys
+    from pathlib import Path as _sa_Path
+    _sa_p = _sa_Path(__file__).resolve()
+    while _sa_p.parent != _sa_p:
+        if (_sa_p / "supportive modules" / "VIA_SuperAccel_Module.py").exists():
+            _sa_sys.path.insert(0, str(_sa_p / "supportive modules"))
+            break
+        _sa_p = _sa_p.parent
+    import VIA_SuperAccel_Module as VIA_ACCEL  # noqa: N816
+except Exception:  # noqa: BLE001
+    VIA_ACCEL = None  # graceful:加速器缺席零影響(自測記一檢)
+# ===== [VIA:ACCEL-BRIDGE:END] =====
+
+import argparse
+import base64
+import hashlib
+import html
+import importlib.util
+import io
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import webbrowser
+from collections import Counter, defaultdict
+from pathlib import Path
+
+TAG = "VCGC_DiagramEngine v0100"
+HERE = Path(__file__).resolve().parent
+
+
+def find_via(start: Path = HERE) -> Path:
+    p = start
+    while p.parent != p:
+        if (p / "supportive modules").is_dir():
+            return p
+        p = p.parent
+    return start
+
+
+VIA = find_via()
+REG = VIA / "supportive modules" / "registry"
+
+
+def progress(pct: float, msg: str) -> None:
+    print(f"[PROGRESS:{max(0, min(100, int(pct))):d}%] {msg}", file=sys.stderr, flush=True)
+
+
+def _tail(folder: Path, stem: str) -> Path | None:
+    c = sorted(folder.glob(f"{stem}_v*.json"), key=lambda p: int(m.group(1)) if (m := re.search(r"_v(\d{4})\.json$", p.name)) else -1)
+    return c[-1] if c else None
+
+
+# ---------------------------------------------------------------- 視覺鎖
+def lock_digest(book: dict) -> str:
+    canon = json.dumps({"tokens": book["tokens"], "header": book["header"]}, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()
+
+
+def load_lock(reg: Path = REG) -> dict:
+    p = _tail(reg, "VCGC_ChartVisualLock_SSOT")
+    if not p:
+        raise FileNotFoundError("找不到 VCGC_ChartVisualLock_SSOT_v*.json")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    d["_path"] = p.name
+    d["_ok"] = lock_digest(d) == d.get("lock_sha256")
+    return d
+
+
+def load_book(reg: Path = REG) -> dict:
+    p = _tail(reg, "VCGC_DiagramEngine_SSOT")
+    if not p:
+        raise FileNotFoundError("找不到 VCGC_DiagramEngine_SSOT_v*.json")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    d["_path"] = p.name
+    return d
+
+
+def palette(lock: dict) -> set:
+    t = lock["tokens"]
+    vals = list(t["colors"].values()) + [v for k, v in t["lamps"].items() if v.startswith("#")] + t["series"] + t["sequential"]
+    return {v.lower() for v in vals}
+
+
+def css(lock: dict) -> str:
+    t = lock["tokens"]
+    v = [f"--{k.replace('_', '-')}:{c}" for k, c in t["colors"].items()]
+    v += [f"--lamp-{k}:{c}" for k, c in t["lamps"].items() if c.startswith("#")]
+    v += [f"--{k}:{f}" for k, f in t["fonts"].items() if k != "google_css"]
+    v += [f"--{k.replace('_', '-')}:{s}" for k, s in t["sizes"].items()]
+    root = ":root{" + ";".join(v) + ";color-scheme:light}"
+    body = ("*{box-sizing:border-box;min-width:0}"
+            "body{background:var(--bg);color:var(--txt);font:400 var(--fs)/var(--lh) var(--font);margin:0}"
+            ".wrap{max-width:var(--max-width);margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));"
+            "padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}"
+            ".panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:10px;align-content:start}"
+            ".panel-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}"
+            "h2{font:700 var(--fs-h)/1.3 var(--font);margin:0}"
+            ".note{font-size:var(--fs-note);color:var(--dim)}"
+            ".tag{font:400 var(--fs-note)/1.6 var(--mono);background:var(--chip);border:1px solid var(--hair);border-radius:4px;padding:0 6px;color:var(--ink2)}"
+            ".scroll{overflow-x:auto}.tall{max-height:760px;overflow:auto;border:1px solid var(--hair);border-radius:6px}.fig svg{max-width:100%;height:auto}.fig img{max-width:min(100%,820px);height:auto}"
+            "pre{font:400 var(--fs-note)/1.45 var(--mono);background:var(--chip);border:1px solid var(--hair);border-radius:6px;padding:8px;overflow-x:auto;margin:0}"
+            "table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--hair);vertical-align:top}"
+            "th{font-size:var(--fs-note);color:var(--dim);font-weight:700}"
+            ".lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lamp-gray)}"
+            ".L-GREEN{background:var(--lamp-green)}.L-YELLOW{background:var(--lamp-yellow)}.L-GRAY{background:var(--lamp-gray)}"
+            ".L-RED{background:var(--lamp-red);animation:blink 1.2s steps(2,start) infinite}@keyframes blink{to{visibility:hidden}}"
+            "@media (prefers-reduced-motion:reduce){.L-RED{animation:none}}"
+            ".two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:14px}")
+    return root + body + lock["header"]["css"]
+
+
+def header(lock: dict, title: str, note: str) -> str:
+    h = lock["header"]
+    return h["html"].format(brand=html.escape(h["brand_text"]), title=html.escape(title), note=html.escape(note))
+
+
+# ---------------------------------------------------------------- 後端偵測
+def detect(book: dict) -> list:
+    out = []
+    for b in book["backends"]:
+        d = b["detect"]
+        clis = {c: shutil.which(c) for c in d.get("cli", [])}
+        pys = {m: importlib.util.find_spec(m) is not None for m in d.get("py", [])}
+        needs = {c: shutil.which(c) for c in d.get("needs", [])}
+        if b["key"] == "reactflow":
+            have, lamp = bool(clis.get("node")), "GRAY"
+        elif b["key"] == "seaborn":
+            have = all(pys.values())
+            lamp = "GREEN" if have else "YELLOW"
+        else:
+            have = (any(clis.values()) or any(pys.values())) and all(needs.values())
+            lamp = "GREEN" if have else "YELLOW"
+        out.append({**{k: b[k] for k in ("key", "zh", "rank", "family", "role")}, "have": have, "lamp": lamp,
+                    "cli": {k: bool(v) for k, v in clis.items()}, "py": pys, "needs": {k: bool(v) for k, v in needs.items()}})
+    return out
+
+
+# ---------------------------------------------------------------- 資料(只讀)
+def read_sources(book: dict, via: Path = VIA) -> dict:
+    lock_p = via / book["sources"]["tool_lock"]
+    reg_p = via / book["sources"]["eng01_registry"]
+    fams = []
+    if lock_p.is_file():
+        d = json.loads(lock_p.read_text(encoding="utf-8"))
+        for k, v in d.items():
+            if isinstance(v, dict) and "path" in v:
+                folder = Path(v["path"]).parent.name
+                fams.append({"family": k, "file": Path(v["path"]).name, "folder": folder, "version": v.get("version", "")})
+    mods = []
+    if reg_p.is_file():
+        r = json.loads(reg_p.read_text(encoding="utf-8"))
+        mods = [{"id": m["id"], "kind": m["kind"], "cap": m["cap_tag"], "lib": m["lib"], "name": m["new_name"],
+                 "n": len(m["functions"]) + sum(len(c["methods"]) for c in m["classes"])} for m in r.get("modules", [])]
+    return {"families": fams, "modules": mods, "lock_path": str(lock_p), "reg_path": str(reg_p)}
+
+
+def _q(s: str) -> str:
+    return re.sub(r"[^\w]", "_", s)
+
+
+# ---------------------------------------------------------------- 各後端出圖
+def mermaid_text(src: dict, lock: dict) -> str:
+    t = lock["tokens"]["colors"]
+    lines = ["flowchart LR", f"  classDef fam fill:{t['chip']},stroke:{t['line']},color:{t['txt']}",
+             f"  classDef grp fill:{t['sys_bg']},stroke:{t['seal']},color:{t['seal']}"]
+    by = defaultdict(list)
+    for f in src["families"]:
+        by[f["folder"]].append(f)
+    lines.append(f"  VCGC[\"VCGC 工具鎖冊 · {len(src['families'])} 家\"]:::grp")
+    for folder, fs in sorted(by.items()):
+        gid = "G_" + _q(folder)
+        lines.append(f"  subgraph {gid}[\"{folder}\"]")
+        for f in fs:
+            lines.append(f"    {_q(f['family'])}[\"{f['family']}<br/>{f['version']}\"]:::fam")
+        lines.append("  end")
+        lines.append(f"  VCGC --> {gid}")
+    return "\n".join(lines) + "\n"
+
+
+def d2_text(src: dict, lock: dict) -> str:
+    t = lock["tokens"]["colors"]
+    out = ["direction: right", f"VCGC: \"VCGC 工具鎖冊\" {{style.fill: \"{t['sys_bg']}\"; style.stroke: \"{t['seal']}\"}}"]
+    by = defaultdict(list)
+    for f in src["families"]:
+        by[f["folder"]].append(f)
+    for folder, fs in sorted(by.items()):
+        g = _q(folder)
+        out.append(f"{g}: \"{folder}\" {{")
+        for f in fs:
+            out.append(f"  {_q(f['family'])}: \"{f['family']} {f['version']}\" {{style.fill: \"{t['chip']}\"; style.stroke: \"{t['line']}\"}}")
+        out.append("}")
+        out.append(f"VCGC -> {g}")
+    return "\n".join(out) + "\n"
+
+
+def dot_text(src: dict, lock: dict) -> str:
+    t, s = lock["tokens"]["colors"], lock["tokens"]["series"]
+    caps = sorted({m["cap"] for m in src["modules"]})
+    col = {c: s[i % len(s)] for i, c in enumerate(caps)}
+    o = ["digraph G {", "  graph [rankdir=LR, bgcolor=\"transparent\", fontname=\"DM Sans, Noto Sans TC, sans-serif\", nodesep=0.12, ranksep=0.6];",
+         f"  node [fontname=\"DM Sans, Noto Sans TC, sans-serif\", fontsize=9, color=\"{t['line']}\", fontcolor=\"{t['txt']}\", style=filled, fillcolor=\"{t['chip']}\"];",
+         f"  edge [color=\"{t['mut2']}\", arrowsize=0.5];",
+         f"  ENG01 [label=\"VIA_VCGC_ENG01\\nSystemManager\", shape=box, fillcolor=\"{t['sys_bg']}\", color=\"{t['seal']}\", fontcolor=\"{t['seal']}\"];"]
+    for c in caps:
+        o.append(f"  cap_{c} [label=\"{c}\", shape=box, style=\"filled,rounded\", fillcolor=\"{col[c]}\", fontcolor=\"{t['panel']}\", color=\"{col[c]}\"];")
+        o.append(f"  ENG01 -> cap_{c};")
+    for m in src["modules"]:
+        shape = "box" if m["kind"] == "CLS" else "ellipse"
+        o.append(f"  {_q(m['id'])} [label=\"{m['id'].replace('VIA_VCGC_', '')}\\n{m['lib']}\", shape={shape}];")
+        o.append(f"  cap_{m['cap']} -> {_q(m['id'])} [color=\"{col[m['cap']]}\"];")
+    return "\n".join(o) + "\n}\n"
+
+
+def render_cli(cmd: list, text: str, suffix: str, timeout: int = 180, cfg: str = "") -> tuple[str | None, str]:
+    with tempfile.TemporaryDirectory() as td:
+        src = Path(td) / f"in{suffix}"
+        dst = Path(td) / "out.svg"
+        src.write_text(text, encoding="utf-8")
+        (Path(td) / "cfg.json").write_text(cfg or "{}", encoding="utf-8")
+        argv = [a.replace("{in}", str(src)).replace("{out}", str(dst)).replace("{cfg}", str(Path(td) / "cfg.json")) for a in cmd]
+        try:
+            cp = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+        except (OSError, subprocess.SubprocessError) as ex:
+            return None, f"{type(ex).__name__}: {ex}"
+        if cp.returncode != 0 or not dst.is_file():
+            return None, (cp.stderr or cp.stdout or "").strip()[-300:]
+        return dst.read_text(encoding="utf-8"), ""
+
+
+def locked_svg(svg: str | None, lock: dict) -> str | None:
+    return clamp_colors(svg, lock)[0] if svg else svg
+
+
+def strip_svg(svg: str) -> str:
+    svg = re.sub(r"<\?xml[^>]*>|<!DOCTYPE[^>]*>|<!--.*?-->", "", svg, flags=re.S)
+    return svg.strip()
+
+
+def _rgb(h: str) -> tuple:
+    h = h.lstrip("#")
+    h = "".join(c * 2 for c in h) if len(h) == 3 else h
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+_HEX = re.compile(r"(?<=[:\s\"'(,=])#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
+
+
+def clamp_colors(svg: str, lock: dict) -> tuple[str, int]:
+    """後端自帶的預設色(Mermaid 主題 · D2 主題)一律換成鎖冊裡最近的那一色;回 (新 SVG, 換了幾處)。"""
+    pal = sorted(palette(lock) | {"#ffffff"})
+    rgbs = [(c, _rgb(c)) for c in pal]
+    n = 0
+
+    def sub(m):
+        nonlocal n
+        c = "#" + m.group(1).lower()
+        if c in pal or (len(c) == 4 and "#" + "".join(x * 2 for x in c[1:]) in pal):
+            return m.group(0)
+        r = _rgb(c)
+        n += 1
+        return min(rgbs, key=lambda t: sum((a - b) ** 2 for a, b in zip(t[1], r)))[0]
+    return _HEX.sub(sub, svg), n
+
+
+def mermaid_config(lock: dict) -> str:
+    t = lock["tokens"]["colors"]
+    return json.dumps({"theme": "base", "themeVariables": {
+        "background": t["panel"], "primaryColor": t["chip"], "primaryTextColor": t["txt"], "primaryBorderColor": t["line"],
+        "secondaryColor": t["zebra"], "tertiaryColor": t["sys_bg"], "lineColor": t["mut2"], "textColor": t["txt"],
+        "mainBkg": t["chip"], "nodeBorder": t["line"], "clusterBkg": t["zebra"], "clusterBorder": t["hair"],
+        "titleColor": t["ink2"], "edgeLabelBackground": t["panel"], "fontFamily": "DM Sans, Noto Sans TC, sans-serif"}})
+
+
+def seaborn_png(src: dict, lock: dict) -> tuple[str | None, str]:
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import seaborn as sns
+        from matplotlib.colors import LinearSegmentedColormap
+        import pandas as pd
+    except ImportError as ex:
+        return None, f"缺 {ex.name}"
+    t = lock["tokens"]
+    df = pd.DataFrame(src["modules"])
+    if df.empty:
+        return None, "ENG01 註冊冊沒有模組"
+    mat = df.pivot_table(index="cap", columns="lib", values="n", aggfunc="sum", fill_value=0)
+    cmap = LinearSegmentedColormap.from_list("vl", t["sequential"])
+    fig, ax = plt.subplots(figsize=(6.4, 0.32 * len(mat) + 1.2), dpi=150)
+    fig.patch.set_facecolor(t["colors"]["panel"])
+    sns.heatmap(mat, annot=True, fmt="d", cmap=cmap, linewidths=0.5, linecolor=t["colors"]["hair"], cbar=False, ax=ax,
+                annot_kws={"fontsize": 7, "color": t["colors"]["txt"]})
+    ax.set_xlabel("source lib", fontsize=8, color=t["colors"]["dim"])
+    ax.set_ylabel("capability", fontsize=8, color=t["colors"]["dim"])
+    ax.tick_params(labelsize=7, colors=t["colors"]["ink2"])
+    buf = io.BytesIO()
+    fig.tight_layout()
+    fig.savefig(buf, format="png", facecolor=fig.get_facecolor())
+    plt.close(fig)
+    return base64.b64encode(buf.getvalue()).decode("ascii"), ""
+
+
+def plotly_div(src: dict, lock: dict) -> tuple[str | None, str]:
+    try:
+        import plotly.graph_objects as go
+    except ImportError as ex:
+        return None, f"缺 {ex.name}"
+    t = lock["tokens"]
+    caps = sorted({m["cap"] for m in src["modules"]})
+    col = {c: t["series"][i % len(t["series"])] for i, c in enumerate(caps)}
+    ids, labels, parents, values, colors = ["NLP"], ["NLP 區"], [""], [0], [t["colors"]["sys_bg"]]
+    for c in caps:
+        ids.append(c)
+        labels.append(c)
+        parents.append("NLP")
+        values.append(0)
+        colors.append(col[c])
+        for k in ("CLS", "FNC"):
+            ms = [m for m in src["modules"] if m["cap"] == c and m["kind"] == k]
+            if not ms:
+                continue
+            kid = f"{c}/{k}"
+            ids.append(kid)
+            labels.append(k)
+            parents.append(c)
+            values.append(0)
+            colors.append(col[c])
+            for m in ms:
+                ids.append(m["id"])
+                labels.append(m["id"].replace("VIA_VCGC_", ""))
+                parents.append(kid)
+                values.append(max(1, m["n"]))
+                colors.append(t["colors"]["chip"])
+    fig = go.Figure(go.Sunburst(ids=ids, labels=labels, parents=parents, values=values, branchvalues="remainder",
+                                marker={"colors": colors, "line": {"color": t["colors"]["line"], "width": 0.5}},
+                                insidetextfont={"color": t["colors"]["txt"]}))
+    fig.update_layout(margin={"t": 4, "l": 4, "r": 4, "b": 4}, height=460, paper_bgcolor=t["colors"]["panel"],
+                      font={"family": "DM Sans, Noto Sans TC, sans-serif", "size": 11, "color": t["colors"]["txt"]})
+    return fig.to_html(full_html=False, include_plotlyjs="inline", config={"displaylogo": False}), ""
+
+
+def diagrams_png(src: dict, lock: dict) -> tuple[str | None, str]:
+    if importlib.util.find_spec("diagrams") is None:
+        return None, "缺 diagrams(pip 件,走 via-install)"
+    try:
+        from diagrams import Cluster, Diagram
+        from diagrams.programming.language import Python
+    except Exception as ex:  # noqa: BLE001 — 套件版本不同時照實記
+        return None, f"{type(ex).__name__}: {ex}"
+    libs = sorted({m["lib"] for m in src["modules"]})
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "eng01"
+        try:
+            with Diagram("VIA_VCGC_ENG01", filename=str(out), outformat="png", show=False,
+                         graph_attr={"bgcolor": "transparent", "fontname": "Noto Sans TC"}):
+                mgr = Python("ENG01 SystemManager")
+                with Cluster("NLP sources"):
+                    nodes = [Python(lb) for lb in libs]
+                for nd in nodes:
+                    nd >> mgr
+        except Exception as ex:  # noqa: BLE001
+            return None, f"{type(ex).__name__}: {ex}"
+        png = out.with_suffix(".png")
+        return (base64.b64encode(png.read_bytes()).decode("ascii"), "") if png.is_file() else (None, "沒產出 PNG")
+
+
+def reactflow_json(src: dict, lock: dict) -> dict:
+    t = lock["tokens"]["colors"]
+    nodes = [{"id": "VCGC", "position": {"x": 0, "y": 0}, "data": {"label": "VCGC 工具鎖冊"},
+              "style": {"background": t["sys_bg"], "border": f"1px solid {t['seal']}", "color": t["seal"]}}]
+    edges = []
+    for i, f in enumerate(src["families"]):
+        nodes.append({"id": f["family"], "position": {"x": 260, "y": i * 56}, "data": {"label": f"{f['family']} {f['version']}"},
+                      "style": {"background": t["chip"], "border": f"1px solid {t['line']}", "color": t["txt"]}})
+        edges.append({"id": f"e-{f['family']}", "source": "VCGC", "target": f["family"]})
+    return {"format": "React Flow (@xyflow/react) nodes/edges", "nodes": nodes, "edges": edges}
+
+
+# ---------------------------------------------------------------- build
+def build(out: Path, reg: Path = REG, via: Path = VIA, force_missing: set | None = None) -> dict:
+    lock = load_lock(reg)
+    book = load_book(reg)
+    if not lock["_ok"]:
+        return {"lamp": "RED", "why": f"視覺鎖冊 {lock['_path']} 雜湊不符(被改過):不出圖", "figures": [], "backends": []}
+    progress(5, "ACC08_SSOT 視覺鎖冊驗過")
+    be = {b["key"]: b for b in detect(book)}
+    for k in force_missing or ():
+        be[k].update(have=False, lamp="YELLOW")
+    src = read_sources(book, via)
+    out.mkdir(parents=True, exist_ok=True)
+    figs = []
+
+    def add(key, title, body, files, lamp, why=""):
+        figs.append({"key": key, "title": title, "body": body, "files": files, "lamp": lamp, "why": why})
+
+    progress(15, "ACC09_MATRIX Mermaid 工具家族圖")
+    mmd = mermaid_text(src, lock)
+    (out / "vcgc_tools.mmd").write_text(mmd, encoding="utf-8")
+    svg, why = (None, "沒有 mmdc")
+    if be["mermaid"]["have"] and be["mermaid"]["cli"].get("mmdc"):
+        svg, why = render_cli([shutil.which("mmdc") or "mmdc", "-i", "{in}", "-o", "{out}", "-b", "transparent", "-c", "{cfg}"], mmd, ".mmd",
+                              cfg=mermaid_config(lock))
+        svg = locked_svg(svg, lock)
+    if svg:
+        (out / "vcgc_tools_mermaid.svg").write_text(svg, encoding="utf-8")
+    add("mermaid", "VCGC 工具家族(Mermaid)", f"<div class='fig scroll'>{strip_svg(svg)}</div>" if svg else f"<pre>{html.escape(mmd)}</pre>",
+        ["vcgc_tools.mmd"] + (["vcgc_tools_mermaid.svg"] if svg else []), "GREEN" if svg else ("RED" if be["mermaid"]["have"] else "YELLOW"), why if not svg else "")
+
+    progress(35, "ACC04_TOPO Graphviz NLP 區模組地圖")
+    dot = dot_text(src, lock)
+    (out / "nlp_zone.dot").write_text(dot, encoding="utf-8")
+    svg, why = (None, "沒有 dot")
+    if be["graphviz"]["have"] and be["graphviz"]["cli"].get("dot"):
+        flat = dot
+        if shutil.which("unflatten"):  # 葉節點錯層,免得 49 支排成一長條
+            try:
+                cp = subprocess.run([shutil.which("unflatten"), "-l", "4", "-f"], input=dot, capture_output=True, text=True, timeout=60)
+                flat = cp.stdout if cp.returncode == 0 and cp.stdout.strip() else dot
+            except (OSError, subprocess.SubprocessError):
+                flat = dot
+        svg, why = render_cli([shutil.which("dot") or "dot", "-Tsvg", "{in}", "-o", "{out}"], flat, ".dot")
+        svg = locked_svg(svg, lock)
+    if svg:
+        (out / "nlp_zone_graphviz.svg").write_text(svg, encoding="utf-8")
+    add("graphviz", "NLP 區:ENG01 → 功能 → 模組(Graphviz)", f"<div class='fig scroll tall'>{strip_svg(svg)}</div>" if svg else f"<pre>{html.escape(dot[:4000])}</pre>",
+        ["nlp_zone.dot"] + (["nlp_zone_graphviz.svg"] if svg else []), "GREEN" if svg else ("RED" if be["graphviz"]["have"] else "YELLOW"), why if not svg else "")
+
+    progress(50, "ACC19_MULTIENGINE Diagrams 架構圖")
+    png, why = diagrams_png(src, lock) if be["diagrams"]["have"] else (None, "沒裝 diagrams(或缺 dot)")
+    if png:
+        (out / "eng01_diagrams.png").write_bytes(base64.b64decode(png))
+    add("diagrams", "ENG01 與來源庫(Diagrams)", f"<div class='fig'><img alt='ENG01 架構圖' src='data:image/png;base64,{png}'></div>" if png else "",
+        ["eng01_diagrams.png"] if png else [], "GREEN" if png else ("RED" if be["diagrams"]["have"] else "YELLOW"), why if not png else "")
+
+    progress(60, "ACC09_MATRIX D2 工具家族圖")
+    d2 = d2_text(src, lock)
+    (out / "vcgc_tools.d2").write_text(d2, encoding="utf-8")
+    svg, why = (None, "沒有 d2 CLI")
+    if be["d2"]["have"]:
+        svg, why = render_cli([shutil.which("d2") or "d2", "{in}", "{out}"], d2, ".d2")
+        svg = locked_svg(svg, lock)
+    add("d2", "VCGC 工具家族(D2)", f"<div class='fig scroll'>{strip_svg(svg)}</div>" if svg else f"<pre>{html.escape(d2[:3000])}</pre>",
+        ["vcgc_tools.d2"], "GREEN" if svg else ("RED" if be["d2"]["have"] else "YELLOW"), why if not svg else "")
+
+    progress(70, "ACC12_SYNC React Flow nodes/edges")
+    rf = reactflow_json(src, lock)
+    (out / "vcgc_tools_reactflow.json").write_text(json.dumps(rf, ensure_ascii=False, indent=1), encoding="utf-8")
+    add("reactflow", "VCGC 工具家族(React Flow 資料)", f"<div class='note'>nodes {len(rf['nodes'])} · edges {len(rf['edges'])} → vcgc_tools_reactflow.json(前端專案直接吃)</div>",
+        ["vcgc_tools_reactflow.json"], "GRAY", "前端元件:本引擎只產資料,不建 Node 專案")
+
+    progress(80, "ACC11_PERF Plotly 旭日圖")
+    div, why = plotly_div(src, lock) if be["plotly"]["have"] else (None, "沒裝 plotly(plot_ui 家族,走 via-install)")
+    add("plotly", "NLP 區:功能 → 類型 → 模組(Plotly 旭日圖)", div or "", [], "GREEN" if div else ("RED" if be["plotly"]["have"] else "YELLOW"), why if not div else "")
+
+    progress(90, "ACC09_MATRIX Seaborn 熱度圖")
+    png, why = seaborn_png(src, lock) if be["seaborn"]["have"] else (None, "沒裝 seaborn / matplotlib")
+    if png:
+        (out / "nlp_cap_lib_heatmap.png").write_bytes(base64.b64decode(png))
+    add("seaborn", "功能 × 來源庫(Seaborn 熱度圖)", f"<div class='fig'><img alt='功能 × 來源庫熱度圖' src='data:image/png;base64,{png}'></div>" if png else "",
+        ["nlp_cap_lib_heatmap.png"] if png else [], "GREEN" if png else ("RED" if be["seaborn"]["have"] else "YELLOW"), why if not png else "")
+
+    cnt = Counter(f["lamp"] for f in figs)
+    lamp = "RED" if cnt["RED"] else ("YELLOW" if cnt["YELLOW"] else "GREEN")
+    res = {"tool": TAG, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "lamp": lamp, "lock": lock["_path"], "lock_sha256": lock["lock_sha256"],
+           "book": book["_path"], "families": len(src["families"]), "modules": len(src["modules"]), "figures": figs,
+           "backends": list(be.values()), "counts": dict(cnt)}
+    page = render_page(res, lock)
+    (out / "DIAGRAM_latest.html").write_text(page, encoding="utf-8")
+    (out / "DIAGRAM_latest.json").write_text(json.dumps({k: v for k, v in res.items() if k != "figures"} | {"figures": [{k: f[k] for k in f if k != "body"} for f in figs]},
+                                                        ensure_ascii=False, indent=1), encoding="utf-8")
+    progress(100, "ACC20_DEPLOY 完成")
+    return res
+
+
+def render_page(res: dict, lock: dict) -> str:
+    rows = "".join(f"<tr><td><i class='lamp L-{b['lamp']}'></i></td><td>{html.escape(b['zh'])}</td><td class='tag'>{html.escape(b['family'])}</td>"
+                   f"<td>{html.escape(b['role'])}</td></tr>" for b in sorted(res["backends"], key=lambda x: x["rank"]))
+    figs = []
+    for f in res["figures"]:
+        files = " · ".join(html.escape(x) for x in f["files"])
+        figs.append(f"<section class='panel'><div class='panel-head'><h2><i class='lamp L-{f['lamp']}'></i> {html.escape(f['title'])}</h2>"
+                    f"<span class='note'>{files}</span></div>" + (f"<div class='note'>{html.escape(f['why'])}</div>" if f["why"] else "") + f["body"] + "</section>")
+    note = f"繪圖引擎 · 視覺鎖冊 {res['lock']} · 工具家族 {res['families']} · NLP 模組 {res['modules']} · {res['at']}"
+    return ("<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+            "<title>VCGC 繪圖引擎</title>"
+            f"<link rel='stylesheet' href='{lock['tokens']['fonts']['google_css']}'><style>{css(lock)}</style></head><body><div class='wrap'>"
+            + header(lock, "VCGC 繪圖引擎 · 系統圖", note)
+            + f"<section class='panel'><div class='panel-head'><h2>後端</h2><span class='tag'>{html.escape(res['book'])}</span></div>"
+              f"<div class='scroll'><table><thead><tr><th>燈</th><th>後端</th><th>環境家族</th><th>這頁用它畫什麼</th></tr></thead><tbody>{rows}</tbody></table></div></section>"
+            + "".join(figs) + "</div></body></html>")
+
+
+# ---------------------------------------------------------------- 鎖冊驗證(頁面)
+def conform(page: str, lock: dict) -> dict:
+    """只驗本引擎寫的部分:<style> 與內嵌 SVG(排除 plotly 腳本);色碼要在鎖冊色裡。"""
+    body = re.sub(r"<script.*?</script>", "", page, flags=re.S)
+    style = "".join(re.findall(r"<style>(.*?)</style>", body, flags=re.S))
+    svgs = "".join(re.findall(r"<svg.*?</svg>", body, flags=re.S))
+    allowed = palette(lock) | {"#ffffff", "#fff"}
+    found = {c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", style)}
+    found_svg = {c.lower() for c in re.findall(r"(?:fill|stroke)=\"(#[0-9a-fA-F]{6})\"", svgs)}
+    bad = sorted((found | found_svg) - allowed)
+    head = lock["header"]
+    head_ok = f"<div class=\"vl-brand\">{html.escape(head['brand_text'])}</div>" in body
+    return {"lamp": "GREEN" if not bad and head_ok else "RED", "bad_colors": bad, "header_ok": head_ok,
+            "checked": {"style": len(found), "svg": len(found_svg)}}
+
+
+# ---------------------------------------------------------------- 顯示 · main
+def print_check(be: list, lock: dict) -> None:
+    print(f"[{TAG}] 視覺鎖冊 {lock['_path']} " + ("驗過" if lock["_ok"] else "雜湊不符(紅)"))
+    for b in sorted(be, key=lambda x: x["rank"]):
+        miss = [k for k, v in {**b["cli"], **b["py"], **b["needs"]}.items() if not v]
+        print(f"  {b['lamp']:6} {b['zh']:28} 家族 {b['family']:14} " + ("裝了" if b["have"] else "沒裝:" + "/".join(miss)))
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=TAG)
+    ap.add_argument("verb", nargs="?", choices=["check", "build", "lock"], default="check")
+    ap.add_argument("--open", action="store_true")
+    ap.add_argument("--out")
+    ap.add_argument("--html")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args(argv)
+    if a.selftest:
+        return selftest()
+    lock = load_lock()
+    if a.verb == "check":
+        be = detect(load_book())
+        print_check(be, lock)
+        lamp = "RED" if not lock["_ok"] else ("YELLOW" if any(b["lamp"] == "YELLOW" for b in be) else "GREEN")
+        print(f"NEXT: {'沒裝的照 via-install 補(plot_ui / process_mining / webui 家族);D2 是外部 CLI' if lamp == 'YELLOW' else 'build --open'}")
+        return 0 if lamp != "RED" else 1
+    if a.verb == "lock":
+        r = {"lock": lock["_path"], "ok": lock["_ok"], "sha256": lock["lock_sha256"]}
+        if a.html:
+            r["page"] = conform(Path(a.html).read_text(encoding="utf-8"), lock)
+        print(json.dumps(r, ensure_ascii=False, indent=1))
+        return 0 if lock["_ok"] and (not a.html or r["page"]["lamp"] == "GREEN") else 1
+    out = Path(a.out) if a.out else VIA / "VIA_Reports" / "vcgc" / "diagram"
+    res = build(out)
+    print(f"[{TAG}] {res['lamp']} · 工具家族 {res.get('families', 0)} · NLP 模組 {res.get('modules', 0)} · 圖 {res.get('counts', {})}")
+    for f in res.get("figures", []):
+        print(f"  {f['lamp']:6} {f['title']}" + (f" — {f['why']}" if f["why"] else ""))
+    if res.get("why"):
+        print(f"  [紅] {res['why']}")
+    page = out / "DIAGRAM_latest.html"
+    if page.is_file():
+        c = conform(page.read_text(encoding="utf-8"), lock)
+        print(f"  視覺鎖對位 {c['lamp']} · 頁面色碼 {c['checked']} · 越界 {c['bad_colors'] or 0} · HEADER {'對' if c['header_ok'] else '錯'}")
+        print(f"  [頁] {page}")
+        if a.open:
+            webbrowser.open(page.as_uri())
+    print("NEXT: " + {"GREEN": "全綠", "YELLOW": "黃 = 有後端沒裝(該圖退成原文);要補走 via-install", "RED": "紅那幾行貼回 AI"}[res["lamp"]])
+    return 0 if res["lamp"] != "RED" else 1
+
+
+def selftest() -> int:
+    ok = []
+
+    def chk(name, cond, note=""):
+        ok.append(bool(cond))
+        print(("  ✓ " if cond else "  ✗ ") + name + ("" if cond else f"  ← {note}"))
+
+    lock = load_lock()
+    chk("視覺鎖冊載到且雜湊對", lock["_ok"], lock.get("_path"))
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        reg = t / "VIA" / "supportive modules" / "registry"
+        (reg / "VIA_VCGC_NLP").mkdir(parents=True)
+        for stem in ("VCGC_ChartVisualLock_SSOT", "VCGC_DiagramEngine_SSOT"):
+            p = _tail(REG, stem)
+            shutil.copyfile(p, reg / p.name)
+        (reg / "VIA_ToolVersion_Lock_v0100.json").write_text(json.dumps({
+            "token": {"path": "X/supportive modules/registry/CGC_MDL158_A_v0125.py", "version": "v0125"},
+            "devgate": {"path": "X/docs/handoff/ai/VIA_VCGCToolBoard_v0104.py", "version": "v0104"}}), encoding="utf-8")
+        (reg / "VIA_VCGC_NLP" / "VIA_VCGC_ENG01_Registry_v0100.json").write_text(json.dumps({"modules": [
+            {"id": "VIA_VCGC_CLS01", "kind": "CLS", "cap_tag": "Markdown", "lib": "L02", "new_name": "a", "functions": ["f"], "classes": [{"name": "C", "methods": ["m", "n"]}]},
+            {"id": "VIA_VCGC_FNC01", "kind": "FNC", "cap_tag": "System", "lib": "L01", "new_name": "b", "functions": ["g", "h"], "classes": []}]}), encoding="utf-8")
+        via = t / "VIA"
+        out = t / "out"
+        res = build(out, reg=reg, via=via)
+        page = (out / "DIAGRAM_latest.html").read_text(encoding="utf-8")
+        chk("出頁:七個後端各一格 · Mermaid / D2 / DOT / React Flow 原始檔都在",
+            len(res["figures"]) == 7 and all((out / f).is_file() for f in ("vcgc_tools.mmd", "vcgc_tools.d2", "nlp_zone.dot", "vcgc_tools_reactflow.json")), res["counts"])
+        c = conform(page, lock)
+        chk("頁面 <style> 與內嵌 SVG 只用鎖冊色 · HEADER 三行照鎖冊", c["lamp"] == "GREEN", c)
+        chk("HEADER 凍結:品牌行文字與 class 完全照鎖冊", header(lock, "X", "Y") in page.replace("VCGC 繪圖引擎 · 系統圖", "X").replace(page.split("vl-note\">")[1].split("<")[0], "Y"))
+        chk("React Flow = 灰(只產資料)· 不會讓總燈變紅", next(f for f in res["figures"] if f["key"] == "reactflow")["lamp"] == "GRAY")
+        res2 = build(t / "out2", reg=reg, via=via, force_missing={"mermaid", "graphviz", "plotly", "seaborn", "diagrams", "d2"})
+        chk("後端全沒裝:不倒、總燈黃、各圖退成原文", res2["lamp"] == "YELLOW" and "<pre>" in (t / "out2" / "DIAGRAM_latest.html").read_text(encoding="utf-8"), res2["counts"])
+        bad = page.replace("</style>", ".x{color:#123456}</style>", 1)
+        chk("頁面塞了鎖冊外的顏色 → 對位紅", conform(bad, lock)["lamp"] == "RED")
+        lk = json.loads((reg / _tail(reg, "VCGC_ChartVisualLock_SSOT").name).read_text(encoding="utf-8"))
+        lk["tokens"]["colors"]["seal"] = "#ff0000"
+        (reg / "VCGC_ChartVisualLock_SSOT_v0100.json").write_text(json.dumps(lk, ensure_ascii=False), encoding="utf-8")
+        res3 = build(t / "out3", reg=reg, via=via)
+        chk("鎖冊被改(雜湊不符)→ 紅、不出圖", res3["lamp"] == "RED" and not (t / "out3" / "DIAGRAM_latest.html").exists(), res3.get("why"))
+    cs, k = clamp_colors('<svg><rect fill="#123456" stroke="#b5291a"/><style>.a{color:#000}</style></svg>', lock)
+    chk("鎖色器:鎖冊外的色換成最近鎖冊色、鎖冊內的不動", k == 2 and "#b5291a" in cs and "#123456" not in cs and "#000}" not in cs, cs)
+    chk("加速器執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None)
+    n = sum(ok)
+    print("%s selftest %d/%d %s" % (TAG, n, len(ok), "PASS" if n == len(ok) else "FAIL"))
+    return 0 if n == len(ok) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

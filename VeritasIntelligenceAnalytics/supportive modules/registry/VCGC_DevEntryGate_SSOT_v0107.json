@@ -1,0 +1,716 @@
+{
+ "schema": "VCGC.DevEntryGate.SSOT.v1",
+ "version": "v0107",
+ "prior": "VCGC_DevEntryGate_SSOT_v0106.json",
+ "source": "CLAUDE.md §1 VCGC 工具閘(VCGC-REQ373)+ 操作員 2026-12-11 令(VCGC-REQ376)",
+ "rule": "任何開發動作之前先走 steps,再照 tools 選工具;tools 沒有才走 S5 缺口。加工具 = gate add 出本冊新版號(前版一字不動)。",
+ "lamp_rule": "file:path 找得到 = GREEN、找不到 = RED · shortcmd:VCGC_CommandHub 尾版有這個 via- 名 = GREEN、沒有 = YELLOW · mcp:倉根 .mcp.json 有登 = GREEN · external:主機工具 = GRAY",
+ "steps": [
+  {
+   "id": "S1",
+   "name": "① 讀 CLAUDE.md",
+   "cmd": "(工具自動載入)",
+   "why": "規則與工具閘"
+  },
+  {
+   "id": "S2",
+   "name": "② token 卡",
+   "cmd": "VIA_FROM_VCGC=YES python3 \"$V\" token > /tmp/token_card.txt 2>&1; cat /tmp/token_card.txt",
+   "why": "紅 = 停,不讀政策、不開子系統"
+  },
+  {
+   "id": "S3",
+   "name": "③ 清點",
+   "cmd": "python3 \"$E\" tools · python3 \"$E\" delta · VCGC_StartupEngine inventory",
+   "why": "註冊清單全綠 · 只看新增 / 已解 · 四樣協作工具"
+  },
+  {
+   "id": "S4",
+   "name": "④ 選工具",
+   "cmd": "python3 \"<ToolBoard 尾版>\" gate guide \"<要做什麼>\"",
+   "why": "照下表選;VCGC 現成 → 該系統管理器 → 才自己寫"
+  },
+  {
+   "id": "S5",
+   "name": "⑤ 缺口 → 極簡梯",
+   "cmd": "回覆先寫「缺口:要做什麼 · 最接近的現有動作 · 差在哪」",
+   "why": "刪掉不寫 → 標準庫 → 已裝套件 → 一行 → 最小實作 + 自測;收據記黃"
+  }
+ ],
+ "tools": [
+  {
+   "id": "T01",
+   "category": "讀碼",
+   "task": "看一個大檔 / 一個夾",
+   "kw": [
+    "看",
+    "讀",
+    "大檔",
+    "夾",
+    "骨架",
+    "read",
+    "slice",
+    "pack",
+    "整檔"
+   ],
+   "tool": "省 Token read · slice · pack · --if-etag",
+   "kind": "file",
+   "fam": "token",
+   "path": "supportive modules/registry/CGC_MDL158_VIAPanoramaAuditRepair_v*.py",
+   "cmd": "python3 \"$E\" read <檔或夾> → slice <檔> <名|Class.method>;整夾 pack;重讀 --if-etag <etag>",
+   "not": "整檔讀 · 全倉盲 grep · 貼原文",
+   "links": [
+    "T02",
+    "T05",
+    "T13"
+   ]
+  },
+  {
+   "id": "T02",
+   "category": "讀碼",
+   "task": "看日誌 / 測試輸出",
+   "kw": [
+    "日誌",
+    "log",
+    "測試輸出",
+    "digest",
+    "pytest",
+    "跑測"
+   ],
+   "tool": "省 Token digest",
+   "kind": "file",
+   "fam": "token",
+   "path": "supportive modules/registry/CGC_MDL158_VIAPanoramaAuditRepair_v*.py",
+   "cmd": "python3 \"$E\" digest <日誌>;pytest 用 --tb=line -q --no-header --disable-warnings",
+   "not": "貼整份日誌 / CI log",
+   "links": [
+    "T09"
+   ]
+  },
+  {
+   "id": "T03",
+   "category": "讀碼",
+   "task": "長文、研報摘要",
+   "kw": [
+    "長文",
+    "摘要",
+    "研報",
+    "nlp",
+    "brief",
+    "文件"
+   ],
+   "tool": "NLP brief",
+   "kind": "file",
+   "fam": "nlp",
+   "path": "supportive modules/70_VRN_Rules/SUP_MDL866_VIAUnifiedNLPOrchestrator_v*.py",
+   "cmd": "鎖冊 nlp 那支 text --file <檔> --brief",
+   "not": "整份讀進對話",
+   "links": [
+    "T01"
+   ]
+  },
+  {
+   "id": "T04",
+   "category": "讀碼",
+   "task": "查依賴 · 呼叫鏈 · 模組邊界",
+   "kw": [
+    "依賴",
+    "呼叫鏈",
+    "邊界",
+    "graph",
+    "graphify",
+    "相依",
+    "誰用"
+   ],
+   "tool": "Graphify 局部查",
+   "kind": "file",
+   "fam": "graphify",
+   "path": "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v*.py",
+   "cmd": "VIA_FROM_VCGC=YES python3 \"$V\" run CGC_MDL280_VCGCAgentOSHub graphify run --system <系統>(主機 via-graph build --sys <系統>)",
+   "not": "讀整份 graph.json / GRAPH_REPORT.md",
+   "links": [
+    "T01",
+    "T05"
+   ]
+  },
+  {
+   "id": "T05",
+   "category": "改碼",
+   "task": "改薄尾家族、出新版號前",
+   "kw": [
+    "版本",
+    "新版",
+    "薄尾",
+    "chain",
+    "尾版",
+    "家族"
+   ],
+   "tool": "省 Token chain",
+   "kind": "file",
+   "fam": "token",
+   "path": "supportive modules/registry/CGC_MDL158_VIAPanoramaAuditRepair_v*.py",
+   "cmd": "python3 \"$E\" chain <家族名>",
+   "not": "自己猜尾版",
+   "links": [
+    "T01",
+    "T07",
+    "T10"
+   ]
+  },
+  {
+   "id": "T06",
+   "category": "改碼",
+   "task": "全倉問題 / 一個夾的錯誤",
+   "kw": [
+    "全倉",
+    "錯誤",
+    "掃描",
+    "scan",
+    "hydra",
+    "report",
+    "問題"
+   ],
+   "tool": "省 Token scan · report · hydra",
+   "kind": "file",
+   "fam": "token",
+   "path": "supportive modules/registry/CGC_MDL158_VIAPanoramaAuditRepair_v*.py",
+   "cmd": "python3 \"$E\" scan · report · hydra <夾>(先不帶 --apply)",
+   "not": "自己寫掃描器",
+   "links": [
+    "T07"
+   ]
+  },
+  {
+   "id": "T07",
+   "category": "改碼",
+   "task": "批次修補",
+   "kw": [
+    "修補",
+    "批次",
+    "fix",
+    "修正"
+   ],
+   "tool": "省 Token fix",
+   "kind": "file",
+   "fam": "token",
+   "path": "supportive modules/registry/CGC_MDL158_VIAPanoramaAuditRepair_v*.py",
+   "cmd": "python3 \"$E\" fix(先乾跑)→ 規則允許才 --apply",
+   "not": "手改一堆檔",
+   "links": [
+    "T09",
+    "T10"
+   ]
+  },
+  {
+   "id": "T08",
+   "category": "冊與編號",
+   "task": "改冊 / 正則 / 同義字 / 編號前後",
+   "kw": [
+    "冊",
+    "ssot",
+    "正則",
+    "regex",
+    "同義字",
+    "命名"
+   ],
+   "tool": "ssot panorama",
+   "kind": "file",
+   "path": "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v*.py",
+   "cmd": "VIA_FROM_VCGC=YES python3 \"$V\" ssot panorama",
+   "links": [
+    "T11",
+    "T21"
+   ]
+  },
+  {
+   "id": "T09",
+   "category": "交接與測試",
+   "task": "接手 · 交接 · 只重跑有變的案",
+   "kw": [
+    "接手",
+    "交接",
+    "handoff",
+    "checkpoint",
+    "收工"
+   ],
+   "tool": "handoff check · test · checkpoint · daily",
+   "kind": "file",
+   "path": "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v*.py",
+   "cmd": "\"$V\" handoff check → handoff test <案> → handoff checkpoint;收工 handoff daily",
+   "not": "靠對話記憶推定已完成",
+   "links": [
+    "T12",
+    "T10"
+   ]
+  },
+  {
+   "id": "T10",
+   "category": "推送",
+   "task": "推送 / 開 PR / 發號前守門",
+   "kw": [
+    "推送",
+    "push",
+    "pr",
+    "重工",
+    "守門",
+    "發號前",
+    "commit"
+   ],
+   "tool": "重工守門 + 改動連動",
+   "kind": "file",
+   "path": "docs/handoff/ai/VIA_ReworkGuard_v*.py",
+   "cmd": "python3 <VIA_ReworkGuard 尾版> check --fetch-prs(紅 = 不推)· VIA_ChangeSync 尾版 check / apply",
+   "links": [
+    "T11"
+   ]
+  },
+  {
+   "id": "T11",
+   "category": "冊與編號",
+   "task": "註冊 · 編號",
+   "kw": [
+    "註冊",
+    "編號",
+    "registry-sync",
+    "numbering",
+    "audit",
+    "發號"
+   ],
+   "tool": "registry-sync + NumberingSystem",
+   "kind": "file",
+   "path": "supportive modules/registry/CGC_MDL237_NumberingSystem_v*.py",
+   "cmd": "\"$V\" registry-sync --apply → \"$V\" run CGC_MDL237_NumberingSystem --apply --scope … → … audit(三個 0)",
+   "not": "自編號",
+   "links": [
+    "T12"
+   ]
+  },
+  {
+   "id": "T12",
+   "category": "交接與測試",
+   "task": "AI 必用功能卡 / 串測 / SDD",
+   "kw": [
+    "必用",
+    "functions",
+    "串測",
+    "test",
+    "sdd",
+    "架構"
+   ],
+   "tool": "functions · test --quick · sdd check",
+   "kind": "file",
+   "path": "supportive modules/registry/CGC_MDL149_VeritasCentralGovernanceConsole_v*.py",
+   "cmd": "\"$V\" functions · \"$V\" test --quick · \"$V\" sdd check",
+   "links": [
+    "T09"
+   ]
+  },
+  {
+   "id": "T13",
+   "category": "系統庫",
+   "task": "某家族第幾版 / 某號是誰 / 某需求到哪",
+   "kw": [
+    "第幾版",
+    "幾號",
+    "號是誰",
+    "需求到哪",
+    "syscat",
+    "查冊"
+   ],
+   "tool": "系統庫 syscat",
+   "kind": "file",
+   "fam": "syscat",
+   "path": "supportive modules/registry/CGC_MDL228_VIADBManager_v*.py",
+   "cmd": "VIA_FROM_VCGC=YES python3 \"$V\" run CGC_MDL228_VIADBManager syscat q @fam <家族名>",
+   "not": "整本讀幾百 KB 的冊",
+   "links": [
+    "T05",
+    "T11"
+   ]
+  },
+  {
+   "id": "T14",
+   "category": "環境",
+   "task": "環境檢查 · 安裝",
+   "kw": [
+    "環境",
+    "安裝",
+    "install",
+    "pip",
+    "套件",
+    "health"
+   ],
+   "tool": "via-health · via-install(操作員的手)",
+   "kind": "shortcmd",
+   "cmd": "via-health → via-install --plan-check → via-install --from-plan --yes",
+   "not": "直接 pip · AI 重建 / 刪境",
+   "links": [
+    "T15"
+   ]
+  },
+  {
+   "id": "T15",
+   "category": "環境",
+   "task": "協作工具清點(Graphify · OmniRoute · agent-mem · Ponytail)",
+   "kw": [
+    "協作",
+    "inventory",
+    "omniroute",
+    "ponytail",
+    "agent-mem",
+    "四樣"
+   ],
+   "tool": "StartupEngine inventory",
+   "kind": "file",
+   "fam": "agenttools",
+   "path": "supportive modules/registry/VCGC_StartupEngine_v*.py",
+   "cmd": "VIA_FROM_VCGC=YES python3 \"$V\" run VCGC_StartupEngine inventory",
+   "links": [
+    "T04"
+   ]
+  },
+  {
+   "id": "T16",
+   "category": "清理",
+   "task": "退役舊版 · 清空間",
+   "kw": [
+    "退役",
+    "刪",
+    "prune",
+    "清理",
+    "空間",
+    "舊版"
+   ],
+   "tool": "via-prune(以搬代刪)",
+   "kind": "shortcmd",
+   "cmd": "via-prune(讀 RESTORED 名單;搬到 VIA_RetiredEngines/prune_<ts>)",
+   "not": "直接刪檔",
+   "links": [
+    "T05"
+   ]
+  },
+  {
+   "id": "T17",
+   "category": "收尾",
+   "task": "一條龍檢視後修一輪",
+   "kw": [
+    "一條龍",
+    "launch",
+    "全部",
+    "收尾"
+   ],
+   "tool": "CGC_SystemManager launch --fix",
+   "kind": "file",
+   "path": "supportive modules/registry/CGC_SystemManager_v*.py",
+   "cmd": "VIA_FROM_VCGC=YES python3 <CGC_SystemManager 尾版> launch --fix",
+   "links": [
+    "T09",
+    "T10"
+   ]
+  },
+  {
+   "id": "T18",
+   "category": "讀碼",
+   "task": "對話紀錄 · 決策",
+   "kw": [
+    "對話",
+    "決策",
+    "記憶",
+    "memory",
+    "上次"
+   ],
+   "tool": "agent-memory → HANDOFF_latest → 每日清單",
+   "kind": "external",
+   "cmd": "agent-memory memory_search → HANDOFF_latest.json 摘要 → VIA_DailyChecklist_latest.md",
+   "not": "貼長對話",
+   "links": [
+    "T09"
+   ]
+  },
+  {
+   "id": "T19",
+   "category": "推送",
+   "task": "GitHub · CI",
+   "kw": [
+    "github",
+    "ci",
+    "gh",
+    "run",
+    "失敗"
+   ],
+   "tool": "git · gh(只看失敗段)",
+   "kind": "external",
+   "cmd": "git status -s · git log --since=\"48 hours ago\" --oneline · gh api 列 PR · gh run view <id> --log-failed",
+   "not": "拉整份 CI 日誌",
+   "links": [
+    "T10",
+    "T02"
+   ]
+  },
+  {
+   "id": "T20",
+   "category": "讀碼",
+   "task": "外部 AI 要讀碼(倉內)",
+   "kw": [
+    "外部",
+    "mcp",
+    "read_card",
+    "codex"
+   ],
+   "tool": "VCGC MCP vcgc_read_card",
+   "kind": "mcp",
+   "path": "supportive modules/registry/CGC_MDL279_MCPServer_v*.py",
+   "cmd": ".mcp.json 的 vcgc(只回骨架卡;資料檔一律拒)",
+   "not": "送全文",
+   "links": [
+    "T21"
+   ]
+  },
+  {
+   "id": "T21",
+   "category": "讀碼",
+   "task": "分家夾(01_VCGC / 02_VDF / 03_VRN)各自唯讀 MCP",
+   "kw": [
+    "分家",
+    "01_vcgc",
+    "02_vdf",
+    "03_vrn",
+    "systemmcp",
+    "mcp",
+    "分家夾"
+   ],
+   "tool": "VIA_SystemMCP(三支各讀自己的夾)",
+   "kind": "file",
+   "fam": "systemmcp",
+   "path": "supportive modules/registry/VIA_SystemMCP_v*.py",
+   "cmd": "python <VIA_SystemMCP 尾版> install --apply → 在分家根開 Claude Code → /mcp",
+   "not": "跨系統讀 · 讀資料檔",
+   "links": [
+    "T22",
+    "T20"
+   ]
+  },
+  {
+   "id": "T22",
+   "category": "部署",
+   "task": "下載件有沒有部署進 01_VCGC",
+   "kw": [
+    "部署",
+    "deploy",
+    "下載",
+    "downloads",
+    "有沒有進",
+    "01_vcgc"
+   ],
+   "tool": "VCGC_DeployCheck",
+   "kind": "file",
+   "fam": "deploycheck",
+   "path": "docs/handoff/ai/VCGC_DeployCheck_v*.py",
+   "cmd": "python <VCGC_DeployCheck 尾版> run --src <檔|夾|zip> … --open",
+   "not": "逐檔手比",
+   "links": [
+    "T21",
+    "T16",
+    "T27"
+   ]
+  },
+  {
+   "id": "T23",
+   "category": "引導",
+   "task": "不知道用哪個工具 / 看整張工具流程圖",
+   "kw": [
+    "不知道",
+    "哪個工具",
+    "引導",
+    "流程圖",
+    "workflow",
+    "dashboard",
+    "gate",
+    "入口"
+   ],
+   "tool": "開發唯一入口 gate(本冊)",
+   "kind": "file",
+   "fam": "devgate",
+   "path": "docs/handoff/ai/VIA_VCGCToolBoard_v*.py",
+   "cmd": "python <VIA_VCGCToolBoard 尾版> gate guide \"<要做什麼>\" · gate map --png --open",
+   "not": "自己猜",
+   "links": [
+    "T01",
+    "T05",
+    "T10"
+   ]
+  },
+  {
+   "id": "T24",
+   "category": "引導",
+   "task": "工作流大歸類(VCGC · VRN · VDF)",
+   "kw": [
+    "流程",
+    "工作流",
+    "workflow",
+    "歸類",
+    "分類",
+    "大類"
+   ],
+   "tool": "VCGC_WorkflowTaxonomy",
+   "kind": "file",
+   "path": "docs/handoff/ai/VCGC_WorkflowTaxonomy_v*.py",
+   "cmd": "python3 docs/handoff/ai/VCGC_WorkflowTaxonomy_v0100.py classify --open",
+   "links": [
+    "T23"
+   ],
+   "fam": "wftax"
+  },
+  {
+   "id": "T25",
+   "category": "環境",
+   "task": "函式庫依用途 × 環境盤點(libs 治理盤)",
+   "kw": [
+    "libs",
+    "lib",
+    "函式庫",
+    "套件",
+    "package",
+    "依賴",
+    "環境",
+    "env",
+    "登記"
+   ],
+   "tool": "VIA_LibsInventory",
+   "kind": "file",
+   "path": "docs/handoff/ai/VIA_LibsInventory_v*.py",
+   "cmd": "python3 docs/handoff/ai/VIA_LibsInventory_v0101.py audit",
+   "links": [
+    "T24"
+   ],
+   "not": "在容器加 --apply 寫盤冊(盤冊只在主機寫)· 直接 pip(裝件走 via-install)"
+  },
+  {
+   "id": "T26",
+   "category": "環境",
+   "task": "純 CPU 工具鏈登記與逐件燈(心智圖 · 知識體 · 檢索 · 盤點 · 重構)",
+   "kw": [
+    "cpu",
+    "工具鏈",
+    "心智圖",
+    "知識庫",
+    "檢索",
+    "mindmap",
+    "toolkit"
+   ],
+   "tool": "VCGC_CpuToolkit",
+   "kind": "file",
+   "path": "docs/handoff/ai/VCGC_CpuToolkit_v*.py",
+   "cmd": "python3 docs/handoff/ai/VCGC_CpuToolkit_v0100.py check --open",
+   "links": [
+    "T25"
+   ],
+   "fam": "cputoolkit"
+  },
+  {
+   "id": "T27",
+   "category": "部署",
+   "task": "把倉裡的工具部署進分家夾(01_VCGC 自足 · 前版鏈)",
+   "kw": [
+    "部署",
+    "deploy",
+    "分家",
+    "01_VCGC",
+    "split",
+    "複製",
+    "自足"
+   ],
+   "tool": "VIA_SystemSplitCopy",
+   "kind": "file",
+   "path": "docs/handoff/ai/VIA_SystemSplitCopy_v*.py",
+   "cmd": "python3 docs/handoff/ai/VIA_SystemSplitCopy_v0102.py plan --only 01_VCGC",
+   "links": [
+    "T22"
+   ],
+   "fam": "splitcopy",
+   "not": "直接複製檔案 · 在 01_VCGC 裡手改(改倉再部署)· 沒乾跑就 apply"
+  },
+  {
+   "id": "T28",
+   "category": "部署",
+   "task": "下載的引擎清點 · 注入檢視 · AST 類別分類 · 模塊化計畫",
+   "kw": [
+    "清點",
+    "下載",
+    "引擎",
+    "注入",
+    "AST",
+    "分類",
+    "模塊化",
+    "intake",
+    "NLP",
+    "zip"
+   ],
+   "tool": "VCGC_EngineIntake(+ PS Invoke-VCGC-EngineIntake)",
+   "kind": "file",
+   "path": "docs/handoff/ai/VCGC_EngineIntake_v*.py",
+   "cmd": "python3 docs/handoff/ai/VCGC_EngineIntake_v0100.py run --src <檔|夾|zip> --scenario nlp --open",
+   "links": [
+    "T22",
+    "T27"
+   ],
+   "not": "解壓到來源旁 · 執行下載來的程式 · 逐檔手讀"
+  },
+  {
+   "id": "T29",
+   "category": "部署",
+   "task": "NLP 功能展開成 CLS / FNC-LIB · 改名按功能重組 · 統一註冊與檢查",
+   "kw": [
+    "模塊化",
+    "CLS",
+    "FNC",
+    "FNC-LIB",
+    "改名",
+    "重組",
+    "註冊",
+    "ENG01",
+    "SystemManager",
+    "NLP"
+   ],
+   "tool": "VIA_VCGC_ENG01_SystemManager",
+   "kind": "file",
+   "path": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+   "cmd": "python3 \"supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v0100.py\" check",
+   "links": [
+    "T28",
+    "T22"
+   ],
+   "not": "手改 VRN 原檔 · 自己編正式號 · 自動合併分岔函式"
+  },
+  {
+   "id": "T30",
+   "category": "報告",
+   "task": "畫系統圖 / 架構圖 / 流程圖(Mermaid · Graphviz · Diagrams · D2 · React Flow · Plotly · Seaborn),視覺照鎖冊凍結",
+   "kw": [
+    "畫圖",
+    "系統圖",
+    "架構圖",
+    "流程圖",
+    "Mermaid",
+    "Graphviz",
+    "Diagrams",
+    "D2",
+    "React Flow",
+    "Plotly",
+    "Seaborn",
+    "視覺鎖",
+    "HEADER"
+   ],
+   "tool": "VCGC_DiagramEngine",
+   "kind": "file",
+   "path": "docs/handoff/ai/VCGC_DiagramEngine_v*.py",
+   "cmd": "python3 \"docs/handoff/ai/VCGC_DiagramEngine_v0100.py\" build --open",
+   "links": [
+    "T29"
+   ],
+   "not": "手寫配色 · 改 HEADER · 為了出圖直接 pip"
+  }
+ ],
+ "why_v0106": "+T29(VIA_VCGC_ENG01_SystemManager:NLP 展開 CLS/FNC · 改名重組 · 統一註冊);其餘一字不動。",
+ "why_v0107": "+T30(VCGC_DiagramEngine:七後端繪圖,視覺照 VCGC_ChartVisualLock_SSOT);其餘一字不動。"
+}
