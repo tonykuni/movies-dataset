@@ -476,7 +476,7 @@ def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) 
                     jdata = None
         lamp = lamp if lamp in LAMPS else text_lamp(text, st.get("lamp_mode", rules.get("lamp_mode_default", "first")))
         if lamp is None:
-            lamp = "RED" if rc is None else rules.get("rc_lamp", {}).get(str(rc), "RED")
+            lamp = "RED" if rc is None else (st.get("rc_lamp") or rules.get("rc_lamp", {})).get(str(rc), "RED")
         if rc not in (0, 2) and lamp == "GREEN":
             lamp = "YELLOW"                       # 燈字說綠但結束碼不對 → 不認綠
         m = re.search(st["summary_regex"], text) if st.get("summary_regex") else None
@@ -569,8 +569,87 @@ def paste_pack(res: dict) -> list:
     return L[:59] + [f"NEXT: {nxt}"]
 
 
+# ---------------------------------------------------------------- 收尾:備份 · Graphify · 交接卡(--finish)
+def backup_step(rules: dict, via: Path, integ: dict, rv: list, ts: str) -> dict:
+    """01_VCGC 本地快照(冊 backup):本機非 OneDrive 夾 · 先寫 .sdd_tmp 驗過再換名 · 只留 keep 份,舊的搬進 _rotated(以搬代刪)。
+    Fail-Closed:冊 block_on 列的檢視步驟紅 / 整合有 REFUSED 就不備份(零寫入)。"""
+    bc = rules.get("backup") or {}
+    row = {"key": "backup", "zh": bc.get("zh", "01_VCGC 本地備份")}
+    root = Path(os.path.expanduser(bc.get("root", "~/_via_backups/VCGC"))).resolve()
+    if re.search(bc.get("refuse_root_regex", r"(?i)onedrive"), str(root)) or root.is_relative_to(via.parent.resolve()):
+        return dict(row, lamp="RED", summary=f"備份根 {root} 在 OneDrive 或 VIA 夾內 → 拒絕,零寫入(冊 backup.root 改到本機非 OneDrive 的夾)")
+    block = [r["key"] for r in rv if r["key"] in bc.get("block_on", []) and r["lamp"] == "RED"]
+    block += sorted({f"整合 {r['status']}" for r in integ["rows"] if r["status"] in bc.get("block_on_status", [])})
+    if block:
+        return dict(row, lamp="RED", summary=f"Fail-Closed:{' · '.join(block)} 紅 → 不備份(零寫入)")
+    rx = [re.compile(x) for x in bc.get("exclude_regex", [])]
+    cap = int(bc.get("max_file_mb", 50)) * 1024 * 1024
+    root.mkdir(parents=True, exist_ok=True)
+    name = f"{bc.get('prefix', 'VCGC')}_{ts}"
+    tmp, dest = root / f"{name}.zip.sdd_tmp", root / f"{name}.zip"
+    files, big, total = [], [], 0
+    try:
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+            for p in sorted(via.rglob("*")):
+                rel = p.relative_to(via).as_posix()
+                if not p.is_file() or any(r.search(rel) for r in rx):
+                    continue
+                sz = p.stat().st_size
+                if sz > cap:
+                    big.append(rel)
+                    continue
+                b = p.read_bytes()
+                zf.writestr(rel, b)
+                files.append({"rel": rel, "bytes": sz, "sha256": sha(b)})
+                total += sz
+        with zipfile.ZipFile(tmp) as zf:
+            bad = zf.testzip()
+        if not files or bad is not None:
+            tmp.unlink(missing_ok=True)
+            return dict(row, lamp="RED", summary=f"備份壓縮檔驗不過({'空的' if not files else '壞的成員 ' + str(bad)})→ 已丟暫存,零寫入")
+        os.replace(tmp, dest)
+    except OSError as e:
+        tmp.unlink(missing_ok=True)
+        return dict(row, lamp="RED", summary=f"備份寫入失敗:{e}")
+    zsha = sha(dest.read_bytes())
+    (root / f"{name}.json").write_text(json.dumps({"tool": TAG, "at": ts, "via": str(via), "zip": dest.name, "zip_sha256": zsha, "count": len(files),
+                                                  "bytes": total, "skipped_big": big, "files": files}, ensure_ascii=False, indent=1), encoding="utf-8")
+    keep, moved = int(bc.get("keep", 5)), 0
+    snaps = sorted(root.glob(f"{bc.get('prefix', 'VCGC')}_*.zip"))
+    for old in snaps[:-keep] if len(snaps) > keep else []:
+        (root / "_rotated").mkdir(exist_ok=True)
+        for q in (old, old.with_suffix(".json")):
+            if q.exists():
+                os.replace(q, root / "_rotated" / q.name)
+        moved += 1
+    lamp = "YELLOW" if big else "GREEN"
+    return dict(row, lamp=lamp, summary=f"備份 {len(files)} 檔 · {total / 1e6:.1f} MB → {dest} · sha {zsha[:12]} · 留 {min(len(snaps), keep)} 份"
+                + (f" · 舊的 {moved} 份搬進 _rotated" if moved else "") + (f" · 超過 {cap // 1048576} MB 沒帶 {len(big)} 檔" if big else ""),
+                reds=[f"沒帶(太大){b}" for b in big[:7]])
+
+
+def handoff_card(res: dict, out: Path, ts: str) -> dict:
+    """跨 AI 交接卡(全冊第六章 6.1 第四組格式):整體健康度 · 最新基準點 · 已閉環 · 未閉環 · 明日第一動;寫最新 + 時戳一份(只增)。"""
+    rv = [r for r in res["review"] if r["key"] != "handoff"]
+    bundle = next((p for p in res["integrate"]["packages"] if p.get("precedence") or p["key"] == "bundle"), None)
+    done = [f"{r['zh']}:{r.get('summary', '')[:60]}" for r in rv if r["lamp"] == "GREEN"][:3]
+    todo = [r for r in rv if r["lamp"] in ("RED", "YELLOW")]
+    first = next((r for r in todo if r["lamp"] == "RED"), todo[0] if todo else None)
+    L = [f"# VCGC 交接卡 · {res['at']}", "",
+         f"- [整體健康度] {res['lamp']}(整合 {res['integrate_lamp']} · 檢視 {res['review_lamp']})",
+         f"- [最新基準點] {TAG} · 整合包 {Path(bundle['chosen']).name if bundle and bundle.get('chosen') else '—'} · 01_VCGC {res['via']}",
+         "- [今日已閉環]"] + [f"  - {d}" for d in done or ["(無綠項)"]] + ["- [未閉環]"]
+    L += [f"  - {r['lamp']} {r['zh']}:{r.get('summary', '')[:100]}" for r in todo] or ["  - (無)"]
+    L += [f"  - {x['lamp']} {x['item']}:{x['why'][:100]}" for x in res.get("remaining", []) if not x["item"].startswith("檢視 ")]
+    L += [f"- [明日第一動] {('先看「' + first['zh'] + '」:' + first.get('summary', '')[:80]) if first else '全綠;下一包照同一行跑'}"]
+    txt = "\n".join(L) + "\n"
+    (out / "HANDOFF_VCGC_latest.md").write_text(txt, encoding="utf-8")
+    (out / f"HANDOFF_VCGC_{ts}.md").write_text(txt, encoding="utf-8")
+    return {"key": "handoff", "zh": "交接卡(跨 AI 標準)", "lamp": "GREEN", "summary": f"{out / 'HANDOFF_VCGC_latest.md'} · 未閉環 {len(todo)} 項"}
+
+
 # ---------------------------------------------------------------- main
-def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: Path | None = None) -> dict:
+def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: Path | None = None, finish: bool = False) -> dict:
     via = via.resolve()
     rules = rules or load_rules(via)
     out = out or via / rules["out_dir"]
@@ -589,6 +668,10 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
     py = sorted({r["rel"] for r in integ["rows"] if r.get("rel") and r["rel"].endswith(".py") and r["status"] in ("NEW", "SAME", "UPDATED", "FILLED")})
     zips = [Path(p["chosen"]) for p in integ["packages"] if p["chosen"] and Path(p["chosen"]).suffix.lower() in (".zip", ".py")]   # 清點:zip + 外部交付 .py
     rv = review(rules, via, zips, py, out) if verb in ("run", "review") else []
+    if finish and verb == "run":                          # 收尾:Graphify 紀錄 → 本地備份(Fail-Closed)→ 交接卡(最後寫,要看全部燈)
+        progress(95, "ACC20_DEPLOY 收尾 Graphify · 備份")
+        rv += _review(dict(rules, review=rules.get("finish", [])), via, [], py, out)
+        rv.append(backup_step(rules, via, integ, rv, ts))
     il = max((p.get("lamp", "GRAY") for p in integ["packages"]), key=lambda x: RANK[x], default="GRAY")
     vl = max((r["lamp"] for r in rv), key=lambda x: RANK[x], default="GRAY")
     remaining = list(rules.get("remaining_static", []))
@@ -597,6 +680,8 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
     res = {"tool": TAG, "verb": verb, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "via": str(via), "rules": rules.get("_path", ""),
            "src_dirs": [str(d) for d in dirs], "integrate": integ, "integrated_py": py, "review": rv, "remaining": remaining,
            "integrate_lamp": il, "review_lamp": vl, "lamp": max(il, vl, key=lambda x: RANK[x])}
+    if finish and verb == "run":
+        res["review"].append(handoff_card(res, out, ts))
     page = out / "INTEGRATE_latest.html"
     body = render(res, via)
     if body is None:
@@ -622,12 +707,13 @@ def main(argv=None) -> int:
     ap.add_argument("--via", help="01_VCGC 根(預設:本檔往上找有 supportive modules 的那層)")
     ap.add_argument("--src", nargs="*", help="來源夾(預設:冊 src_dirs,即 Downloads)")
     ap.add_argument("--open", action="store_true")
+    ap.add_argument("--finish", action="store_true", help="run 之後收尾:Graphify 紀錄 · 01_VCGC 本地備份(Fail-Closed)· 交接卡")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
     via = Path(a.via) if a.via else locate_via()
-    res = run(a.verb, via, a.src)
+    res = run(a.verb, via, a.src, finish=a.finish)
     print("\n".join(paste_pack(res)))
     if a.open and res.get("page"):
         webbrowser.open(Path(res["page"]).resolve().as_uri())
@@ -789,6 +875,30 @@ def selftest() -> int:
         ns = stage_fill([zf_], t / "stg")
         chk("選中的整合包裡的 _fill/ 攤出來給補件用(已安裝入口也找得到);跳出夾的成員不攤",
             ns == 1 and (t / "stg/_fill/supportive modules/Q_v0100.py").is_file() and not (t / "evil.py").exists(), ns)
+        bv = t / "bkv/01_VCGC"
+        (bv / "docs").mkdir(parents=True)
+        (bv / "docs/a.py").write_text("A = 1\n", encoding="utf-8")
+        (bv / "VIA_Reports").mkdir()
+        (bv / "VIA_Reports/r.json").write_text("{}", encoding="utf-8")
+        rb = dict(rules, backup=dict(rules["backup"], root=str(t / "bkroot"), keep=2))
+        bk = [backup_step(rb, bv, {"rows": []}, [], f"2026010{i}_000000") for i in range(1, 4)]
+        zs = sorted((t / "bkroot").glob("VCGC_*.zip"))
+        chk("備份:本機夾 · 不帶 VIA_Reports · 留 2 份,第 3 份起舊的搬進 _rotated(不刪)",
+            all(x["lamp"] == "GREEN" for x in bk) and len(zs) == 2 and zipfile.ZipFile(zs[-1]).namelist() == ["docs/a.py"]
+            and len(list((t / "bkroot/_rotated").glob("*.zip"))) == 1 and not list((t / "bkroot").glob("*.sdd_tmp")), [x["summary"] for x in bk])
+        b_red = backup_step(rb, bv, {"rows": []}, [{"key": "compile", "lamp": "RED"}], "20260109_000000")
+        b_od = backup_step(dict(rules, backup=dict(rules["backup"], root=str(t / "OneDrive/x"))), bv, {"rows": []}, [], "20260110_000000")
+        chk("備份 Fail-Closed:編譯紅 → 不備份;備份根在 OneDrive → 拒絕(都零寫入)",
+            b_red["lamp"] == "RED" and b_od["lamp"] == "RED" and len(sorted((t / "bkroot").glob("VCGC_*.zip"))) == 2 and not (t / "OneDrive").exists(),
+            [b_red["summary"], b_od["summary"]])
+        hres = {"at": "x", "lamp": "RED", "integrate_lamp": "GREEN", "review_lamp": "RED", "via": str(bv), "remaining": [{"lamp": "GRAY", "item": "編號", "why": "延後"}],
+                "integrate": {"packages": [{"key": "bundle", "chosen": "/d/VIA_VCGC_Integrate_x.zip"}]},
+                "review": [{"key": "compile", "zh": "編譯", "lamp": "GREEN", "summary": "3/3"}, {"key": "tools", "zh": "工具", "lamp": "RED", "summary": "praddle 缺"}]}
+        hc = handoff_card(hres, t, "20260101_000000")
+        ht = (t / "HANDOFF_VCGC_latest.md").read_text(encoding="utf-8")
+        chk("交接卡:健康度 · 基準點 · 已閉環 · 未閉環 · 明日第一動(先看紅的);最新 + 時戳各一份",
+            hc["lamp"] == "GREEN" and "[整體健康度] RED" in ht and "VIA_VCGC_Integrate_x.zip" in ht and "praddle" in ht
+            and "[明日第一動] 先看「工具」" in ht and (t / "HANDOFF_VCGC_20260101_000000.md").is_file(), ht)
         bf = t / "bundle/_fill/supportive modules"
         bf.mkdir(parents=True)
         for v_ in ("0100", "0101"):

@@ -593,3 +593,9 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 每包取最新下載;整合包(最新交付)先落且優先,舊包同一路徑內容不同 = STALE 不寫;交付件換新前舊檔搬 `_retired/intake_<時間>/`;倉內複本型的包只補缺,已有不同內容 = CONFLICT 收件待裁;VRN / VDF / VAP 的檔 = FOREIGN 不代寫;zip-slip = 紅。
 - 落完接著跑全景檢視(token 工具 tools · scan · delta · 只掃整合進來 .py 的 hydra · EngineIntake · 各引擎驗收),paste 包 ≤ 60 行末行 NEXT。
 - EngineIntake v0101:橋標記只認真的註解(字串裡的不算),修 v0100 自判「MOPS 掛網路橋」的誤報。
+
+**2026-12-12 00:39 操作員令「解決全部清單 · 備份 · 交接報告 · 啟動 Graphify 紀錄 · ONE PS TO HANDLE ALL」(VCGC-REQ384 續)**
+
+- 同一行 PS 改叫 `VCGC_ZipIntegrate run --finish`:整合 → 全景檢視 → Graphify 紀錄(`CGC_MDL280 graphify run --system VCGC`;沒有隔離 graphify 環境 = 灰,不在這裡裝)→ 01_VCGC 本地備份 → 交接卡,同一頁 · 同一包 paste。
+- 備份照第五章六問預設:只備 01_VCGC 程式與冊(不帶 VIA_Reports · _retired)· 本機非 OneDrive `~/_via_backups/VCGC` · 先寫 `.sdd_tmp` 驗過再換名 · 留 5 份,舊的搬 `_rotated`(以搬代刪)· Fail-Closed(編譯紅 / 整合被拒就零寫入)· 不碰 git。`VIA_DailyBackup` full 要整倉三冊與 VDF / VRN 管理器才過閘,分家副本不用它(缺口記黃)。
+- 交接卡照第六章 6.1 第四組:`VIA_Reports/vcgc/integrate/HANDOFF_VCGC_latest.md`(+ 時戳一份,只增)。
