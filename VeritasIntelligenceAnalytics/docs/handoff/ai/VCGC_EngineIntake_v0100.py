@@ -220,7 +220,7 @@ def analyze_py(raw: bytes, name: str, book: dict, scenario: str | None) -> dict:
 
     def bridge(key):
         has_mark = b[key]["marker"] in text
-        real = any(i in imports for i in b[key]["imports"])
+        real = any(imp == t or imp.startswith(t + "_") for imp in imports for t in b[key]["imports"])   # 版號形也算:VeritasAegisNexus_v1652 · SUP_MDL740_…
         if has_mark and real:
             return "REAL"
         return "MARKER_ONLY" if has_mark else ("IMPORT_ONLY" if real else "NONE")
@@ -572,6 +572,7 @@ def selftest() -> int:
         diverge = "def keyword_rank(x):\n    return list(reversed(x))\n"
         bad = "def x(:\n"
         mops = "# [VIA:NET-BRIDGE]\nimport VeritasAegisNexus\nURL = 'https://mops.twse.com.tw/x'\n"
+        mops_v = "import VeritasAegisNexus_v1652\nURL = 'https://mops.twse.com.tw/y'\n"          # 版號形網路工具 · 沒標記
         tal = "import talib\n"
         imponly = "import VIA_SuperAccel_Module\ndef keyword_rank(x=1):\n    return sorted(x)\n"   # 只匯入沒標記 · 預設值不同
         src = t / "in"
@@ -582,6 +583,7 @@ def selftest() -> int:
         (src / "NLP_Diverge_v0100.py").write_text(diverge, encoding="utf-8")
         (src / "Broken_v0100.py").write_text(bad, encoding="utf-8")
         (src / "Mops_v0100.py").write_text(mops, encoding="utf-8")
+        (src / "MopsVer_v0100.py").write_text(mops_v, encoding="utf-8")
         (src / "Ta_v0100.py").write_text(tal, encoding="utf-8")
         (src / "pkgx").mkdir()
         (src / "pkgx" / "engine.py").write_text("x = 'download'\n", encoding="utf-8")
@@ -641,6 +643,8 @@ def selftest() -> int:
             by["Huge_v0100.py"]["lamp"] == "YELLOW" and all("Huge_v0100" not in f["tail"] for f in res["plan"]["families"]), by["Huge_v0100.py"])
         chk("指紋含簽名:keyword_rank(x) vs keyword_rank(x=1) 本體相同仍算分岔",
             any(x["function"] == "keyword_rank" and x.get("variants", 0) >= 3 for x in res["plan"]["divergent"]), res["plan"]["divergent"])
+        chk("版號形網路工具匯入:IMPORT_ONLY(不是 NONE)· MOPS 掛它 = 紅",
+            by["MopsVer_v0100.py"]["net"] == "IMPORT_ONLY" and by["MopsVer_v0100.py"]["lamp"] == "RED", (by["MopsVer_v0100.py"].get("net"), by["MopsVer_v0100.py"].get("lamp")))
         chk("紅:語法剖不過 · TA-Lib · MOPS 掛網路橋 · 壞 zip",
             by["Broken_v0100.py"]["lamp"] == "RED" and by["Ta_v0100.py"]["lamp"] == "RED" and by["Mops_v0100.py"]["lamp"] == "RED"
             and any(x["src"].endswith("broken.zip") for x in res["errors"]))
