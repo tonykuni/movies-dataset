@@ -195,6 +195,18 @@
    "lamp_key": "lamp"
   },
   {
+   "key": "monitor_vdf",
+   "zh": "VDF 自報狀態(只讀收據)",
+   "builtin": "monitor",
+   "system": "VDF"
+  },
+  {
+   "key": "monitor_vrn",
+   "zh": "VRN 自報狀態(只讀收據)",
+   "builtin": "monitor",
+   "system": "VRN"
+  },
+  {
    "key": "compile",
    "zh": "整合進來的 .py 全部語法 · 編譯",
    "builtin": "compile"
@@ -245,5 +257,48 @@
   ]
  },
  "foreign_rule": "別系統的檔:路徑規則(每包都套)或包內清單任一說是 VRN / VDF / VAP 就算 FOREIGN 不寫;清單缺 / 漏列不影響(fail closed)",
- "page_rule": "報告頁只用圖表視覺鎖冊:鎖冊驗不過 = 不出頁 + 紅;繪圖引擎不在 = 不出頁 + 黃;JSON 與 paste 包照寫"
+ "page_rule": "報告頁只用圖表視覺鎖冊:鎖冊驗不過 = 不出頁 + 紅;繪圖引擎不在 = 不出頁 + 黃;JSON 與 paste 包照寫",
+ "shared_fill": {
+  "lock": "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json",
+  "prefix": "01_VCGC/",
+  "from": [
+   "00_Shared",
+   "03_VRN",
+   "02_VDF"
+  ],
+  "chain": true,
+  "why": "主機 01_VCGC 是舊版分家(共用件留在 00_Shared);新工具鎖冊路徑一律 01_VCGC/ → 缺的從旁邊 00_Shared 補(含前版鏈),只補不蓋;兩邊都沒有 = 紅;鎖冊要的別系統工具(如 70_VRN_Rules 的 SUP_MDL743 / 866 / 746)照 SplitCopy v0102 自足規則,唯讀副本放進 01_VCGC(只補不蓋,不動來源夾)"
+ },
+ "monitor": {
+  "bases": [
+   "",
+   "00_Shared",
+   "02_VDF",
+   "03_VRN"
+  ],
+  "stale_hours": 48,
+  "systems": {
+   "VDF": {
+    "dirs": [
+     "VIA_Reports/vdf"
+    ]
+   },
+   "VRN": {
+    "dirs": [
+     "VIA_Reports/vrn/monitor",
+     "VIA_Reports/vrn2"
+    ]
+   }
+  },
+  "lamp_keys": [
+   "lamp",
+   "overall_lamp",
+   "overall",
+   "status_lamp"
+  ],
+  "operator_notes": {
+   "VDF": "操作員 2026-12-11 23:31:VDF 已經收尾"
+  },
+  "why": "VCGC 只讀別系統自己寫的收據(不執行它們的 SystemManager、不寫它們的夾);超過 48 小時 = 黃(過期);沒有收據 = 灰"
+ }
 }

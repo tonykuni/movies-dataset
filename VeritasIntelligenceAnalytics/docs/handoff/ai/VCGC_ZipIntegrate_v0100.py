@@ -12,6 +12,8 @@ VIA_Panorama_Engines_20261211 (3).zip「整合進 vcgc(01_VCGC),用 vcgc token-s
   NEW 補上 · SAME 不動 · UPDATED 舊檔先搬 _retired/intake_<時間>/(以搬代刪)再換新(本輪交付件)·
   CONFLICT 不覆寫,收件放 VIA_Reports/vcgc/integrate/conflicts/<時間>/ 待裁(倉內複本 vs 主機上可能較新的改動)·
   FOREIGN VRN / VDF / VAP 的檔 VCGC 不代寫(L123)· REFUSED 成員路徑跳出 01_VCGC(zip-slip)= 紅。
+  FILLED 工具鎖冊要的檔 01_VCGC 沒有 → 從旁邊 00_Shared 補(舊版分家把共用件留在那)· MISSING 兩邊都沒有 = 紅。
+  VDF / VRN 狀態:只讀它們自己寫的 *_latest.json 收據(不執行它們的管理器、不寫它們的夾);過期 = 黃 · 沒有 = 灰。
   寫入:暫存檔 → os.replace(原子換檔);plan 動詞只算不寫。
 檢視(冊 review 欄,逐步子行程,各有逾時):token 工具 tools · scan · delta · hydra(只掃整合進來的 .py,乾跑)·
   EngineIntake 清點 · ENG01 check / verify / vcgc · 繪圖引擎 check / build · 整合進來的 .py 全編譯。
@@ -235,6 +237,75 @@ def integrate(rules: dict, via: Path, dirs: list, apply: bool, ts: str) -> dict:
     return {"packages": pkgs, "rows": rows, "backup_dir": backup.relative_to(via).as_posix(), "conflict_dir": conflict.relative_to(via).as_posix()}
 
 
+def shared_fill(rules: dict, via: Path, apply: bool) -> list:
+    """工具鎖冊要的檔(01_VCGC/…)在 01_VCGC 裡沒有 → 從旁邊 00_Shared 同路徑補(含同家族前版鏈);只補不蓋;兩邊都沒有 = 紅。"""
+    sf = rules.get("shared_fill") or {}
+    lock = via / sf.get("lock", "")
+    if not sf or not lock.is_file():
+        return []
+    try:
+        book = json.loads(lock.read_text(encoding="utf-8"))
+    except ValueError:
+        return [{"pkg": "sharedfill", "member": sf["lock"], "rel": sf["lock"], "status": "MISSING", "lamp": "RED", "why": "工具鎖冊讀不到(JSON 壞)"}]
+    rows, pre = [], sf.get("prefix", "01_VCGC/")
+    for key, v in book.items():
+        if not (isinstance(v, dict) and isinstance(v.get("path"), str) and v["path"].startswith(pre)):
+            continue
+        rel = v["path"][len(pre):]
+        dest = _safe(via, rel)
+        if dest is None or dest.exists():
+            continue
+        src = next((via.parent / base / rel for base in sf.get("from", []) if (via.parent / base / rel).is_file()), None)
+        if src is None:
+            rows.append({"pkg": "sharedfill", "member": key, "rel": rel, "status": "MISSING", "lamp": "RED",
+                         "why": f"鎖冊 {key} 要的檔 01_VCGC 沒有,旁邊 {' / '.join(sf.get('from', []))} 也沒有:要從倉重新分家(SplitCopy)"})
+            continue
+        fam = re.sub(r"_v\d{4}$", "", src.stem)
+        group = sorted(p for p in src.parent.glob(f"{fam}_v*{src.suffix}") if re.fullmatch(re.escape(fam) + r"_v\d{4}", p.stem)) if sf.get("chain") else [src]
+        for g in group or [src]:
+            grel = (Path(rel).parent / g.name).as_posix()
+            gdest = via / grel
+            if gdest.exists():
+                continue
+            rows.append({"pkg": "sharedfill", "member": key, "rel": grel, "sha256": sha(g.read_bytes()), "status": "FILLED", "lamp": "GREEN",
+                         "why": f"鎖冊 {key} 要的檔:從 {g.relative_to(via.parent).as_posix()} 補進來(只補不蓋)"})
+            if apply:
+                _write_atomic(gdest, g.read_bytes())
+    return rows
+
+
+def monitor_step(rules: dict, via: Path, system: str) -> dict:
+    """別系統自報狀態:只讀它自己寫的 *_latest.json(不執行它的 SystemManager、不寫它的夾);過期 = 黃;沒有 = 灰。"""
+    mc = rules.get("monitor") or {}
+    sysc = (mc.get("systems") or {}).get(system, {})
+    found = []
+    for base in mc.get("bases", [""]):
+        for d in sysc.get("dirs", []):
+            root = via.parent / base / d
+            if root.is_dir():
+                found += [p for p in root.rglob("*_latest.json") if len(p.relative_to(root).parts) <= 3]
+    note = (mc.get("operator_notes") or {}).get(system)
+    rows = []
+    for p in sorted(set(found), key=lambda x: x.stat().st_mtime, reverse=True)[:8]:
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (ValueError, OSError, UnicodeDecodeError):
+            continue
+        lamp = next((data.get(k) for k in mc.get("lamp_keys", ["lamp"]) if isinstance(data, dict) and data.get(k) in LAMPS), None)
+        if lamp:
+            age = (time.time() - p.stat().st_mtime) / 3600
+            rows.append({"file": p.relative_to(via.parent).as_posix(), "lamp": lamp, "age_h": round(age, 1)})
+    if not rows:
+        return {"lamp": "GRAY", "summary": f"{system} 沒有自報收據(還沒跑它自己的 monitor / 收尾)" + (f" · {note}" if note else ""), "receipts": []}
+    head = rows[0]
+    lamp = head["lamp"]
+    if head["age_h"] > mc.get("stale_hours", 48) and lamp != "RED":
+        lamp = "YELLOW"
+    return {"lamp": lamp, "summary": f"{system} 自報 {head['lamp']} · {Path(head['file']).name} · {head['age_h']} 小時前"
+                                    + (" · 過期" if head["age_h"] > mc.get("stale_hours", 48) else "") + (f" · {note}" if note else ""),
+            "receipts": rows, "bad": [f"{r['lamp']} {r['file']}" for r in rows if r["lamp"] in ("RED", "YELLOW")][:4]}
+
+
 # ---------------------------------------------------------------- 檢視
 def token_tool(via: Path) -> Path | None:
     lock = via / "supportive modules" / "registry" / "VIA_ToolVersion_Lock_v0100.json"
@@ -283,6 +354,10 @@ def review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) -
         row = {"key": st["key"], "zh": st["zh"]}
         if st.get("builtin") == "compile":
             row.update(compile_check(via, integrated_py))
+            res.append(row)
+            continue
+        if st.get("builtin") == "monitor":
+            row.update(monitor_step(rules, via, st["system"]))
             res.append(row)
             continue
         tool = tok if st["tool"] == "@token" else tail(via, st["tool"])
@@ -379,7 +454,7 @@ def render(res: dict, via: Path) -> str | None:
                  f"<td class='note'>{esc(', '.join(Path(s).name for s in p['superseded']) or '—')}</td></tr>" for p in res["integrate"]["packages"])
     rv = "".join(f"<tr><td>{lamp(r['lamp'])}</td><td>{esc(r['zh'])}</td><td>{esc(r.get('summary', ''))}</td>"
                  f"<td class='note'>{esc(str(r.get('rc', '')))}{' · ' + str(r['secs']) + 's' if r.get('secs') is not None else ''}</td></tr>" for r in res["review"])
-    attn = [r for r in res["integrate"]["rows"] if r["status"] in ("CONFLICT", "REFUSED", "FOREIGN", "UPDATED", "STALE")]
+    attn = [r for r in res["integrate"]["rows"] if r["status"] in ("CONFLICT", "REFUSED", "FOREIGN", "UPDATED", "STALE", "FILLED", "MISSING")]
     at = "".join(f"<tr><td>{lamp(r['lamp'])}</td><td>{esc(r['status'])}</td><td class='note'>{esc(r['rel'] or r['member'])}</td><td>{esc(r['why'])}</td></tr>" for r in attn[:300])
     rem = "".join(f"<tr><td>{lamp(x['lamp'])}</td><td>{esc(x['item'])}</td><td>{esc(x['why'])}</td></tr>" for x in res["remaining"])
     sec = lambda t, cols, body: (f"<section class='panel'><h2>{t}</h2><div class='scroll'><table><thead><tr>" + "".join(f"<th>{c}</th>" for c in cols)  # noqa: E731
@@ -396,14 +471,14 @@ def render(res: dict, via: Path) -> str | None:
 def paste_pack(res: dict) -> list:
     L = [f"[{TAG}] {res['lamp']} · 整合 {res['integrate_lamp']} · 檢視 {res['review_lamp']} · 01_VCGC = {res['via']}"]
     for p in res["integrate"]["packages"]:
-        L.append(f"  {p.get('lamp', 'GRAY'):6} 包 {p['key']:9} {Path(p['chosen']).name if p['chosen'] else '—'} · "
+        L.append(f"  {p.get('lamp', 'GRAY'):6} 包 {p['key']:10} {Path(p['chosen']).name if p['chosen'] else '—'} · "
                  + (" · ".join(f"{k} {v}" for k, v in sorted(p['counts'].items())) or p.get("why", "")))
     for r in res["review"]:
         L.append(f"  {r['lamp']:6} 檢 {r['key']:13} {r.get('summary', '')[:110]}")
         if r["lamp"] in ("RED", "YELLOW"):
             for ln in (r.get("reds") or r.get("bad") or [])[:3]:
                 L.append(f"           ↳ {ln[:140]}")
-    for r in [r for r in res["integrate"]["rows"] if r["status"] in ("CONFLICT", "REFUSED")][:10]:
+    for r in [r for r in res["integrate"]["rows"] if r["status"] in ("CONFLICT", "REFUSED", "MISSING")][:10]:
         L.append(f"  {r['lamp']:6} {r['status']:8} {r['rel'] or r['member']}")
     if res.get("page"):
         L.append(f"  [頁] {res['page']}")
@@ -424,7 +499,13 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
     ts = time.strftime("%Y%m%d_%H%M%S")
     dirs = src_dirs(rules, src)
     integ = integrate(rules, via, dirs, apply=(verb == "run"), ts=ts)
-    py = sorted({r["rel"] for r in integ["rows"] if r.get("rel") and r["rel"].endswith(".py") and r["status"] in ("NEW", "SAME", "UPDATED")})
+    fill = shared_fill(rules, via, apply=(verb == "run"))
+    if fill:
+        c = Counter(r["status"] for r in fill)
+        integ["packages"].append({"key": "sharedfill", "zh": "工具鎖冊要的共用件(從 00_Shared 補)", "policy": "add_only", "chosen": None,
+                                  "superseded": [], "counts": dict(c), "lamp": "RED" if c["MISSING"] else "GREEN"})
+        integ["rows"] += fill
+    py = sorted({r["rel"] for r in integ["rows"] if r.get("rel") and r["rel"].endswith(".py") and r["status"] in ("NEW", "SAME", "UPDATED", "FILLED")})
     zips = [Path(p["chosen"]) for p in integ["packages"] if p["chosen"] and p["chosen"].endswith(".zip")]
     rv = review(rules, via, zips, py, out) if verb in ("run", "review") else []
     il = max((p.get("lamp", "GRAY") for p in integ["packages"]), key=lambda x: RANK[x], default="GRAY")
@@ -573,6 +654,31 @@ def selftest() -> int:
         e2 = next(p for p in r2["integrate"]["packages"] if p["key"] == "eng01")
         chk("重跑:已整合的全 SAME / STALE,不再搬、不再換", e2["counts"] == {"STALE": 1, "SAME": 1} and len(list(via.glob("_retired/intake_*/**/M.py"))) == 1, e2["counts"])
 
+        lockp = via / "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json"
+        lockp.write_text(json.dumps({"accelerator": {"path": "01_VCGC/supportive modules/Acc_v0102.py"},
+                                     "ghost": {"path": "01_VCGC/supportive modules/Ghost_v0100.py"},
+                                     "vrn": {"path": "03_VRN/functional modules/VRN/X_v0100.py"}}), encoding="utf-8")
+        for v_ in ("0100", "0101", "0102"):
+            (t / "00_Shared/supportive modules").mkdir(parents=True, exist_ok=True)
+            (t / f"00_Shared/supportive modules/Acc_v{v_}.py").write_text(f"V = '{v_}'\n", encoding="utf-8")
+        fl = shared_fill(rules, via, apply=True)
+        st_fl = {r["rel"]: r["status"] for r in fl}
+        chk("共用件補:鎖冊要的 Acc_v0102 從 00_Shared 補進來(含前版鏈 v0100/v0101)· 兩邊都沒有的 Ghost = 紅 · 03_VRN 的不碰",
+            st_fl.get("supportive modules/Acc_v0102.py") == "FILLED" and st_fl.get("supportive modules/Acc_v0100.py") == "FILLED"
+            and (via / "supportive modules/Acc_v0101.py").is_file() and st_fl.get("supportive modules/Ghost_v0100.py") == "MISSING"
+            and not any("X_v0100" in k for k in st_fl) and shared_fill(rules, via, apply=True) == [r for r in fl if r["status"] == "MISSING"], st_fl)
+        rp = t / "02_VDF/VIA_Reports/vdf/manager"
+        rp.mkdir(parents=True)
+        (rp / "VDF_CLOSEOUT_latest.json").write_text(json.dumps({"lamp": "GREEN"}), encoding="utf-8")
+        old_r = t / "03_VRN/VIA_Reports/vrn/monitor"
+        old_r.mkdir(parents=True)
+        (old_r / "VRN_MONITOR_latest.json").write_text(json.dumps({"lamp": "GREEN"}), encoding="utf-8")
+        os.utime(old_r / "VRN_MONITOR_latest.json", (time.time() - 72 * 3600, time.time() - 72 * 3600))
+        mv, mr = monitor_step(rules, via, "VDF"), monitor_step(rules, via, "VRN")
+        (old_r / "VRN_MONITOR_latest.json").unlink()
+        mn = monitor_step(rules, via, "VRN")
+        chk("VDF / VRN 自報狀態:讀收據的燈(VDF 綠)· 超過 48 小時 → 黃 · 沒收據 → 灰(只讀,不執行別系統)",
+            mv["lamp"] == "GREEN" and "收尾" in mv["summary"] and mr["lamp"] == "YELLOW" and mn["lamp"] == "GRAY", (mv, mr, mn))
         steps = [{"key": "fake", "zh": "假步驟", "tool": "docs/handoff/ai/Fake_v*.py", "args": []}]
         (via / "docs/handoff/ai").mkdir(parents=True, exist_ok=True)
         (via / "docs/handoff/ai/Fake_v0100.py").write_text("print('[假] YELLOW 有一項沒裝')\nprint('  說明:全在用 GREEN,否則 RED')\n", encoding="utf-8")
