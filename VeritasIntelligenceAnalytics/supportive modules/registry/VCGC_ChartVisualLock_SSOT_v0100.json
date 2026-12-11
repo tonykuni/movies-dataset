@@ -1,0 +1,88 @@
+{
+ "schema": "VCGC_ChartVisualLock_SSOT",
+ "version": "v0100",
+ "owner": "VCGC",
+ "ts": "2026-12-11T10:40:00Z",
+ "req": "VCGC-REQ383",
+ "operator_order": "2026-12-11 18:18 操作員貼「VCGC · VRN 系統圖」頁 +「視覺鎖定 風格鎖定 顏色鎖定 HEADER 上鎖凍住」;AskUserQuestion:出一本圖表視覺鎖冊;五個繪圖工具 → 做繪圖引擎,搭配 PLOTLY SEABORN",
+ "source": {
+  "page": "VCGC · VRN 系統圖(claude.ai artifact,操作員所有)",
+  "tokens_origin": "該頁 :root 取自 VIA_UI_Template_SSOT v0104(VRN Workbench template, light, operator lock 2026-11-01)"
+ },
+ "scope": "VCGC 繪圖引擎(VCGC_DiagramEngine)產出的每一頁 · 每張圖:頁面 CSS 只准用 tokens;圖的配色只准用 series / sequential / lamps;HEADER 照 header.html 套,不准改結構與樣式",
+ "tokens": {
+  "colors": {
+   "bg": "#f5f4f0",
+   "panel": "#ffffff",
+   "line": "#dbd9d3",
+   "txt": "#1e1d1a",
+   "dim": "#6b6a66",
+   "zebra": "#f6f4ef",
+   "hair": "#eceae2",
+   "chip": "#faf9f6",
+   "ink2": "#44423c",
+   "mut2": "#9c9890",
+   "sky": "#0369a1",
+   "seal": "#b5291a",
+   "sys_bg": "#f6e9e7",
+   "teal": "#439a9a",
+   "blue": "#4c78a8",
+   "am": "#c4943a",
+   "vi": "#8a6bb0"
+  },
+  "lamps": {
+   "green": "#16a34a",
+   "yellow": "#f59e0b",
+   "red": "#dc2626",
+   "gray": "#9ca3af",
+   "red_blink": "blink 1.2s steps(2, start) infinite"
+  },
+  "fonts": {
+   "font": "\"DM Sans\",\"Noto Sans TC\",\"Microsoft JhengHei UI\",\"Microsoft JhengHei\",\"PingFang TC\",\"Segoe UI\",system-ui,sans-serif",
+   "mono": "\"DM Mono\",\"Noto Sans TC\",Consolas,\"Cascadia Mono\",\"Noto Sans Mono\",monospace",
+   "serif": "\"Syne\",\"DM Sans\",\"Noto Sans TC\",sans-serif",
+   "google_css": "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;700&family=Noto+Sans+TC:wght@400;700&family=Syne:wght@700&display=swap"
+  },
+  "sizes": {
+   "fs": "12px",
+   "fs_title": "20px",
+   "fs_h": "14.5px",
+   "fs_note": "10.5px",
+   "lh": "1.5",
+   "radius": "8px",
+   "pad": "6px",
+   "max_width": "1180px"
+  },
+  "series": [
+   "#b5291a",
+   "#4c78a8",
+   "#439a9a",
+   "#c4943a",
+   "#8a6bb0",
+   "#0369a1",
+   "#6b6a66",
+   "#9c9890"
+  ],
+  "sequential": [
+   "#faf9f6",
+   "#f6e9e7",
+   "#e8b9b2",
+   "#d0786b",
+   "#b5291a"
+  ]
+ },
+ "header": {
+  "frozen": true,
+  "lines": [
+   "brand",
+   "title",
+   "note"
+  ],
+  "brand_text": "Veritas Intelligence Analytics · 智能分析平台",
+  "html": "<header class=\"vl-head\"><div class=\"vl-brand\">{brand}</div><h1 class=\"vl-title\">{title}</h1><div class=\"vl-note\">{note}</div></header>",
+  "css": ".vl-head{display:grid;gap:6px}.vl-brand{font:700 var(--fs-note)/1 var(--font);letter-spacing:.14em;color:var(--sky);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vl-title{font:700 var(--fs-title)/1.2 var(--serif);margin:0;text-wrap:balance;color:var(--txt)}.vl-note{font-size:var(--fs-note);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:480px){.vl-brand{letter-spacing:.04em}}",
+  "rule": "三行(品牌行 · 標題 · 說明)結構、字型、字級、顏色凍結;每頁只換 title 與 note 文字,brand 文字固定"
+ },
+ "lock_sha256": "c8550ea251a4cbadb1e9f74deea1ad3c98b35dcc5beae835f44225cf1526033f",
+ "lock_rule": "lock_sha256 = sha256(json(tokens + header, sort_keys, 無空白));引擎每次跑先驗,不符 = 紅、不出圖。改視覺只能出本冊新版號(前版一字不動)"
+}

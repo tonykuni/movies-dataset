@@ -580,3 +580,9 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 「搬動」在 VCGC 這一側 = 產生改名後的副本:只改匯入(語法樹改指新名)· 規則冊列的路徑錨 · 檔頭加速器橋,其餘位元組不動,每一處改動記在註冊冊 `edits`;VRN / VDF 的原檔不動(§0),要退役由 VRN 自己的管理器決定。L05(SUP_MDL866 薄尾鏈,工具鎖 nlp 家族)· L06 · L07 · L08(VRN)· L10(VDF)只登記不搬。
 - 驗收:`check`(雜湊 · 語法 · 每支匯入 · 原檔符號一個不少)綠;`verify`(原件自己的測試組改跑新位置,經相容別名 via_nlp_engine / VUSIPE / v5…)不低於原件基線。同名不同內容的函式不自動合併,記在註冊冊 `variants` 待操作員裁決。工具鎖 `tools` 家族登錄要 VIA-TOOL 號,同樣延到 #902 合併後。
 - 重工守門 `VIA_ReworkGuard_v0109`(薄尾):R11「*KEY* = 長常數」不再把小寫蛇形標籤(至少三段純小寫英文字,如 `tokenizer_used = "unicode_rules_not_linguistic_ws"`)當金鑰;真金鑰樣式照樣紅。CI 跑 main 上的守門檔,本版合併前 CI 的 rework-guard 對 FNC13 那支仍會誤報紅一條。
+
+**2026-12-11 18:18 操作員令「視覺鎖定 風格鎖定 顏色鎖定 HEADER 上鎖凍住」+ 五個繪圖工具(Mermaid.js · Graphviz · Diagrams · D2 · React Flow);裁示:出一本圖表視覺鎖冊 · 做繪圖引擎,搭配 PLOTLY SEABORN(VCGC-REQ383 · VCGC-WKF070 · 入口閘 T30)**
+
+- 圖的視覺只有一個來源:`supportive modules/registry/VCGC_ChartVisualLock_SSOT` 尾版(色票 · 燈色 · 字型 · 尺寸 · 系列色 · 連續色 · HEADER 三行模板)。它帶 `lock_sha256`(tokens + header 正規化雜湊);要改視覺只能出鎖冊新版號並重算雜湊,前版一字不動。雜湊不符 = 紅,引擎不出圖。
+- 畫系統圖 / 架構圖 / 流程圖一律走 `docs/handoff/ai/VCGC_DiagramEngine` 尾版(`check` · `build --open` · `lock --html <頁>`);後端清單在 `VCGC_DiagramEngine_SSOT` 尾版。不手寫配色、不改 HEADER;後端自帶的主題色由引擎的鎖色器換成最近的鎖冊色。
+- 後端沒裝 = 黃(該圖退成 .mmd / .dot / .d2 原文),要補照環境規範經 via-install(diagrams 在基線 v0108 plot_ui 家族);D2 是外部 CLI、React Flow 是前端元件(灰,只產 nodes/edges JSON),都不進 pip 冊。
