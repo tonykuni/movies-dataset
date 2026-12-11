@@ -166,7 +166,7 @@ def camel(stem: str) -> str:
 
 
 # ---------------------------------------------------------------- 計畫
-def scan(rules: dict, via: Path) -> tuple[list, list]:
+def scan(rules: dict, via: Path, pinned: dict | None = None) -> tuple[list, list]:
     cat, caps = categorizer(rules)
     order = {k: i for i, (k, *_r) in enumerate(caps)}
     items, missing = [], []
@@ -206,10 +206,16 @@ def scan(rules: dict, via: Path) -> tuple[list, list]:
                           "votes": {k: round(v, 1) for k, v in votes.items()}, "_tree": tree, "_raw": raw})
     items.sort(key=lambda r: (r["kind"], order[r["cap"]], r["lib"], r["stem"]))
     z = rules["zone"]
-    seq = Counter()
+    pinned = pinned or {}                       # 舊註冊冊已有的號:同一原檔同一類型 → 號不變(擬定號穩定)
+    used = {k: {n for (kk, n) in pinned.values() if kk == k} for k in ("CLS", "FNC")}
+    seq = Counter({k: max(v, default=0) for k, v in used.items()})
     for r in items:
-        seq[r["kind"]] += 1
-        r["num"] = seq[r["kind"]]
+        pin = pinned.get(r["origin"])
+        if pin and pin[0] == r["kind"]:
+            r["num"] = pin[1]
+        else:
+            seq[r["kind"]] += 1
+            r["num"] = seq[r["kind"]]
         r["id"] = f"VIA_VCGC_{r['kind']}{r['num']:02d}"
         r["new_name"] = z["name_pattern"].format(kind=r["kind"], num=r["num"], cap=r["cap_tag"], stem=r["stem"], ver=z["version_tag"])
         r["folder"] = z["cls_dir"] if r["kind"] == "CLS" else z["fnc_dir"]
@@ -349,11 +355,18 @@ def variants(items: list) -> list:
 # ---------------------------------------------------------------- build
 def build(rules: dict, via: Path, out: Path, apply: bool) -> dict:
     progress(5, f"{ACC[0]} 讀規則冊 {rules['_path']}")
-    items, missing = scan(rules, via)
+    pinned = {}
+    old_reg = out / REGISTRY_NAME
+    if old_reg.is_file():
+        try:
+            pinned = {m["origin"]: (m["kind"], m["num"]) for m in json.loads(old_reg.read_text(encoding="utf-8"))["modules"]}
+        except (ValueError, KeyError):
+            pinned = {}
+    items, missing = scan(rules, via, pinned)
     progress(35, f"{ACC[9]} 分類 {len(items)} 支 → CLS / FNC")
     maps = module_maps(rules, items)
     libs = {l["code"]: l for l in rules["libs"]}
-    mods, errors = [], []
+    mods, errors, staged = [], [], []
     for k, r in enumerate(items):
         progress(35 + 45 * k / max(1, len(items)), f"{ACC[5]} 改名 {r['new_name']}")
         try:
@@ -362,10 +375,7 @@ def build(rules: dict, via: Path, out: Path, apply: bool) -> dict:
             errors.append({"origin": r["origin"], "why": str(ex)})
             continue
         data = text.encode("utf-8")
-        if apply:
-            dest = out / r["path"]
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(data)
+        staged.append((r["path"], data))
         mods.append({k2: r[k2] for k2 in ("id", "num", "kind", "new_name", "module", "path", "lib", "lib_title", "origin",
                                            "rel", "origin_sha256", "cap", "cap_tag", "cap_zh", "functions", "classes")}
                     | {"sha256": sha(data), "edits": log, "status": "PROPOSED",
@@ -379,9 +389,7 @@ def build(rules: dict, via: Path, out: Path, apply: bool) -> dict:
         for p in sorted(src.rglob("*")):
             if p.is_file():
                 rel = f"{rr['to']}/{p.relative_to(src).as_posix()}"
-                if apply:
-                    (out / rel).parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(p, out / rel)
+                staged.append((rel, p.read_bytes()))
                 res.append({"lib": rr["lib"], "path": rel, "origin": f"{rr['from']}/{p.relative_to(src).as_posix()}", "sha256": sha(p.read_bytes())})
     progress(85, f"{ACC[7]} 註冊冊")
     caps = Counter(m["cap"] for m in mods)
@@ -397,7 +405,14 @@ def build(rules: dict, via: Path, out: Path, apply: bool) -> dict:
            "alias_map": {k: v for m in maps.values() for k, v in m.items()},
            "modules": mods, "resources": res, "linked_not_moved": rules["linked_not_moved"], "variants": variants(items),
            "missing": missing, "errors": errors}
-    if apply:
+    reg["refused"] = bool(missing or errors)
+    if reg["refused"]:
+        reg["refused_why"] = "來源不全或改寫失敗:一個檔都不寫,舊模組與舊註冊冊原樣保留(號碼不會被別支頂替)"
+    elif apply:
+        for rel, data in staged:                  # 兩段式:全部算好、沒有缺漏才落檔
+            dest = out / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
         (out / REGISTRY_NAME).write_text(json.dumps(reg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     progress(100, f"{ACC[19]} 完成")
     return reg
@@ -598,7 +613,9 @@ def main(argv=None) -> int:
         if not a.json:
             print_plan(reg)
             print("NEXT: " + ("check → verify" if a.apply else "確認上表後 build --apply"))
-        return 1 if reg["errors"] else 0
+        if reg.get("refused"):
+            print(f"  [拒寫] {reg['refused_why']}")
+        return 1 if reg.get("refused") else 0
     if not regp.is_file():
         print(f"[{TAG}] 註冊冊還沒產生:先 build --apply")
         return 2
@@ -692,6 +709,20 @@ def selftest() -> int:
         chk("相容別名:import mypkg / mypkg.engine / adapter 都拿到新名模組且能跑",
             E2().process("a. b") == "a  b" and ad.run("x y") == ["x", "y"] and mypkg.split_sentences("a.b") == ["a", "b"], E2().process("a. b"))
         chk("分岔帳:同名不同內容全部保留(待裁決)", isinstance(reg["variants"], list))
+        old_ids = {m["origin"]: m["id"] for m in reg["modules"]}
+        reg_bytes = regp.read_bytes()
+        (flat / "adapter.py").rename(flat / "adapter.py.bak")
+        reg_miss = build(r2, via, out, apply=True)
+        chk("來源少一支:拒寫(refused)· 舊註冊冊一位元組不變", reg_miss["refused"] and regp.read_bytes() == reg_bytes, reg_miss.get("missing"))
+        (flat / "adapter.py.bak").rename(flat / "adapter.py")
+        (flat / "Extra.py").write_text("def keyword_rank(x):\n    return sorted(x)\n", encoding="utf-8")
+        r2["libs"][1]["files"].insert(0, "Extra.py")
+        reg_add = build(r2, via, out, apply=True)
+        new_ids = {m["origin"]: m["id"] for m in reg_add["modules"]}
+        chk("加一支新檔:舊的號一個都不變,新檔拿下一個號", all(new_ids[o] == i for o, i in old_ids.items())
+            and new_ids["flat/Extra.py"] not in old_ids.values(), (old_ids, new_ids))
+        reg = reg_add
+        names = {m["rel"]: m for m in reg["modules"]}
         (out / names["text_ops.py"]["path"]).write_text("x = 1\n", encoding="utf-8")
         c2 = check(regp)
         chk("改壞一支:check 紅(雜湊 · 符號少了)", c2["lamp"] == "RED")
