@@ -16,7 +16,7 @@
                            --png 另出 seaborn GATEMAP_gap.png(並嵌進頁面);Plotly 不在 → --cdn 改用 cdnjs 的 plotly.js,再不行就純表格(內容不缺)。
   gate add --task … --tool … --cmd … [--cat …] [--kw a,b] [--kind file|shortcmd|mcp|external] [--path glob] [--fam 家] [--links T01,T05] [--apply]
                            新增一個工具 → 冊出下一個版號(前版一字不動);沒 --apply = 乾跑只印新列
-顏色字體全取 v0100 看板的 CSS(視覺鎖定:不新增任何色碼 / 樣式)。其餘動詞(run · vrnvdf · map)照 v0103。
+gate map 頁的色 · 字 · 字級全取鎖:主題 = VIA_VisualSpecLock 尾版 theme_css(),燈 = VIA_UI_FormatLock 尾版 lamp_css;本檔骨架只用 var(--vl-…)(Codex #910 P1)。其餘動詞(run · vrnvdf · map)照 v0103。
 用法:gate guide|check|map|add … · 其餘照 v0103 · --selftest
 """
 from __future__ import annotations
