@@ -522,7 +522,9 @@ def paste_pack(res: dict, files: list) -> list:
         body = body[:max(0, room - 1)] + [f"  …其餘 {len(body) - max(0, room - 1)} 列見 HTML / JSON"]
     lines += body + ["  [頁] " + f for f in files]
     nxt = ("紅 = 先修(語法 / TA-Lib / MOPS 網路橋)再收" if res["counts"]["RED"] else
-           "黃 = 倉裡沒有的版本走 VCGC 收件(CGC_MDL057_Intake)→ 薄尾新版號;沒有真加速器橋的新檔照 §2 補橋" if res["counts"]["YELLOW"] else "全綠:都已在倉")
+           "清點不完整:先處理上面的 [讀不到](來源不在 / 讀不到 / 沒展開)再重跑" if res["errors"] else
+           "黃 = 倉裡沒有的版本走 VCGC 收件(CGC_MDL057_Intake)→ 薄尾新版號;沒有真加速器橋的新檔照 §2 補橋" if res["counts"]["YELLOW"] else
+           "全綠:都已在倉" if res.get("lamp") == "GREEN" else "清點不完整:看 HTML 再重跑")
     lines.append("NEXT: " + nxt)
     return lines[:60]
 
@@ -664,6 +666,9 @@ def selftest() -> int:
         pk = paste_pack(res, files)
         chk("輸出:JSON + HTML(一段 <style> · 燈在第一欄)· paste 包 ≤ 60 行末行 NEXT",
             Path(files[0]).is_file() and h.count("<style>") == 1 and "class='l'" in h and len(pk) <= 60 and pk[-1].startswith("NEXT:"))
+        miss = run([str(t / "nope_v0100.py")], "nlp", repo, reg)
+        mp = paste_pack(miss, [])
+        chk("來源不在:燈紅 · NEXT 不會說全綠", miss["lamp"] == "RED" and "全綠" not in mp[-1], mp[-1])
         chk("JSON 不含原始碼內文(只結構)", "return x.split()" not in Path(files[0]).read_text(encoding="utf-8"))
         chk("骨架 CSS 沒有色碼 · 字級只用 var(--…)",
             not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", STRUCT_CSS)
