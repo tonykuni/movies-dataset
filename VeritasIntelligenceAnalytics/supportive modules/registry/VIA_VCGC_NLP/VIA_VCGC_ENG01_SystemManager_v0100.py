@@ -338,7 +338,7 @@ def inject_bridge(text: str) -> str:
 
 
 # ---------------------------------------------------------------- 分岔(同名不同內容,全部保留以 來源::名 區分)
-def variants(items: list) -> list:
+def variants(items: list, rulings: dict | None = None, by: str = "") -> list:
     seen = {}
     for r in items:
         for n in r["_tree"].body:
@@ -347,8 +347,10 @@ def variants(items: list) -> list:
     out = []
     for name, by in sorted(seen.items()):
         if len(by) > 1:
+            r = (rulings or {}).get(name)
             out.append({"name": name, "variants": len(by), "where": sorted(x for v in by.values() for x in v),
-                        "ruling": "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)"})
+                        "ruling": r["ruling"] if r else "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)",
+                        "why": r["why"] if r else ""})
     return out
 
 
@@ -403,7 +405,8 @@ def build(rules: dict, via: Path, out: Path, apply: bool) -> dict:
            "manager_entry": {"id": "VIA_VCGC_ENG01", "file": "VIA_VCGC_ENG01_SystemManager_v0100.py", "status": "PROPOSED",
                              "verbs": ["plan", "build", "list", "show", "check", "verify", "compat", "--selftest"]},
            "alias_map": {k: v for m in maps.values() for k, v in m.items()},
-           "modules": mods, "resources": res, "linked_not_moved": rules["linked_not_moved"], "variants": variants(items),
+           "modules": mods, "resources": res, "linked_not_moved": rules["linked_not_moved"], "variants": variants(items, rules.get("variant_rulings"), rules.get("variant_ruling_by", "")),
+           "variant_ruling_by": rules.get("variant_ruling_by", ""),
            "missing": missing, "errors": errors}
     reg["refused"] = bool(missing or errors)
     if reg["refused"]:
@@ -561,7 +564,7 @@ def verify(reg_path: Path, rules: dict) -> dict:
                     hp.unlink()
             (dst / "conftest.py").write_text(CONFTEST.format(mgr_dir=str(reg_path.parent), mgr=str(Path(__file__).resolve()), reg=str(reg_path)), encoding="utf-8")
             env = {k2: v for k2, v in os.environ.items() if k2 != "PYTHONPATH"}
-            cp = subprocess.run([sys.executable, "-m", "pytest", s["tests"], "-o", "addopts=", "-q", "--tb=line", "-p", "no:cacheprovider", "--rootdir", str(dst)],
+            cp = subprocess.run([sys.executable, "-m", "pytest", s["tests"], "-o", "addopts=", "-q", "--tb=short", "-rf", "-p", "no:cacheprovider", "--rootdir", str(dst)],
                                 cwd=dst, capture_output=True, text=True, timeout=1800, env=env)
         tail = (cp.stdout or "").strip().splitlines()
         summ = tail[-1] if tail else (cp.stderr or "").strip()[-200:]
@@ -571,6 +574,14 @@ def verify(reg_path: Path, rules: dict) -> dict:
         row.update(passed=p, failed=f, errors=e, summary=summ)
         b = s["baseline"]
         row["lamp"] = "GREEN" if (p, f + e) == (b.get("passed", 0), b.get("failed", 0)) else ("YELLOW" if p >= b.get("passed", 0) else "RED")
+        fl = s.get("env_flake")
+        if row["lamp"] == "RED" and fl and f + e > b.get("failed", 0):
+            extra = f + e - b.get("failed", 0)
+            failed_lines = [ln for ln in (cp.stdout or "").splitlines() if ln.startswith(("FAILED", "ERROR"))]
+            pressure = (cp.stdout or "").count(fl["pattern"])
+            if p + extra == b.get("passed", 0) and pressure >= extra and len(failed_lines) <= extra:   # 少掉的那幾項全是資源守門拒收
+                row["lamp"] = fl.get("lamp", "YELLOW")
+                row["env_flake"] = f"{extra} 敗屬環境:{fl['why']}"
         out.append(row)
     progress(100, f"{ACC[13]} 測完")
     cnt = Counter(r["lamp"] for r in out)
@@ -589,7 +600,8 @@ def print_plan(reg: dict) -> None:
         print(f"  只登記 {x['code']} {x['path']} — {x['why']}")
     for x in reg["errors"] + reg["missing"]:
         print(f"  [錯] {x}")
-    print(f"  分岔 {len(reg['variants'])} 個名字(全部保留,待裁決)")
+    pend = sum(1 for v in reg["variants"] if v["ruling"].startswith("PENDING"))
+    print(f"  分岔 {len(reg['variants'])} 個名字(全部保留;已裁 {len(reg['variants']) - pend} · 待裁 {pend})")
 
 
 def main(argv=None) -> int:
@@ -643,7 +655,9 @@ def main(argv=None) -> int:
         print(json.dumps(r, ensure_ascii=False, indent=1) if a.json else f"[{TAG}] verify {r['lamp']}")
         if not a.json:
             for s in r["suites"]:
-                print(f"  {s['lamp']:6} {s['lib']} {s['kind']} 基線 {s['baseline']} → " + (s.get("summary") or f"rc {s.get('rc')}" if "why" not in s else s["why"]))
+                base = {k: v for k, v in s["baseline"].items() if k != "why"}
+                print(f"  {s['lamp']:6} {s['lib']} {s['kind']} 基線 {base} → " + (s.get("summary") or f"rc {s.get('rc')}" if "why" not in s else s["why"])
+                      + (f" · {s['env_flake']}" if s.get("env_flake") else ""))
         return 0 if r["lamp"] != "RED" else 1
     if a.verb == "compat":
         print("import importlib.util as u; s = u.spec_from_file_location('eng01', r'%s'); m = u.module_from_spec(s); s.loader.exec_module(m)" % Path(__file__).resolve())

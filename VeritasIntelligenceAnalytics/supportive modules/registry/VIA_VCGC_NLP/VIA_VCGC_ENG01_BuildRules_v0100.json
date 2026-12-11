@@ -243,6 +243,11 @@
    "baseline": {
     "passed": 115,
     "failed": 0
+   },
+   "env_flake": {
+    "pattern": "ResourcePressureError",
+    "why": "原件引擎的資源守門(resources.py:CPU ≥ critical_cpu_percent 98 即拒收請求)在容器冷快取時偶發;原件冷跑 20 次 2 敗、改名版 20 次 4 敗,失敗訊息全是 Critical host pressure,與改名無關",
+    "lamp": "YELLOW"
    }
   },
   {
@@ -299,5 +304,44 @@
   "_node_payload_hash": "infra",
   "_stable_id": "infra"
  },
- "private_weight": 0.3
+ "private_weight": 0.3,
+ "variant_rulings": {
+  "main": {
+   "ruling": "KEEP_LOCAL",
+   "why": "各工具自己的命令列入口,名字相同是慣例不是衝突;合併會讓工具失去自己的參數"
+  },
+  "build_parser": {
+   "ruling": "KEEP_LOCAL",
+   "why": "各工具自己的命令列入口,名字相同是慣例不是衝突;合併會讓工具失去自己的參數"
+  },
+  "_sha256_text": {
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  "_stable_id": {
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  "_canonical_json": {
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  "stable_id": {
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
+  },
+  "detect_language": {
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
+  },
+  "normalize_text": {
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
+  },
+  "def_jaccard": {
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
+  }
+ },
+ "variant_ruling_by": "AI 裁決(操作員 12-11 17:52「主動幫她解決問題」+ 偏好「你懂你決定」;裁示「分岔全部保留,以 來源::名 區分」):全部 KEEP_LOCAL,不合併、不刪;新出現的分岔名仍記 PENDING"
 }

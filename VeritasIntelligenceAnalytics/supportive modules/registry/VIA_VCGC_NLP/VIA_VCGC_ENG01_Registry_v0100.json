@@ -2,7 +2,7 @@
  "schema": "VIA_VCGC_ENG01_Registry",
  "version": "v0100",
  "manager": "VIA_VCGC_ENG01_SystemManager_v0100.py",
- "built_at": "2026-12-11T17:50:34",
+ "built_at": "2026-12-11T17:56:52",
  "rules": "VIA_VCGC_ENG01_BuildRules_v0100.json",
  "zone": {
   "code": "NLP",
@@ -2818,7 +2818,8 @@
     "L02::VIA_VCGC_CLS14::_canonical_json",
     "L02::VIA_VCGC_FNC03::_canonical_json"
    ],
-   "ruling": "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)"
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
   },
   {
    "name": "_sha256_text",
@@ -2831,7 +2832,8 @@
     "L02::VIA_VCGC_CLS17::_sha256_text",
     "L02::VIA_VCGC_FNC11::_sha256_text"
    ],
-   "ruling": "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)"
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
   },
   {
    "name": "_stable_id",
@@ -2843,7 +2845,8 @@
     "L02::VIA_VCGC_CLS14::_stable_id",
     "L02::VIA_VCGC_CLS15::_stable_id"
    ],
-   "ruling": "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)"
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
   },
   {
    "name": "build_parser",
@@ -2853,7 +2856,8 @@
     "L04::VIA_VCGC_CLS31::build_parser",
     "L04::VIA_VCGC_FNC10::build_parser"
    ],
-   "ruling": "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)"
+   "ruling": "KEEP_LOCAL",
+   "why": "各工具自己的命令列入口,名字相同是慣例不是衝突;合併會讓工具失去自己的參數"
   },
   {
    "name": "def_jaccard",
@@ -2862,7 +2866,8 @@
     "L01::VIA_VCGC_FNC13::def_jaccard",
     "L03::VIA_VCGC_FNC06::def_jaccard"
    ],
-   "ruling": "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)"
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
   },
   {
    "name": "detect_language",
@@ -2871,7 +2876,8 @@
     "L02::VIA_VCGC_FNC04::detect_language",
     "L04::VIA_VCGC_FNC10::detect_language"
    ],
-   "ruling": "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)"
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
   },
   {
    "name": "main",
@@ -2884,7 +2890,8 @@
     "L09::VIA_VCGC_FNC07::main",
     "L09::VIA_VCGC_FNC08::main"
    ],
-   "ruling": "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)"
+   "ruling": "KEEP_LOCAL",
+   "why": "各工具自己的命令列入口,名字相同是慣例不是衝突;合併會讓工具失去自己的參數"
   },
   {
    "name": "normalize_text",
@@ -2893,7 +2900,8 @@
     "L04::VIA_VCGC_FNC10::normalize_text",
     "L09::VIA_VCGC_FNC07::normalize_text"
    ],
-   "ruling": "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)"
+   "ruling": "KEEP_LOCAL",
+   "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
   },
   {
    "name": "stable_id",
@@ -2902,9 +2910,11 @@
     "L04::VIA_VCGC_FNC10::stable_id",
     "L09::VIA_VCGC_FNC07::stable_id"
    ],
-   "ruling": "PENDING · 全部保留(操作員 12-11:分岔不自動合併,以 來源::名 區分)"
+   "ruling": "KEEP_LOCAL",
+   "why": "模組內部雜湊 / 編號小工具;各版產出的 ID 長度或前綴不同,合併會讓既有報告與快取的 ID 對不上"
   }
  ],
+ "variant_ruling_by": "AI 裁決(操作員 12-11 17:52「主動幫她解決問題」+ 偏好「你懂你決定」;裁示「分岔全部保留,以 來源::名 區分」):全部 KEEP_LOCAL,不合併、不刪;新出現的分岔名仍記 PENDING",
  "missing": [],
  "errors": [],
  "refused": false
