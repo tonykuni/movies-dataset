@@ -541,3 +541,10 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 工具 `docs/handoff/ai/VCGC_DeployCheck` 尾版(分家後在 `01_VCGC`):`run --src <檔|夾|zip> … [--list <清單>] [--target <01_VCGC>] --open`。只讀、零網路;內容鍵比對(文字檔去 BOM、CRLF → LF),目標內 zip 成員也算。
 - 燈:綠 = 已部署(內容相同 / zip 或夾全在)· 黃 = 部分在、同名不同內容、或目標有較新版 · 紅 = 沒部署 · 灰 = 來源不在或是網址(GitHub 倉先 clone 再給夾)。
 - 缺口紀錄:最接近的 `VIA_DownloadsSync` 只比倉的 git 索引;本工具補「比任意資料夾」。
+
+**2026-12-11 操作員令「開發唯一入口流程引導 · 流程圖 · 工具可新增 · plotly / seaborn」「全部裝進工具註冊、寫齊交互連結」(待登需求 VCGC-REQ376;不是律)**
+
+- 開發唯一入口的機器版 = 冊 `supportive modules/registry/VCGC_DevEntryGate_SSOT` 尾版(CLAUDE.md §1 的 ①–⑤ + 「要做什麼 → 工具」列,每列帶 kw · cmd · not · links)。
+- 動詞在 `docs/handoff/ai/VIA_VCGCToolBoard` 尾版:`gate guide "<要做什麼>"`(引導)· `gate check`(逐列燈)· `gate map --png --open`(Plotly 流程圖 · 交互連結圖 · seaborn 快照 · Mermaid)· `gate add … --apply`(新增工具 = 冊出新版號)。
+- 工具註冊清單(`python3 "$E" tools`)十五家:新增 `systemmcp` · `deploycheck` · `devgate`(VIA-TOOL-0283–0285);AI 功能卡 v0109 起每家帶 `links`(交互連結)。
+- 新做好一支工具:① `gate add` 進冊 → ② 要進鎖冊的照 ToolActivate 新版號 + 引擎版本冊席位列 + 功能卡 + `tools activate --apply`。
