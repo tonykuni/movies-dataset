@@ -296,23 +296,33 @@ def shared_fill(rules: dict, via: Path, apply: bool, bundle: Path | None = None)
         dest = _safe(via, rel)
         if dest is None or (dest.exists() and not sf.get("chain")):
             continue
-        src_base = next((base for base in sf.get("from", []) if (_fill_root(base, via, bundle) / rel).is_file()), None)
-        src = None if src_base is None else _fill_root(src_base, via, bundle) / rel
-        if src is None and dest.exists():
-            continue                              # 尾版在、來源沒有:前版鏈補不了也不算缺(尾版自己載入時會報)
-        if src is None:
+        bases = [(base, _fill_root(base, via, bundle)) for base in sf.get("from", [])]
+        has_tail = [base for base, r in bases if (r / rel).is_file()]
+        if not has_tail and dest.exists():
+            continue                              # 尾版在、來源都沒有:前版鏈補不了也不算缺(尾版自己載入時會報)
+        if not has_tail:
             rows.append({"pkg": "sharedfill", "member": key, "rel": rel, "status": "MISSING", "lamp": "RED",
                          "why": f"鎖冊 {key} 要的檔 01_VCGC 沒有,旁邊 {' / '.join(sf.get('from', []))} 也沒有:要從倉重新分家(SplitCopy)"})
             continue
-        fam = re.sub(r"_v\d{4}$", "", src.stem)
-        group = sorted(p for p in src.parent.glob(f"{fam}_v*{src.suffix}") if re.fullmatch(re.escape(fam) + r"_v\d{4}", p.stem)) if sf.get("chain") else [src]
-        for g in group or [src]:
-            grel = (Path(rel).parent / g.name).as_posix()
+        stem, suf = Path(rel).stem, Path(rel).suffix
+        fam = re.sub(r"_v\d{4}$", "", stem)
+        want_names = {Path(rel).name}
+        if sf.get("chain"):                       # 家族成員逐一找:每一支從排在最前、有它的來源補(來源可以不同夾)
+            for base, r in bases:
+                d = (r / rel).parent
+                if d.is_dir():
+                    want_names |= {q.name for q in d.glob(f"{fam}_v*{suf}") if re.fullmatch(re.escape(fam) + r"_v\d{4}", q.stem)}
+        for name in sorted(want_names):
+            grel = (Path(rel).parent / name).as_posix()
             gdest = via / grel
             if gdest.exists():
                 continue
+            hit = next(((base, r / grel) for base, r in bases if (r / grel).is_file()), None)
+            if hit is None:
+                continue
+            g = hit[1]
             rows.append({"pkg": "sharedfill", "member": key, "rel": grel, "sha256": sha(g.read_bytes()), "status": "FILLED", "lamp": "GREEN",
-                         "why": f"鎖冊 {key} 要的檔:從 {src_base}/{grel} 補進來(只補不蓋)"})
+                         "why": f"鎖冊 {key} 要的檔:從 {hit[0]}/{grel} 補進來(只補不蓋)"})
             if apply:
                 _write_atomic(gdest, g.read_bytes())
     return rows
@@ -653,7 +663,8 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
     via = via.resolve()
     rules = rules or load_rules(via)
     out = out or via / rules["out_dir"]
-    out.mkdir(parents=True, exist_ok=True)
+    if verb != "plan":                                    # plan 乾跑:不寫任何檔(連報告夾都不建,上一輪的證據不動)
+        out.mkdir(parents=True, exist_ok=True)
     ts = time.strftime("%Y%m%d_%H%M%S")
     dirs = src_dirs(rules, src)
     integ = integrate(rules, via, dirs, apply=(verb == "run"), ts=ts)
@@ -682,6 +693,9 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
            "integrate_lamp": il, "review_lamp": vl, "lamp": max(il, vl, key=lambda x: RANK[x])}
     if finish and verb == "run":
         res["review"].append(handoff_card(res, out, ts))
+    if verb == "plan":
+        res["page"], res["page_block"] = None, {"lamp": "GRAY", "why": "plan 乾跑:不寫任何檔(上一輪的頁 · JSON · paste 不動)"}
+        return res
     page = out / "INTEGRATE_latest.html"
     body = render(res, via)
     if body is None:
@@ -838,6 +852,11 @@ def selftest() -> int:
         r2 = run("run", via, [str(dl)], rules)
         e2 = next(p for p in r2["integrate"]["packages"] if p["key"] == "eng01")
         chk("重跑:已整合的全 SAME / STALE,不再搬、不再換", e2["counts"] == {"STALE": 1, "SAME": 1} and len(list(via.glob("_retired/intake_*/**/M.py"))) == 1, e2["counts"])
+        od = via / rules["out_dir"]
+        snap = {q.name: q.read_bytes() for q in od.iterdir() if q.is_file()}
+        r3 = run("plan", via, [str(dl)], rules)
+        chk("plan 乾跑:上一輪的頁 · JSON · paste 一字不動,也不多寫檔", r3["verb"] == "plan" and r3["page"] is None
+            and {q.name: q.read_bytes() for q in od.iterdir() if q.is_file()} == snap, sorted(snap))
 
         lockp = via / "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json"
         lockp.write_text(json.dumps({"accelerator": {"path": "01_VCGC/supportive modules/Acc_v0102.py"},
@@ -911,6 +930,14 @@ def selftest() -> int:
         chk("共用件補:尾版已在、前版缺 → 照樣補前版(尾版不蓋)",
             [(r["rel"], r["status"]) for r in fp] == [("supportive modules/Ghost_v0100.py", "FILLED")]
             and (via / "supportive modules/Ghost_v0101.py").read_text(encoding="utf-8") == "G = '0101'\n", fp)
+        (t / "00_Shared/supportive modules/Ghost_v0101.py").write_text("G = 'shared'\n", encoding="utf-8")
+        (via / "supportive modules/Ghost_v0100.py").unlink()
+        (via / "supportive modules/Ghost_v0101.py").unlink()
+        fx = shared_fill(r_b, via, apply=True, bundle=t / "bundle")
+        chk("共用件補:尾版在 00_Shared、前版只在 _fill → 尾版取 00_Shared、前版取 _fill(逐支跨來源找)",
+            sorted((r["rel"], r["why"].split("從 ")[1].split("/")[0]) for r in fx) == [("supportive modules/Ghost_v0100.py", "@bundle:_fill"),
+                                                                                      ("supportive modules/Ghost_v0101.py", "00_Shared")], fx)
+        (t / "00_Shared/supportive modules/Ghost_v0101.py").unlink()
         chk("共用件補:旁邊夾都沒有 → 從整合包帶來的 _fill 補(含前版鏈);重跑不再補",
             sorted((r["rel"], r["status"]) for r in fb) == [("supportive modules/Ghost_v0100.py", "FILLED"), ("supportive modules/Ghost_v0101.py", "FILLED")]
             and "@bundle:_fill/" in fb[0]["why"] and shared_fill(r_b, via, apply=True, bundle=t / "bundle") == [], fb)
