@@ -10,7 +10,8 @@
  "skip_member_regex": [
   "(^|/)__pycache__/",
   "\\.pyc$",
-  "(^|/)\\.DS_Store$"
+  "(^|/)\\.DS_Store$",
+  "^_fill/"
  ],
  "backup_dir": "_retired/intake_{ts}",
  "conflict_dir": "VIA_Reports/vcgc/integrate/conflicts/{ts}",
@@ -290,10 +291,12 @@
   "from": [
    "00_Shared",
    "03_VRN",
-   "02_VDF"
+   "02_VDF",
+   "@bundle:_fill"
   ],
   "chain": true,
-  "why": "主機 01_VCGC 是舊版分家(共用件留在 00_Shared);新工具鎖冊路徑一律 01_VCGC/ → 缺的從旁邊 00_Shared 補(含前版鏈),只補不蓋;兩邊都沒有 = 紅;鎖冊要的別系統工具(如 70_VRN_Rules 的 SUP_MDL743 / 866 / 746)照 SplitCopy v0102 自足規則,唯讀副本放進 01_VCGC(只補不蓋,不動來源夾)"
+  "why": "主機 01_VCGC 是舊版分家(共用件留在 00_Shared);新工具鎖冊路徑一律 01_VCGC/ → 缺的從旁邊 00_Shared 補(含前版鏈),只補不蓋;兩邊都沒有 = 紅;鎖冊要的別系統工具(如 70_VRN_Rules 的 SUP_MDL743 / 866 / 746)照 SplitCopy v0102 自足規則,唯讀副本放進 01_VCGC(只補不蓋,不動來源夾)",
+  "bundle_why": "主機 2026-12-12 第三輪:VeritasCeleritas_v1149 · VeritasAegisNexus_v1653 在 01_VCGC 與旁邊夾都沒有 → 整合包另帶 _fill/(鎖冊 01_VCGC/ 工具的整條家族鏈),排在最後補;_fill/ 不走一般整合(skip_member_regex)"
  },
  "monitor": {
   "bases": [
@@ -327,5 +330,9 @@
   },
   "why": "VCGC 只讀別系統自己寫的收據(不執行它們的 SystemManager、不寫它們的夾);超過 48 小時 = 黃(過期);沒有收據 = 灰"
  },
- "rules_precedence": "冊取執行中這支工具旁邊的那本(整合包帶的最新)優先;同版號也取它 —— 免得先讀到 01_VCGC 上一輪的舊冊"
+ "rules_precedence": "冊取執行中這支工具旁邊的那本(整合包帶的最新)優先;同版號也取它 —— 免得先讀到 01_VCGC 上一輪的舊冊",
+ "review_skip_member_regex": [
+  "^_fill/"
+ ],
+ "review_skip_why": "_fill/ 是倉裡現役鎖冊工具的副本(主機缺才補),不是外來新引擎;進件檢視(EngineIntake)只看包的其餘成員 —— 主機模擬時網路工具本體被當成 MOPS 檔而誤紅"
 }

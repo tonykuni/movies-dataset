@@ -249,9 +249,15 @@ def integrate(rules: dict, via: Path, dirs: list, apply: bool, ts: str) -> dict:
     return {"packages": pkgs, "rows": rows, "backup_dir": backup.relative_to(via).as_posix(), "conflict_dir": conflict.relative_to(via).as_posix()}
 
 
-def shared_fill(rules: dict, via: Path, apply: bool) -> list:
-    """工具鎖冊要的檔(01_VCGC/…)在 01_VCGC 裡沒有 → 從旁邊 00_Shared 同路徑補(含同家族前版鏈);只補不蓋;兩邊都沒有 = 紅。"""
+def _fill_root(base: str, via: Path, bundle: Path) -> Path:
+    """補件來源夾:一般是 01_VCGC 旁邊的夾;「@bundle:X」= 執行中這支工具所在的整合包裡的 X(包帶來的工具副本)。"""
+    return bundle / base[len("@bundle:"):] if base.startswith("@bundle:") else via.parent / base
+
+
+def shared_fill(rules: dict, via: Path, apply: bool, bundle: Path | None = None) -> list:
+    """工具鎖冊要的檔(01_VCGC/…)在 01_VCGC 裡沒有 → 依序從旁邊 00_Shared 等夾、最後從整合包帶來的 _fill 同路徑補(含同家族前版鏈);只補不蓋;都沒有 = 紅。"""
     sf = rules.get("shared_fill") or {}
+    bundle = find_via(HERE) if bundle is None else bundle
     lock = via / sf.get("lock", "")
     if not sf or not lock.is_file():
         return []
@@ -267,7 +273,8 @@ def shared_fill(rules: dict, via: Path, apply: bool) -> list:
         dest = _safe(via, rel)
         if dest is None or dest.exists():
             continue
-        src = next((via.parent / base / rel for base in sf.get("from", []) if (via.parent / base / rel).is_file()), None)
+        src_base = next((base for base in sf.get("from", []) if (_fill_root(base, via, bundle) / rel).is_file()), None)
+        src = None if src_base is None else _fill_root(src_base, via, bundle) / rel
         if src is None:
             rows.append({"pkg": "sharedfill", "member": key, "rel": rel, "status": "MISSING", "lamp": "RED",
                          "why": f"鎖冊 {key} 要的檔 01_VCGC 沒有,旁邊 {' / '.join(sf.get('from', []))} 也沒有:要從倉重新分家(SplitCopy)"})
@@ -280,7 +287,7 @@ def shared_fill(rules: dict, via: Path, apply: bool) -> list:
             if gdest.exists():
                 continue
             rows.append({"pkg": "sharedfill", "member": key, "rel": grel, "sha256": sha(g.read_bytes()), "status": "FILLED", "lamp": "GREEN",
-                         "why": f"鎖冊 {key} 要的檔:從 {g.relative_to(via.parent).as_posix()} 補進來(只補不蓋)"})
+                         "why": f"鎖冊 {key} 要的檔:從 {src_base}/{grel} 補進來(只補不蓋)"})
             if apply:
                 _write_atomic(gdest, g.read_bytes())
     return rows
@@ -357,7 +364,38 @@ def compile_check(via: Path, files: list) -> dict:
     return {"lamp": "RED" if bad else ("GREEN" if files else "GRAY"), "summary": f"{len(files) - len(bad)}/{len(files)} 編譯過", "bad": bad[:20]}
 
 
+def review_zips(zips: list, rx: list, tmp: Path) -> list:
+    """檢視用的壓縮檔:有成員符合 rx(冊 review_skip_member_regex,如整合包帶來的 _fill/ 工具副本)就在 tmp 出一份去掉那些成員的同名副本;沒有就用原檔。"""
+    if not rx:
+        return list(zips)
+    outz = []
+    for z in zips:
+        z = Path(z)
+        try:
+            with zipfile.ZipFile(z) as zf:
+                names = zf.namelist()
+                drop = [n for n in names if any(re.search(r, n) for r in rx)]
+                if not drop:
+                    outz.append(z)
+                    continue
+                d = tmp / f"{len(outz):02d}"
+                d.mkdir(parents=True, exist_ok=True)
+                with zipfile.ZipFile(d / z.name, "w", zipfile.ZIP_DEFLATED) as wz:
+                    for n in names:
+                        if n not in drop:
+                            wz.writestr(zf.getinfo(n), zf.read(n))
+                outz.append(d / z.name)
+        except (zipfile.BadZipFile, OSError):
+            outz.append(z)
+    return outz
+
+
 def review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) -> list:
+    with tempfile.TemporaryDirectory(prefix="vcgc_rvz_") as td:
+        return _review(rules, via, review_zips(zips, rules.get("review_skip_member_regex", []), Path(td)), integrated_py, out)
+
+
+def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) -> list:
     res = []
     tok = token_tool(via)
     steps = rules.get("review", [])
@@ -697,6 +735,24 @@ def selftest() -> int:
             st_fl.get("supportive modules/Acc_v0102.py") == "FILLED" and st_fl.get("supportive modules/Acc_v0100.py") == "FILLED"
             and (via / "supportive modules/Acc_v0101.py").is_file() and st_fl.get("supportive modules/Ghost_v0100.py") == "MISSING"
             and not any("X_v0100" in k for k in st_fl) and shared_fill(rules, via, apply=True) == [r for r in fl if r["status"] == "MISSING"], st_fl)
+        zb = t / "zb/VIA_VCGC_Integrate_x.zip"
+        zb.parent.mkdir()
+        with zipfile.ZipFile(zb, "w") as zf:
+            zf.writestr("docs/a.py", "A = 1\n")
+            zf.writestr("_fill/supportive modules/N_v0100.py", "N = 1\n")
+        rz = review_zips([zb], ["^_fill/"], t / "rvz")
+        chk("檢視用壓縮檔:去掉 _fill/ 成員(同名副本),原檔不動",
+            rz[0].name == zb.name and zipfile.ZipFile(rz[0]).namelist() == ["docs/a.py"] and len(zipfile.ZipFile(zb).namelist()) == 2, rz)
+        bf = t / "bundle/_fill/supportive modules"
+        bf.mkdir(parents=True)
+        for v_ in ("0100", "0101"):
+            (bf / f"Ghost_v{v_}.py").write_text(f"G = '{v_}'\n", encoding="utf-8")
+        lockp.write_text(json.dumps({"ghost": {"path": "01_VCGC/supportive modules/Ghost_v0101.py"}}), encoding="utf-8")
+        r_b = dict(rules, shared_fill=dict(rules["shared_fill"], **{"from": ["00_Shared", "@bundle:_fill"]}))
+        fb = shared_fill(r_b, via, apply=True, bundle=t / "bundle")
+        chk("共用件補:旁邊夾都沒有 → 從整合包帶來的 _fill 補(含前版鏈);重跑不再補",
+            sorted((r["rel"], r["status"]) for r in fb) == [("supportive modules/Ghost_v0100.py", "FILLED"), ("supportive modules/Ghost_v0101.py", "FILLED")]
+            and "@bundle:_fill/" in fb[0]["why"] and shared_fill(r_b, via, apply=True, bundle=t / "bundle") == [], fb)
         rp = t / "02_VDF/VIA_Reports/vdf/manager"
         rp.mkdir(parents=True)
         (rp / "VDF_CLOSEOUT_latest.json").write_text(json.dumps({"lamp": "GREEN"}), encoding="utf-8")
