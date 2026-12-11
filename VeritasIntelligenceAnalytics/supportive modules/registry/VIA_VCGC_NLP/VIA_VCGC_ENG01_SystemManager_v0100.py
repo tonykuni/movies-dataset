@@ -23,6 +23,9 @@
   check                   註冊冊 ↔ 檔:雜湊 · 語法 · 每支都匯入得了 · 原檔符號一個不少
   verify                  原件自己的測試組改跑新位置(相容別名 via_nlp_engine / VUSIPE / v5 …),比對基線
   compat                  印出在自己程式裡掛相容別名的兩行寫法
+  local --src <夾> [--out <夾>]   本地處理:來源夾(散檔 · 夾 · zip · 巢狀 zip)只讀 → zip 解到 <輸出>/_staging →
+                          依檔名定位十套 → 改名重組 → 註冊 → check → verify;在來源夾留一份「VIA_VCGC_ENG01_指令說明.txt」
+                          (--no-guide 不留);之後 list / show / check / verify 加 --reg <本地註冊冊>
   --selftest              受控測資自測
 進度:stderr 印 `[PROGRESS:NN%] ACCxx …`(12-08 PS 進度條範本)。零網路 · 不碰 TA-Lib · 不讀寫同意閘。
 """
@@ -210,7 +213,7 @@ def scan(rules: dict, via: Path, pinned: dict | None = None) -> tuple[list, list
     used = {k: {n for (kk, n) in pinned.values() if kk == k} for k in ("CLS", "FNC")}
     seq = Counter({k: max(v, default=0) for k, v in used.items()})
     for r in items:
-        pin = pinned.get(r["origin"])
+        pin = pinned.get(f"{r['lib']}:{r['rel']}")
         if pin and pin[0] == r["kind"]:
             r["num"] = pin[1]
         else:
@@ -361,7 +364,7 @@ def build(rules: dict, via: Path, out: Path, apply: bool) -> dict:
     old_reg = out / REGISTRY_NAME
     if old_reg.is_file():
         try:
-            pinned = {m["origin"]: (m["kind"], m["num"]) for m in json.loads(old_reg.read_text(encoding="utf-8"))["modules"]}
+            pinned = {f"{m['lib']}:{m['rel']}": (m["kind"], m["num"]) for m in json.loads(old_reg.read_text(encoding="utf-8"))["modules"]}
         except (ValueError, KeyError):
             pinned = {}
     items, missing = scan(rules, via, pinned)
@@ -386,13 +389,15 @@ def build(rules: dict, via: Path, out: Path, apply: bool) -> dict:
     for rr in rules.get("resources", []):
         src = resolve_src(via, rr["from"])
         if src is None:
-            errors.append({"origin": rr["from"], "why": "資源夾不在"})
+            if not rr.get("optional"):
+                errors.append({"origin": rr["from"], "why": "資源夾不在"})
             continue
-        for p in sorted(src.rglob("*")):
+        for p in (sorted(src.rglob("*")) if src.is_dir() else [src]):
             if p.is_file():
-                rel = f"{rr['to']}/{p.relative_to(src).as_posix()}"
+                tail = p.relative_to(src).as_posix() if src.is_dir() else p.name
+                rel = f"{rr['to']}/{tail}"
                 staged.append((rel, p.read_bytes()))
-                res.append({"lib": rr["lib"], "path": rel, "origin": f"{rr['from']}/{p.relative_to(src).as_posix()}", "sha256": sha(p.read_bytes())})
+                res.append({"lib": rr["lib"], "path": rel, "origin": f"{rr['from']}/{tail}" if src.is_dir() else rr["from"], "sha256": sha(p.read_bytes())})
     progress(85, f"{ACC[7]} 註冊冊")
     caps = Counter(m["cap"] for m in mods)
     reg = {"schema": "VIA_VCGC_ENG01_Registry", "version": "v0100", "manager": "VIA_VCGC_ENG01_SystemManager_v0100.py",
@@ -544,7 +549,8 @@ def verify(reg_path: Path, rules: dict) -> dict:
             row["lamp"] = "GREEN" if cp.returncode == s["baseline"].get("rc", 0) else "RED"
             out.append(row)
             continue
-        src = resolve_src(via, s["root"]) if via else None
+        sr = (reg.get("suite_roots") or {}).get(s["lib"])
+        src = Path(sr) if sr and Path(sr).is_dir() else (resolve_src(via, s["root"]) if via else None)
         if src is None:
             row.update(lamp="GRAY", why="原件測試組不在(分家副本沒帶 VRN 夾)")
             out.append(row)
@@ -573,7 +579,10 @@ def verify(reg_path: Path, rules: dict) -> dict:
         e = int(m.group(1)) if (m := re.search(r"(\d+) error", summ)) else 0
         row.update(passed=p, failed=f, errors=e, summary=summ)
         b = s["baseline"]
-        row["lamp"] = "GREEN" if (p, f + e) == (b.get("passed", 0), b.get("failed", 0)) else ("YELLOW" if p >= b.get("passed", 0) else "RED")
+        row["lamp"] = ("GREEN" if p >= b.get("passed", 0) and f + e <= b.get("failed", 0)
+                       else ("YELLOW" if p >= b.get("passed", 0) else "RED"))
+        if p > b.get("passed", 0) and f + e < b.get("failed", 0):
+            row["better"] = "比原件基線好(本地來源較完整)"
         fl = s.get("env_flake")
         if row["lamp"] == "RED" and fl and f + e > b.get("failed", 0):
             extra = f + e - b.get("failed", 0)
@@ -587,6 +596,169 @@ def verify(reg_path: Path, rules: dict) -> dict:
     cnt = Counter(r["lamp"] for r in out)
     return {"lamp": "RED" if cnt["RED"] else ("YELLOW" if cnt["YELLOW"] or cnt["GRAY"] else "GREEN"), "suites": out}
 
+
+
+# ---------------------------------------------------------------- 本地處理(local):來源夾 / zip → 暫存 → 定位各庫 → 建到本地輸出夾
+LOCAL_GUIDE = """VIA_VCGC_ENG01 本地處理指令(VCGC 工具;本檔由 local 動詞寫入,可刪)
+來源夾:{src}
+輸出夾:{out}
+管理器:{mgr}
+
+一行跑全部(暫存解壓 → 定位十套 → 改名重組 → 註冊 → check → verify):
+  python "{mgr}" local --src "{src}"
+
+看結果:
+  python "{mgr}" list  --reg "{reg}"              列 49 支新名模組(--cap Markdown / --kind CLS 可篩)
+  python "{mgr}" show  VIA_VCGC_CLS05 --reg "{reg}"   一支的類別 · 函式 · 原檔 · 改動
+  python "{mgr}" check  --reg "{reg}"             雜湊 · 語法 · 匯入 · 符號不少
+  python "{mgr}" verify --reg "{reg}"             原件測試組改跑新位置,比基線
+燈:綠 = 好 · 黃 = 環境或比基線差一點(看說明)· 紅 = 要修 · 灰 = 沒有可比的
+規矩:來源一個位元組都不改;zip 只解到輸出夾下的 _staging(不解到來源旁);號碼是擬定號(PROPOSED)。
+"""
+
+
+def _safe_extract(zf, dest: Path, errors: list, label: str) -> None:
+    import zipfile
+    root = dest.resolve()
+    for info in zf.infolist():
+        target = (dest / info.filename).resolve()
+        if not str(target).startswith(str(root)):
+            errors.append({"origin": f"{label}!{info.filename}", "why": "zip 路徑跳出暫存夾,略過"})
+            continue
+        if info.is_dir():
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            target.write_bytes(zf.read(info))
+        except Exception as ex:  # noqa: BLE001 — 壞成員記錯誤、繼續
+            errors.append({"origin": f"{label}!{info.filename}", "why": f"zip 成員讀不到:{ex}"})
+
+
+def stage_sources(src: Path, staging: Path, errors: list) -> list:
+    """來源夾只讀;zip(含第二層 zip)解到 staging。回搜尋根清單。"""
+    import zipfile
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+    zips = [src] if src.is_file() and src.suffix.lower() == ".zip" else sorted(p for p in src.rglob("*.zip") if "_staging" not in p.parts)
+    for z in zips:
+        dest = staging / re.sub(r"[^\w.\-]+", "_", z.stem)[:60]
+        try:
+            with zipfile.ZipFile(z) as zf:
+                _safe_extract(zf, dest, errors, str(z))
+        except (zipfile.BadZipFile, OSError) as ex:
+            errors.append({"origin": str(z), "why": f"zip 讀不到:{ex}"})
+            continue
+        for inner in sorted(dest.rglob("*.zip")):
+            try:
+                with zipfile.ZipFile(inner) as zf:
+                    _safe_extract(zf, inner.with_suffix(""), errors, str(inner))
+            except (zipfile.BadZipFile, OSError) as ex:
+                errors.append({"origin": str(inner), "why": f"巢狀 zip 讀不到:{ex}"})
+    return [src if src.is_dir() else src.parent, staging]
+
+
+def locate_libs(rules: dict, roots: list, old_reg: dict | None) -> tuple[dict, list]:
+    """每套找一個夾 D:規則冊 files(或舊註冊冊記的檔)全在 D 底下;多個候選取路徑尾巴最像規則冊 root、再取路徑最短。"""
+    want = {}
+    for lib in rules["libs"]:
+        req = lib.get("files") or sorted({m["rel"] for m in (old_reg or {}).get("modules", []) if m["lib"] == lib["code"]})
+        want[lib["code"]] = (lib, req)
+    dirs = []
+    for r in roots:
+        for d, sub, _f in os.walk(r):
+            sub[:] = [x for x in sub if x not in ("__pycache__", ".git", ".venv", "node_modules")]
+            dirs.append(Path(d))
+    found, miss = {}, []
+    for code, (lib, req) in want.items():
+        tail = "/".join(Path(lib["root"]).parts[-2:])
+        name = Path(lib["root"]).name
+        cands = [d for d in dirs if (req and all((d / q).is_file() for q in req)) or (not req and d.name == name and any(d.glob("*.py")))]
+        if not cands:
+            miss.append({"lib": code, "why": f"本地來源找不到這套(要有 {', '.join(req[:4]) or name})"})
+            continue
+        cands.sort(key=lambda d: (not d.as_posix().endswith(tail), d.name != name, len(d.as_posix())))
+        found[code] = cands[0]
+    return found, miss
+
+
+def run_local(rules: dict, via: Path, a) -> int:
+    if not a.src:
+        print(f"[{TAG}] local 要 --src <來源夾>")
+        return 2
+    src = Path(a.src).expanduser().resolve()
+    if not src.exists():
+        print(f"[{TAG}] 來源不在:{src}")
+        return 2
+    out_root = Path(a.out).expanduser().resolve() if a.out else (via or HERE) / "VIA_Reports" / "vcgc" / "eng01_local"
+    out = out_root / rules["zone"]["package"]
+    errors = []
+    progress(3, f"{ACC[17]} 暫存解壓(只讀來源)")
+    roots = stage_sources(src, out_root / "_staging", errors)
+    old = out / REGISTRY_NAME
+    old_reg = json.loads(old.read_text(encoding="utf-8")) if old.is_file() else json.loads((HERE / REGISTRY_NAME).read_text(encoding="utf-8")) if (HERE / REGISTRY_NAME).is_file() else None
+    progress(15, f"{ACC[3]} 定位十套")
+    found, miss = locate_libs(rules, roots, old_reg)
+    r2 = json.loads(json.dumps({k: v for k, v in rules.items()}))
+    r2["_path"] = rules["_path"] + "(local)"
+    for lib in r2["libs"]:
+        if lib["code"] in found:
+            lib["root"] = str(found[lib["code"]])
+    res = []
+    for rr in r2.get("resources", []):
+        if rr["lib"] in found and rr.get("local_from"):
+            res.append(dict(rr, **{"from": str((found[rr["lib"]] / rr["local_from"]).resolve())}))
+    r2["resources"] = res
+    if old_reg and not old.is_file() and not miss:          # 第一次本地跑:沿用倉內註冊冊的擬定號
+        out.mkdir(parents=True, exist_ok=True)
+        old.write_text(json.dumps({"modules": old_reg["modules"]}, ensure_ascii=False), encoding="utf-8")
+    if miss:
+        r2["libs"] = [l for l in r2["libs"] if l["code"] in found]
+    reg = build(r2, via, out, apply=not miss)
+    if miss:
+        reg["missing"] = miss + reg["missing"]
+        reg["refused"] = True
+        reg["refused_why"] = "本地來源少了整套:一個檔都不寫"
+    suite_roots = {}
+    for s in rules.get("suites", []):
+        if s["lib"] in found and "local_root" in s:
+            suite_roots[s["lib"]] = str((found[s["lib"]] / s["local_root"]).resolve())
+    if not reg.get("refused"):
+        reg["suite_roots"] = suite_roots
+        reg["local"] = {"src": str(src), "found": {k: str(v) for k, v in found.items()}, "stage_errors": errors}
+        (out / REGISTRY_NAME).write_text(json.dumps(reg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print_plan(reg)
+    for k, v in found.items():
+        print(f"  定位 {k} ← {v}")
+    for x in miss + errors:
+        print(f"  [缺/錯] {x}")
+    if reg.get("refused"):
+        print(f"  [拒寫] {reg['refused_why']}")
+        print("NEXT: 把缺的那套放進來源夾(原 zip 也可以)再跑一次 local")
+        return 1
+    c = check(out / REGISTRY_NAME)
+    print(f"[{TAG}] check {c['lamp']} · {c['counts']}")
+    for x in c["rows"]:
+        if x["lamp"] != "GREEN":
+            print(f"  {x['lamp']:6} {x['new_name']} — {' · '.join(x['why'])}")
+    v = verify(out / REGISTRY_NAME, rules)
+    print(f"[{TAG}] verify {v['lamp']}")
+    for s in v["suites"]:
+        base = {k: val for k, val in s["baseline"].items() if k != "why"}
+        print(f"  {s['lamp']:6} {s['lib']} {s['kind']} 基線 {base} → " + (s.get("summary") or (f"rc {s.get('rc')}" if "rc" in s else s.get("why", "")))
+              + (f" · {s['env_flake']}" if s.get("env_flake") else "") + (f" · {s['better']}" if s.get("better") else ""))
+    if not a.no_guide:
+        guide = LOCAL_GUIDE.format(src=src, out=out, mgr=Path(__file__).resolve(), reg=out / REGISTRY_NAME)
+        try:
+            (src if src.is_dir() else src.parent).joinpath("VIA_VCGC_ENG01_指令說明.txt").write_text(guide, encoding="utf-8-sig")
+            print(f"  [指令說明] {(src if src.is_dir() else src.parent) / 'VIA_VCGC_ENG01_指令說明.txt'}")
+        except OSError as ex:
+            print(f"  [指令說明] 寫不進來源夾:{ex}")
+    print(f"  [註冊冊] {out / REGISTRY_NAME}")
+    lamp = "RED" if "RED" in (c["lamp"], v["lamp"]) else ("YELLOW" if "YELLOW" in (c["lamp"], v["lamp"]) else "GREEN")
+    print("NEXT: " + {"GREEN": "全綠:本地結果可用;要進倉再把來源交給 VCGC 收件", "YELLOW": "黃:看上面說明(環境 / 灰 = 沒可比的)",
+                      "RED": "紅:把上面紅那幾行貼回 AI"}[lamp])
+    return 0 if lamp != "RED" else 1
 
 # ---------------------------------------------------------------- 顯示
 def print_plan(reg: dict) -> None:
@@ -606,19 +778,25 @@ def print_plan(reg: dict) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=TAG)
-    ap.add_argument("verb", nargs="?", choices=["plan", "build", "list", "show", "check", "verify", "compat"], default="plan")
+    ap.add_argument("verb", nargs="?", choices=["plan", "build", "list", "show", "check", "verify", "compat", "local"], default="plan")
     ap.add_argument("arg", nargs="?")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--cap")
     ap.add_argument("--kind", choices=["CLS", "FNC"])
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--src", help="local:本地來源夾(檔 · 夾 · zip 都行),例 C:\\新增資料夾\\新增資料夾\\NLP")
+    ap.add_argument("--out", help="local:輸出夾(預設 <VIA>/VIA_Reports/vcgc/eng01_local)")
+    ap.add_argument("--reg", help="list / show / check / verify 改用這本註冊冊(local 產的)")
+    ap.add_argument("--no-guide", action="store_true", help="local:不在來源夾寫指令說明")
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
     rules = load_rules()
     via = find_via()
-    regp = HERE / REGISTRY_NAME
+    regp = Path(a.reg) if a.reg else HERE / REGISTRY_NAME
+    if a.verb == "local":
+        return run_local(rules, via, a)
     if a.verb in ("plan", "build"):
         reg = build(rules, via, HERE, apply=(a.verb == "build" and a.apply))
         print(json.dumps(reg, ensure_ascii=False, indent=1) if a.json else "", end="")
@@ -740,6 +918,20 @@ def selftest() -> int:
         (out / names["text_ops.py"]["path"]).write_text("x = 1\n", encoding="utf-8")
         c2 = check(regp)
         chk("改壞一支:check 紅(雜湊 · 符號少了)", c2["lamp"] == "RED")
+        import zipfile
+        hs = t / "host" / "新增資料夾"
+        hs.mkdir(parents=True)
+        with zipfile.ZipFile(hs / "flat_pkg.zip", "w") as zf:
+            for p in flat.glob("*.py"):
+                zf.write(p, f"deliv/flat/{p.name}")
+            zf.writestr("../evil.py", "x=1")
+        before_src = {p: p.read_bytes() for p in hs.rglob("*")}
+        errs = []
+        roots = stage_sources(hs, t / "work" / "_staging", errs)
+        found, miss = locate_libs(r2, roots, {"modules": reg["modules"]})
+        chk("local:zip 解到暫存(不解到來源旁 · 跳出路徑擋下)· 依檔名定位 L04 · 缺 L02 照實列 · 來源不變",
+            found.get("L04", Path()).name == "flat" and "_staging" in str(found["L04"]) and any(x["lib"] == "L02" for x in miss)
+            and any("跳出" in e["why"] for e in errs) and before_src == {p: p.read_bytes() for p in hs.rglob("*")}, (found, miss, errs))
         sys.meta_path[:] = [f for f in sys.meta_path if not isinstance(f, _Alias)]
         for k in [k for k in sys.modules if k.startswith(("mypkg", "adapter", "Core", "VIA_VCGC_STNLP"))]:
             del sys.modules[k]

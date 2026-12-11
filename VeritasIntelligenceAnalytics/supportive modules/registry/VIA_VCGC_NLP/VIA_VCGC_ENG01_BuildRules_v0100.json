@@ -223,12 +223,28 @@
   {
    "lib": "L02",
    "from": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/config",
-   "to": "RES/L02/config"
+   "to": "RES/L02/config",
+   "local_from": "../../config"
   },
   {
    "lib": "L02",
    "from": "functional modules/VRN/references/intake/VIA_NLP_Application_System_v1.8.0/data",
-   "to": "RES/L02/data"
+   "to": "RES/L02/data",
+   "local_from": "../../data"
+  },
+  {
+   "lib": "L09",
+   "from": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/VIA_NLP_v5_Delivery/VIA_NLP_v5_Delivery/VIA_NLP_SSOT_Lexicon_v5.json",
+   "to": "RES/L09",
+   "optional": true,
+   "local_from": "VIA_NLP_SSOT_Lexicon_v5.json"
+  },
+  {
+   "lib": "L09",
+   "from": "functional modules/VRN/references/intake/NLP_Desktop_b20261122/VIA_NLP_v5_Delivery/VIA_NLP_v5_Delivery/VIA_SSOT_Engine_Registry_v5.json",
+   "to": "RES/L09",
+   "optional": true,
+   "local_from": "VIA_SSOT_Engine_Registry_v5.json"
   }
  ],
  "suites": [
@@ -248,7 +264,8 @@
     "pattern": "ResourcePressureError",
     "why": "原件引擎的資源守門(resources.py:CPU ≥ critical_cpu_percent 98 即拒收請求)在容器冷快取時偶發;原件冷跑 20 次 2 敗、改名版 20 次 4 敗,失敗訊息全是 Critical host pressure,與改名無關",
     "lamp": "YELLOW"
-   }
+   },
+   "local_root": "../.."
   },
   {
    "lib": "L04",
@@ -262,7 +279,8 @@
    "baseline": {
     "passed": 26,
     "failed": 0
-   }
+   },
+   "local_root": "."
   },
   {
    "lib": "L09",
@@ -278,7 +296,8 @@
     "passed": 0,
     "failed": 3,
     "why": "倉內原包缺 VIA_NLP_SSOT_Lexicon_v5.json,原件本來就 3 敗"
-   }
+   },
+   "local_root": "."
   },
   {
    "lib": "L01",
@@ -343,5 +362,6 @@
    "why": "同名但語意不同的公開函式(各庫自己的規則與輸出格式);合併會改變結果,以模組名區分即可"
   }
  },
- "variant_ruling_by": "AI 裁決(操作員 12-11 17:52「主動幫她解決問題」+ 偏好「你懂你決定」;裁示「分岔全部保留,以 來源::名 區分」):全部 KEEP_LOCAL,不合併、不刪;新出現的分岔名仍記 PENDING"
+ "variant_ruling_by": "AI 裁決(操作員 12-11 17:52「主動幫她解決問題」+ 偏好「你懂你決定」;裁示「分岔全部保留,以 來源::名 區分」):全部 KEEP_LOCAL,不合併、不刪;新出現的分岔名仍記 PENDING",
+ "local_mode": "local --src <夾>:來源夾只讀;zip 解到 <輸出>/_staging;每套依 files(或舊註冊冊記的檔)定位;資源用 local_from(相對於定位到的庫夾);測試組用 local_root;號碼沿用倉內註冊冊(lib:rel 釘號)"
 }
