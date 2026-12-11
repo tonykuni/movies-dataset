@@ -516,8 +516,11 @@ def check(reg_path: Path) -> dict:
             r["why"].append(f"匯入 {type(ex).__name__}: {str(ex)[:120]}")
         rows.append(r)
     for res in reg["resources"]:
-        if not (base / res["path"]).is_file():
+        rp = base / res["path"]
+        if not rp.is_file():
             rows.append({"id": "RES", "new_name": res["path"], "lamp": "RED", "why": ["資源檔不在"]})
+        elif sha(rp.read_bytes()) != res.get("sha256"):
+            rows.append({"id": "RES", "new_name": res["path"], "lamp": "RED", "why": ["資源雜湊與註冊冊不同(設定 / 字庫被改過)"]})
     cnt = Counter(r["lamp"] for r in rows)
     lamp = "RED" if cnt["RED"] else ("YELLOW" if cnt["YELLOW"] else "GREEN")
     return {"lamp": lamp, "counts": dict(cnt), "rows": rows}
@@ -580,6 +583,12 @@ def verify(reg_path: Path, rules: dict) -> dict:
         e = int(m.group(1)) if (m := re.search(r"(\d+) error", summ)) else 0
         row.update(passed=p, failed=f, errors=e, summary=summ)
         b = s["baseline"]
+        want = b.get("passed", 0) + b.get("failed", 0)
+        if p + f + e == 0 or (want and p + f + e < want):
+            row["lamp"] = "RED"
+            row["why"] = f"只跑到 {p + f + e} 項(基線 {want} 項):測試組不全或沒收集到,不能算過"
+            out.append(row)
+            continue
         row["lamp"] = ("GREEN" if p >= b.get("passed", 0) and f + e <= b.get("failed", 0)
                        else ("YELLOW" if p >= b.get("passed", 0) else "RED"))
         if p > b.get("passed", 0) and f + e < b.get("failed", 0):
@@ -624,7 +633,7 @@ def _safe_extract(zf, dest: Path, errors: list, label: str) -> None:
     root = dest.resolve()
     for info in zf.infolist():
         target = (dest / info.filename).resolve()
-        if not str(target).startswith(str(root)):
+        if not target.is_relative_to(root):              # 比路徑元件,不比字串開頭(同名前綴的兄弟夾擋下)
             errors.append({"origin": f"{label}!{info.filename}", "why": "zip 路徑跳出暫存夾,略過"})
             continue
         if info.is_dir():
@@ -974,7 +983,9 @@ def selftest() -> int:
         r2["libs"] = [{"code": "L02", "title": "t", "root": "src/mypkg", "glob": "*.py", "package": "mypkg", "stem_override": {"__init__.py": "PackageApi"}},
                       {"code": "L04", "title": "f", "root": "flat", "files": ["Core.py", "adapter.py"], "abs_modules": {"Core": "Core.py", "adapter": "adapter.py"}}]
         r2["edits"] = [{"lib": "L02", "file": "engine.py", "old": "ROOT = Path(__file__).resolve().parents[1]", "new": "ROOT = Path(__file__).resolve().parents[1] / 'RES'", "why": "t"}]
-        r2["resources"] = []
+        (via / "src" / "res").mkdir()
+        (via / "src" / "res" / "default.json").write_text('{"a": 1}', encoding="utf-8")
+        r2["resources"] = [{"lib": "L02", "from": "src/res", "to": "RES/L02/config"}]
         r2["_path"] = "selftest"
         r2["zone"] = dict(rules["zone"], package="VIA_VCGC_STNLP")
         out = t / "registry" / "VIA_VCGC_STNLP"
@@ -1021,6 +1032,9 @@ def selftest() -> int:
         (out / names["text_ops.py"]["path"]).write_text("x = 1\n", encoding="utf-8")
         c2 = check(regp)
         chk("改壞一支:check 紅(雜湊 · 符號少了)", c2["lamp"] == "RED")
+        (out / "RES" / "L02" / "config" / "default.json").write_text("{}", encoding="utf-8")
+        c3 = check(regp)
+        chk("改了資源(設定 / 字庫):check 紅(資源雜湊)", any(r["id"] == "RES" and r["lamp"] == "RED" and "雜湊" in r["why"][0] for r in c3["rows"]), c3["rows"][-2:])
         import zipfile
         hs = t / "host" / "新增資料夾"
         hs.mkdir(parents=True)
@@ -1028,13 +1042,15 @@ def selftest() -> int:
             for p in flat.glob("*.py"):
                 zf.write(p, f"deliv/flat/{p.name}")
             zf.writestr("../evil.py", "x=1")
+            zf.writestr("../flat_pkg2/sib.py", "x=1")        # 同名前綴的兄弟夾(字串開頭比對會放行)
         before_src = {p: p.read_bytes() for p in hs.rglob("*")}
         errs = []
         roots = stage_sources(hs, t / "work" / "_staging", errs)
         found, miss = locate_libs(r2, roots, {"modules": reg["modules"]})
         chk("local:zip 解到暫存(不解到來源旁 · 跳出路徑擋下)· 依檔名定位 L04 · 缺 L02 照實列 · 來源不變",
             found.get("L04", Path()).name == "flat" and "_staging" in str(found["L04"]) and any(x["lib"] == "L02" for x in miss)
-            and any("跳出" in e["why"] for e in errs) and before_src == {p: p.read_bytes() for p in hs.rglob("*")}, (found, miss, errs))
+            and sum("跳出" in e["why"] for e in errs) >= 2 and not (t / "work" / "_staging" / "flat_pkg2").exists()
+            and before_src == {p: p.read_bytes() for p in hs.rglob("*")}, (found, miss, errs))
         bo = t / "bo.py"
         bo.write_text('with p.open("rb") as s:\nwith p.open("r") as s:\nwith a.open("wb") as k, c.open("w", encoding="utf-8") as l:\n', encoding="utf-8")
         chk("vcgc:二進位 open 不算缺 encoding(工具誤判分到預期)· 文字模式沒給照算",
