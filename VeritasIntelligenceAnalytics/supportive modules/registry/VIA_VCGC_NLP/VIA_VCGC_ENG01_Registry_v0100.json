@@ -2,7 +2,7 @@
  "schema": "VIA_VCGC_ENG01_Registry",
  "version": "v0100",
  "manager": "VIA_VCGC_ENG01_SystemManager_v0100.py",
- "built_at": "2026-12-11T23:34:18",
+ "built_at": "2026-12-12T06:56:38",
  "rules": "VIA_VCGC_ENG01_BuildRules_v0100.json",
  "zone": {
   "code": "NLP",
@@ -2512,8 +2512,14 @@
     "def_main"
    ],
    "classes": [],
-   "sha256": "bb5dd5393bedcbbf57f845f4feda886c57e52e64acbfdf980a13cd00dec649cd",
+   "sha256": "a7cc837e0a6ea6f9338264c060583d259651996ebe631a195114462075964f33",
    "edits": [
+    {
+     "kind": "anchor",
+     "old": "docs.write_text(\"\\n\".join(def_json({\"id\":i,\"text\":t}) for i,t in enumerate((a,a,a.replace(\"12.50\",\"12.51\"),a+\"新增觀察。\")))+\"\\n{bad}\\n\",encoding=\"utf-8\")",
+     "new": "docs.write_bytes((\"\\n\".join(def_json({\"id\":i,\"text\":t}) for i,t in enumerate((a,a,a.replace(\"12.50\",\"12.51\"),a+\"新增觀察。\")))+\"\\n{bad}\\n\").encode(\"utf-8\"))  # VIA_VCGC_ENG01:Windows 的 write_text 把 \\n 換成 \\r\\n,引擎照原位元組留錯列 → 自測要的 b\"{bad}\\n\" 對不上",
+     "why": "操作員主機 2026-12-12 06:51 實跑:L01 self-test FAIL dedup_invalid_retained。自測夾具用 write_text 寫 JSONL,Windows 換行成 \\r\\n;引擎照原位元組把壞列寫進 errors.jsonl(這是對的:保留證據),所以 b\"{bad}\\r\\n\" ≠ b\"{bad}\\n\"。改的是自測夾具,不改引擎;原件 VRN 那份不動"
+    },
     {
      "kind": "bridge",
      "new": "[VIA:ACCEL-BRIDGE:v0111] 第 3 行標記 + 橋區塊"
