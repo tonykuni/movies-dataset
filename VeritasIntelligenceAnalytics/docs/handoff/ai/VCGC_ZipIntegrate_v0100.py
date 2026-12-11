@@ -412,6 +412,10 @@ def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) 
             row.update(monitor_step(rules, via, st["system"]))
             res.append(row)
             continue
+        if "@zips" in st["args"] and not zips:
+            row.update(lamp="GRAY", summary="下載夾沒有這次的來源件(已清掉或還沒下載):這一步不跑")
+            res.append(row)
+            continue
         tool = tok if st["tool"] == "@token" else tail(via, st["tool"])
         if tool is None:
             row.update(lamp="GRAY", summary=f"01_VCGC 裡沒有 {st['tool']}(這一步未跑)")
@@ -420,7 +424,7 @@ def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) 
         args = []
         for a in st["args"]:
             if a == "@zips":
-                args += [str(z) for z in zips] or ["--"]
+                args += [str(z) for z in zips]
             elif a == "@integrated_py":
                 args += [str(via / f) for f in integrated_py]
             else:
@@ -749,6 +753,8 @@ def selftest() -> int:
         fc = shared_fill(dict(rules, shared_fill=dict(rules["shared_fill"], companions={"accelerator": ["supportive modules/Pc_v0100.py"]})), via, apply=True)
         chk("共用件補:鎖冊工具的旁檔(冊 companions)一併補", [(r["member"], r["rel"], r["status"]) for r in fc if r["status"] == "FILLED"]
             == [("accelerator+", "supportive modules/Pc_v0100.py", "FILLED")], fc)
+        rv0 = review({"review": [{"key": "intake", "zh": "進件", "tool": "@token", "args": ["run", "--src", "@zips"]}]}, via, [], [], t)
+        chk("檢視:沒有下載件 → 要 @zips 的步驟灰、不跑(不塞 --)", rv0[0]["lamp"] == "GRAY" and "來源件" in rv0[0]["summary"], rv0)
         bf = t / "bundle/_fill/supportive modules"
         bf.mkdir(parents=True)
         for v_ in ("0100", "0101"):
