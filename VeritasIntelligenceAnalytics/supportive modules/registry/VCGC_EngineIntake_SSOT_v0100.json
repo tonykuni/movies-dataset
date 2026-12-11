@@ -12,7 +12,8 @@
  "inventory_ext": [".json", ".md", ".txt", ".ps1", ".yaml", ".yml", ".toml", ".html", ".csv", ".jsonl", ".whl"],
  "bridges": {
   "accel": {"marker": "[VIA:ACCEL-BRIDGE", "imports": ["VIA_SuperAccel_Module"]},
-  "net": {"marker": "[VIA:NET-BRIDGE", "imports": ["VeritasAegisNexus", "via_net", "SUP_MDL740"]},
+  "net": {"marker": "[VIA:NET-BRIDGE", "imports": ["VeritasAegisNexus", "via_net", "SUP_MDL740"],
+         "fetch_libs": ["requests", "httpx", "aiohttp", "urllib3", "httplib2", "pycurl", "websocket", "websockets", "selenium", "playwright", "scrapy"]},
   "mops": {"names": ["mops"], "hosts": ["mops.twse.com.tw", "mopsov.twse.com.tw"]},
   "talib": {"imports": ["talib"]}
  },

@@ -103,6 +103,9 @@ def family_of(name: str) -> tuple[str, str]:
     return stem[:m.start()], ver
 
 
+FETCH_LIBS = ["requests", "httpx", "aiohttp", "urllib3", "httplib2", "pycurl", "websocket", "websockets", "selenium", "playwright", "scrapy"]
+
+
 def family_key(label: str, name: str) -> tuple[str, str]:
     """兩邊(下載件 · 倉)同一套家族鍵:沒版號的套件內模組(__init__ · cli …)以「上層夾/名」當家族。"""
     fam, ver = family_of(name)
@@ -228,6 +231,7 @@ def analyze_py(raw: bytes, name: str, book: dict, scenario: str | None) -> dict:
     low_names = [x.lower() for x in names] + [name.lower()]
     out["mops"] = any(m in x for m in b["mops"]["names"] for x in low_names) or any(h in s for h in b["mops"]["hosts"] for s in strings)
     out["talib"] = any(i in imports for i in b["talib"]["imports"])
+    out["fetch"] = sorted(i for i in imports if i in set(b["net"].get("fetch_libs", FETCH_LIBS)))   # 對外擷取函式庫(語法樹匯入)
     doc = (ast.get_docstring(tree) or "")[:600].lower()
     bag = " ".join(low_names + [i.lower() for i in imports] + [doc])
     scores = []
@@ -348,8 +352,12 @@ def run(srcs: list, scenario: str | None = "nlp", repo_via: Path | None = None, 
             yel = []
             if not a["syntax"] and a.get("accel") != "REAL":
                 yel.append("加速器橋 " + a.get("accel", "NONE"))
+            if a.get("fetch") and not a.get("mops") and a.get("net") != "REAL":
+                yel.append("對外擷取(" + "/".join(a["fetch"][:3]) + ")沒掛網路橋 " + a.get("net", "NONE"))
             if r["repo"] in ("NEW", "NEWER"):
                 yel.append("倉裡沒有這版(" + r["repo"] + ")")
+            elif r["repo"] == "NO_REPO":
+                yel.append("沒對倉(NO_REPO · 比對不完整)")
             elif r["repo"] == "CONFLICT":
                 yel.append("同版號內容不同(CONFLICT)· 要人看")
             r["lamp"] = "RED" if reds else ("YELLOW" if yel else "GREEN")
@@ -574,6 +582,8 @@ def selftest() -> int:
         mops = "# [VIA:NET-BRIDGE]\nimport VeritasAegisNexus\nURL = 'https://mops.twse.com.tw/x'\n"
         mops_v = "import VeritasAegisNexus_v1652\nURL = 'https://mops.twse.com.tw/y'\n"          # 版號形網路工具 · 沒標記
         tal = "import talib\n"
+        fetch = ("# [VIA:ACCEL-BRIDGE:v0111]\nimport VIA_SuperAccel_Module\nimport requests\n"
+                 "def pull(u):\n    return requests.get(u)\n")                                  # 真加速橋 · 對外擷取 · 沒網路橋
         imponly = "import VIA_SuperAccel_Module\ndef keyword_rank(x=1):\n    return sorted(x)\n"   # 只匯入沒標記 · 預設值不同
         src = t / "in"
         (src / "pkg").mkdir(parents=True)
@@ -585,6 +595,7 @@ def selftest() -> int:
         (src / "Mops_v0100.py").write_text(mops, encoding="utf-8")
         (src / "MopsVer_v0100.py").write_text(mops_v, encoding="utf-8")
         (src / "Ta_v0100.py").write_text(tal, encoding="utf-8")
+        (src / "Fetch_v0100.py").write_text(fetch, encoding="utf-8")
         (src / "pkgx").mkdir()
         (src / "pkgx" / "engine.py").write_text("x = 'download'\n", encoding="utf-8")
         (src / "ImpOnly_v0100.py").write_text(imponly, encoding="utf-8")
@@ -619,6 +630,7 @@ def selftest() -> int:
         repo = t / "repo"
         (repo / "supportive modules").mkdir(parents=True)
         (repo / "supportive modules" / "NLP_Good_v0101.py").write_text(good, encoding="utf-8")
+        (repo / "supportive modules" / "Fetch_v0100.py").write_text(fetch, encoding="utf-8")       # 已在倉 · 仍要黃
         (repo / "supportive modules" / "NLP_Marker_v0102.py").write_text("x=1\n", encoding="utf-8")
         (repo / "supportive modules" / "pkgx").mkdir()
         (repo / "supportive modules" / "pkgx" / "engine.py").write_text("x = 'repo'\n", encoding="utf-8")
@@ -673,6 +685,13 @@ def selftest() -> int:
         miss = run([str(t / "nope_v0100.py")], "nlp", repo, reg)
         mp = paste_pack(miss, [])
         chk("來源不在:燈紅 · NEXT 不會說全綠", miss["lamp"] == "RED" and "全綠" not in mp[-1], mp[-1])
+        chk("對外擷取引擎沒掛網路橋:就算已在倉也黃",
+            by["Fetch_v0100.py"]["repo"] == "SAME" and by["Fetch_v0100.py"]["lamp"] == "YELLOW" and "網路橋" in by["Fetch_v0100.py"]["why"], by["Fetch_v0100.py"].get("why"))
+        nr = run([str(src / "NLP_Good_v0101.py")], "nlp", None, reg)
+        npk = paste_pack(nr, [])
+        chk("沒給倉(NO_REPO):黃 · 不說已在倉 · NEXT 不說全綠",
+            nr["rows"][0]["repo"] == "NO_REPO" and nr["rows"][0]["lamp"] == "YELLOW" and "已在倉" not in nr["rows"][0]["why"] and "全綠" not in npk[-1],
+            (nr["rows"][0].get("why"), npk[-1]))
         chk("JSON 不含原始碼內文(只結構)", "return x.split()" not in Path(files[0]).read_text(encoding="utf-8"))
         chk("骨架 CSS 沒有色碼 · 字級只用 var(--…)",
             not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", STRUCT_CSS)
