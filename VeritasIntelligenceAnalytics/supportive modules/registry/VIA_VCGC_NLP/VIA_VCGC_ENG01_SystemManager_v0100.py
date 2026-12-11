@@ -578,7 +578,7 @@ def verify(reg_path: Path, rules: dict) -> dict:
             with tempfile.TemporaryDirectory() as td:
                 args = [a.replace("{tmp}", td) for a in s["args"]]
                 cp = subprocess.run([sys.executable, str(reg_path.parent / m["path"]), *args], capture_output=True, text=True, timeout=900)
-            row.update(rc=cp.returncode, tail=[ln[:240] for ln in (cp.stdout + "\n" + cp.stderr).strip().splitlines()[-12:]])   # 紅時要看得到原因
+            row.update(rc=cp.returncode, tail=[ln[:240] for ln in (cp.stdout + "\n" + cp.stderr).splitlines() if ln.strip()][-12:])   # 紅時要看得到原因
             row["lamp"] = "GREEN" if cp.returncode == s["baseline"].get("rc", 0) else "RED"
             out.append(row)
             continue
