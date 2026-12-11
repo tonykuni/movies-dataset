@@ -565,6 +565,20 @@ _m.install_compat(__import__("pathlib").Path({reg!r}))
 '''
 
 
+def suite_fails(rep: dict | None, out_dir: Path) -> list:
+    """CLI 自測寫的結果檔(冊 suites[].report):列出沒過的項目「名稱 — 說明」;沒有結果檔 / 讀不到回空。"""
+    if not rep:
+        return []
+    f = out_dir / rep["file"]
+    try:
+        data = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return []
+    items = data.get(rep.get("items", "tests"), []) if isinstance(data, dict) else []
+    return [f"{t.get(rep.get('name', 'name'), '?')}" + (f" — {t.get(rep.get('detail', 'detail'))}" if t.get(rep.get("detail", "detail")) else "")
+            for t in items if isinstance(t, dict) and t.get(rep.get("status", "status")) != rep.get("ok", "PASS")]
+
+
 def verify(reg_path: Path, rules: dict) -> dict:
     reg_path = Path(reg_path).resolve()                 # 寫進 conftest 的路徑要是絕對路徑(pytest 在暫存夾跑)
     reg = json.loads(reg_path.read_text(encoding="utf-8"))
@@ -578,7 +592,11 @@ def verify(reg_path: Path, rules: dict) -> dict:
             with tempfile.TemporaryDirectory() as td:
                 args = [a.replace("{tmp}", td) for a in s["args"]]
                 cp = subprocess.run([sys.executable, str(reg_path.parent / m["path"]), *args], capture_output=True, text=True, timeout=900)
+                fails = suite_fails(s.get("report"), Path(td))
             row.update(rc=cp.returncode, tail=[ln[:240] for ln in (cp.stdout + "\n" + cp.stderr).splitlines() if ln.strip()][-12:])   # 紅時要看得到原因
+            if fails:
+                row["fails"] = fails
+                row["tail"] = [f"FAIL {x}" for x in fails[:12]]                 # 有結果檔就列失敗項目,比輸出尾巴有用
             row["lamp"] = "GREEN" if cp.returncode == s["baseline"].get("rc", 0) else "RED"
             out.append(row)
             continue
@@ -1133,6 +1151,10 @@ def selftest() -> int:
             vr = verify(rp, {"suites": [{"lib": "LX", "kind": "pytest", "root": "nope", "tests": ".", "baseline": {"passed": 0, "failed": 3}}]})
             row = vr["suites"][0]
             chk("verify:設定錯誤不能抵基線的預期失敗(0 過 · 3 錯 → 紅)", row["lamp"] == "RED" and row.get("errors") == 3, row)
+        (t / "rep").mkdir()
+        (t / "rep" / "selftest.json").write_text(json.dumps({"tests": [{"name": "a", "status": "PASS"}, {"name": "checkpoint_resume", "status": "FAIL", "detail": "x"}]}), encoding="utf-8")
+        sf = suite_fails({"file": "selftest.json"}, t / "rep")
+        chk("verify:CLI 自測結果檔 → 列出 FAIL 項目(名稱 — 說明)", sf == ["checkpoint_resume — x"] and suite_fails(None, t) == [], sf)
         bo = t / "bo.py"
         bo.write_text('with p.open("rb") as s:\nwith p.open("r") as s:\nwith a.open("wb") as k, c.open("w", encoding="utf-8") as l:\n', encoding="utf-8")
         chk("vcgc:二進位 open 不算缺 encoding(工具誤判分到預期)· 文字模式沒給照算",
