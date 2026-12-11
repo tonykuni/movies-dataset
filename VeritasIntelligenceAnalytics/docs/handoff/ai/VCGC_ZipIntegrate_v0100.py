@@ -647,15 +647,21 @@ def handoff_card(res: dict, out: Path, ts: str) -> dict:
     rv = [r for r in res["review"] if r["key"] != "handoff"]
     bundle = next((p for p in res["integrate"]["packages"] if p.get("precedence") or p["key"] == "bundle"), None)
     done = [f"{r['zh']}:{r.get('summary', '')[:60]}" for r in rv if r["lamp"] == "GREEN"][:3]
-    todo = [r for r in rv if r["lamp"] in ("RED", "YELLOW")]
-    first = next((r for r in todo if r["lamp"] == "RED"), todo[0] if todo else None)
+    # 未閉環 = 檢視紅黃 + 整合擋下來的(MISSING · REFUSED · CONFLICT)+ 剩下清單的紅黃(報告頁 · 衝突待裁 …;灰的靜態項另列)
+    todo = [(r["lamp"], r["zh"], r.get("summary", "")) for r in rv if r["lamp"] in ("RED", "YELLOW")]
+    todo += [("RED" if x["status"] != "CONFLICT" else "YELLOW", f"整合 {x['status']} {x.get('rel') or x.get('member')}", x.get("why", ""))
+             for x in res["integrate"].get("rows", []) if x["status"] in ("MISSING", "REFUSED", "CONFLICT")]
+    todo += [(x["lamp"], x["item"], x["why"]) for x in res.get("remaining", [])
+             if x["lamp"] in ("RED", "YELLOW") and not x["item"].startswith("檢視 ") and not x["item"].startswith("衝突待裁 ")]
+    later = [x for x in res.get("remaining", []) if x["lamp"] not in ("RED", "YELLOW")]
+    first = next((t for t in todo if t[0] == "RED"), todo[0] if todo else None)
     L = [f"# VCGC 交接卡 · {res['at']}", "",
          f"- [整體健康度] {res['lamp']}(整合 {res['integrate_lamp']} · 檢視 {res['review_lamp']})",
          f"- [最新基準點] {TAG} · 整合包 {Path(bundle['chosen']).name if bundle and bundle.get('chosen') else '—'} · 01_VCGC {res['via']}",
          "- [今日已閉環]"] + [f"  - {d}" for d in done or ["(無綠項)"]] + ["- [未閉環]"]
-    L += [f"  - {r['lamp']} {r['zh']}:{r.get('summary', '')[:100]}" for r in todo] or ["  - (無)"]
-    L += [f"  - {x['lamp']} {x['item']}:{x['why'][:100]}" for x in res.get("remaining", []) if not x["item"].startswith("檢視 ")]
-    L += [f"- [明日第一動] {('先看「' + first['zh'] + '」:' + first.get('summary', '')[:80]) if first else '全綠;下一包照同一行跑'}"]
+    L += [f"  - {lp} {zh}:{why[:100]}" for lp, zh, why in todo] or ["  - (無)"]
+    L += ["- [延後 · 操作員的手]"] + [f"  - {x['lamp']} {x['item']}:{x['why'][:100]}" for x in later] if later else []
+    L += [f"- [明日第一動] {('先看「' + first[1] + '」:' + first[2][:80]) if first else '全綠;下一包照同一行跑'}"]
     txt = "\n".join(L) + "\n"
     (out / "HANDOFF_VCGC_latest.md").write_text(txt, encoding="utf-8")
     (out / f"HANDOFF_VCGC_{ts}.md").write_text(txt, encoding="utf-8")
@@ -939,6 +945,12 @@ def selftest() -> int:
         hres = {"at": "x", "lamp": "RED", "integrate_lamp": "GREEN", "review_lamp": "RED", "via": str(bv), "remaining": [{"lamp": "GRAY", "item": "編號", "why": "延後"}],
                 "integrate": {"packages": [{"key": "bundle", "chosen": "/d/VIA_VCGC_Integrate_x.zip"}]},
                 "review": [{"key": "compile", "zh": "編譯", "lamp": "GREEN", "summary": "3/3"}, {"key": "tools", "zh": "工具", "lamp": "RED", "summary": "praddle 缺"}]}
+        hres2 = dict(hres, lamp="YELLOW", review=[{"key": "compile", "zh": "編譯", "lamp": "GREEN", "summary": "3/3"}], remaining=[],
+                     integrate={"packages": [], "rows": [{"status": "CONFLICT", "rel": "docs/x.py", "why": "內容不同,收件待裁"}]})
+        hc2 = handoff_card(hres2, t, "20260102_000000")
+        ht2 = (t / "HANDOFF_VCGC_latest.md").read_text(encoding="utf-8")
+        chk("交接卡:只有整合衝突(檢視全綠)→ 未閉環算進去、明日第一動指向衝突,不寫「全綠」",
+            "未閉環 1 項" in hc2["summary"] and "整合 CONFLICT docs/x.py" in ht2 and "全綠" not in ht2 and "[明日第一動] 先看「整合 CONFLICT" in ht2, ht2)
         hc = handoff_card(hres, t, "20260101_000000")
         ht = (t / "HANDOFF_VCGC_latest.md").read_text(encoding="utf-8")
         chk("交接卡:健康度 · 基準點 · 已閉環 · 未閉環 · 明日第一動(先看紅的);最新 + 時戳各一份",
