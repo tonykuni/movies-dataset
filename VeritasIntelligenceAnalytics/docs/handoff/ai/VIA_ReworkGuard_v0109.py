@@ -29,6 +29,8 @@ except Exception:  # noqa: BLE001
     VIA_ACCEL = None  # graceful:加速器缺席零影響(自測記一檢)
 # ===== [VIA:ACCEL-BRIDGE:END] =====
 import ast
+import json
+import os
 import importlib.util
 import re
 import sys
@@ -92,7 +94,18 @@ def _v0101():
 
 def pr_tip(repo) -> str:
     """本 PR 真正的頭:CI(actions/checkout 的 pull_request 預設)檢出的是 GitHub 合成的合併提交(父 = base 尖 · PR 頭)
-    → 取第二個父;一般檢出(單父)就是 HEAD 本身。"""
+    → 取第二個父;一般檢出(單父)就是 HEAD 本身。
+    PR 頭自己就是合併提交(把下層 PR 併上來)時,第二個父是被併進來的分支,不是 PR 頭
+    → 有 GitHub 事件檔(GITHUB_EVENT_PATH 的 pull_request.head.sha)且本地有這個提交就用它(2026-12-12 #915 CI 誤紅)。"""
+    ev = os.environ.get("GITHUB_EVENT_PATH")
+    if ev:
+        try:
+            sha = (json.loads(Path(ev).read_text(encoding="utf-8")).get("pull_request") or {}).get("head", {}).get("sha")
+            if sha:
+                BASE.git(repo, "cat-file", "-e", sha + "^{commit}")
+                return sha
+        except (OSError, ValueError, RuntimeError, AttributeError):
+            pass
     try:
         parents = BASE.git(repo, "rev-list", "--parents", "-n", "1", "HEAD").split()
     except RuntimeError:
@@ -222,6 +235,27 @@ def selftest() -> int:
         g("checkout", "-q", "mine")
         both = d_openpr(str(td2), "origin/main", ch, False, {"7", "8"})
         prev = _PREV_OPENPR(str(td2), "origin/main", ch, False, {"7"})
+        g("checkout", "-q", "-b", "below", b0)                            # PR 頭自己是合併提交(把下層 PR 併上來)
+        (td2 / "below.txt").write_text("b\n", encoding="utf-8")
+        g("add", "-A"); g("commit", "-q", "-m", "below")
+        below = g("rev-parse", "HEAD")
+        g("checkout", "-q", "mine")
+        g("merge", "-q", "--no-ff", "--no-edit", "below")
+        head_m = g("rev-parse", "HEAD")
+        evf = Path(tempfile.mkdtemp(prefix="via_rework109_ev_")) / "event.json"
+        evf.write_text(json.dumps({"pull_request": {"head": {"sha": head_m}}}), encoding="utf-8")
+        old_ev = os.environ.pop("GITHUB_EVENT_PATH", None)
+        try:
+            tip_plain = pr_tip(str(td2))
+            os.environ["GITHUB_EVENT_PATH"] = str(evf)
+            tip_ev = pr_tip(str(td2))
+            evf.write_text(json.dumps({"pull_request": {"head": {"sha": "0" * 40}}}), encoding="utf-8")
+            tip_bad = pr_tip(str(td2))
+        finally:
+            os.environ.pop("GITHUB_EVENT_PATH", None)
+            if old_ev is not None:
+                os.environ["GITHUB_EVENT_PATH"] = old_ev
+            shutil.rmtree(evf.parent, ignore_errors=True)
     finally:
         shutil.rmtree(td2, ignore_errors=True)
     chk("R2:疊在上面的開著 PR(含本 PR 的檔)不算撞;旁支真撞照樣紅(前版會誤紅)",
@@ -229,6 +263,8 @@ def selftest() -> int:
         and not any("#7" in x[2] for x in both) and any(x[0] == "RED" and "#7" in x[2] for x in prev), (stacked, both, prev))
     chk("CI 檢出的是合成合併提交時,照樣認得疊在上面的 PR(取第二個父當本 PR 頭);旁支照樣紅",
         not any(x[0] == "RED" and "#7" in x[2] for x in merged) and any(x[0] == "RED" and "#8" in x[2] for x in merged), merged)
+    chk("PR 頭自己是合併提交:有事件檔就用 pull_request.head.sha(不誤取被併進來的分支);事件檔的提交不在本地 → 退回舊判斷",
+        tip_ev == head_m and tip_plain == below and tip_bad == below, (tip_ev, tip_plain, tip_bad, head_m, below))
     chk("BASE.d_openpr 換成本版", BASE.d_openpr is d_openpr)
     acc_file = next((q / "supportive modules" / "VIA_SuperAccel_Module.py" for q in Path(__file__).resolve().parents
                      if (q / "supportive modules" / "VIA_SuperAccel_Module.py").exists()), None)
