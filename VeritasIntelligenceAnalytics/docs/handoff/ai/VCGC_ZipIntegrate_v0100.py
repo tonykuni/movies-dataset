@@ -498,8 +498,27 @@ def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) 
                                                       else (lines[0][:160] if lines else ""))),
                    tail=[ln[:200] for ln in lines[-8:]],
                    reds=[ln[:200] for ln in lines if re.search(r"\bRED\b|✗|Traceback|Error|錯", ln)][:12])
+        if st.get("foreign_red_demote") and lamp == "RED":
+            _foreign_demote(row, lines, via, st["foreign_red_demote"])
         res.append(row)
     return res
+
+
+def _foreign_demote(row: dict, lines: list, via: Path, fd: dict) -> None:
+    """工具註冊燈:紅的列全是鎖冊上「別系統夾」的工具(例 praddle 在 03_VRN)→ VCGC 這邊註冊是全的,降黃並寫明交哪個系統部署。
+    只要有一列紅是 01_VCGC 自己的工具,照紅。"""
+    try:
+        book = json.loads((via / fd.get("lock", "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json")).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    own = fd.get("own_prefix", "01_VCGC/")
+    where = {k: v["path"].split("/")[0] for k, v in book.items() if isinstance(v, dict) and isinstance(v.get("path"), str) and not v["path"].startswith(own)}
+    red_keys = [m.group(1) for ln in lines for m in [re.match(r"RED\s+([A-Za-z0-9_]+)\s", ln)] if m]
+    if red_keys and all(k in where for k in red_keys):
+        row["lamp"] = "YELLOW"
+        row["owner_gap"] = {k: where[k] for k in red_keys}
+        row["reds"] = [f"VCGC 自己的工具註冊全齊;紅的 {len(red_keys)} 支在別系統夾:"
+                       + " · ".join(f"{k} → {where[k]}(由該系統自己部署,VCGC 不寫)" for k in red_keys)] + row.get("reds", [])
 
 
 # ---------------------------------------------------------------- 頁面 · paste 包
@@ -916,6 +935,15 @@ def selftest() -> int:
         chk("冊:別系統的步驟(叫它的管理器 · 讀它的收據)都標 owner,不算進 VCGC 總燈",
             all(st.get("owner") for st in live["review"] if st.get("builtin") == "monitor" or str(st.get("tool", "")).startswith("../")),
             [st["key"] for st in live["review"] if (st.get("builtin") == "monitor" or str(st.get("tool", "")).startswith("../")) and not st.get("owner")])
+        (via / "supportive modules/registry").mkdir(parents=True, exist_ok=True)
+        (via / "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json").write_text(json.dumps(
+            {"praddle": {"path": "03_VRN/functional modules/VRN/P_v0100.py"}, "token": {"path": "01_VCGC/supportive modules/registry/T_v0100.py"}}), encoding="utf-8")
+        r_fd = {"key": "tools", "lamp": "RED", "reds": []}
+        _foreign_demote(r_fd, ["[工具註冊清單] RED", "RED    praddle     P_v0100.py · 缺"], via, {})
+        r_own = {"key": "tools", "lamp": "RED", "reds": []}
+        _foreign_demote(r_own, ["RED    praddle     P_v0100.py", "RED    token     T_v0100.py"], via, {})
+        chk("工具註冊燈:紅的只有別系統夾的工具 → 降黃並寫明交 03_VRN;有一支是 VCGC 自己的 → 照紅",
+            r_fd["lamp"] == "YELLOW" and "03_VRN" in r_fd["reds"][0] and r_own["lamp"] == "RED", [r_fd, r_own])
         chk("別系統自己的燈帶 owner(照列;run 的 VCGC 總燈不算它)", rvo[0]["lamp"] == "RED" and rvo[0]["owner"] == "VRN", rvo)
         chk("旁邊系統的管理器:叫 03_VRN 自己的 monitor(在它自己的夾跑)· 02_VDF 不在 → 灰、不跑",
             rvs[0]["lamp"] == "GREEN" and "cwd=03_VRN" in rvs[0]["summary"] and rvs[1]["lamp"] == "GRAY" and "旁邊沒有" in rvs[1]["summary"], rvs)
