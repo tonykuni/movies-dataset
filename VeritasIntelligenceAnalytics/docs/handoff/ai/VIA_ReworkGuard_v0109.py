@@ -90,6 +90,16 @@ def _v0101():
     return m
 
 
+def pr_tip(repo) -> str:
+    """本 PR 真正的頭:CI(actions/checkout 的 pull_request 預設)檢出的是 GitHub 合成的合併提交(父 = base 尖 · PR 頭)
+    → 取第二個父;一般檢出(單父)就是 HEAD 本身。"""
+    try:
+        parents = BASE.git(repo, "rev-list", "--parents", "-n", "1", "HEAD").split()
+    except RuntimeError:
+        return "HEAD"
+    return parents[2] if len(parents) == 3 else "HEAD"
+
+
 def d_openpr(repo, base, ch, fetch: bool, open_prs: set | None = None) -> list:
     """同 v0104;疊在本 PR 上面的開著 PR(頭含本 HEAD)改以本 HEAD 為起點比,只看它自己新增的。"""
     if fetch:
@@ -97,15 +107,16 @@ def d_openpr(repo, base, ch, fetch: bool, open_prs: set | None = None) -> list:
     op = BASE.open_pr_list() if open_prs is None else {str(x) for x in open_prs}
     if op is None:                                    # 沒有開著清單(本機只亮黃):照前版
         return _PREV_OPENPR(repo, base, ch, False, None)
+    tip = pr_tip(repo)
     try:
-        desc = {r.split("/")[-1] for r in BASE.git(repo, "for-each-ref", "--format=%(refname)", "--contains=HEAD",
+        desc = {r.split("/")[-1] for r in BASE.git(repo, "for-each-ref", "--format=%(refname)", f"--contains={tip}",
                                                     "refs/remotes/pr/").split() if r}
     except RuntimeError:
         desc = set()
     desc &= op
     out = _PREV_OPENPR(repo, base, ch, False, op - desc)
     if desc:
-        above = [x for x in _PREV_OPENPR(repo, "HEAD", ch, False, desc) if x[0] != "GRAY"]
+        above = [x for x in _PREV_OPENPR(repo, tip, ch, False, desc) if x[0] != "GRAY"]
         if above:
             out = [x for x in out if x[0] != "GRAY"] + above
     return out
@@ -205,6 +216,10 @@ def selftest() -> int:
         g("checkout", "-q", "mine")
         ch = {"A": ["Tool_v0100.py"], "U": [], "M": [], "D": []}
         stacked = d_openpr(str(td2), "origin/main", ch, False, {"7"})
+        g("checkout", "-q", "--detach", "origin/main")                    # 照 CI:檢出合成合併提交(main 尖 + mine)
+        g("merge", "-q", "--no-ff", "--no-edit", "mine")
+        merged = d_openpr(str(td2), "origin/main", ch, False, {"7", "8"})
+        g("checkout", "-q", "mine")
         both = d_openpr(str(td2), "origin/main", ch, False, {"7", "8"})
         prev = _PREV_OPENPR(str(td2), "origin/main", ch, False, {"7"})
     finally:
@@ -212,6 +227,8 @@ def selftest() -> int:
     chk("R2:疊在上面的開著 PR(含本 PR 的檔)不算撞;旁支真撞照樣紅(前版會誤紅)",
         not any(x[0] == "RED" for x in stacked) and any(x[0] == "RED" and "#8" in x[2] for x in both)
         and not any("#7" in x[2] for x in both) and any(x[0] == "RED" and "#7" in x[2] for x in prev), (stacked, both, prev))
+    chk("CI 檢出的是合成合併提交時,照樣認得疊在上面的 PR(取第二個父當本 PR 頭);旁支照樣紅",
+        not any(x[0] == "RED" and "#7" in x[2] for x in merged) and any(x[0] == "RED" and "#8" in x[2] for x in merged), merged)
     chk("BASE.d_openpr 換成本版", BASE.d_openpr is d_openpr)
     acc_file = next((q / "supportive modules" / "VIA_SuperAccel_Module.py" for q in Path(__file__).resolve().parents
                      if (q / "supportive modules" / "VIA_SuperAccel_Module.py").exists()), None)
