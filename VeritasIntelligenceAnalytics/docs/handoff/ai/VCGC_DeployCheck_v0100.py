@@ -334,6 +334,10 @@ def render_html(rep: dict, repo: Path | None) -> str:
     e = html.escape
     c = rep["counts"]
     chips = "".join(f'<span class="chip"><span class="lamp {k}"></span>{LABEL[k]} <b>{c.get(k, 0)}</b></span>' for k in ("GREEN", "YELLOW", "RED", "GRAY"))
+    tu = rep.get("target_unreadable") or []
+    warn = ("" if not tu else f'<details open><summary><span class="lamp YELLOW"></span> 目標沒掃完整 {len(tu)} 項'
+            '(讀不到 · 走不進去 · zip 截斷)→ 總燈最多黃</summary><div class="ls">'
+            + "<br>".join(e(x) for x in tu[:200]) + ("<br>…" if len(tu) > 200 else "") + "</div></details>")   # Codex #909
     rows = []
     for r in sorted(rep["rows"], key=lambda r: -RANK[r["lamp"]]):   # 紅 → 黃 → 灰 → 綠
         extra = []
@@ -360,7 +364,8 @@ td.l{{width:18px;text-align:center}}td.nm{{font-weight:600;min-width:160px;font-
 .src,.at{{font-family:var(--s-mono);font-size:var(--s-fs-label);line-height:1.35;color:var(--s-mute);font-weight:400}}details summary{{cursor:pointer;color:var(--s-mute);font-size:var(--s-fs-label)}}.ls{{font-family:var(--s-mono);font-size:var(--s-fs-label);line-height:1.4;max-height:220px;overflow:auto}}
 </style></head><body><h1>VCGC 部署檢查 · 有沒有進 01_VCGC</h1>
 <div class="meta">目標 {e(rep["target"])} · 目標檔 {rep["target_files"]}(含 zip 成員)· {e(rep["at"])} · {e(src)} · {e(TAG)}</div>
-<div class="chips">{chips}<span class="chip">來源 <b>{len(rep["rows"])}</b></span></div>
+<div class="chips"><span class="chip"><span class="lamp {rep["lamp"]}"></span>總燈 <b>{LABEL[rep["lamp"]] if rep["lamp"] != "YELLOW" or not rep.get("target_unreadable") else "目標沒掃完整"}</b></span>{chips}<span class="chip">來源 <b>{len(rep["rows"])}</b></span></div>
+{warn}
 <div class="tw"><table><thead><tr><th>燈</th><th>來源</th><th>類型</th><th>判定</th><th>在 / 應有</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
 </body></html>"""
 
@@ -371,17 +376,18 @@ def paste_pack(rep: dict) -> str:
            f"(應查 {len(rep['rows'])} · 已查 {len(rep['rows']) - c.get('GRAY', 0)} · 略過 {c.get('GRAY', 0)})"]
     if rep.get("target_unreadable"):
         out.append(f"[YELLOW] 目標有 {len(rep['target_unreadable'])} 檔讀不到(只比檔名 / 大小):{'; '.join(rep['target_unreadable'][:3])}")
+    body = []
     for r in sorted(rep["rows"], key=lambda r: -RANK[r["lamp"]]):
         hn = f" · {r['have']}/{r['need']}" if r.get("need") else ""
-        out.append(f"[{r['lamp']}] {r['name']} · {r['kind']} · {r['why']}{hn}")
-        for x in (r.get("missing") or [])[:3]:
-            out.append(f"    缺 {x}")
-        if len(out) > 56:
-            out.append("    …(其餘見 HTML / JSON)")
-            break
+        body.append(f"[{r['lamp']}] {r['name']} · {r['kind']} · {r['why']}{hn}")
+        body += [f"    缺 {x}" for x in (r.get("missing") or [])[:3]]
+    room = 60 - len(out) - 1                       # 末行 NEXT 先留位(Codex #909:截斷不能吃掉 NEXT)
+    if len(body) > room:
+        body = body[:room - 1] + ["    …(其餘見 HTML / JSON)"]
+    out += body
     nxt = "全部已部署" if rep["lamp"] == "GREEN" else "紅 / 黃的那幾件要部署進 01_VCGC(或確認目標有較新版就好);灰 = 來源路徑不在"
     out.append(f"NEXT: {nxt}")
-    return "\n".join(out[:60])
+    return "\n".join(out)
 
 
 # ---------------------------------------------------------------- 執行
@@ -558,6 +564,15 @@ def selftest() -> int:
         finally:
             MAX_ZIP_MEMBERS = keep2
         chk("目標 zip 超過上限:照實列進讀不到(總燈不給全綠)(Codex #909)", any("只索引前" in x for x in idx2["unreadable"]), idx2["unreadable"])
+        fake = {"lamp": "YELLOW", "target": "T", "target_files": 1, "target_unreadable": ["big.zip 成員超過 1,只索引前 1 個"], "at": "x",
+                "counts": {"GREEN": 1, "YELLOW": 0, "RED": 0, "GRAY": 0},
+                "rows": [{"src": "s", "name": "s", "kind": "file", "lamp": "GREEN", "why": "內容相同", "have": 1, "need": 1}]}
+        hh = render_html(fake, None)
+        chk("HTML 顯示總燈與目標沒掃完整(Codex #909)", 'lamp YELLOW' in hh and "目標沒掃完整" in hh and "只索引前" in hh)
+        many = dict(fake, lamp="RED", target_unreadable=[], rows=[{"src": f"s{i}", "name": f"s{i}", "kind": "dir", "lamp": "RED", "why": "都不在",
+                    "have": 0, "need": 3, "missing": ["a", "b", "c"] if i != 7 else ["a", "b"]} for i in range(29)])
+        pk = paste_pack(many).splitlines()
+        chk("paste 包 ≤ 60 行且末行一定是 NEXT(Codex #909)", len(pk) <= 60 and pk[-1].startswith("NEXT:") and "其餘見" in pk[-2], (len(pk), pk[-2:]))
 
         def boom():
             raise PermissionError("denied")
