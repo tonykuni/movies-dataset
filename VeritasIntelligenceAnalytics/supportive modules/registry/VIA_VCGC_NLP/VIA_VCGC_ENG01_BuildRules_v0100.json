@@ -217,6 +217,13 @@
    "old": "DEFAULT_REGISTRY = Path(__file__).with_name(\"VIA_SSOT_Engine_Registry_v5.json\")",
    "new": "DEFAULT_REGISTRY = Path(__file__).resolve().parents[1] / \"RES\" / \"L09\" / \"VIA_SSOT_Engine_Registry_v5.json\"  # VIA_VCGC_ENG01",
    "why": "登錄冊改指 RES/L09(倉內原包本來就缺這檔,行為同原件)"
+  },
+  {
+   "lib": "L02",
+   "file": "api.py",
+   "old": "from __future__ import annotations\n",
+   "new": "# VIA_VCGC_ENG01:這支不用延後註解(原件第 3 行 from __future__ import annotations)——FastAPI 解不到 create_app 內的區域模型(ProcessBody),裝了 FastAPI 的環境一匯入就 PydanticUndefinedAnnotation\n",
+   "why": "操作員主機 2026-12-11 實跑:CLS24 匯入 PydanticUndefinedAnnotation: name 'ProcessBody' is not defined;原件同碼同錯(容器沒裝 FastAPI 才沒現形);只改 VCGC 副本,VRN 原件不動"
   }
  ],
  "resources": [
