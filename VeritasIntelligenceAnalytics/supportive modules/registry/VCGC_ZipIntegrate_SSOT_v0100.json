@@ -296,7 +296,20 @@
   ],
   "chain": true,
   "why": "主機 01_VCGC 是舊版分家(共用件留在 00_Shared);新工具鎖冊路徑一律 01_VCGC/ → 缺的從旁邊 00_Shared 補(含前版鏈),只補不蓋;兩邊都沒有 = 紅;鎖冊要的別系統工具(如 70_VRN_Rules 的 SUP_MDL743 / 866 / 746)照 SplitCopy v0102 自足規則,唯讀副本放進 01_VCGC(只補不蓋,不動來源夾)",
-  "bundle_why": "主機 2026-12-12 第三輪:VeritasCeleritas_v1149 · VeritasAegisNexus_v1653 在 01_VCGC 與旁邊夾都沒有 → 整合包另帶 _fill/(鎖冊 01_VCGC/ 工具的整條家族鏈),排在最後補;_fill/ 不走一般整合(skip_member_regex)"
+  "bundle_why": "主機 2026-12-12 第三輪:VeritasCeleritas_v1149 · VeritasAegisNexus_v1653 在 01_VCGC 與旁邊夾都沒有 → 整合包另帶 _fill/(鎖冊 01_VCGC/ 工具的整條家族鏈),排在最後補;_fill/ 不走一般整合(skip_member_regex)",
+  "companions": {
+   "accelerator": [
+    "supportive modules/via_accel_pc_v0100.py",
+    "supportive modules/via_pc_ast_v0100.py",
+    "supportive modules/VeritasAegisNexus_v1653.py",
+    "supportive modules/network/merge_parts/AccelNetParts_v0100.py",
+    "supportive modules/VIA_PC_Libraries_v0100.json"
+   ],
+   "ocr": [
+    "supportive modules/SUP_MDL751_VIATailPick_v0102.py"
+   ]
+  },
+  "companions_why": "鎖冊工具載入時要的旁檔(不在鎖冊上):容器逐一載入 18 支鎖冊工具,缺檔就補、記下 —— 加速器要 PC 執行件 · AST 轉接 · 合併前的 AegisNexus 複本 · AccelNetParts · PC 函式庫表;ocr 要 SUP_MDL751 尾版取用。只補不蓋,含前版鏈"
  },
  "monitor": {
   "bases": [

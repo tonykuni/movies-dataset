@@ -266,15 +266,17 @@ def shared_fill(rules: dict, via: Path, apply: bool, bundle: Path | None = None)
     except ValueError:
         return [{"pkg": "sharedfill", "member": sf["lock"], "rel": sf["lock"], "status": "MISSING", "lamp": "RED", "why": "工具鎖冊讀不到(JSON 壞)"}]
     rows, pre = [], sf.get("prefix", "01_VCGC/")
-    for key, v in book.items():
-        if not (isinstance(v, dict) and isinstance(v.get("path"), str) and v["path"].startswith(pre)):
-            continue
-        rel = v["path"][len(pre):]
+    want = [(key, v["path"][len(pre):]) for key, v in book.items()
+            if isinstance(v, dict) and isinstance(v.get("path"), str) and v["path"].startswith(pre)]
+    want += [(f"{key}+", rel) for key, rels in (sf.get("companions") or {}).items() for rel in rels]   # 鎖冊工具載入時要的旁檔
+    for key, rel in want:
         dest = _safe(via, rel)
-        if dest is None or dest.exists():
+        if dest is None or (dest.exists() and not sf.get("chain")):
             continue
         src_base = next((base for base in sf.get("from", []) if (_fill_root(base, via, bundle) / rel).is_file()), None)
         src = None if src_base is None else _fill_root(src_base, via, bundle) / rel
+        if src is None and dest.exists():
+            continue                              # 尾版在、來源沒有:前版鏈補不了也不算缺(尾版自己載入時會報)
         if src is None:
             rows.append({"pkg": "sharedfill", "member": key, "rel": rel, "status": "MISSING", "lamp": "RED",
                          "why": f"鎖冊 {key} 要的檔 01_VCGC 沒有,旁邊 {' / '.join(sf.get('from', []))} 也沒有:要從倉重新分家(SplitCopy)"})
@@ -743,13 +745,22 @@ def selftest() -> int:
         rz = review_zips([zb], ["^_fill/"], t / "rvz")
         chk("檢視用壓縮檔:去掉 _fill/ 成員(同名副本),原檔不動",
             rz[0].name == zb.name and zipfile.ZipFile(rz[0]).namelist() == ["docs/a.py"] and len(zipfile.ZipFile(zb).namelist()) == 2, rz)
+        (t / "00_Shared/supportive modules/Pc_v0100.py").write_text("P = 1\n", encoding="utf-8")
+        fc = shared_fill(dict(rules, shared_fill=dict(rules["shared_fill"], companions={"accelerator": ["supportive modules/Pc_v0100.py"]})), via, apply=True)
+        chk("共用件補:鎖冊工具的旁檔(冊 companions)一併補", [(r["member"], r["rel"], r["status"]) for r in fc if r["status"] == "FILLED"]
+            == [("accelerator+", "supportive modules/Pc_v0100.py", "FILLED")], fc)
         bf = t / "bundle/_fill/supportive modules"
         bf.mkdir(parents=True)
         for v_ in ("0100", "0101"):
             (bf / f"Ghost_v{v_}.py").write_text(f"G = '{v_}'\n", encoding="utf-8")
         lockp.write_text(json.dumps({"ghost": {"path": "01_VCGC/supportive modules/Ghost_v0101.py"}}), encoding="utf-8")
-        r_b = dict(rules, shared_fill=dict(rules["shared_fill"], **{"from": ["00_Shared", "@bundle:_fill"]}))
+        r_b = dict(rules, shared_fill=dict(rules["shared_fill"], companions={}, **{"from": ["00_Shared", "@bundle:_fill"]}))
         fb = shared_fill(r_b, via, apply=True, bundle=t / "bundle")
+        (via / "supportive modules/Ghost_v0100.py").unlink()
+        fp = shared_fill(r_b, via, apply=True, bundle=t / "bundle")
+        chk("共用件補:尾版已在、前版缺 → 照樣補前版(尾版不蓋)",
+            [(r["rel"], r["status"]) for r in fp] == [("supportive modules/Ghost_v0100.py", "FILLED")]
+            and (via / "supportive modules/Ghost_v0101.py").read_text(encoding="utf-8") == "G = '0101'\n", fp)
         chk("共用件補:旁邊夾都沒有 → 從整合包帶來的 _fill 補(含前版鏈);重跑不再補",
             sorted((r["rel"], r["status"]) for r in fb) == [("supportive modules/Ghost_v0100.py", "FILLED"), ("supportive modules/Ghost_v0101.py", "FILLED")]
             and "@bundle:_fill/" in fb[0]["why"] and shared_fill(r_b, via, apply=True, bundle=t / "bundle") == [], fb)
