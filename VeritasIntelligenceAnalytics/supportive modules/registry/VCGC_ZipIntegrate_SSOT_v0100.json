@@ -222,6 +222,30 @@
    "lamp_key": "lamp"
   },
   {
+   "key": "vdf_monitor",
+   "zh": "VDF 自己的 monitor(VDF SystemManager · 寫它自己的收據)",
+   "tool": "../02_VDF/functional modules/VDF/VDF_SystemManager_v*.py",
+   "args": [
+    "monitor"
+   ],
+   "cwd": "../02_VDF",
+   "timeout": 900,
+   "lamp_json": "../02_VDF/VIA_Reports/vdf/monitor/VDF_MONITOR_latest.json",
+   "owner": "VDF"
+  },
+  {
+   "key": "vrn_monitor",
+   "zh": "VRN 自己的 monitor(VRN SystemManager · 寫它自己的收據)",
+   "tool": "../03_VRN/functional modules/VRN/VRN_SystemManager_v*.py",
+   "args": [
+    "monitor"
+   ],
+   "cwd": "../03_VRN",
+   "timeout": 900,
+   "lamp_json": "../03_VRN/VIA_Reports/vrn/monitor/VRN_MONITOR_latest.json",
+   "owner": "VRN"
+  },
+  {
    "key": "monitor_vdf",
    "zh": "VDF 自報狀態(只讀收據)",
    "builtin": "monitor",
@@ -346,7 +370,7 @@
   "operator_notes": {
    "VDF": "操作員 2026-12-11 23:31:VDF 已經收尾"
   },
-  "why": "VCGC 只讀別系統自己寫的收據(不執行它們的 SystemManager、不寫它們的夾);超過 48 小時 = 黃(過期);沒有收據 = 灰"
+  "why": "VCGC 不寫別系統的檔:先叫 VDF / VRN 自己的 SystemManager(VDF monitor · VRN monitor,它們寫它們自己的收據),再只讀收據的燈;超過 48 小時 = 黃;沒有收據 = 灰。操作員 2026-12-12 00:57 選「同一行叫它們自己的管理器」"
  },
  "rules_precedence": "冊取執行中這支工具旁邊的那本(整合包帶的最新)優先;同版號也取它 —— 免得先讀到 01_VCGC 上一輪的舊冊",
  "review_skip_member_regex": [

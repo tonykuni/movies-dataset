@@ -436,7 +436,7 @@ def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) 
     steps = rules.get("review", [])
     for i, st in enumerate(steps):
         progress(40 + 55 * i / max(1, len(steps)), f"ACC07_PANORAMA {st['key']}")
-        row = {"key": st["key"], "zh": st["zh"]}
+        row = {"key": st["key"], "zh": st["zh"], **({"owner": st["owner"]} if st.get("owner") else {})}
         if st.get("builtin") == "compile":
             row.update(compile_check(via, integrated_py))
             res.append(row)
@@ -449,9 +449,10 @@ def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) 
             row.update(lamp="GRAY", summary="下載夾沒有這次的來源件(已清掉或還沒下載):這一步不跑")
             res.append(row)
             continue
-        tool = tok if st["tool"] == "@token" else tail(via, st["tool"])
+        sib = st["tool"].startswith("../")                # 旁邊系統自己的管理器(../03_VRN/… · ../02_VDF/…):只叫它的動詞,它寫它自己的收據
+        tool = tok if st["tool"] == "@token" else (tail(via.parent, st["tool"][3:]) if sib else tail(via, st["tool"]))
         if tool is None:
-            row.update(lamp="GRAY", summary=f"01_VCGC 裡沒有 {st['tool']}(這一步未跑)")
+            row.update(lamp="GRAY", summary=f"{'旁邊' if sib else '01_VCGC 裡'}沒有 {st['tool']}(這一步未跑)")
             res.append(row)
             continue
         args = []
@@ -470,7 +471,7 @@ def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) 
         t0 = time.time()
         try:
             cp = subprocess.run([sys.executable, "-W", "ignore", str(tool), *args], capture_output=True, text=True,
-                                timeout=st.get("timeout", 600), env=env, cwd=str(via))
+                                timeout=st.get("timeout", 600), env=env, cwd=str((via / st["cwd"]).resolve() if st.get("cwd") else via))
             rc, text = cp.returncode, (cp.stdout or "") + "\n" + (cp.stderr or "")
         except subprocess.TimeoutExpired:
             rc, text = None, f"逾時 {st.get('timeout', 600)}s"
@@ -541,7 +542,10 @@ def render(res: dict, via: Path) -> str | None:
     pk = "".join(f"<tr><td>{lamp(p.get('lamp'))}</td><td>{esc(p['zh'])}</td><td class='note'>{esc(Path(p['chosen']).name if p['chosen'] else '—')}</td>"
                  f"<td>{esc(' · '.join(f'{k} {v}' for k, v in sorted(p['counts'].items())) or p.get('why', ''))}</td>"
                  f"<td class='note'>{esc(', '.join(Path(s).name for s in p['superseded']) or '—')}</td></tr>" for p in res["integrate"]["packages"])
-    rv = "".join(f"<tr><td>{lamp(r['lamp'])}</td><td>{esc(r['zh'])}</td><td>{esc(r.get('summary', ''))}</td>"
+    def _det(r):                                          # 紅 / 黃的原因行也上頁(只貼頁面也看得到 FAIL 是哪一項)
+        d = [x for x in (r.get("reds") or r.get("bad") or []) if x.strip(" ↳RED")][:(7 if r["lamp"] == "RED" else 2)] if r["lamp"] in ("RED", "YELLOW") else []
+        return "".join(f"<br><span class='note'>↳ {esc(x[:200])}</span>" for x in d)
+    rv = "".join(f"<tr><td>{lamp(r['lamp'])}</td><td>{esc(r['zh'])}</td><td>{esc(r.get('summary', ''))}{_det(r)}</td>"
                  f"<td class='note'>{esc(str(r.get('rc', '')))}{' · ' + str(r['secs']) + 's' if r.get('secs') is not None else ''}</td></tr>" for r in res["review"])
     attn = [r for r in res["integrate"]["rows"] if r["status"] in ("CONFLICT", "REFUSED", "FOREIGN", "UPDATED", "STALE", "FILLED", "MISSING")]
     at = "".join(f"<tr><td>{lamp(r['lamp'])}</td><td>{esc(r['status'])}</td><td class='note'>{esc(r['rel'] or r['member'])}</td><td>{esc(r['why'])}</td></tr>" for r in attn[:300])
@@ -684,7 +688,7 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
         rv += _review(dict(rules, review=rules.get("finish", [])), via, [], py, out)
         rv.append(backup_step(rules, via, integ, rv, ts))
     il = max((p.get("lamp", "GRAY") for p in integ["packages"]), key=lambda x: RANK[x], default="GRAY")
-    vl = max((r["lamp"] for r in rv), key=lambda x: RANK[x], default="GRAY")
+    vl = max((r["lamp"] for r in rv if not r.get("owner")), key=lambda x: RANK[x], default="GRAY")   # 別系統自己的燈照列,不算進 VCGC 的總燈
     remaining = list(rules.get("remaining_static", []))
     remaining += [{"lamp": "YELLOW", "item": f"衝突待裁 {r['rel']}", "why": r["why"]} for r in integ["rows"] if r["status"] == "CONFLICT"][:50]
     remaining += [{"lamp": r["lamp"], "item": f"檢視 {r['zh']}", "why": r.get("summary", "")} for r in rv if r["lamp"] in ("RED", "YELLOW")]
@@ -891,6 +895,20 @@ def selftest() -> int:
         fc = shared_fill(dict(rules, shared_fill=dict(rules["shared_fill"], companions={"accelerator": ["supportive modules/Pc_v0100.py"]})), via, apply=True)
         chk("共用件補:鎖冊工具的旁檔(冊 companions)一併補", [(r["member"], r["rel"], r["status"]) for r in fc if r["status"] == "FILLED"]
             == [("accelerator+", "supportive modules/Pc_v0100.py", "FILLED")], fc)
+        sysd = t / "03_VRN/functional modules/VRN"
+        sysd.mkdir(parents=True)
+        (sysd / "VRN_SystemManager_v0100.py").write_text("import os\nprint('[VRN] monitor GREEN · cwd=' + os.path.basename(os.getcwd()))\n", encoding="utf-8")
+        rvs = review({"review": [{"key": "vrn_monitor", "zh": "VRN monitor", "tool": "../03_VRN/functional modules/VRN/VRN_SystemManager_v*.py",
+                                  "args": ["monitor"], "cwd": "../03_VRN"},
+                                 {"key": "vdf_health", "zh": "VDF health", "tool": "../02_VDF/functional modules/VDF/VDF_SystemManager_v*.py", "args": ["health"]}]},
+                     via, [], [], t)
+        (sysd / "VRN_SystemManager_v0101.py").write_text("raise SystemExit('[VRN] monitor RED')\n", encoding="utf-8")
+        rvo = review({"review": [{"key": "vrn_monitor", "zh": "VRN monitor", "owner": "VRN", "tool": "../03_VRN/functional modules/VRN/VRN_SystemManager_v*.py",
+                                  "args": ["monitor"], "cwd": "../03_VRN"}]}, via, [], [], t)
+        (sysd / "VRN_SystemManager_v0101.py").unlink()
+        chk("別系統自己的燈帶 owner(照列;run 的 VCGC 總燈不算它)", rvo[0]["lamp"] == "RED" and rvo[0]["owner"] == "VRN", rvo)
+        chk("旁邊系統的管理器:叫 03_VRN 自己的 monitor(在它自己的夾跑)· 02_VDF 不在 → 灰、不跑",
+            rvs[0]["lamp"] == "GREEN" and "cwd=03_VRN" in rvs[0]["summary"] and rvs[1]["lamp"] == "GRAY" and "旁邊沒有" in rvs[1]["summary"], rvs)
         rv0 = review({"review": [{"key": "intake", "zh": "進件", "tool": "@token", "args": ["run", "--src", "@zips"]}]}, via, [], [], t)
         chk("檢視:沒有下載件 → 要 @zips 的步驟灰、不跑(不塞 --)", rv0[0]["lamp"] == "GRAY" and "來源件" in rv0[0]["summary"], rv0)
         zf_ = t / "zf/VIA_VCGC_Integrate_y.zip"
