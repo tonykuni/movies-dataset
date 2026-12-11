@@ -578,7 +578,7 @@ def verify(reg_path: Path, rules: dict) -> dict:
             with tempfile.TemporaryDirectory() as td:
                 args = [a.replace("{tmp}", td) for a in s["args"]]
                 cp = subprocess.run([sys.executable, str(reg_path.parent / m["path"]), *args], capture_output=True, text=True, timeout=900)
-            row.update(rc=cp.returncode, tail=(cp.stdout + cp.stderr).strip().splitlines()[-1:] if (cp.stdout or cp.stderr) else [])
+            row.update(rc=cp.returncode, tail=[ln[:240] for ln in (cp.stdout + "\n" + cp.stderr).strip().splitlines()[-12:]])   # 紅時要看得到原因
             row["lamp"] = "GREEN" if cp.returncode == s["baseline"].get("rc", 0) else "RED"
             out.append(row)
             continue
@@ -797,6 +797,9 @@ def run_local(rules: dict, via: Path, a) -> int:
         base = {k: val for k, val in s["baseline"].items() if k != "why"}
         print(f"  {s['lamp']:6} {s['lib']} {s['kind']} 基線 {base} → " + (s.get("summary") or (f"rc {s.get('rc')}" if "rc" in s else s.get("why", "")))
               + (f" · {s['env_flake']}" if s.get("env_flake") else "") + (f" · {s['better']}" if s.get("better") else ""))
+        if s["lamp"] == "RED" and s.get("tail"):
+            for ln in s["tail"][-4:]:
+                print(f"           RED ↳ {ln}")
     t = vcgc_optimize(out / REGISTRY_NAME, via)
     print_vcgc(t)
     (out_root / "VIA_VCGC_ENG01_TokenReport_latest.json").write_text(json.dumps(t, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -987,6 +990,9 @@ def main(argv=None) -> int:
                 base = {k: v for k, v in s["baseline"].items() if k != "why"}
                 print(f"  {s['lamp']:6} {s['lib']} {s['kind']} 基線 {base} → " + (s.get("summary") or f"rc {s.get('rc')}" if "why" not in s else s["why"])
                       + (f" · {s['env_flake']}" if s.get("env_flake") else ""))
+                if s["lamp"] == "RED" and s.get("tail"):
+                    for ln in s["tail"][-4:]:
+                        print(f"           RED ↳ {ln}")
         return 0 if r["lamp"] != "RED" else 1
     if a.verb == "compat":
         print("import importlib.util as u; s = u.spec_from_file_location('eng01', r'%s'); m = u.module_from_spec(s); s.loader.exec_module(m)" % Path(__file__).resolve())

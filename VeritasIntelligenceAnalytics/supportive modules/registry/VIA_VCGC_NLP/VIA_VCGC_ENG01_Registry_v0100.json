@@ -2,7 +2,7 @@
  "schema": "VIA_VCGC_ENG01_Registry",
  "version": "v0100",
  "manager": "VIA_VCGC_ENG01_SystemManager_v0100.py",
- "built_at": "2026-12-11T18:41:58",
+ "built_at": "2026-12-11T23:34:18",
  "rules": "VIA_VCGC_ENG01_BuildRules_v0100.json",
  "zone": {
   "code": "NLP",
@@ -1351,13 +1351,19 @@
      ]
     }
    ],
-   "sha256": "ce788fab2339ea2634f8d74907104520c9b137fea450073e94300ad1c27c67c0",
+   "sha256": "d32cd25b6798a6cb1c40edd78c8cf25e7ac2b0d308e716bfe5dd7cc190aa246d",
    "edits": [
     {
      "line": 13,
      "kind": "import",
      "old": "from .engine import VIAEngine",
      "new": "from VIA_VCGC_NLP.CLS.VIA_VCGC_CLS25_System_Engine_v0100 import VIAEngine"
+    },
+    {
+     "kind": "anchor",
+     "old": "from __future__ import annotations\n",
+     "new": "# VIA_VCGC_ENG01:這支不用延後註解(原件第 3 行 from __future__ import annotations)——FastAPI 解不到 create_app 內的區域模型(ProcessBody),裝了 FastAPI 的環境一匯入就 PydanticUndefinedAnnotation\n",
+     "why": "操作員主機 2026-12-11 實跑:CLS24 匯入 PydanticUndefinedAnnotation: name 'ProcessBody' is not defined;原件同碼同錯(容器沒裝 FastAPI 才沒現形);只改 VCGC 副本,VRN 原件不動"
     },
     {
      "kind": "bridge",

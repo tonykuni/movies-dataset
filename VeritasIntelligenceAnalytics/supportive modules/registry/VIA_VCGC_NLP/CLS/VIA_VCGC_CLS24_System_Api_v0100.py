@@ -2,8 +2,6 @@
 # -*- coding: utf-8 -*-
 # [VIA:ACCEL-BRIDGE:v0111]
 """FastAPI application factory. The API extra is optional."""
-
-from __future__ import annotations
 # ===== [VIA:ACCEL-BRIDGE:v0111] SuperAccel 加速器橋(VIA_VCGC_ENG01 搬家時注入;graceful) =====
 try:
     import sys as _sa_sys
@@ -19,6 +17,8 @@ try:
 except Exception:  # noqa: BLE001
     VIA_ACCEL = None
 # ===== [VIA:ACCEL-BRIDGE:END] =====
+
+# VIA_VCGC_ENG01:這支不用延後註解(原件第 3 行 from __future__ import annotations)——FastAPI 解不到 create_app 內的區域模型(ProcessBody),裝了 FastAPI 的環境一匯入就 PydanticUndefinedAnnotation
 
 import hmac
 import os
