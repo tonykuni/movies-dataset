@@ -13,7 +13,7 @@
   ② 注入    加速器橋 REAL(有標記且語法樹真的匯入 VIA_SuperAccel_Module)/ MARKER_ONLY / IMPORT_ONLY(只匯入沒標記 = 沒注入)/ NONE;網路橋同理;
             MOPS 檔(名稱或字串常值,用語法樹判)掛網路橋 = 紅;import talib = 紅
   ③ AST 分類 類別 · 函式 · 匯入 → 十五類打分,取主類別(每支檔一類,每個類別也各一類);情景(nlp)命中另記
-  ④ 對倉    同內容已在倉 = SAME · 倉裡同家族有較新版 = REPO_NEWER · 這批較新 = NEWER · 倉裡沒有 = NEW
+  ④ 對倉    同內容已在倉 = SAME · 倉裡同家族有較新版 = REPO_NEWER · 這批較新 = NEWER · 同版號內容不同 = CONFLICT(黃)· 倉裡沒有 = NEW
   ⑤ 模塊化  家族取尾版 · 完全重複的檔 · 跨檔同一個函式(語法樹雜湊相同 → 可抽成共用模組)· 同名不同內容(分岔)·
             依主類別排出建議模組
 燈:紅 = 語法剖不過 · TA-Lib · MOPS 掛網路橋 · zip 讀不到;黃 = 沒有真加速器橋 · 只有標記 · 倉裡沒有(NEW / NEWER)· 有分岔;
@@ -256,7 +256,7 @@ def fn_fingerprint(n) -> str:
 
 def repo_index(repo_via: Path | None) -> dict:
     """倉內 .py:正規化雜湊集合 + 家族 → 最大版號。"""
-    idx = {"sha": set(), "fam": {}, "root": str(repo_via) if repo_via else None, "files": 0}
+    idx = {"sha": set(), "fam": {}, "vers": defaultdict(set), "root": str(repo_via) if repo_via else None, "files": 0}
     if not repo_via or not repo_via.is_dir():
         return idx
     files = []
@@ -277,6 +277,7 @@ def repo_index(repo_via: Path | None) -> dict:
         except OSError:
             continue
         fam, ver = family_of(p.name)
+        idx["vers"][fam].add(_ver_key(ver))
         if _ver_key(ver) > _ver_key(idx["fam"].get(fam, "")) or fam not in idx["fam"]:
             idx["fam"][fam] = ver
         idx["files"] += 1
@@ -315,8 +316,11 @@ def run(srcs: list, scenario: str | None = "nlp", repo_via: Path | None = None, 
             if idx["root"]:
                 if r["sha"] in idx["sha"]:
                     r["repo"] = "SAME"
+                elif fam in idx["fam"] and _ver_key(ver) in idx["vers"].get(fam, ()):
+                    r["repo"] = "CONFLICT"                                   # 同家族同版號、內容不同 → 要人看
+                    r["repo_tail"] = idx["fam"][fam]
                 elif fam in idx["fam"]:
-                    r["repo"] = "REPO_NEWER" if _ver_key(idx["fam"][fam]) >= _ver_key(ver) else "NEWER"
+                    r["repo"] = "REPO_NEWER" if _ver_key(idx["fam"][fam]) > _ver_key(ver) else "NEWER"
                     r["repo_tail"] = idx["fam"][fam]
                 else:
                     r["repo"] = "NEW"
@@ -334,6 +338,8 @@ def run(srcs: list, scenario: str | None = "nlp", repo_via: Path | None = None, 
                 yel.append("加速器橋 " + a.get("accel", "NONE"))
             if r["repo"] in ("NEW", "NEWER"):
                 yel.append("倉裡沒有這版(" + r["repo"] + ")")
+            elif r["repo"] == "CONFLICT":
+                yel.append("同版號內容不同(CONFLICT)· 要人看")
             r["lamp"] = "RED" if reds else ("YELLOW" if yel else "GREEN")
             r["why"] = " · ".join(reds or yel) or "已在倉 · 橋在"
             rows.append(r)
@@ -350,7 +356,7 @@ def run(srcs: list, scenario: str | None = "nlp", repo_via: Path | None = None, 
         "net": {k: sum(1 for r in py if r.get("net") == k) for k in ("REAL", "MARKER_ONLY", "IMPORT_ONLY", "NONE")},
         "mops_net_violation": sum(1 for r in py if r.get("mops") and r.get("net") != "NONE"),
         "talib": sum(1 for r in py if r.get("talib")),
-        "repo": {k: sum(1 for r in py if r.get("repo") == k) for k in ("SAME", "REPO_NEWER", "NEWER", "NEW", "NO_REPO")},
+        "repo": {k: sum(1 for r in py if r.get("repo") == k) for k in ("SAME", "REPO_NEWER", "NEWER", "CONFLICT", "NEW", "NO_REPO")},
         "category": {c["key"]: sum(1 for r in py if r.get("category") == c["key"]) for c in book["categories"]},
         "scenario_hit_files": sum(1 for r in py if r.get("scenario_hits")),
     }
@@ -454,7 +460,7 @@ def to_html(res: dict, via: Path = VIA) -> str:
          + f"<span class='chip'>檔 {s['files']} · .py {s['py']} · 剖不過 {s['syntax_fail']}</span>"
          + f"<span class='chip'>加速器橋 真 {s['accel']['REAL']} · 只有標記 {s['accel']['MARKER_ONLY']} · 只有匯入 {s['accel']['IMPORT_ONLY']} · 沒有 {s['accel']['NONE']}</span>"
          + f"<span class='chip'>網路橋 真 {s['net']['REAL']} · MOPS 違規 {s['mops_net_violation']} · TA-Lib {s['talib']}</span>"
-         + f"<span class='chip'>對倉 同 {s['repo']['SAME']} · 倉較新 {s['repo']['REPO_NEWER']} · 這批較新 {s['repo']['NEWER']} · 倉沒有 {s['repo']['NEW']}</span></div>"]
+         + f"<span class='chip'>對倉 同 {s['repo']['SAME']} · 倉較新 {s['repo']['REPO_NEWER']} · 這批較新 {s['repo']['NEWER']} · 同版不同內容 {s['repo']['CONFLICT']} · 倉沒有 {s['repo']['NEW']}</span></div>"]
     if res["errors"]:
         o.append("<details open><summary>%s 讀不到 · 沒讀完 %d</summary><ul>%s</ul></details>"
                  % (_lamp("RED"), len(res["errors"]), "".join(f"<li class='s'>{e(x['src'])} — {e(x['why'])}</li>" for x in res["errors"])))
@@ -492,7 +498,7 @@ def paste_pack(res: dict, files: list) -> list:
     s = res["summary"]
     lines = [f"[{TAG}] {res['lamp']} · 檔 {s['files']} · .py {s['py']} · 紅 {res['counts']['RED']} · 黃 {res['counts']['YELLOW']} · 綠 {res['counts']['GREEN']} · 灰 {res['counts']['GRAY']}",
              f"  注入:加速器 真 {s['accel']['REAL']} / 標記 {s['accel']['MARKER_ONLY']} / 只匯入 {s['accel']['IMPORT_ONLY']} / 無 {s['accel']['NONE']} · 網路 真 {s['net']['REAL']} · MOPS 違規 {s['mops_net_violation']} · TA-Lib {s['talib']} · 剖不過 {s['syntax_fail']}",
-             f"  對倉:同 {s['repo']['SAME']} · 倉較新 {s['repo']['REPO_NEWER']} · 這批較新 {s['repo']['NEWER']} · 倉沒有 {s['repo']['NEW']}",
+             f"  對倉:同 {s['repo']['SAME']} · 倉較新 {s['repo']['REPO_NEWER']} · 這批較新 {s['repo']['NEWER']} · 同版不同內容 {s['repo']['CONFLICT']} · 倉沒有 {s['repo']['NEW']}",
              "  主類別:" + " · ".join(f"{c['zh']} {s['category'][c['key']]}" for c in res["categories"] if s["category"][c["key"]]),
              f"  模組化:家族 {len(res['plan']['families'])} · 完全重複 {len(res['plan']['duplicates'])} 組 · 可抽共用函式 {len(res['plan']['shared_functions'])} · 分岔 {len(res['plan']['divergent'])}"]
     for x in res["errors"][:5]:
@@ -596,6 +602,7 @@ def selftest() -> int:
         (repo / "supportive modules").mkdir(parents=True)
         (repo / "supportive modules" / "NLP_Good_v0101.py").write_text(good, encoding="utf-8")
         (repo / "supportive modules" / "NLP_Marker_v0102.py").write_text("x=1\n", encoding="utf-8")
+        (repo / "supportive modules" / "NLP_Diverge_v0100.py").write_text("x = 'repo'\n", encoding="utf-8")   # 同版號、不同內容
         before = {p: p.read_bytes() for p in src.rglob("*") if p.is_file()}
         bk = json.loads((reg / f"{BOOK_STEM}_v0100.json").read_text(encoding="utf-8") or "{}")
         if bk.get("limits"):
@@ -622,8 +629,11 @@ def selftest() -> int:
         chk("AST 分類:主類別 analytics_nlp · 類別 NLPEngine 有分類 · 情景命中 jieba",
             by["NLP_Good_v0101.py"]["category"] == "analytics_nlp" and "NLPEngine" in by["NLP_Good_v0101.py"]["class_category"]
             and "jieba" in by["NLP_Good_v0101.py"].get("scenario_hits", []), by["NLP_Good_v0101.py"].get("category_scores"))
-        chk("對倉:同內容(CRLF 也算)= SAME · 倉較新 = REPO_NEWER · 倉沒有 = NEW",
-            by["NLP_Good_v0101.py"]["repo"] == "SAME" and by["NLP_Marker_v0100.py"]["repo"] == "REPO_NEWER" and by["NLP_Diverge_v0100.py"]["repo"] == "NEW")
+        chk("對倉:同內容(CRLF 也算)= SAME · 倉較新 = REPO_NEWER",
+            by["NLP_Good_v0101.py"]["repo"] == "SAME" and by["NLP_Marker_v0100.py"]["repo"] == "REPO_NEWER")
+        chk("對倉:同家族同版號但內容不同 = CONFLICT(黃,不當成已在倉)",
+            by["NLP_Diverge_v0100.py"]["repo"] == "CONFLICT" and by["NLP_Diverge_v0100.py"]["lamp"] == "YELLOW", by["NLP_Diverge_v0100.py"].get("repo"))
+        chk("對倉:倉裡沒有這家族 = NEW", by["ImpOnly_v0100.py"]["repo"] == "NEW", by["ImpOnly_v0100.py"].get("repo"))
         p = res["plan"]
         chk("模塊化:完全重複一組(CRLF 版)· 跨家族同一函式 segment_text · keyword_rank 分岔",
             any(len(d) == 2 for d in p["duplicates"]) and any(x["function"] == "segment_text" for x in p["shared_functions"])
