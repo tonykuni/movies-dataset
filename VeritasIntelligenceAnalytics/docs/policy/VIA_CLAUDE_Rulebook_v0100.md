@@ -548,3 +548,13 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 動詞在 `docs/handoff/ai/VIA_VCGCToolBoard` 尾版:`gate guide "<要做什麼>"`(引導)· `gate check`(逐列燈)· `gate map --png --open`(Plotly 流程圖 · 交互連結圖 · seaborn 快照 · Mermaid)· `gate add … --apply`(新增工具 = 冊出新版號)。
 - 工具註冊清單(`python3 "$E" tools`)十五家:新增 `systemmcp` · `deploycheck` · `devgate`(VIA-TOOL-0283–0285);AI 功能卡 v0109 起每家帶 `links`(交互連結)。
 - 新做好一支工具:① `gate add` 進冊 → ② 要進鎖冊的照 ToolActivate 新版號 + 引擎版本冊席位列 + 功能卡 + `tools activate --apply`。
+
+**2026-12-11 操作員令「register all libs by application category and env all document in vrn vdf」(待登需求 VCGC-REQ377;不是律)**
+
+- 函式庫的「用途類別」= 環境治理冊 `VIA_EnvGovernance_Baseline` 尾版的 `families`(ocr · docs · nlp · data_fetch · table_extraction · plot_ui …);「環境」= 該家族的 `target_env`。新件登記 = 冊出新版號、把件加進它所屬家族的 `members`(import 名和 pip 名不同時補 `import_name_map`),不新增家族、不動 base。
+- 對帳工具:`docs/handoff/ai/VIA_LibsInventory` 尾版 `audit`(只讀;`--apply` 才寫盤冊 `VIA_LibsInventory_SSOT`)。覆蓋率要 100%、L5 / L6 / L7 = 0。裝件仍走 `via-envgov` / `via-install`(操作員的手)。
+
+**2026-12-11 操作員令「所有流程也要大歸類 workflow for vcgc vrn vdf」(待登需求 VCGC-REQ378;不是律)**
+
+- 規則冊 `supportive modules/registry/VCGC_WorkflowTaxonomy_SSOT` 尾版:九大類(C1 入口與編排 … C9 守門 · 備份 · 修復)· 每類關鍵字 · `overrides`(每條寫 why)。
+- 工具 `docs/handoff/ai/VCGC_WorkflowTaxonomy` 尾版 `classify --open`:只讀 VCGC / VRN / VDF 三本工作流冊尾版,出 `VIA_Reports/vcgc/WFTAX_latest.{json,html}`;不寫回任何工作流冊。新工作流進冊後重跑,紅(零分)/ 黃(信心 < 0.6)補關鍵字或 overrides。
