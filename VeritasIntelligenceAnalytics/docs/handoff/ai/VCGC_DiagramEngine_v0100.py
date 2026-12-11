@@ -137,6 +137,21 @@ def css(lock: dict) -> str:
     return root + body + lock["header"]["css"]
 
 
+def font_stack(lock: dict) -> list:
+    """鎖冊字型(CSS 堆疊)→ 字族名清單(照鎖冊順序,去引號)。各後端字型一律從這裡來,不在程式裡寫死字名。"""
+    return [x.strip().strip('"\'') for x in lock["tokens"]["fonts"]["font"].split(",") if x.strip()]
+
+
+def css_font(lock: dict) -> str:
+    """給吃 CSS font-family 的後端(Mermaid · Plotly):鎖冊原字串。"""
+    return lock["tokens"]["fonts"]["font"]
+
+
+def plain_font(lock: dict) -> str:
+    """給 Graphviz / Diagrams 的 fontname:同一份堆疊,不帶引號(dot 字串裡不能有引號)。"""
+    return ", ".join(font_stack(lock))
+
+
 def header(lock: dict, title: str, note: str) -> str:
     h = lock["header"]
     return h["html"].format(brand=html.escape(h["brand_text"]), title=html.escape(title), note=html.escape(note))
@@ -225,8 +240,8 @@ def dot_text(src: dict, lock: dict) -> str:
     t, s = lock["tokens"]["colors"], lock["tokens"]["series"]
     caps = sorted({m["cap"] for m in src["modules"]})
     col = {c: s[i % len(s)] for i, c in enumerate(caps)}
-    o = ["digraph G {", "  graph [rankdir=LR, bgcolor=\"transparent\", fontname=\"DM Sans, Noto Sans TC, sans-serif\", nodesep=0.12, ranksep=0.6];",
-         f"  node [fontname=\"DM Sans, Noto Sans TC, sans-serif\", fontsize=9, color=\"{t['line']}\", fontcolor=\"{t['txt']}\", style=filled, fillcolor=\"{t['chip']}\"];",
+    o = ["digraph G {", f"  graph [rankdir=LR, bgcolor=\"transparent\", fontname=\"{plain_font(lock)}\", nodesep=0.12, ranksep=0.6];",
+         f"  node [fontname=\"{plain_font(lock)}\", fontsize=9, color=\"{t['line']}\", fontcolor=\"{t['txt']}\", style=filled, fillcolor=\"{t['chip']}\"];",
          f"  edge [color=\"{t['mut2']}\", arrowsize=0.5];",
          f"  ENG01 [label=\"VIA_VCGC_ENG01\\nSystemManager\", shape=box, fillcolor=\"{t['sys_bg']}\", color=\"{t['seal']}\", fontcolor=\"{t['seal']}\"];"]
     for c in caps:
@@ -372,14 +387,14 @@ def mermaid_config(lock: dict) -> str:
         "background": t["panel"], "primaryColor": t["chip"], "primaryTextColor": t["txt"], "primaryBorderColor": t["line"],
         "secondaryColor": t["zebra"], "tertiaryColor": t["sys_bg"], "lineColor": t["mut2"], "textColor": t["txt"],
         "mainBkg": t["chip"], "nodeBorder": t["line"], "clusterBkg": t["zebra"], "clusterBorder": t["hair"],
-        "titleColor": t["ink2"], "edgeLabelBackground": t["panel"], "fontFamily": "DM Sans, Noto Sans TC, sans-serif"}})
+        "titleColor": t["ink2"], "edgeLabelBackground": t["panel"], "fontFamily": css_font(lock)}})
 
 
 def mpl_fonts(lock: dict) -> list:
     """鎖冊字型堆疊 → matplotlib font.family:只留本機真的有的字族(照鎖冊順序),最後一定接鎖冊的通用族(sans-serif)。"""
     from matplotlib import font_manager
     have = {f.name for f in font_manager.fontManager.ttflist}
-    stack = [x.strip().strip('"\'') for x in lock["tokens"]["fonts"]["font"].split(",")]
+    stack = font_stack(lock)
     generic = [x for x in stack if x in ("sans-serif", "serif", "monospace")] or ["sans-serif"]
     return [x for x in stack if x in have] + generic[:1]
 
@@ -452,7 +467,7 @@ def plotly_div(src: dict, lock: dict) -> tuple[str | None, str]:
                                 marker={"colors": colors, "line": {"color": t["colors"]["line"], "width": 0.5}},
                                 insidetextfont={"color": t["colors"]["txt"]}))
     fig.update_layout(margin={"t": 4, "l": 4, "r": 4, "b": 4}, height=460, paper_bgcolor=t["colors"]["panel"],
-                      font={"family": "DM Sans, Noto Sans TC, sans-serif", "size": 11, "color": t["colors"]["txt"]})
+                      font={"family": css_font(lock), "size": 11, "color": t["colors"]["txt"]})
     return fig.to_html(full_html=False, include_plotlyjs="inline", config={"displaylogo": False}), ""
 
 
@@ -463,7 +478,7 @@ def diagrams_svg(src: dict, lock: dict) -> tuple[str | None, str]:
     except Exception as ex:  # noqa: BLE001 — 套件版本不同時照實記
         return None, f"{type(ex).__name__}: {ex}"
     t = lock["tokens"]["colors"]
-    font = "DM Sans, Noto Sans TC, sans-serif"
+    font = plain_font(lock)
     libs = Counter(m["lib"] for m in src["modules"])
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "eng01"
@@ -778,6 +793,15 @@ def selftest() -> int:
         jb = json.loads((t / "out_bad" / "DIAGRAM_latest.json").read_text(encoding="utf-8"))
         chk("出好的頁沒過鎖冊對位 → build 紅 · JSON 紅 · 帶原因(後端吐出認不得的顏色)",
             res_bad["lamp"] == "RED" and jb["lamp"] == "RED" and jb["conform"]["lamp"] == "RED" and "視覺鎖" in res_bad.get("why", ""), (res_bad["lamp"], jb.get("conform")))
+        lk2 = json.loads(json.dumps(lock))
+        lk2["tokens"]["fonts"]["font"] = '"X Lock One","Y Two",sans-serif'
+        src0 = {"families": [{"family": "a", "folder": "f", "version": "v1"}], "modules": [{"id": "M1", "kind": "CLS", "cap": "C", "lib": "L1", "n": 1}]}
+        own = Path(__file__).read_text(encoding="utf-8")
+        code_only = own.split("def selftest()")[0]
+        chk("各後端字型全從鎖冊來:改鎖冊字型 → DOT · Mermaid 跟著換;程式裡沒有寫死字名",
+            'fontname="X Lock One, Y Two, sans-serif"' in dot_text(src0, lk2)
+            and json.loads(mermaid_config(lk2))["themeVariables"]["fontFamily"] == lk2["tokens"]["fonts"]["font"]
+            and "DM Sans" not in code_only and "Noto Sans TC" not in code_only, dot_text(src0, lk2)[:300])
         chk("React Flow = 灰(只產資料)· 不會讓總燈變紅", next(f for f in res["figures"] if f["key"] == "reactflow")["lamp"] == "GRAY")
         res2 = build(t / "out2", reg=reg, via=via, force_missing={"mermaid", "graphviz", "plotly", "seaborn", "diagrams", "d2"})
         chk("後端全沒裝:不倒、總燈黃、各圖退成原文", res2["lamp"] == "YELLOW" and "<pre>" in (t / "out2" / "DIAGRAM_latest.html").read_text(encoding="utf-8"), res2["counts"])
