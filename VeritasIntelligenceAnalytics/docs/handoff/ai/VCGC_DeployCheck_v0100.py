@@ -92,8 +92,8 @@ def iter_files(root: Path, errors: list | None = None):
                 yield Path(dp) / fn
 
 
-def zip_members(path: Path):
-    """(成員名, 大小, 讀取函式);只讀、不解壓到磁碟。"""
+def zip_members(path: Path, truncated: list | None = None):
+    """(成員名, 大小, 讀取函式);只讀、不解壓到磁碟。超過上限時把「只列了前 N 個」記進 truncated。"""
     with zipfile.ZipFile(path) as z:
         n = 0
         for info in z.infolist():
@@ -102,6 +102,8 @@ def zip_members(path: Path):
                 continue
             n += 1
             if n > MAX_ZIP_MEMBERS:
+                if truncated is not None:
+                    truncated.append(f"{path.name} 成員超過 {MAX_ZIP_MEMBERS},只索引前 {MAX_ZIP_MEMBERS} 個(其後的成員沒驗)")
                 break
             yield info.filename, info.file_size, (lambda i=info: z.read(i))
 
@@ -140,7 +142,7 @@ def build_index(target: Path) -> dict:
         add(rel, p.name, size, p.read_bytes)
         if p.suffix.lower() == ".zip" and size <= BIG:
             try:
-                for mname, msize, read in zip_members(p):
+                for mname, msize, read in zip_members(p, unreadable):     # Codex #909:目標 zip 截斷照實列,總燈不給全綠
                     add(f"{rel}!/{mname}", Path(mname).name, msize, read)
             except (zipfile.BadZipFile, OSError, RuntimeError) as e:
                 unreadable.append(f"{rel} 成員({type(e).__name__})")   # 壞 zip:整檔鍵已記,成員照實列
@@ -198,6 +200,15 @@ def judge_many(members: list, idx: dict, total: int | None = None) -> dict:
 
 
 def check_source(src: str, idx: dict) -> dict:
+    """單件判燈;讀不到(權限 · 鎖檔 · 壞 zip)記成黃的「讀不到」列,不中斷整批(Codex #909)。"""
+    try:
+        return _check_source(src, idx)
+    except (OSError, RuntimeError, zipfile.BadZipFile) as e:
+        return {"src": src, "name": Path(src.rstrip("/\\")).name or src, "kind": "?", "lamp": "YELLOW",
+                "why": f"讀不到({type(e).__name__}),沒驗", "have": 0, "need": 1, "missing": [f"讀不到 {src}"]}
+
+
+def _check_source(src: str, idx: dict) -> dict:
     row = {"src": src, "name": Path(src.rstrip("/\\")).name or src}
     if re.match(r"(?i)^https?://", src):
         return dict(row, kind="url", lamp="GRAY", why="網址:先 clone 到本機,再用 --src 給那個夾")
@@ -300,7 +311,10 @@ def theme(repo: Path | None) -> tuple:
             pick = lambda *ks: next((t[k] for k in ks if t.get(k) and "var(" not in t[k]), None)  # noqa: E731
             sem = {"--s-bg": pick("--bg"), "--s-panel": pick("--white", "--paper"), "--s-ink": pick("--ink"),
                    "--s-title": pick("--title", "--ink"), "--s-mute": pick("--muted"), "--s-line": pick("--line"),
-                   "--s-row": pick("--row", "--graybg"), "--s-sans": pick("--sans"), "--s-mono": pick("--mono")}
+                   "--s-row": pick("--row", "--graybg"), "--s-sans": pick("--sans", "--vl-font-cjk"), "--s-mono": pick("--mono", "--vl-font-mono"),
+                   # 字級也只取鎖(Codex #909 P1):不在頁面自訂 px
+                   "--s-fs": pick("--vl-size-base"), "--s-fs-title": pick("--vl-size-title"), "--s-fs-primary": pick("--vl-size-primary"),
+                   "--s-fs-label": pick("--vl-size-label"), "--s-fs-num": pick("--vl-size-numeric"), "--s-fs-status": pick("--vl-size-status")}
             css = ":root{" + ";".join(f"{k}:{v}" for k, v in sem.items() if v) + "}"
             src = f"視覺鎖 {tails[-1].name}"
         except Exception as e:  # noqa: BLE001
@@ -336,14 +350,14 @@ def render_html(rep: dict, repo: Path | None) -> str:
                     f'<td>{e(r["why"])}{"".join(extra)}</td><td class="n">{hn}</td></tr>')
     return f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VCGC 部署檢查</title><style>{css}{lamp_css}
-body{{margin:0;padding:14px 16px;background:var(--s-bg);color:var(--s-ink);font:12px/1.45 var(--s-sans)}}
-h1{{font-size:16px;margin:0 0 2px;color:var(--s-title)}}.meta{{color:var(--s-mute);font-size:11px;margin-bottom:8px;overflow-wrap:anywhere}}
-.chips{{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}}.chip{{background:var(--s-panel);border:1px solid var(--s-line);border-radius:999px;padding:2px 9px;font-size:11px}}
+body{{margin:0;padding:14px 16px;background:var(--s-bg);color:var(--s-ink);font-size:var(--s-fs);line-height:1.45;font-family:var(--s-sans)}}
+h1{{font-size:var(--s-fs-title);margin:0 0 2px;color:var(--s-title)}}.meta{{color:var(--s-mute);font-size:var(--s-fs-label);margin-bottom:8px;overflow-wrap:anywhere}}
+.chips{{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}}.chip{{background:var(--s-panel);border:1px solid var(--s-line);border-radius:999px;padding:2px 9px;font-size:var(--s-fs-label)}}
 .tw{{overflow-x:auto;background:var(--s-panel);border:1px solid var(--s-line);border-radius:6px}}
-table{{border-collapse:collapse;width:100%;font-size:11.5px}}th{{text-align:left;font-size:10.5px;color:var(--s-mute);padding:6px 8px;border-bottom:1px solid var(--s-line);white-space:nowrap}}
+table{{border-collapse:collapse;width:100%;font-size:var(--s-fs)}}th{{text-align:left;font-size:var(--s-fs-label);color:var(--s-mute);padding:6px 8px;border-bottom:1px solid var(--s-line);white-space:nowrap}}
 td{{padding:5px 8px;border-bottom:1px solid var(--s-line);vertical-align:top;overflow-wrap:anywhere}}tr:nth-child(even) td{{background:var(--s-row)}}
-td.l{{width:18px;text-align:center}}td.nm{{font-weight:600;min-width:160px}}td.n{{font-family:var(--s-mono);white-space:nowrap}}
-.src,.at{{font:10.5px/1.35 var(--s-mono);color:var(--s-mute);font-weight:400}}details summary{{cursor:pointer;color:var(--s-mute);font-size:11px}}.ls{{font:10.5px/1.4 var(--s-mono);max-height:220px;overflow:auto}}
+td.l{{width:18px;text-align:center}}td.nm{{font-weight:600;min-width:160px;font-size:var(--s-fs-primary)}}td.n{{font-family:var(--s-mono);font-size:var(--s-fs-num);white-space:nowrap}}
+.src,.at{{font-family:var(--s-mono);font-size:var(--s-fs-label);line-height:1.35;color:var(--s-mute);font-weight:400}}details summary{{cursor:pointer;color:var(--s-mute);font-size:var(--s-fs-label)}}.ls{{font-family:var(--s-mono);font-size:var(--s-fs-label);line-height:1.4;max-height:220px;overflow:auto}}
 </style></head><body><h1>VCGC 部署檢查 · 有沒有進 01_VCGC</h1>
 <div class="meta">目標 {e(rep["target"])} · 目標檔 {rep["target_files"]}(含 zip 成員)· {e(rep["at"])} · {e(src)} · {e(TAG)}</div>
 <div class="chips">{chips}<span class="chip">來源 <b>{len(rep["rows"])}</b></span></div>
@@ -478,6 +492,8 @@ def selftest() -> int:
         txt = buf.getvalue()
         chk("run:有紅 → rc 1 · paste 包末行 NEXT", rc == 1 and txt.strip().splitlines()[-4].startswith("NEXT:"), txt[-300:])
         h = (out / "deploy_check_latest.html").read_text(encoding="utf-8")
+        css = h.split("<style>")[1].split("</style>")[0]
+        chk("頁面不自訂字級 px(字級全取鎖)(Codex #909 P1)", not re.search(r"font(-size)?:\s*[\d.]+px", css), re.findall(r"font[^;]*px", css)[:3])
         chk("HTML:燈在第一欄 · 有紅燈列", '<th>燈</th>' in h.split("<tbody>")[0] and 'lamp RED' in h)
         before = sorted(p.name for p in S.rglob("*"))
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -512,6 +528,36 @@ def selftest() -> int:
         finally:
             os.walk = real_walk
         chk("夾裡有走不進去的子夾:不給全綠、列進缺(Codex #909)", r["lamp"] == "YELLOW" and any("整個子夾" in x for x in r["missing"]), r)
+
+        real_rb = Path.read_bytes
+
+        def rb(self):
+            if self.name == "locked_alone.py":
+                raise PermissionError("denied")
+            return real_rb(self)
+        (S / "locked_alone.py").write_text("x\n", encoding="utf-8")
+        Path.read_bytes = rb
+        try:
+            r = C("locked_alone.py")
+            out2 = Path(td) / "out2"
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                rc2 = run(T, [str(S / "locked_alone.py"), str(S / "A_Tool_v0101.py")], out2, None, False)
+        finally:
+            Path.read_bytes = real_rb
+        chk("單檔讀不到:黃 · 讀不到 · 其他來源照跑、報告照寫(Codex #909)",
+            r["lamp"] == "YELLOW" and "讀不到" in r["why"] and (out2 / "deploy_check_latest.html").exists() and rc2 == 1, r)
+        keep2 = MAX_ZIP_MEMBERS
+        MAX_ZIP_MEMBERS = 1
+        try:
+            T2 = Path(td) / "T2"
+            T2.mkdir()
+            with zipfile.ZipFile(T2 / "big.zip", "w") as z:
+                z.writestr("a/one.py", "1\n")
+                z.writestr("a/two.py", "2\n")
+            idx2 = build_index(T2)
+        finally:
+            MAX_ZIP_MEMBERS = keep2
+        chk("目標 zip 超過上限:照實列進讀不到(總燈不給全綠)(Codex #909)", any("只索引前" in x for x in idx2["unreadable"]), idx2["unreadable"])
 
         def boom():
             raise PermissionError("denied")
