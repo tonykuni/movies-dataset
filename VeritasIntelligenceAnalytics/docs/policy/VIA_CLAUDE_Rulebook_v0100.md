@@ -535,3 +535,9 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 本體 `supportive modules/registry/VIA_SystemMCP` 尾版(分家後在 `00_Shared`):只用標準函式庫、不匯入 `CGC_` / `VDF_` / `VRN_` 模組(VCGC 壞了 VDF / VRN 的 MCP 照常)。工具 `sys_info` · `find` · `card` · `slice` · `tails`,全唯讀零網路;資料檔、`.txt`、`VIA_Reports` 與研報 / 收件 / 擷取與 OCR 產物(`staging` · `ocr_out` · `docx_struct` …)/ 輸出 / 日誌夾一律拒絕;`.jsonl` 只給欄位結構;`.json` 原文只給 `registry` · `SSOT` · `config` · `schema` 等核准夾裡的冊與設定,其餘 `.json` 只給鍵結構。
 - 安裝一行:`python <倉>\VeritasIntelligenceAnalytics\supportive modules\registry\VIA_SystemMCP_v0100.py install`(乾跑)→ 加 `--apply` 才寫(本體複製到 `00_Shared`、合併既有 `.mcp.json` 並留備份、寫設定前照那一行真的起三支 stdio 行程驗,起不來就不寫)。之後在分家根開 Claude Code,核准三支,`/mcp` 看 connected。
 - 倉根 `.mcp.json` 的 `vcgc`(`CGC_MDL279`)照舊,是倉內用的;分家根這三支是分家後各系統自己的。
+
+**2026-12-11 操作員令「檢查下載件是否全部部署進 01_VCGC」(待登需求 VCGC-REQ375;不是律)**
+
+- 工具 `docs/handoff/ai/VCGC_DeployCheck` 尾版(分家後在 `01_VCGC`):`run --src <檔|夾|zip> … [--list <清單>] [--target <01_VCGC>] --open`。只讀、零網路;內容鍵比對(文字檔去 BOM、CRLF → LF),目標內 zip 成員也算。
+- 燈:綠 = 已部署(內容相同 / zip 或夾全在)· 黃 = 部分在、同名不同內容、或目標有較新版 · 紅 = 沒部署 · 灰 = 來源不在或是網址(GitHub 倉先 clone 再給夾)。
+- 缺口紀錄:最接近的 `VIA_DownloadsSync` 只比倉的 git 索引;本工具補「比任意資料夾」。
