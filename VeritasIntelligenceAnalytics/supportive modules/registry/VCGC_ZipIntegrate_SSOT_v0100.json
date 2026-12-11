@@ -57,11 +57,6 @@
    "policy": "add_only",
    "manifest": "VIA_Panorama_Engines_MANIFEST.json",
    "manifest_dest": "VIA_Reports/vcgc/integrate/VIA_Panorama_Engines_MANIFEST.json",
-   "foreign_systems": [
-    "VRN",
-    "VDF",
-    "VAP"
-   ],
    "why": "倉內現況的複本:01_VCGC 沒有的才補;已有但內容不同 → 不覆寫,收件放 conflicts 夾待裁(01_VCGC 可能有主機上較新的改動);VRN / VDF / VAP 的檔 VCGC 不代寫(L123 寫入權分開)"
   },
   {
@@ -231,5 +226,24 @@
   "~/Documents/VeritasIntelligenceAnalytics/01_VCGC"
  ],
  "lamp_mode_default": "first",
- "lamp_rule": "每步的燈:有 lamp_json 讀戰報;否則 lamp_mode=first 取輸出第一個燈字(總結列在前),worst 取最差(輸出是逐列清單時);都沒有看結束碼"
+ "lamp_rule": "每步的燈:有 lamp_json 讀戰報;否則 lamp_mode=first 取輸出第一個燈字(總結列在前),worst 取最差(輸出是逐列清單時);都沒有看結束碼",
+ "foreign_paths": {
+  "VRN": [
+   "(^|/)functional modules/VRN/",
+   "(^|/)VRN_[^/]*$",
+   "(^|/)[^/]*-VRN-[^/]*$"
+  ],
+  "VDF": [
+   "(^|/)functional modules/VDF/",
+   "(^|/)VDF_[^/]*$",
+   "(^|/)[^/]*-VDF-[^/]*$"
+  ],
+  "VAP": [
+   "(^|/)functional modules/VAP/",
+   "(^|/)VAP_[^/]*$",
+   "(^|/)[^/]*-VAP-[^/]*$"
+  ]
+ },
+ "foreign_rule": "別系統的檔:路徑規則(每包都套)或包內清單任一說是 VRN / VDF / VAP 就算 FOREIGN 不寫;清單缺 / 漏列不影響(fail closed)",
+ "page_rule": "報告頁只用圖表視覺鎖冊:鎖冊驗不過 = 不出頁 + 紅;繪圖引擎不在 = 不出頁 + 黃;JSON 與 paste 包照寫"
 }

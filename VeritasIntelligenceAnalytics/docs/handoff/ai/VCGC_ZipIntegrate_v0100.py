@@ -145,6 +145,14 @@ def _write_atomic(dest: Path, data: bytes) -> None:
     os.replace(tmp, dest)
 
 
+def system_of(rel: str, member: str, listed: str, rules: dict) -> str:
+    """別系統判定不靠包內清單:冊 foreign_paths 的路徑規則先判(每包都套);清單說是別系統也算。fail closed。"""
+    for name, pats in rules.get("foreign_paths", {}).items():
+        if any(re.search(px, rel) or re.search(px, member) for px in pats):
+            return name
+    return listed if listed in rules.get("foreign_paths", {}) else (listed or "")
+
+
 def integrate(rules: dict, via: Path, dirs: list, apply: bool, ts: str) -> dict:
     via = via.resolve()
     skip = [re.compile(x) for x in rules.get("skip_member_regex", [])]
@@ -190,12 +198,13 @@ def integrate(rules: dict, via: Path, dirs: list, apply: bool, ts: str) -> dict:
                 items.append((zi.filename, rel, zf.read(zi), systems.get(zi.filename, "")))
         for member, rel, data, system in items:
             row = {"pkg": p["key"], "member": member, "rel": rel, "sha256": sha(data)}
+            system = system_of(rel, member, system, rules)
             dest = _safe(via, rel)
             if dest is None:
                 row.update(status="REFUSED", lamp="RED", why="路徑跳出 01_VCGC(zip-slip),拒寫")
             elif rel in latest and latest[rel] != row["sha256"]:
                 row.update(status="STALE", lamp="GRAY", why="比整合包帶的最新版舊:不寫(免得倒回舊版)")
-            elif system in p.get("foreign_systems", []):
+            elif system in rules.get("foreign_paths", {}):
                 row.update(status="FOREIGN", lamp="GRAY", why=f"{system} 的檔:VCGC 不代寫,交 {system} 自己的 SystemManager")
             elif not dest.exists():
                 row.update(status="NEW", lamp="GREEN", why="補上")
@@ -293,7 +302,7 @@ def review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) -
             row.update(lamp="GRAY", summary="這次沒有整合進來的 .py,hydra 不跑")
             res.append(row)
             continue
-        env = dict(os.environ, **st.get("env", {}))
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", **st.get("env", {}))   # 檢視不在 01_VCGC 留 __pycache__
         t0 = time.time()
         try:
             cp = subprocess.run([sys.executable, "-W", "ignore", str(tool), *args], capture_output=True, text=True,
@@ -330,34 +339,38 @@ def review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) -
 
 # ---------------------------------------------------------------- 頁面 · paste 包
 def _lock_page(via: Path):
+    """借繪圖引擎讀圖表視覺鎖冊(含雜湊驗證)。回 (模組, 鎖冊, None);借不到 / 驗不過回 (None, None, (燈, 原因)) —— 不退任何非鎖冊樣式。"""
     eng = tail(via, "docs/handoff/ai/VCGC_DiagramEngine_v*.py")
     if eng is None:
-        return None
+        return None, None, ("YELLOW", "01_VCGC 裡沒有繪圖引擎(讀不到圖表視覺鎖冊):報告頁不出,JSON 與 paste 包照寫")
+    keep = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True                         # 借引擎不留 __pycache__ 在 01_VCGC(plan 要真的不寫)
     try:
         spec = importlib.util.spec_from_file_location("_vcgc_diagram_engine", eng)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         lock = mod.load_lock(via / "supportive modules" / "registry")
-        return (mod, lock) if lock.get("_ok") else None
-    except Exception as ex:  # noqa: BLE001 — 借不到鎖冊就退簡版樣式,頁面照出
-        print(f"[{TAG}] 借不到繪圖引擎的鎖冊樣式:{type(ex).__name__}: {ex}", file=sys.stderr)
-        return None
+    except FileNotFoundError as ex:
+        return None, None, ("YELLOW", f"圖表視覺鎖冊不在({ex}):報告頁不出")
+    except Exception as ex:  # noqa: BLE001 — 引擎載不起來 = 讀不到鎖冊,頁面不出(照實記原因)
+        return None, None, ("YELLOW", f"繪圖引擎載不起來({type(ex).__name__}: {ex}):報告頁不出")
+    finally:
+        sys.dont_write_bytecode = keep
+    if not lock.get("_ok"):
+        return None, None, ("RED", f"圖表視覺鎖冊 {lock.get('_path')} 雜湊不符(被改過):報告頁不出")
+    return mod, lock, None
 
 
-def render(res: dict, via: Path) -> str:
+def render(res: dict, via: Path) -> str | None:
+    """報告頁:樣式 · HEADER 全取鎖冊;鎖冊讀不到 / 驗不過就不出頁(res['page_block'] 記燈與原因)。"""
     esc = html.escape
-    lk = _lock_page(via)
+    mod, lock, block = _lock_page(via)
+    if block:
+        res["page_block"] = {"lamp": block[0], "why": block[1]}
+        return None
     note = f"01_VCGC 整合 + 全景檢視 · {res['at']} · 冊 {res['rules']}"
-    if lk:
-        mod, lock = lk
-        style, head = mod.css(lock), mod.header(lock, "VCGC 整合 · 全景檢視", note)
-        fonts = f"<link rel='stylesheet' href='{lock['tokens']['fonts']['google_css']}'>"
-    else:
-        style = ("body{font:12px/1.45 system-ui,sans-serif;background:#f5f4f0;color:#1e1d1a;margin:0}.wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:12px}"
-                 ".panel{background:#fff;border:1px solid #dbd9d3;border-radius:8px;padding:12px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 6px;"
-                 "border-bottom:1px solid #eceae2;vertical-align:top}.lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9ca3af}.L-GREEN{background:#16a34a}"
-                 ".L-YELLOW{background:#f59e0b}.L-RED{background:#dc2626}.note{color:#6b6a66;font-size:10.5px}.scroll{overflow-x:auto}")
-        head, fonts = f"<header><h1>VCGC 整合 · 全景檢視</h1><div class='note'>{esc(note)}</div></header>", ""
+    style, head = mod.css(lock), mod.header(lock, "VCGC 整合 · 全景檢視", note)
+    fonts = f"<link rel='stylesheet' href='{lock['tokens']['fonts']['google_css']}'>"
 
     def lamp(x):
         return f"<i class='lamp L-{esc(x or 'GRAY')}'></i>"
@@ -392,7 +405,11 @@ def paste_pack(res: dict) -> list:
                 L.append(f"           ↳ {ln[:140]}")
     for r in [r for r in res["integrate"]["rows"] if r["status"] in ("CONFLICT", "REFUSED")][:10]:
         L.append(f"  {r['lamp']:6} {r['status']:8} {r['rel'] or r['member']}")
-    L.append(f"  [頁] {res['page']}")
+    if res.get("page"):
+        L.append(f"  [頁] {res['page']}")
+    else:
+        pb = res.get("page_block") or {}
+        L.append(f"  {pb.get('lamp', 'YELLOW'):6} 不出頁:{pb.get('why', '')}")
     nxt = ("紅那幾行貼回 AI" if res["lamp"] == "RED" else
            "黃 = 衝突待裁 / 後端沒裝 / 有改良候選;這幾行貼回 AI,我看哪些要處理" if res["lamp"] == "YELLOW" else "全綠;剩下的(編號 · PR 合併 · 補裝)見頁面")
     return L[:59] + [f"NEXT: {nxt}"]
@@ -419,8 +436,17 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
            "src_dirs": [str(d) for d in dirs], "integrate": integ, "integrated_py": py, "review": rv, "remaining": remaining,
            "integrate_lamp": il, "review_lamp": vl, "lamp": max(il, vl, key=lambda x: RANK[x])}
     page = out / "INTEGRATE_latest.html"
-    res["page"] = str(page)
-    page.write_text(render(res, via), encoding="utf-8")
+    body = render(res, via)
+    if body is None:
+        res["page"] = None
+        if page.exists():                                   # 上一輪的頁不留在「最新」位置,免得被當成這一輪
+            os.replace(page, out / "INTEGRATE_previous_unverified.html")
+        pb = res["page_block"]
+        res["lamp"] = max(res["lamp"], pb["lamp"], key=lambda x: RANK[x])
+        res["remaining"].append({"lamp": pb["lamp"], "item": "報告頁", "why": pb["why"]})
+    else:
+        res["page"] = str(page)
+        page.write_text(body, encoding="utf-8")
     (out / "INTEGRATE_latest.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     pp = paste_pack(res)
     (out / "INTEGRATE_paste.txt").write_text("\n".join(pp) + "\n", encoding="utf-8")
@@ -441,7 +467,7 @@ def main(argv=None) -> int:
     via = Path(a.via) if a.via else locate_via()
     res = run(a.verb, via, a.src)
     print("\n".join(paste_pack(res)))
-    if a.open:
+    if a.open and res.get("page"):
         webbrowser.open(Path(res["page"]).resolve().as_uri())
     return 1 if res["lamp"] == "RED" else 0
 
@@ -460,6 +486,12 @@ def selftest() -> int:
         dl.mkdir()
         rules = json.loads(json.dumps(load_rules(find_via())))
         rules["review"] = [{"key": "compile", "zh": "編譯", "builtin": "compile"}]
+        here = find_via()
+        for pat in ("docs/handoff/ai/VCGC_DiagramEngine_v*.py", "supportive modules/registry/VCGC_ChartVisualLock_SSOT_v*.json",
+                    "supportive modules/registry/VCGC_DiagramEngine_SSOT_v*.json"):
+            sp = tail(here, pat)
+            (via / sp.relative_to(here)).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(sp, via / sp.relative_to(here))
 
         def mkzip(name, members, mtime):
             p = dl / name
@@ -512,6 +544,31 @@ def selftest() -> int:
         pp = (via / "VIA_Reports/vcgc/integrate/INTEGRATE_paste.txt").read_text(encoding="utf-8").splitlines()
         chk("paste 包 ≤ 60 行、末行 NEXT:、頁面與 JSON 都在", len(pp) <= 60 and pp[-1].startswith("NEXT:")
             and (via / "VIA_Reports/vcgc/integrate/INTEGRATE_latest.html").is_file(), pp[-1])
+        dl2 = t / "Downloads2"
+        dl2.mkdir()
+        with zipfile.ZipFile(dl2 / "VIA_Panorama_Engines_20261212.zip", "w") as z:           # 沒有清單的包
+            z.writestr("functional modules/VRN/Example.py", "x = 1\n")
+            z.writestr("supportive modules/network/Invoke-VDF-Thing.ps1", "#\n")
+        r_nm = run("run", via, [str(dl2)], rules)
+        st_nm = {r["rel"]: r["status"] for r in r_nm["integrate"]["rows"]}
+        chk("包裡沒清單:VRN / VDF 的檔照路徑判 FOREIGN,不寫(邊界不靠清單)",
+            st_nm.get("functional modules/VRN/Example.py") == "FOREIGN" and st_nm.get("supportive modules/network/Invoke-VDF-Thing.ps1") == "FOREIGN"
+            and not (via / "functional modules/VRN/Example.py").exists(), st_nm)
+        lk = tail(via, "supportive modules/registry/VCGC_ChartVisualLock_SSOT_v*.json")
+        good = lk.read_bytes()
+        d = json.loads(good)
+        d["tokens"]["colors"]["seal"] = "#ff0000"
+        lk.write_text(json.dumps(d), encoding="utf-8")
+        r_bad = run("review", via, [str(dl)], rules)
+        lk.write_bytes(good)
+        eng = tail(via, "docs/handoff/ai/VCGC_DiagramEngine_v*.py")
+        eng.rename(eng.with_suffix(".off"))
+        r_noeng = run("review", via, [str(dl)], rules)
+        eng.with_suffix(".off").rename(eng)
+        chk("鎖冊被改 → 不出頁 + 紅;繪圖引擎不在 → 不出頁 + 黃;都不用非鎖冊樣式,舊頁移出最新位置",
+            r_bad["page"] is None and r_bad["page_block"]["lamp"] == "RED" and r_bad["lamp"] == "RED"
+            and r_noeng["page"] is None and r_noeng["page_block"]["lamp"] == "YELLOW"
+            and not (via / "VIA_Reports/vcgc/integrate/INTEGRATE_latest.html").exists(), (r_bad.get("page_block"), r_noeng.get("page_block")))
         r2 = run("run", via, [str(dl)], rules)
         e2 = next(p for p in r2["integrate"]["packages"] if p["key"] == "eng01")
         chk("重跑:已整合的全 SAME / STALE,不再搬、不再換", e2["counts"] == {"STALE": 1, "SAME": 1} and len(list(via.glob("_retired/intake_*/**/M.py"))) == 1, e2["counts"])
