@@ -588,6 +588,11 @@ def build(out: Path, reg: Path = REG, via: Path = VIA, force_missing: set | None
            "backends": list(be.values()), "counts": dict(cnt)}
     page = render_page(res, lock)
     (out / "DIAGRAM_latest.html").write_text(page, encoding="utf-8")
+    res["conform"] = conform(page, lock)            # 出好的頁自己也要過鎖冊對位;不過 = 整次 build 紅(結果 · JSON · 結束碼一致)
+    if res["conform"]["lamp"] == "RED":
+        res["lamp"] = "RED"
+        res["why"] = (f"出好的頁沒過視覺鎖對位:越界色 {res['conform']['bad_colors'] or 0} · "
+                      f"HEADER {'對' if res['conform']['header_ok'] else '錯'} · 樣式 {'對' if res['conform']['style_ok'] else '被改'}")
     (out / "DIAGRAM_latest.json").write_text(json.dumps({k: v for k, v in res.items() if k != "figures"} | {"figures": [{k: f[k] for k in f if k != "body"} for f in figs]},
                                                         ensure_ascii=False, indent=1), encoding="utf-8")
     progress(100, "ACC20_DEPLOY 完成")
@@ -682,7 +687,7 @@ def main(argv=None) -> int:
         print(f"  [紅] {res['why']}")
     page = out / "DIAGRAM_latest.html"
     if page.is_file():
-        c = conform(page.read_text(encoding="utf-8"), lock)
+        c = res.get("conform") or conform(page.read_text(encoding="utf-8"), lock)
         print(f"  視覺鎖對位 {c['lamp']} · 頁面色碼 {c['checked']} · 越界 {c['bad_colors'] or 0} · HEADER {'對' if c['header_ok'] else '錯'}"
               f" · 樣式 {'對' if c['style_ok'] else '被改'}")
         print(f"  [頁] {page}")
@@ -764,6 +769,15 @@ def selftest() -> int:
             webbrowser.open = real_open
         chk("build --out <相對路徑> --open:不倒、開的是絕對 file:// 頁",
             rc_rel in (0, 1) and len(opened) == 1 and opened[0].startswith("file://") and (t / "rel_charts" / "DIAGRAM_latest.html").is_file(), (rc_rel, opened))
+        real_rp = globals()["render_page"]               # 不靠任何後端:直接讓出好的頁帶一個認不得的顏色
+        globals()["render_page"] = lambda r, lk: real_rp(r, lk).replace("</body>", "<svg xmlns='http://www.w3.org/2000/svg'><rect fill='blurple'/></svg></body>", 1)
+        try:
+            res_bad = build(t / "out_bad", reg=reg, via=via, force_missing={"mermaid", "graphviz", "plotly", "seaborn", "diagrams", "d2"})
+        finally:
+            globals()["render_page"] = real_rp
+        jb = json.loads((t / "out_bad" / "DIAGRAM_latest.json").read_text(encoding="utf-8"))
+        chk("出好的頁沒過鎖冊對位 → build 紅 · JSON 紅 · 帶原因(後端吐出認不得的顏色)",
+            res_bad["lamp"] == "RED" and jb["lamp"] == "RED" and jb["conform"]["lamp"] == "RED" and "視覺鎖" in res_bad.get("why", ""), (res_bad["lamp"], jb.get("conform")))
         chk("React Flow = 灰(只產資料)· 不會讓總燈變紅", next(f for f in res["figures"] if f["key"] == "reactflow")["lamp"] == "GRAY")
         res2 = build(t / "out2", reg=reg, via=via, force_missing={"mermaid", "graphviz", "plotly", "seaborn", "diagrams", "d2"})
         chk("後端全沒裝:不倒、總燈黃、各圖退成原文", res2["lamp"] == "YELLOW" and "<pre>" in (t / "out2" / "DIAGRAM_latest.html").read_text(encoding="utf-8"), res2["counts"])
