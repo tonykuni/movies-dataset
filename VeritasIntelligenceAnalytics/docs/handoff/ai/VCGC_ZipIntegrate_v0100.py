@@ -86,6 +86,22 @@ def tail(via: Path, pattern: str) -> Path | None:
     return c[-1] if c else None
 
 
+SIB_SKIP = {"_retired", "VIA_RetiredEngines", "references", "intake", "__pycache__", ".git", "graphify-out", "VIA_Reports"}
+
+
+def sibling_tail(via: Path, rel: str) -> Path | None:
+    """旁邊系統的管理器:先照冊給的路徑找;主機分家後夾的排法不同(例 03_VRN 把管理器放在根或 VRN_Modules)
+    → 在那個系統夾裡照檔名往下找,跳過退役 / 參考 / 收件 / 報告夾,取版號最高的。"""
+    hit = tail(via.parent, rel)
+    if hit is not None:
+        return hit
+    root = via.parent / Path(rel).parts[0]
+    if not root.is_dir():
+        return None
+    c = [q for q in root.rglob(Path(rel).name) if q.is_file() and not (SIB_SKIP & set(q.relative_to(root).parts[:-1]))]
+    return max(c, key=lambda q: (_ver(q), q.name)) if c else None
+
+
 def locate_via() -> Path:
     """01_VCGC 在哪:冊 via_candidates(OneDrive 文件 → 文件)先;都沒有才用本檔往上找(本檔已在 01_VCGC 裡的情況)。"""
     try:
@@ -450,7 +466,7 @@ def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) 
             res.append(row)
             continue
         sib = st["tool"].startswith("../")                # 旁邊系統自己的管理器(../03_VRN/… · ../02_VDF/…):只叫它的動詞,它寫它自己的收據
-        tool = tok if st["tool"] == "@token" else (tail(via.parent, st["tool"][3:]) if sib else tail(via, st["tool"]))
+        tool = tok if st["tool"] == "@token" else (sibling_tail(via, st["tool"][3:]) if sib else tail(via, st["tool"]))
         if tool is None:
             row.update(lamp="GRAY", summary=f"{'旁邊' if sib else '01_VCGC 裡'}沒有 {st['tool']}(這一步未跑)")
             res.append(row)
@@ -944,6 +960,15 @@ def selftest() -> int:
         _foreign_demote(r_own, ["RED    praddle     P_v0100.py", "RED    token     T_v0100.py"], via, {})
         chk("工具註冊燈:紅的只有別系統夾的工具 → 降黃並寫明交 03_VRN;有一支是 VCGC 自己的 → 照紅",
             r_fd["lamp"] == "YELLOW" and "03_VRN" in r_fd["reds"][0] and r_own["lamp"] == "RED", [r_fd, r_own])
+        flat = t / "03_VRN/VRN_Modules"
+        flat.mkdir(parents=True)
+        (flat / "VRN_SystemManager_v0299.py").write_text("print('[VRN] monitor GREEN · flat')\n", encoding="utf-8")
+        (t / "03_VRN/_retired").mkdir()
+        (t / "03_VRN/_retired/VRN_SystemManager_v0999.py").write_text("raise SystemExit(9)\n", encoding="utf-8")
+        shutil.rmtree(t / "03_VRN/functional modules")
+        st_flat = sibling_tail(via, "03_VRN/functional modules/VRN/VRN_SystemManager_v*.py")
+        chk("旁邊系統的管理器:主機夾排法不同 → 在 03_VRN 裡照檔名找(跳過 _retired),取最高版",
+            st_flat is not None and st_flat.name == "VRN_SystemManager_v0299.py", st_flat)
         chk("別系統自己的燈帶 owner(照列;run 的 VCGC 總燈不算它)", rvo[0]["lamp"] == "RED" and rvo[0]["owner"] == "VRN", rvo)
         chk("旁邊系統的管理器:叫 03_VRN 自己的 monitor(在它自己的夾跑)· 02_VDF 不在 → 灰、不跑",
             rvs[0]["lamp"] == "GREEN" and "cwd=03_VRN" in rvs[0]["summary"] and rvs[1]["lamp"] == "GRAY" and "旁邊沒有" in rvs[1]["summary"], rvs)
