@@ -1,0 +1,403 @@
+{
+ "schema": "VIA.CpuToolkit.v1",
+ "version": "v0100",
+ "owner": "VCGC",
+ "ts": "2026-12-11T05:15:00Z",
+ "req": "VCGC-REQ379",
+ "operator_order": "2026-12-11 貼外部清單「純 CPU 輕量工具鏈」五組各 10 件 + 「new py」;選「登記 + 檢查」",
+ "source": "外部稿(其他 AI 寫的清單);名稱照本倉環境治理冊對齊,清單上的 pip 一行指令不採用(裝件只走 via-install)",
+ "rule": "pip 件的用途家族與目標環境以 VIA_EnvGovernance_Baseline 尾版為正本(本冊不重寫家族);js 件不進 python 環境,頁面要用時走允許的 CDN、版號釘死;stdlib 件以執行時實測為準",
+ "lamps": {
+  "GREEN": "已登家族 + 這個直譯器 import 得到(stdlib 件實測可用)",
+  "YELLOW": "已登家族,這個直譯器沒裝(裝件經 via-install,操作員的手)",
+  "RED": "冊上沒有家族(要補登)",
+  "GRAY": "js 前端件(不進 python 環境)"
+ },
+ "groups": [
+  {
+   "id": "G1",
+   "zh": "心智圖與拓撲視覺化",
+   "en": "Mind map & topology",
+   "tools": [
+    {
+     "name": "Markmap",
+     "kind": "js",
+     "pkg": "markmap-autoloader",
+     "import": null,
+     "use": "Markdown → SVG 心智圖"
+    },
+    {
+     "name": "Graphviz",
+     "kind": "pip",
+     "pkg": "graphviz",
+     "import": "graphviz",
+     "use": "DAG 自動排版(另需 Graphviz 二進位)"
+    },
+    {
+     "name": "NetworkX",
+     "kind": "pip",
+     "pkg": "networkx",
+     "import": "networkx",
+     "use": "圖論 · 中心度 · 相依路徑"
+    },
+    {
+     "name": "igraph",
+     "kind": "pip",
+     "pkg": "python-igraph",
+     "import": "igraph",
+     "use": "C 核心大型圖論"
+    },
+    {
+     "name": "Mermaid.js",
+     "kind": "js",
+     "pkg": "mermaid",
+     "import": null,
+     "use": "文字語法流程圖 / 心智圖"
+    },
+    {
+     "name": "Cytoscape.js",
+     "kind": "js",
+     "pkg": "cytoscape",
+     "import": null,
+     "use": "網路視覺化(Dagre 階層佈局)"
+    },
+    {
+     "name": "PyVis",
+     "kind": "pip",
+     "pkg": "pyvis",
+     "import": "pyvis",
+     "use": "拓撲 → 離線互動 HTML"
+    },
+    {
+     "name": "D3-Hierarchy",
+     "kind": "js",
+     "pkg": "d3-hierarchy",
+     "import": null,
+     "use": "樹狀 / 階層座標"
+    },
+    {
+     "name": "jsMind",
+     "kind": "js",
+     "pkg": "jsmind",
+     "import": null,
+     "use": "原生 JS 心智圖 · JSON 雙向"
+    },
+    {
+     "name": "AnyTree",
+     "kind": "pip",
+     "pkg": "anytree",
+     "import": "anytree",
+     "use": "樹結構建立 · 走訪 · 匯出"
+    }
+   ]
+  },
+  {
+   "id": "G2",
+   "zh": "知識體系與本體架構",
+   "en": "Knowledge & ontology",
+   "tools": [
+    {
+     "name": "Model2Vec",
+     "kind": "pip",
+     "pkg": "model2vec",
+     "import": "model2vec",
+     "use": "靜態詞向量查表相似度"
+    },
+    {
+     "name": "FlashText",
+     "kind": "pip",
+     "pkg": "flashtext",
+     "import": "flashtext",
+     "use": "Trie 專有名詞抽取 / 替換"
+    },
+    {
+     "name": "RapidFuzz",
+     "kind": "pip",
+     "pkg": "rapidfuzz",
+     "import": "rapidfuzz",
+     "use": "模糊比對 · 別名合併"
+    },
+    {
+     "name": "YAKE!",
+     "kind": "pip",
+     "pkg": "yake",
+     "import": "yake",
+     "use": "無監督關鍵字萃取"
+    },
+    {
+     "name": "Rake-NLTK",
+     "kind": "pip",
+     "pkg": "rake-nltk",
+     "import": "rake_nltk",
+     "use": "關鍵片語萃取"
+    },
+    {
+     "name": "Gensim",
+     "kind": "pip",
+     "pkg": "gensim",
+     "import": "gensim",
+     "use": "LDA / LSI 主題模型"
+    },
+    {
+     "name": "RDFLib",
+     "kind": "pip",
+     "pkg": "rdflib",
+     "import": "rdflib",
+     "use": "RDF 三元組知識圖譜"
+    },
+    {
+     "name": "LinkML",
+     "kind": "pip",
+     "pkg": "linkml",
+     "import": "linkml",
+     "use": "Schema 定義領域知識模型"
+    },
+    {
+     "name": "pySHACL",
+     "kind": "pip",
+     "pkg": "pyshacl",
+     "import": "pyshacl",
+     "use": "知識圖譜規則驗證"
+    },
+    {
+     "name": "OpenCC",
+     "kind": "pip",
+     "pkg": "opencc",
+     "import": "opencc",
+     "use": "繁簡與區域詞彙轉換"
+    }
+   ]
+  },
+  {
+   "id": "G3",
+   "zh": "本地知識庫與檢索",
+   "en": "Local knowledge base & search",
+   "tools": [
+    {
+     "name": "DuckDB",
+     "kind": "pip",
+     "pkg": "duckdb",
+     "import": "duckdb",
+     "use": "嵌入式分析庫 · FTS"
+    },
+    {
+     "name": "SQLite FTS5",
+     "kind": "stdlib",
+     "pkg": "sqlite3",
+     "import": "sqlite3",
+     "use": "內建全文檢索 · BM25"
+    },
+    {
+     "name": "BM25s",
+     "kind": "pip",
+     "pkg": "bm25s",
+     "import": "bm25s",
+     "use": "矩陣運算 BM25 檢索"
+    },
+    {
+     "name": "Tantivy",
+     "kind": "pip",
+     "pkg": "tantivy",
+     "import": "tantivy",
+     "use": "Rust 全文搜尋引擎"
+    },
+    {
+     "name": "Whoosh",
+     "kind": "pip",
+     "pkg": "whoosh",
+     "import": "whoosh",
+     "use": "純 Python 全文索引"
+    },
+    {
+     "name": "PyMuPDF",
+     "kind": "pip",
+     "pkg": "pymupdf",
+     "import": "fitz",
+     "use": "PDF 文字與表格區塊"
+    },
+    {
+     "name": "MarkItDown",
+     "kind": "pip",
+     "pkg": "markitdown",
+     "import": "markitdown",
+     "use": "Office / HTML → Markdown"
+    },
+    {
+     "name": "Selectolax",
+     "kind": "pip",
+     "pkg": "selectolax",
+     "import": "selectolax",
+     "use": "HTML / XML 解析"
+    },
+    {
+     "name": "Jieba",
+     "kind": "pip",
+     "pkg": "jieba",
+     "import": "jieba",
+     "use": "中文斷詞 · 自訂字典"
+    },
+    {
+     "name": "Datasketch",
+     "kind": "pip",
+     "pkg": "datasketch",
+     "import": "datasketch",
+     "use": "MinHash / LSH 去重"
+    }
+   ]
+  },
+  {
+   "id": "G4",
+   "zh": "智慧資產盤點與全景掃描",
+   "en": "Asset inventory & panorama scan",
+   "tools": [
+    {
+     "name": "Tree-sitter",
+     "kind": "pip",
+     "pkg": "tree-sitter",
+     "import": "tree_sitter",
+     "use": "增量語法樹解析"
+    },
+    {
+     "name": "Watchfiles",
+     "kind": "pip",
+     "pkg": "watchfiles",
+     "import": "watchfiles",
+     "use": "檔案監控"
+    },
+    {
+     "name": "Griffe",
+     "kind": "pip",
+     "pkg": "griffe",
+     "import": "griffe",
+     "use": "靜態萃取 API 簽章"
+    },
+    {
+     "name": "Pydantic",
+     "kind": "pip",
+     "pkg": "pydantic",
+     "import": "pydantic",
+     "use": "資料契約驗證"
+    },
+    {
+     "name": "xxHash",
+     "kind": "pip",
+     "pkg": "xxhash",
+     "import": "xxhash",
+     "use": "快速檔案指紋"
+    },
+    {
+     "name": "Radon",
+     "kind": "pip",
+     "pkg": "radon",
+     "import": "radon",
+     "use": "圈複雜度"
+    },
+    {
+     "name": "Vulture",
+     "kind": "pip",
+     "pkg": "vulture",
+     "import": "vulture",
+     "use": "死碼掃描"
+    },
+    {
+     "name": "Pipdeptree",
+     "kind": "pip",
+     "pkg": "pipdeptree",
+     "import": "pipdeptree",
+     "use": "套件依賴樹"
+    },
+    {
+     "name": "fsspec",
+     "kind": "pip",
+     "pkg": "fsspec",
+     "import": "fsspec",
+     "use": "檔案系統抽象 · 串流盤點"
+    },
+    {
+     "name": "DiskCache",
+     "kind": "pip",
+     "pkg": "diskcache",
+     "import": "diskcache",
+     "use": "本地持久化快取"
+    }
+   ]
+  },
+  {
+   "id": "G5",
+   "zh": "確定性自動編碼與重構",
+   "en": "Deterministic codegen & refactor",
+   "tools": [
+    {
+     "name": "LibCST",
+     "kind": "pip",
+     "pkg": "libcst",
+     "import": "libcst",
+     "use": "保留格式的語法樹重構 / 注入"
+    },
+    {
+     "name": "Ruff",
+     "kind": "pip",
+     "pkg": "ruff",
+     "import": "ruff",
+     "use": "Linter / 自動修復"
+    },
+    {
+     "name": "Jinja2",
+     "kind": "pip",
+     "pkg": "jinja2",
+     "import": "jinja2",
+     "use": "規格 → 程式樣板"
+    },
+    {
+     "name": "datamodel-code-generator",
+     "kind": "pip",
+     "pkg": "datamodel-code-generator",
+     "import": "datamodel_code_generator",
+     "use": "JSON Schema → Pydantic"
+    },
+    {
+     "name": "Bowler",
+     "kind": "pip",
+     "pkg": "bowler",
+     "import": "bowler",
+     "use": "查詢式批次重構"
+    },
+    {
+     "name": "Rope",
+     "kind": "pip",
+     "pkg": "rope",
+     "import": "rope",
+     "use": "跨檔重命名 / 抽函式"
+    },
+    {
+     "name": "Astroid",
+     "kind": "pip",
+     "pkg": "astroid",
+     "import": "astroid",
+     "use": "作用域與型別推斷 AST"
+    },
+    {
+     "name": "Black",
+     "kind": "pip",
+     "pkg": "black",
+     "import": "black",
+     "use": "確定性格式化"
+    },
+    {
+     "name": "isort",
+     "kind": "pip",
+     "pkg": "isort",
+     "import": "isort",
+     "use": "import 排序"
+    },
+    {
+     "name": "Copier",
+     "kind": "pip",
+     "pkg": "copier",
+     "import": "copier",
+     "use": "專案 / 模組鷹架"
+    }
+   ]
+  }
+ ]
+}
