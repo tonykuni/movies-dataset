@@ -558,3 +558,8 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 
 - 規則冊 `supportive modules/registry/VCGC_WorkflowTaxonomy_SSOT` 尾版:九大類(C1 入口與編排 … C9 守門 · 備份 · 修復)· 每類關鍵字 · `overrides`(每條寫 why)。
 - 工具 `docs/handoff/ai/VCGC_WorkflowTaxonomy` 尾版 `classify --open`:只讀 VCGC / VRN / VDF 三本工作流冊尾版,出 `VIA_Reports/vcgc/WFTAX_latest.{json,html}`;不寫回任何工作流冊。新工作流進冊後重跑,紅(零分)/ 黃(信心 < 0.6)補關鍵字或 overrides。
+
+**2026-12-11 操作員貼外部清單「純 CPU 輕量工具鏈」五組 × 10 件 +「new py」(選登記 + 檢查;待登需求 VCGC-REQ379;不是律)**
+
+- 清單正本 = 冊 `supportive modules/registry/VCGC_CpuToolkit_SSOT` 尾版;pip 件的用途家族與目標環境仍以環境治理冊尾版為準(v0107 補登 20 件)。前端 JS 件(Markmap · Mermaid · Cytoscape · D3-Hierarchy · jsMind)不進 python 環境。
+- 檢查:`docs/handoff/ai/VCGC_CpuToolkit` 尾版 `check --open`(綠已登且裝 · 黃已登未裝 · 紅沒家族 · 灰 JS)。外部清單附的 `pip install …` 一行不採用;裝件只走 via-install。

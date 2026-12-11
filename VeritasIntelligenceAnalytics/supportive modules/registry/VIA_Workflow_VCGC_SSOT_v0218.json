@@ -5839,6 +5839,69 @@
     ],
     "real": "容器;未在主機實跑"
    }
+  },
+  {
+   "code": "VCGC-WKF066",
+   "alias": "cpu_toolkit_register_check",
+   "name": "純 CPU 工具鏈登記與逐件燈(五組 × 10 件)",
+   "kind": "procedure",
+   "version": "v0100",
+   "updated_at": "2026-12-11T05:20:00Z",
+   "spec": {
+    "goal": "清單 50 件每件都知道用途家族 · 目標環境 · 有沒有裝",
+    "requirements": [
+     "VCGC-REQ379"
+    ],
+    "acceptance": [
+     "check 紅 0",
+     "頁面視覺鎖 audit 綠"
+    ],
+    "entry": "python docs/handoff/ai/VCGC_CpuToolkit_v0100.py check --open",
+    "evidence": "VIA_Requirements_SSOT_v0451.json(VCGC-REQ379 evidence)",
+    "books": [
+     "VCGC_CpuToolkit_SSOT_v0100.json",
+     "VIA_EnvGovernance_Baseline_v0107.json"
+    ]
+   },
+   "plan": {
+    "enter": "操作員 2026-12-11 外部清單 + 「new py」",
+    "exit": "主機 check",
+    "order": "① 清單冊 → ② 環境冊 v0107 補登 → ③ check 工具 → ④ 登冊",
+    "owner": "AI(VCGC)· 裝件 = 操作員",
+    "remaining": [
+     "主機 check"
+    ]
+   },
+   "steps": [
+    {
+     "code": "VCGC-WKF066-STP001",
+     "alias": "toolkit_book",
+     "name": "清單冊 VCGC_CpuToolkit_SSOT v0100 + 環境冊 v0107",
+     "engine": "VCGC_CpuToolkit_v*.py",
+     "verb": "check",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_CpuToolkit",
+     "what": "紅 0"
+    },
+    {
+     "code": "VCGC-WKF066-STP002",
+     "alias": "toolkit_page",
+     "name": "CPUTOOLKIT_latest.{json,html}",
+     "engine": "VCGC_CpuToolkit_v*.py",
+     "verb": "check",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_CpuToolkit",
+     "what": "組 × 燈"
+    }
+   ],
+   "tests": {
+    "self": "VCGC_CpuToolkit_v0100.py --selftest",
+    "cross": [
+     "X-REQ",
+     "X-NUM"
+    ],
+    "real": "容器;未在主機實跑"
+   }
   }
  ],
  "prior": "VIA_Workflow_VCGC_SSOT_v0217.json",
@@ -5952,5 +6015,5 @@
  "why_v0215": "+VCGC-WKF061(VCGC-REQ374 三系統唯讀 MCP);其餘一字不動。",
  "why_v0216": "+VCGC-WKF062(VCGC-REQ375 下載件部署檢查);其餘一字不動。",
  "why_v0217": "+VCGC-WKF063(VCGC-REQ376 開發唯一入口 gate);其餘一字不動。",
- "why_v0218": "+VCGC-WKF064(libs 依用途 × 環境登記)· +VCGC-WKF065(工作流大歸類);其餘一字不動。"
+ "why_v0218": "+VCGC-WKF064(libs 依用途 × 環境登記)· +VCGC-WKF065(工作流大歸類)· +VCGC-WKF066(純 CPU 工具鏈登記 + 檢查);其餘一字不動。"
 }

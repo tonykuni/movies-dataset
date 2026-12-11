@@ -2,7 +2,7 @@
  "schema": "VIA.Requirements.SSOT.v1",
  "version": "v0451",
  "prior": "VIA_Requirements_SSOT_v0450.json",
- "batch": "VCGC-REQ377/378",
+ "batch": "VCGC-REQ377/378/379",
  "ts": "2026-12-11T05:20:00Z",
  "source": "操作員 2026-09-29:「先檢查更新近三日關於VCGC的功能要求更新  SSOT VCGC WORKFLOW  相關管理引擎功能檢查實測無誤收尾」",
  "reviewed": {
@@ -139,7 +139,7 @@
  "status_rule": "COVERED = 有正主執行(律 / 引擎 / 工作流步);RECORDED = 常設令已入冊有代碼,由 AI 程序遵守;PARTIAL / MISSING = 附 next 與 hand(誰的手)",
  "code_rule": "<子系統>-REQ<三碼>(ALL 歸 VCGC 中樞);只增,舊號不改不刪;編號冊全名加 VIA- 前綴",
  "tally": {
-  "RECORDED": 54,
+  "RECORDED": 55,
   "COVERED": 145,
   "PARTIAL": 315,
   "MISSING": 1
@@ -12081,6 +12081,25 @@
    ],
    "evidence": "容器:--selftest 14/14 ×3(含 VisualSpecLock audit 綠 · 只讀位元組比對);classify:三本冊 132 條流程全歸類,紅 0。未在主機實跑。",
    "next": "新流程進冊後重跑 classify;紅 / 黃列補關鍵字或 overrides"
+  },
+  {
+   "code": "VCGC-REQ379",
+   "subsystem": "VCGC",
+   "topic": "純 CPU 工具鏈五組 × 10 件:登記用途家族與目標環境 + 逐件燈檢查",
+   "requirement": "操作員 2026-12-11 貼外部清單(心智圖與拓撲 · 知識體與本體 · 本地知識庫與檢索 · 資產盤點與全景掃描 · 確定性自動編碼重構)+「new py」,選「登記 + 檢查」。① 清單冊 VCGC_CpuToolkit_SSOT v0100(50 件 · kind pip / js / stdlib);② 環境治理冊 v0107 只增 20 件 pip 件進既有家族(nlp 8 · ml_boost 1 · dev_tools 9 · unclassified 2:linkml 依賴重 · bowler 停止維護),import_name_map +igraph;js 5 件不進 python 環境(灰),SQLite FTS5 實測;③ 工具 VCGC_CpuToolkit v0100 check:逐件燈(綠已登且裝 · 黃已登未裝 · 紅沒家族 · 灰 js),借 VIA_LibsInventory 的宣告索引。清單上的 pip 一行指令不採用(裝件只走 via-install)。",
+   "status": "RECORDED",
+   "homes": [
+    "docs/handoff/ai/VCGC_CpuToolkit_v0100.py",
+    "supportive modules/registry/VCGC_CpuToolkit_SSOT_v0100.json",
+    "supportive modules/registry/VIA_EnvGovernance_Baseline_v0107.json"
+   ],
+   "modules": [
+    "VCGC_CpuToolkit_v0100.py",
+    "VCGC_CpuToolkit_SSOT_v0100.json",
+    "VIA_EnvGovernance_Baseline_v0107.json"
+   ],
+   "evidence": "容器:--selftest 12/12 ×3(含只讀位元組比對 · VisualSpecLock audit 綠);check 50 件 GREEN 7 · YELLOW 38 · RED 0 · GRAY 5(容器沒裝的照實黃)。未在主機實跑。",
+   "next": "主機 check 看各目標環境實裝;要用的件經 via-install --plan-check 裝(操作員的手)"
   }
  ],
  "non_requirements": [
@@ -12659,5 +12678,5 @@
  "why_v0448": "+VCGC-REQ374(三系統各自唯讀 MCP · 分家根上層一份 .mcp.json);其餘一字不動;tally 逐筆重數。",
  "why_v0449": "+VCGC-REQ375(VCGC_DeployCheck:下載件有沒有部署進 01_VCGC);其餘一字不動;tally 逐筆重數。",
  "why_v0450": "+VCGC-REQ376(開發唯一入口 gate · 三家掛進工具鎖冊 · 十五家交互連結);其餘一字不動;tally 逐筆重數。",
- "why_v0451": "+VCGC-REQ377(函式庫依用途 × 環境登記 13 件)· +VCGC-REQ378(工作流九大類);其餘一字不動;tally 逐筆重數。"
+ "why_v0451": "+VCGC-REQ377(函式庫依用途 × 環境登記 13 件)· +VCGC-REQ378(工作流九大類)· +VCGC-REQ379(純 CPU 工具鏈登記 + 檢查);其餘一字不動;tally 逐筆重數。"
 }
