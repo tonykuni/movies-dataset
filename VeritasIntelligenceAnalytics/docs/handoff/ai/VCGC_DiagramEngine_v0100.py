@@ -273,21 +273,97 @@ def _rgb(h: str) -> tuple:
 _HEX = re.compile(r"(?<=[:\s\"'(,=])#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
 
 
+# ---- SVG 色值:屬性(單 / 雙引號)· style="…" · <style> 宣告;hex / rgb(a) / hsl(a) / 色名一律正規化成 #rrggbb
+_COLOR_ATTR = re.compile(r"""(?<![\w-])(fill|stroke|stop-color|flood-color|lighting-color|color)(\s*=\s*)(["'])(.*?)\3""", re.S)
+_COLOR_DECL = re.compile(r"""(?<![\w-])(fill|stroke|stop-color|flood-color|lighting-color|color|background(?:-color)?|border(?:-[a-z]+)*-color|outline-color)(\s*:\s*)([^;}"'<>]+)""", re.I)
+_TOKEN = re.compile(r"#[0-9a-fA-F]{3,8}\b|(?:rgba?|hsla?)\([^)]*\)|url\([^)]*\)|[A-Za-z][A-Za-z-]*")
+_KEYWORDS = {"none", "transparent", "currentcolor", "inherit", "initial", "unset", "revert", "important", "solid", "dashed", "dotted", "context-fill", "context-stroke"}
+_NAMES_MIN = {"black": "#000000", "white": "#ffffff", "red": "#ff0000", "green": "#008000", "blue": "#0000ff", "gray": "#808080",
+              "grey": "#808080", "silver": "#c0c0c0", "yellow": "#ffff00", "orange": "#ffa500", "purple": "#800080", "navy": "#000080",
+              "lightgray": "#d3d3d3", "lightgrey": "#d3d3d3", "darkgray": "#a9a9a9", "darkgrey": "#a9a9a9", "maroon": "#800000",
+              "teal": "#008080", "olive": "#808000", "lime": "#00ff00", "aqua": "#00ffff", "fuchsia": "#ff00ff"}
+
+
+def _named() -> dict:
+    try:
+        from matplotlib.colors import CSS4_COLORS          # 有 matplotlib 就用完整 CSS 色名表
+        return {k.lower(): v.lower() for k, v in CSS4_COLORS.items()}
+    except Exception:  # noqa: BLE001 — 沒有就用內建常見色名;不認得的色名照樣判越界(fail closed)
+        return dict(_NAMES_MIN)
+
+
+_NAMED = _named()
+
+
+def norm_color(tok: str):
+    """色值字樣 → '#rrggbb';不是顏色(none · url(#…) · 關鍵字)→ None;認不得的 → '?字樣'。"""
+    t = tok.strip().lower()
+    if not t or t in _KEYWORDS or t.startswith("url("):
+        return None
+    if t.startswith("#"):
+        h = t[1:]
+        if len(h) in (3, 4):
+            return "#" + "".join(c * 2 for c in h[:3])
+        if len(h) in (6, 8):
+            return "#" + h[:6]
+        return "?" + t
+    m = re.fullmatch(r"(rgba?|hsla?)\((.*)\)", t)
+    if m:
+        parts = [x for x in re.split(r"[\s,/]+", m.group(2).strip()) if x]
+        try:
+            if m.group(1).startswith("rgb"):
+                v = [round(float(x[:-1]) * 2.55) if x.endswith("%") else round(float(x)) for x in parts[:3]]
+            else:
+                import colorsys
+                hh = float(parts[0].replace("deg", "")) / 360 % 1
+                ss, ll = (float(x.rstrip("%")) / 100 for x in parts[1:3])
+                v = [round(c * 255) for c in colorsys.hls_to_rgb(hh, ll, ss)]
+            return "#" + "".join(f"{max(0, min(255, c)):02x}" for c in v)
+        except (ValueError, IndexError):
+            return "?" + t
+    if t in _NAMED:
+        return _NAMED[t]
+    return "?" + t if re.fullmatch(r"[a-z][a-z-]*", t) else None
+
+
+def svg_colors(svg: str) -> list:
+    """SVG 裡每個上色值(屬性 + 宣告)拆成色值字樣後正規化;回 [(原字樣, 正規化)]。"""
+    vals = [m.group(4) for m in _COLOR_ATTR.finditer(svg)] + [m.group(3) for m in _COLOR_DECL.finditer(svg)]
+    out = []
+    for v in vals:
+        for tok in _TOKEN.findall(v):
+            n = norm_color(tok)
+            if n is not None:
+                out.append((tok, n))
+    return out
+
+
 def clamp_colors(svg: str, lock: dict) -> tuple[str, int]:
-    """後端自帶的預設色(Mermaid 主題 · D2 主題)一律換成鎖冊裡最近的那一色;回 (新 SVG, 換了幾處)。"""
+    """後端自帶的預設色(Mermaid 主題 · D2 主題 · Graphviz 色名)一律換成鎖冊裡最近的那一色;回 (新 SVG, 換了幾處)。
+    認不得的色名不動 → conform 照樣判紅(fail closed)。"""
     pal = sorted(palette(lock) | {"#ffffff"})
     rgbs = [(c, _rgb(c)) for c in pal]
     n = 0
 
-    def sub(m):
-        nonlocal n
-        c = "#" + m.group(1).lower()
-        if c in pal or (len(c) == 4 and "#" + "".join(x * 2 for x in c[1:]) in pal):
-            return m.group(0)
-        r = _rgb(c)
-        n += 1
+    def nearest(hexv: str) -> str:
+        r = _rgb(hexv)
         return min(rgbs, key=lambda t: sum((a - b) ** 2 for a, b in zip(t[1], r)))[0]
-    return _HEX.sub(sub, svg), n
+
+    def fix_value(v: str) -> str:
+        nonlocal n
+
+        def one(m):
+            nonlocal n
+            c = norm_color(m.group(0))
+            if c is None or c.startswith("?") or (c in pal and m.group(0).lower() == c):
+                return m.group(0)
+            n += 1
+            return nearest(c) if c not in pal else c
+        return _TOKEN.sub(one, v)
+
+    svg = _COLOR_ATTR.sub(lambda m: m.group(1) + m.group(2) + m.group(3) + fix_value(m.group(4)) + m.group(3), svg)
+    svg = _COLOR_DECL.sub(lambda m: m.group(1) + m.group(2) + fix_value(m.group(3)), svg)
+    return svg, n
 
 
 def mermaid_config(lock: dict) -> str:
@@ -558,8 +634,9 @@ def conform(page: str, lock: dict) -> dict:
     style_ok = page_styles == [css(lock)] and "vl-" not in svg_styles
     allowed = palette(lock) | {"#ffffff", "#fff"}
     found = {c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", "".join(page_styles) + svg_styles)}
-    found_svg = {c.lower() for c in re.findall(r"(?:fill|stroke)=\"(#[0-9a-fA-F]{6})\"", svgs)}
-    bad = sorted((found | found_svg) - allowed)
+    sc = svg_colors(svgs)
+    found_svg = {c for _t, c in sc}
+    bad = sorted({c for c in (found | found_svg) - allowed if not c.startswith("?")} | {c for c in found_svg if c.startswith("?")})
     markup = re.sub(r"<style>.*?</style>", "", outside, flags=re.S)
     head_ok = len(header_rx(lock).findall(markup)) == 1 and markup.count("vl-head") == 1
     return {"lamp": "GREEN" if not bad and head_ok and style_ok else "RED", "bad_colors": bad, "header_ok": head_ok,
@@ -697,6 +774,16 @@ def selftest() -> int:
         (reg / "VCGC_ChartVisualLock_SSOT_v0100.json").write_text(json.dumps(lk, ensure_ascii=False), encoding="utf-8")
         res3 = build(t / "out3", reg=reg, via=via)
         chk("鎖冊被改(雜湊不符)→ 紅、不出圖", res3["lamp"] == "RED" and not (t / "out3" / "DIAGRAM_latest.html").exists(), res3.get("why"))
+    nasty = ("<svg><rect fill='red'/><rect fill=\"rgb(255, 0, 0)\"/><rect style=\"fill: hsl(120, 100%, 25%); stroke:#123\"/>"
+             "<style>.a{color:rgba(1,2,3,.5)}</style><rect fill=\"url(#g)\" stroke=\"none\"/></svg>")
+    hdr = header(lock, "T", "N")
+    base_pg = f"<html><head><style>{css(lock)}</style></head><body>{hdr}</body></html>"
+    bad_pg = base_pg.replace("</body>", nasty + "</body>")
+    fixed_pg = base_pg.replace("</body>", clamp_colors(nasty, lock)[0] + "</body>")
+    weird = base_pg.replace("</body>", "<svg><rect fill='blurple'/></svg></body>")
+    cb, cf, cw = conform(bad_pg, lock), conform(fixed_pg, lock), conform(weird, lock)
+    chk("SVG 色值全形式都驗:色名 · rgb() · hsl() · style 宣告 · 單引號 → 紅;鎖色器收進鎖冊色後綠;認不得的色名 → 紅",
+        cb["lamp"] == "RED" and len(cb["bad_colors"]) >= 4 and cf["lamp"] == "GREEN" and cw["lamp"] == "RED", (cb, cf, cw))
     cs, k = clamp_colors('<svg><rect fill="#123456" stroke="#b5291a"/><style>.a{color:#000}</style></svg>', lock)
     chk("鎖色器:鎖冊外的色換成最近鎖冊色、鎖冊內的不動", k == 2 and "#b5291a" in cs and "#123456" not in cs and "#000}" not in cs, cs)
     chk("加速器執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None)
