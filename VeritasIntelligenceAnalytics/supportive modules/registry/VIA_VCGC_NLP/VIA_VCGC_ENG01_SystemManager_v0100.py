@@ -411,7 +411,8 @@ def build(rules: dict, via: Path, out: Path, apply: bool) -> dict:
            "manager_entry": {"id": "VIA_VCGC_ENG01", "file": "VIA_VCGC_ENG01_SystemManager_v0100.py", "status": "PROPOSED",
                              "verbs": ["plan", "build", "list", "show", "check", "verify", "compat", "--selftest"]},
            "alias_map": {k: v for m in maps.values() for k, v in m.items()},
-           "modules": mods, "resources": res, "linked_not_moved": rules["linked_not_moved"], "variants": variants(items, rules.get("variant_rulings"), rules.get("variant_ruling_by", "")),
+           "modules": mods, "resources": res, "resource_roots": sorted({rr["to"] for rr in rules.get("resources", [])}),
+           "linked_not_moved": rules["linked_not_moved"], "variants": variants(items, rules.get("variant_rulings"), rules.get("variant_ruling_by", "")),
            "variant_ruling_by": rules.get("variant_ruling_by", ""),
            "missing": missing, "errors": errors}
     reg["refused"] = bool(missing or errors)
@@ -422,9 +423,34 @@ def build(rules: dict, via: Path, out: Path, apply: bool) -> dict:
             dest = out / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(data)
+        reg["retired_resources"] = retire_stale_resources(out, reg)
         (out / REGISTRY_NAME).write_text(json.dumps(reg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     progress(100, f"{ACC[19]} 完成")
     return reg
+
+
+def stale_resources(out: Path, reg: dict) -> list:
+    """資源根(RES/…)底下、新註冊冊沒列的檔:舊交付留下的,模組讀固定路徑會照用 → 不能留在作用中位置。"""
+    keep = {r["path"] for r in reg.get("resources", [])}
+    found = []
+    for root in reg.get("resource_roots", []):
+        base = out / root
+        if base.is_dir():
+            found += [p.relative_to(out).as_posix() for p in sorted(base.rglob("*")) if p.is_file()
+                      and p.relative_to(out).as_posix() not in keep]
+    return found
+
+
+def retire_stale_resources(out: Path, reg: dict) -> list:
+    """以搬代刪:舊資源搬到 <輸出>/_retired/<時間>/ 原相對路徑,回搬了哪些。"""
+    stale = stale_resources(out, reg)
+    if stale:
+        bin_ = out / "_retired" / time.strftime("%Y%m%d_%H%M%S")
+        for rel in stale:
+            dst = bin_ / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(out / rel), str(dst))
+    return stale
 
 
 # ---------------------------------------------------------------- 相容別名(原匯入名 → 新模組)
@@ -515,6 +541,8 @@ def check(reg_path: Path) -> dict:
                 r["lamp"] = "YELLOW" if isinstance(ex, ImportError) and "No module named" in str(ex) else "RED"
             r["why"].append(f"匯入 {type(ex).__name__}: {str(ex)[:120]}")
         rows.append(r)
+    for rel in stale_resources(base, reg):
+        rows.append({"id": "RES", "new_name": rel, "lamp": "RED", "why": ["資源根裡有註冊冊沒列的檔(舊交付留下,模組會照讀)"]})
     for res in reg["resources"]:
         rp = base / res["path"]
         if not rp.is_file():
@@ -1046,6 +1074,15 @@ def selftest() -> int:
         (out / "RES" / "L02" / "config" / "default.json").write_text("{}", encoding="utf-8")
         c3 = check(regp)
         chk("改了資源(設定 / 字庫):check 紅(資源雜湊)", any(r["id"] == "RES" and r["lamp"] == "RED" and "雜湊" in r["why"][0] for r in c3["rows"]), c3["rows"][-2:])
+        stray = out / "RES" / "L02" / "config" / "old_delivery.json"
+        stray.write_text('{"from": "previous delivery"}', encoding="utf-8")
+        c4 = check(regp)
+        reg_rb = build(r2, via, out, apply=True)
+        c5 = check(regp)
+        chk("舊交付留下的資源:check 紅;重建把它搬到 _retired(不刪)· 重建後不再作用 · check 回綠",
+            any(r["id"] == "RES" and "old_delivery.json" in r["new_name"] for r in c4["rows"] if r["lamp"] == "RED")
+            and not stray.exists() and reg_rb.get("retired_resources") == ["RES/L02/config/old_delivery.json"]
+            and any((out / "_retired").rglob("old_delivery.json")) and c5["lamp"] != "RED", (reg_rb.get("retired_resources"), c5["lamp"]))
         import zipfile
         hs = t / "host" / "新增資料夾"
         hs.mkdir(parents=True)
