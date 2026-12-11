@@ -298,6 +298,15 @@ def mermaid_config(lock: dict) -> str:
         "titleColor": t["ink2"], "edgeLabelBackground": t["panel"], "fontFamily": "DM Sans, Noto Sans TC, sans-serif"}})
 
 
+def mpl_fonts(lock: dict) -> list:
+    """鎖冊字型堆疊 → matplotlib font.family:只留本機真的有的字族(照鎖冊順序),最後一定接鎖冊的通用族(sans-serif)。"""
+    from matplotlib import font_manager
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    stack = [x.strip().strip('"\'') for x in lock["tokens"]["fonts"]["font"].split(",")]
+    generic = [x for x in stack if x in ("sans-serif", "serif", "monospace")] or ["sans-serif"]
+    return [x for x in stack if x in have] + generic[:1]
+
+
 def seaborn_png(src: dict, lock: dict) -> tuple[str | None, str]:
     try:
         import matplotlib
@@ -314,18 +323,21 @@ def seaborn_png(src: dict, lock: dict) -> tuple[str | None, str]:
         return None, "ENG01 註冊冊沒有模組"
     mat = df.pivot_table(index="cap", columns="lib", values="n", aggfunc="sum", fill_value=0)
     cmap = LinearSegmentedColormap.from_list("vl", t["sequential"])
-    fig, ax = plt.subplots(figsize=(6.4, 0.32 * len(mat) + 1.2), dpi=150)
-    fig.patch.set_facecolor(t["colors"]["panel"])
-    sns.heatmap(mat, annot=True, fmt="d", cmap=cmap, linewidths=0.5, linecolor=t["colors"]["hair"], cbar=False, ax=ax,
-                annot_kws={"fontsize": 7, "color": t["colors"]["txt"]})
-    ax.set_xlabel("source lib", fontsize=8, color=t["colors"]["dim"])
-    ax.set_ylabel("capability", fontsize=8, color=t["colors"]["dim"])
-    ax.tick_params(labelsize=7, colors=t["colors"]["ink2"])
-    buf = io.BytesIO()
-    fig.tight_layout()
-    fig.savefig(buf, format="png", facecolor=fig.get_facecolor())
-    plt.close(fig)
-    return base64.b64encode(buf.getvalue()).decode("ascii"), ""
+    fams = mpl_fonts(lock)
+    with matplotlib.rc_context({"font.family": fams}):   # 字型照鎖冊(PNG 頁面 CSS 管不到),只在這一張圖的範圍內
+        fig, ax = plt.subplots(figsize=(6.4, 0.32 * len(mat) + 1.2), dpi=150)
+        fig.patch.set_facecolor(t["colors"]["panel"])
+        sns.heatmap(mat, annot=True, fmt="d", cmap=cmap, linewidths=0.5, linecolor=t["colors"]["hair"], cbar=False, ax=ax,
+                    annot_kws={"fontsize": 7, "color": t["colors"]["txt"]})
+        ax.set_xlabel("source lib", fontsize=8, color=t["colors"]["dim"])
+        ax.set_ylabel("capability", fontsize=8, color=t["colors"]["dim"])
+        ax.tick_params(labelsize=7, colors=t["colors"]["ink2"])
+        buf = io.BytesIO()
+        fig.tight_layout()
+        fig.savefig(buf, format="png", facecolor=fig.get_facecolor())
+        plt.close(fig)
+    note = "" if fams[0] != "sans-serif" else "本機沒有鎖冊字族,用鎖冊最後的通用族 sans-serif"
+    return base64.b64encode(buf.getvalue()).decode("ascii"), note
 
 
 def plotly_div(src: dict, lock: dict) -> tuple[str | None, str]:
@@ -490,7 +502,7 @@ def build(out: Path, reg: Path = REG, via: Path = VIA, force_missing: set | None
     if png:
         (out / "nlp_cap_lib_heatmap.png").write_bytes(base64.b64decode(png))
     add("seaborn", "功能 × 來源庫(Seaborn 熱度圖)", f"<div class='fig'><img alt='功能 × 來源庫熱度圖' src='data:image/png;base64,{png}'></div>" if png else "",
-        ["nlp_cap_lib_heatmap.png"] if png else [], "GREEN" if png else ("RED" if be["seaborn"]["have"] else "YELLOW"), why if not png else "")
+        ["nlp_cap_lib_heatmap.png"] if png else [], "GREEN" if png else ("RED" if be["seaborn"]["have"] else "YELLOW"), why)
 
     cnt = Counter(f["lamp"] for f in figs)
     lamp = "RED" if cnt["RED"] else ("YELLOW" if cnt["YELLOW"] else "GREEN")
@@ -634,7 +646,7 @@ def selftest() -> int:
         chk("頁面 <style> 與內嵌 SVG 只用鎖冊色 · HEADER 三行照鎖冊", c["lamp"] == "GREEN", c)
         chk("HEADER 凍結:品牌行文字與 class 完全照鎖冊", header(lock, "X", "Y") in page.replace("VCGC 繪圖引擎 · 系統圖", "X").replace(page.split("vl-note\">")[1].split("<")[0], "Y"))
         drop = re.sub(r'<h1 class="vl-title">[^<]*</h1>|<div class="vl-note">[^<]*</div>', "", page)
-        big = page.replace("</svg>", "<style>.vl-title{font-size:80px;position:fixed}</style></svg>", 1)
+        big = page.replace("</body>", "<div class='fig'><svg xmlns='http://www.w3.org/2000/svg'><style>.vl-title{font-size:80px;position:fixed}</style></svg></div></body>", 1)
         extra = page.replace("</style>", "</style><style>.vl-title{font-size:80px}</style>", 1)
         chk("HEADER 少了標題 / 說明、SVG 或另一段 <style> 改了 .vl-* → 對位紅",
             all(conform(x, lock)["lamp"] == "RED" for x in (drop, big, extra)) and conform(page, lock)["lamp"] == "GREEN",
@@ -650,6 +662,18 @@ def selftest() -> int:
         chk("偵測看渲染前提:有 mermaid / graphviz 包但沒 mmdc / dot / d2 → 黃;Plotly · Seaborn 只要包",
             all(not dd[k]["have"] and dd[k]["lamp"] == "YELLOW" for k in ("mermaid", "graphviz", "d2", "diagrams"))
             and dd["plotly"]["have"] and dd["seaborn"]["have"], {k: (v["have"], v["missing"]) for k, v in dd.items()})
+        if importlib.util.find_spec("matplotlib") is not None:
+            import matplotlib
+            import matplotlib.pyplot as plt
+            seen, real_sub, before = [], plt.subplots, list(matplotlib.rcParams["font.family"])
+            plt.subplots = lambda *a, **k: (seen.append(list(matplotlib.rcParams["font.family"])), real_sub(*a, **k))[1]
+            try:
+                seaborn_png({"modules": [{"cap": "A", "lib": "L1", "n": 1}]}, lock)
+            finally:
+                plt.subplots = real_sub
+            fams = mpl_fonts(lock)
+            chk("Seaborn 字型照鎖冊堆疊(本機有的鎖冊字族 + 通用族),畫完不汙染全域",
+                seen == [fams] and fams[-1] == "sans-serif" and list(matplotlib.rcParams["font.family"]) == before, (seen, fams, before))
         chk("React Flow = 灰(只產資料)· 不會讓總燈變紅", next(f for f in res["figures"] if f["key"] == "reactflow")["lamp"] == "GRAY")
         res2 = build(t / "out2", reg=reg, via=via, force_missing={"mermaid", "graphviz", "plotly", "seaborn", "diagrams", "d2"})
         chk("後端全沒裝:不倒、總燈黃、各圖退成原文", res2["lamp"] == "YELLOW" and "<pre>" in (t / "out2" / "DIAGRAM_latest.html").read_text(encoding="utf-8"), res2["counts"])
