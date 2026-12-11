@@ -12053,19 +12053,17 @@
    "code": "VCGC-REQ377",
    "subsystem": "VCGC",
    "topic": "函式庫依用途類別 × 環境登記(VRN · VDF 文件 / OCR 類全數入冊)",
-   "requirement": "操作員 2026-12-11「register all libs by application category and env all document in vrn vdf」。VIA_LibsInventory 稽核(容器):第三方 167 件 · 覆蓋 92.2%,13 件樹內真 import 卻沒有家族(VRN-2:doctr · tesserocr · rapid_table · kreuzberg;VDF:apscheduler;VCGC / 根:mcp · tree_sitter · tree_sitter_powershell · libcst · cbor2 · gevent · threadpoolctl · memsearch)。環境治理冊 VIA_EnvGovernance_Baseline v0106 只增:13 件依「它是什麼」進既有家族(= 用途類別)→ 家族 target_env(= 環境),import_name_map 補 4 條;盤冊 VIA_LibsInventory_SSOT v0103 重寫。不裝任何件(裝件仍走 via-envgov / via-install 操作員的手)。",
+   "requirement": "操作員 2026-12-11「register all libs by application category and env all document in vrn vdf」。VIA_LibsInventory 稽核(容器):第三方 167 件 · 覆蓋 92.2%,13 件樹內真 import 卻沒有家族(VRN-2:doctr · tesserocr · rapid_table · kreuzberg;VDF:apscheduler;VCGC / 根:mcp · tree_sitter · tree_sitter_powershell · libcst · cbor2 · gevent · threadpoolctl · memsearch)。環境治理冊 VIA_EnvGovernance_Baseline v0106 只增:13 件依「它是什麼」進既有家族(= 用途類別)→ 家族 target_env(= 環境),import_name_map 補 4 條;盤冊 VIA_LibsInventory_SSOT 不在容器重寫(盤冊記的是量測當下的安裝層;容器量到的層與 v0102 的量測機不同,重寫會丟掉 v0102 量到的 L1 等代碼 —— 重工守門 R2),改由主機 audit --apply 出新版。不裝任何件(裝件仍走 via-envgov / via-install 操作員的手)。",
    "status": "RECORDED",
    "homes": [
-    "supportive modules/registry/VIA_EnvGovernance_Baseline_v0106.json",
-    "supportive modules/registry/VIA_LibsInventory_SSOT_v0103.json"
+    "supportive modules/registry/VIA_EnvGovernance_Baseline_v0106.json"
    ],
    "modules": [
     "VIA_EnvGovernance_Baseline_v0106.json",
-    "VIA_LibsInventory_SSOT_v0103.json",
-    "VIA_LibsInventory_v0101.py(既有,只跑 audit --apply)"
+    "VIA_LibsInventory_v0101.py(既有,只跑 audit 乾跑)"
    ],
-   "evidence": "容器:VIA_LibsInventory v0101 audit 3521 支 .py · 第三方 167 · 覆蓋 92.2% → 100.0%;L5 / L6 / L7 未宣告 15 → 0;其餘衝突(L4 冊上有但容器沒裝 113 · L10 自家模組缺 11 · L3 · L8)為既有、本則範圍外。未在主機實跑。",
-   "next": "主機 via-envgov plan 看 13 件的目標境;要裝再走 via-install --plan-check(操作員的手)"
+   "evidence": "容器:VIA_LibsInventory v0101 audit(乾跑)3521 支 .py · 第三方 167 · 覆蓋 92.2% → 100.0%;L5 / L6 / L7 未宣告 15 → 0;其餘衝突(L4 冊上有但容器沒裝 · L10 自家模組缺 11 · L3 · L8)為既有、本則範圍外。盤冊沒在容器重寫。未在主機實跑。",
+   "next": "主機 python VIA_LibsInventory_v0101.py audit --apply 出盤冊新版(覆蓋應 100%);via-envgov plan 看 13 件的目標境;要裝再走 via-install --plan-check(操作員的手)"
   },
   {
    "code": "VCGC-REQ378",

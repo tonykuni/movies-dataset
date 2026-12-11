@@ -5734,16 +5734,16 @@
     "entry": "python docs/handoff/ai/VIA_LibsInventory_v0101.py audit",
     "evidence": "VIA_Requirements_SSOT_v0451.json(VCGC-REQ377 evidence)",
     "books": [
-     "VIA_EnvGovernance_Baseline_v0106.json",
-     "VIA_LibsInventory_SSOT_v0103.json"
+     "VIA_EnvGovernance_Baseline_v0106.json"
     ]
    },
    "plan": {
     "enter": "操作員 2026-12-11 令",
     "exit": "主機 via-envgov plan 看目標境",
-    "order": "① audit 找未宣告 → ② 冊 v0106 依用途歸家族 → ③ audit --apply 寫盤冊 → ④ 登冊",
+    "order": "① audit 找未宣告 → ② 冊 v0106 依用途歸家族 → ③ 乾跑 audit 覆蓋 100% → ④ 登冊 → ⑤ 主機 audit --apply 出盤冊新版",
     "owner": "AI(VCGC)· 裝件 = 操作員",
     "remaining": [
+     "⑤ 主機 audit --apply",
      "主機 plan"
     ]
    },
@@ -5761,12 +5761,12 @@
     {
      "code": "VCGC-WKF064-STP002",
      "alias": "inventory_v0103",
-     "name": "盤冊 VIA_LibsInventory_SSOT v0103",
+     "name": "盤冊新版(主機 audit --apply;容器只乾跑)",
      "engine": "VIA_LibsInventory_v*.py",
-     "verb": "audit --apply",
+     "verb": "audit",
      "inside": "VCGC",
      "evidence": "self:VIA_LibsInventory",
-     "what": "盤冊寫出"
+     "what": "主機出盤冊;容器不寫"
     }
    ],
    "tests": {
