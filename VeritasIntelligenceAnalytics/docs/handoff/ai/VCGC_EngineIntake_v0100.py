@@ -10,7 +10,7 @@
 
 做什麼(每一支 .py;zip 在記憶體裡讀成員,巢狀 zip 最多兩層;不執行、不寫回、不解壓到來源旁):
   ① 清點    來源 · 家族(去版號 / (1) / _sha)· 版號 · 正規化雜湊(去 BOM · CRLF → LF)· 行數
-  ② 注入    加速器橋 REAL(有標記且語法樹真的匯入 VIA_SuperAccel_Module)/ MARKER_ONLY / NONE;網路橋同理;
+  ② 注入    加速器橋 REAL(有標記且語法樹真的匯入 VIA_SuperAccel_Module)/ MARKER_ONLY / IMPORT_ONLY(只匯入沒標記 = 沒注入)/ NONE;網路橋同理;
             MOPS 檔(名稱或字串常值,用語法樹判)掛網路橋 = 紅;import talib = 紅
   ③ AST 分類 類別 · 函式 · 匯入 → 十五類打分,取主類別(每支檔一類,每個類別也各一類);情景(nlp)命中另記
   ④ 對倉    同內容已在倉 = SAME · 倉裡同家族有較新版 = REPO_NEWER · 這批較新 = NEWER · 倉裡沒有 = NEW
@@ -194,15 +194,16 @@ def analyze_py(raw: bytes, name: str, book: dict, scenario: str | None) -> dict:
             out["classes"].append({"name": n.name, "methods": [m.name for m in n.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))]})
         elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
             out["functions"].append(n.name)
-            body = ast.dump(ast.Module(body=n.body, type_ignores=[]), annotate_fields=False, include_attributes=False)
-            out["fn_hash"][n.name] = hashlib.sha256(body.encode()).hexdigest()[:16]
+            out["fn_hash"][n.name] = fn_fingerprint(n)
     out["imports"] = sorted(imports)
     b = book["bridges"]
 
     def bridge(key):
         has_mark = b[key]["marker"] in text
         real = any(i in imports for i in b[key]["imports"])
-        return "REAL" if real else ("MARKER_ONLY" if has_mark else "NONE")
+        if has_mark and real:
+            return "REAL"
+        return "MARKER_ONLY" if has_mark else ("IMPORT_ONLY" if real else "NONE")
     out["accel"], out["net"] = bridge("accel"), bridge("net")
     low_names = [x.lower() for x in names] + [name.lower()]
     out["mops"] = any(m in x for m in b["mops"]["names"] for x in low_names) or any(h in s for h in b["mops"]["hosts"] for s in strings)
@@ -233,6 +234,16 @@ def analyze_py(raw: bytes, name: str, book: dict, scenario: str | None) -> dict:
 
 
 # ---------------------------------------------------------------- 對倉
+def fn_fingerprint(n) -> str:
+    """函式指紋:節點型別(def/async def)+ 簽名(含預設值)+ 裝飾器 + 回傳註記 + 本體;不含名字與行號。"""
+    parts = [type(n).__name__,
+             ast.dump(n.args, annotate_fields=False, include_attributes=False),
+             "|".join(ast.dump(d, annotate_fields=False, include_attributes=False) for d in n.decorator_list),
+             ast.dump(n.returns, annotate_fields=False, include_attributes=False) if n.returns is not None else "",
+             ast.dump(ast.Module(body=n.body, type_ignores=[]), annotate_fields=False, include_attributes=False)]
+    return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:16]
+
+
 def repo_index(repo_via: Path | None) -> dict:
     """倉內 .py:正規化雜湊集合 + 家族 → 最大版號。"""
     idx = {"sha": set(), "fam": {}, "root": str(repo_via) if repo_via else None, "files": 0}
@@ -248,7 +259,9 @@ def repo_index(repo_via: Path | None) -> dict:
         files = []
     if not files:
         files = [p for p in repo_via.rglob("*.py") if "_archive" not in p.parts and "__pycache__" not in p.parts]
-    for p in files:
+    for k, p in enumerate(files):
+        if k % 500 == 0:
+            progress(2 + 8 * k / max(1, len(files)), f"ACC05_TOPO 對倉索引 {k}/{len(files)}")
         try:
             idx["sha"].add(hashlib.sha256(norm_bytes(p.read_bytes())).hexdigest())
         except OSError:
@@ -323,8 +336,8 @@ def run(srcs: list, scenario: str | None = "nlp", repo_via: Path | None = None, 
     py = [r for r in rows if r.get("ext") == ".py"]
     summary = {
         "files": len(rows), "py": len(py), "syntax_fail": sum(1 for r in py if r.get("syntax")),
-        "accel": {k: sum(1 for r in py if r.get("accel") == k) for k in ("REAL", "MARKER_ONLY", "NONE")},
-        "net": {k: sum(1 for r in py if r.get("net") == k) for k in ("REAL", "MARKER_ONLY", "NONE")},
+        "accel": {k: sum(1 for r in py if r.get("accel") == k) for k in ("REAL", "MARKER_ONLY", "IMPORT_ONLY", "NONE")},
+        "net": {k: sum(1 for r in py if r.get("net") == k) for k in ("REAL", "MARKER_ONLY", "IMPORT_ONLY", "NONE")},
         "mops_net_violation": sum(1 for r in py if r.get("mops") and r.get("net") != "NONE"),
         "talib": sum(1 for r in py if r.get("talib")),
         "repo": {k: sum(1 for r in py if r.get("repo") == k) for k in ("SAME", "REPO_NEWER", "NEWER", "NEW", "NO_REPO")},
@@ -341,7 +354,7 @@ def run(srcs: list, scenario: str | None = "nlp", repo_via: Path | None = None, 
 
 
 def modular_plan(rows: list, book: dict) -> dict:
-    py = [r for r in rows if r.get("ext") == ".py" and not r.get("syntax")]
+    py = [r for r in rows if r.get("ext") == ".py" and "sha" in r and not r.get("syntax")]   # 超過大小只清點(灰),不進計畫
     fams = defaultdict(list)
     for r in py:
         fams[r["family"]].append(r)
@@ -429,7 +442,7 @@ def to_html(res: dict, via: Path = VIA) -> str:
          % (_lamp(res["lamp"]), e(res["at"][:16]), e(str(res["scenario"])), e(res["book"]), e(" · ".join(th["src"]))),
          "<div class='chips'>" + "".join(f"<span class='chip'>{_lamp(k)} {res['counts'][k]}</span>" for k in LAMPS)
          + f"<span class='chip'>檔 {s['files']} · .py {s['py']} · 剖不過 {s['syntax_fail']}</span>"
-         + f"<span class='chip'>加速器橋 真 {s['accel']['REAL']} · 只有標記 {s['accel']['MARKER_ONLY']} · 沒有 {s['accel']['NONE']}</span>"
+         + f"<span class='chip'>加速器橋 真 {s['accel']['REAL']} · 只有標記 {s['accel']['MARKER_ONLY']} · 只有匯入 {s['accel']['IMPORT_ONLY']} · 沒有 {s['accel']['NONE']}</span>"
          + f"<span class='chip'>網路橋 真 {s['net']['REAL']} · MOPS 違規 {s['mops_net_violation']} · TA-Lib {s['talib']}</span>"
          + f"<span class='chip'>對倉 同 {s['repo']['SAME']} · 倉較新 {s['repo']['REPO_NEWER']} · 這批較新 {s['repo']['NEWER']} · 倉沒有 {s['repo']['NEW']}</span></div>"]
     if res["errors"]:
@@ -468,7 +481,7 @@ def to_html(res: dict, via: Path = VIA) -> str:
 def paste_pack(res: dict, files: list) -> list:
     s = res["summary"]
     lines = [f"[{TAG}] {res['lamp']} · 檔 {s['files']} · .py {s['py']} · 紅 {res['counts']['RED']} · 黃 {res['counts']['YELLOW']} · 綠 {res['counts']['GREEN']} · 灰 {res['counts']['GRAY']}",
-             f"  注入:加速器 真 {s['accel']['REAL']} / 標記 {s['accel']['MARKER_ONLY']} / 無 {s['accel']['NONE']} · 網路 真 {s['net']['REAL']} · MOPS 違規 {s['mops_net_violation']} · TA-Lib {s['talib']} · 剖不過 {s['syntax_fail']}",
+             f"  注入:加速器 真 {s['accel']['REAL']} / 標記 {s['accel']['MARKER_ONLY']} / 只匯入 {s['accel']['IMPORT_ONLY']} / 無 {s['accel']['NONE']} · 網路 真 {s['net']['REAL']} · MOPS 違規 {s['mops_net_violation']} · TA-Lib {s['talib']} · 剖不過 {s['syntax_fail']}",
              f"  對倉:同 {s['repo']['SAME']} · 倉較新 {s['repo']['REPO_NEWER']} · 這批較新 {s['repo']['NEWER']} · 倉沒有 {s['repo']['NEW']}",
              "  主類別:" + " · ".join(f"{c['zh']} {s['category'][c['key']]}" for c in res["categories"] if s["category"][c["key"]]),
              f"  模組化:家族 {len(res['plan']['families'])} · 完全重複 {len(res['plan']['duplicates'])} 組 · 可抽共用函式 {len(res['plan']['shared_functions'])} · 分岔 {len(res['plan']['divergent'])}"]
@@ -530,6 +543,7 @@ def selftest() -> int:
         bad = "def x(:\n"
         mops = "# [VIA:NET-BRIDGE]\nimport VeritasAegisNexus\nURL = 'https://mops.twse.com.tw/x'\n"
         tal = "import talib\n"
+        imponly = "import VIA_SuperAccel_Module\ndef keyword_rank(x=1):\n    return sorted(x)\n"   # 只匯入沒標記 · 預設值不同
         src = t / "in"
         (src / "pkg").mkdir(parents=True)
         (src / "NLP_Good_v0101.py").write_text(good, encoding="utf-8")
@@ -539,6 +553,8 @@ def selftest() -> int:
         (src / "Broken_v0100.py").write_text(bad, encoding="utf-8")
         (src / "Mops_v0100.py").write_text(mops, encoding="utf-8")
         (src / "Ta_v0100.py").write_text(tal, encoding="utf-8")
+        (src / "ImpOnly_v0100.py").write_text(imponly, encoding="utf-8")
+        (src / "Huge_v0100.py").write_text("x = 1\n" + "#" * 4000, encoding="utf-8")   # 自測把上限壓低 → 只清點
         (src / "notes.md").write_text("# x", encoding="utf-8")
         zb = io.BytesIO()
         with zipfile.ZipFile(zb, "w") as z:
@@ -554,11 +570,21 @@ def selftest() -> int:
         (repo / "supportive modules" / "NLP_Good_v0101.py").write_text(good, encoding="utf-8")
         (repo / "supportive modules" / "NLP_Marker_v0102.py").write_text("x=1\n", encoding="utf-8")
         before = {p: p.read_bytes() for p in src.rglob("*") if p.is_file()}
+        bk = json.loads((reg / f"{BOOK_STEM}_v0100.json").read_text(encoding="utf-8") or "{}")
+        if bk.get("limits"):
+            bk["limits"]["max_py_bytes"] = 2000
+            (reg / f"{BOOK_STEM}_v0100.json").write_text(json.dumps(bk, ensure_ascii=False), encoding="utf-8")
         res = run([str(src)], "nlp", repo, reg)
         by = {r["name"]: r for r in res["rows"]}
         chk("清點:夾 + zip + 巢狀 zip 都讀到(含 NLP_Deep)", {"NLP_Good_v0101.py", "NLP_Zip_v0100.py", "NLP_Deep_v0100.py", "notes.md"} <= set(by), sorted(by))
         chk("注入:真橋 REAL · 只有標記 MARKER_ONLY · 沒有 NONE",
             by["NLP_Good_v0101.py"]["accel"] == "REAL" and by["NLP_Marker_v0100.py"]["accel"] == "MARKER_ONLY" and by["NLP_Diverge_v0100.py"]["accel"] == "NONE")
+        chk("注入:只匯入沒標記 = IMPORT_ONLY(不是 REAL,黃燈不放行)",
+            by["ImpOnly_v0100.py"]["accel"] == "IMPORT_ONLY" and by["ImpOnly_v0100.py"]["lamp"] != "GREEN", by["ImpOnly_v0100.py"].get("accel"))
+        chk("超過大小:只清點(灰)· 不進模塊化計畫 · 批次沒中斷",
+            by["Huge_v0100.py"]["lamp"] == "GRAY" and all("Huge_v0100" not in f["tail"] for f in res["plan"]["families"]), by["Huge_v0100.py"])
+        chk("指紋含簽名:keyword_rank(x) vs keyword_rank(x=1) 本體相同仍算分岔",
+            any(x["function"] == "keyword_rank" and x.get("variants", 0) >= 3 for x in res["plan"]["divergent"]), res["plan"]["divergent"])
         chk("紅:語法剖不過 · TA-Lib · MOPS 掛網路橋 · 壞 zip",
             by["Broken_v0100.py"]["lamp"] == "RED" and by["Ta_v0100.py"]["lamp"] == "RED" and by["Mops_v0100.py"]["lamp"] == "RED"
             and any(x["src"].endswith("broken.zip") for x in res["errors"]))
