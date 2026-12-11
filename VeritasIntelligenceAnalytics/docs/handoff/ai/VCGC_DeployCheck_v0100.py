@@ -166,11 +166,15 @@ def judge_file(name: str, size: int, read, idx: dict) -> dict:
     return {"lamp": "RED", "why": "目標沒有", "at": None}
 
 
-def judge_many(members: list, idx: dict) -> dict:
-    """members = [(相對名, 大小, read)]。"""
+def judge_many(members: list, idx: dict, total: int | None = None) -> dict:
+    """members = [(相對名, 大小, read)];total = 實際成員數(超過上限只比前 MAX_ZIP_MEMBERS 個時給,燈最多黃)。"""
     hit, part, miss = 0, [], []
     for rel, size, read in members:
-        r = judge_file(Path(rel).name, size, read, idx)
+        try:
+            r = judge_file(Path(rel).name, size, read, idx)
+        except (OSError, RuntimeError, zipfile.BadZipFile) as e:   # Codex #909:讀不到的成員算缺,不中斷整批
+            miss.append(f"讀不到 {rel}({type(e).__name__})")
+            continue
         if r["lamp"] == "GREEN":
             hit += 1
         elif r["lamp"] == "YELLOW":
@@ -179,7 +183,12 @@ def judge_many(members: list, idx: dict) -> dict:
             miss.append(rel)
     n = len(members)
     lamp = "GRAY" if n == 0 else ("GREEN" if hit == n else ("RED" if hit == 0 and not part else "YELLOW"))
-    return {"lamp": lamp, "have": hit, "need": n, "diff": part, "missing": miss}
+    out = {"lamp": lamp, "have": hit, "need": n, "diff": part, "missing": miss}
+    if total is not None and total > n:                          # Codex #909:截斷時不給全綠
+        out.update(need=total, truncated=f"只比了前 {n} 個,共 {total} 個成員")
+        if lamp == "GREEN":
+            out["lamp"] = "YELLOW"
+    return out
 
 
 def check_source(src: str, idx: dict) -> dict:
@@ -211,18 +220,19 @@ def check_source(src: str, idx: dict) -> dict:
             return dict(row, kind="zip", lamp="GREEN", why="整包在(" + whole["why"] + ")", at=whole["at"], have=1, need=1)
         try:
             with zipfile.ZipFile(p) as z:   # 成員逐一讀、逐一比,不一次全載進記憶體
-                mem = []
+                mem, total_m = [], 0
                 for info in z.infolist():
                     parts = info.filename.replace("\\", "/").split("/")
                     if info.is_dir() or any(skip_part(x) for x in parts[:-1]) or parts[-1].lower() in SKIP_FILES:
                         continue
-                    mem.append((info.filename, info.file_size, (lambda i=info: z.read(i))))
-                    if len(mem) >= MAX_ZIP_MEMBERS:
-                        break
-                r = judge_many(mem, idx)
+                    total_m += 1
+                    if len(mem) < MAX_ZIP_MEMBERS:
+                        mem.append((info.filename, info.file_size, (lambda i=info: z.read(i))))
+                r = judge_many(mem, idx, total=total_m)
         except (zipfile.BadZipFile, OSError, RuntimeError) as e:
             return dict(row, kind="zip", lamp="YELLOW", why=f"zip 打不開({type(e).__name__});整包也不在目標")
-        why = {"GREEN": f"整包不在,但 {r['need']} 個成員都已展開在目標", "YELLOW": f"成員 {r['have']}/{r['need']} 在",
+        why = {"GREEN": f"整包不在,但 {r['need']} 個成員都已展開在目標",
+               "YELLOW": f"成員 {r['have']}/{r['need']} 在" + (f"({r['truncated']})" if r.get("truncated") else ""),
                "RED": f"整包與 {r['need']} 個成員都不在", "GRAY": "空 zip"}[r["lamp"]]
         return dict(row, kind="zip", why=why, **r)
     r = judge_file(p.name, size, p.read_bytes, idx)
@@ -467,6 +477,22 @@ def selftest() -> int:
             run(T, [str(S)], out, None, False)
         chk("來源一字不動(只讀)", sorted(p.name for p in S.rglob("*")) == before)
         chk("目標不存在 → rc 2", run(Path(td) / "no", ["x"], out, None, False) == 2)
+        global MAX_ZIP_MEMBERS
+        keep = MAX_ZIP_MEMBERS
+        MAX_ZIP_MEMBERS = 1                                   # Codex #909:超過上限 → 不得全綠
+        try:
+            with zipfile.ZipFile(S / "trunc.zip", "w") as z:
+                z.writestr("a/A_Tool_v0101.py", "print('a')\n")
+                z.writestr("a/late_missing.py", "late\n")
+            r = C("trunc.zip")
+        finally:
+            MAX_ZIP_MEMBERS = keep
+        chk("zip 成員超過上限:前段全在也只給黃、need 用實際總數", r["lamp"] == "YELLOW" and r["need"] == 2 and r.get("truncated"), r)
+
+        def boom():
+            raise PermissionError("denied")
+        r = judge_many([("ok/A_Tool_v0101.py", 12, lambda: b"print('a')\n"), ("locked.py", 5, boom)], idx)
+        chk("來源檔讀不到:算缺、不中斷(Codex #909)", r["lamp"] == "YELLOW" and any("讀不到 locked.py" in x for x in r["missing"]), r)
     chk("加速器執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None)
     print(f"{TAG} selftest {ok}/{ok + fail} {'PASS' if not fail else 'FAIL'}")
     return 0 if not fail else 1
