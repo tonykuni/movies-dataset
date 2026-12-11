@@ -103,7 +103,8 @@ def family_of(name: str) -> tuple[str, str]:
     return stem[:m.start()], ver
 
 
-FETCH_LIBS = ["requests", "httpx", "aiohttp", "urllib3", "httplib2", "pycurl", "websocket", "websockets", "selenium", "playwright", "scrapy"]
+FETCH_LIBS = ["requests", "httpx", "aiohttp", "urllib3", "httplib2", "pycurl", "websocket", "websockets", "selenium", "playwright", "scrapy",
+              "urllib.request", "http.client", "ftplib"]
 
 
 def family_key(label: str, name: str) -> tuple[str, str]:
@@ -203,11 +204,15 @@ def analyze_py(raw: bytes, name: str, book: dict, scenario: str | None) -> dict:
         out["syntax"] = f"L{ex.lineno}: {ex.msg}"
         return out
     imports, strings, names = set(), [], []
+    qual = set()                                                  # 完整點路徑:urllib.request · http.client …
     for n in ast.walk(tree):
         if isinstance(n, ast.Import):
             imports.update(a.name.split(".")[0] for a in n.names)
+            qual.update(a.name for a in n.names)
         elif isinstance(n, ast.ImportFrom) and n.module:
             imports.add(n.module.split(".")[0])
+            qual.add(n.module)
+            qual.update(f"{n.module}.{a.name}" for a in n.names)
         elif isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 300:
             strings.append(n.value)
         elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -231,7 +236,8 @@ def analyze_py(raw: bytes, name: str, book: dict, scenario: str | None) -> dict:
     low_names = [x.lower() for x in names] + [name.lower()]
     out["mops"] = any(m in x for m in b["mops"]["names"] for x in low_names) or any(h in s for h in b["mops"]["hosts"] for s in strings)
     out["talib"] = any(i in imports for i in b["talib"]["imports"])
-    out["fetch"] = sorted(i for i in imports if i in set(b["net"].get("fetch_libs", FETCH_LIBS)))   # 對外擷取函式庫(語法樹匯入)
+    libs = b["net"].get("fetch_libs", FETCH_LIBS)
+    out["fetch"] = sorted({lib for lib in libs for q in (qual | imports) if q == lib or q.startswith(lib + ".")})   # 對外擷取函式庫(語法樹匯入,含標準庫 urllib.request · http.client)
     doc = (ast.get_docstring(tree) or "")[:600].lower()
     bag = " ".join(low_names + [i.lower() for i in imports] + [doc])
     scores = []
@@ -596,6 +602,10 @@ def selftest() -> int:
         (src / "MopsVer_v0100.py").write_text(mops_v, encoding="utf-8")
         (src / "Ta_v0100.py").write_text(tal, encoding="utf-8")
         (src / "Fetch_v0100.py").write_text(fetch, encoding="utf-8")
+        (src / "FetchStd_v0100.py").write_text("# [VIA:ACCEL-BRIDGE:v0111]\nimport VIA_SuperAccel_Module\nfrom urllib.request import urlopen\n"
+                                              "def pull(u):\n    return urlopen(u).read()\n", encoding="utf-8")
+        (src / "FetchStd2_v0100.py").write_text("# [VIA:ACCEL-BRIDGE:v0111]\nimport VIA_SuperAccel_Module\nfrom urllib import request, parse\n", encoding="utf-8")
+        (src / "ParseOnly_v0100.py").write_text("# [VIA:ACCEL-BRIDGE:v0111]\nimport VIA_SuperAccel_Module\nfrom urllib.parse import quote\n", encoding="utf-8")
         (src / "pkgx").mkdir()
         (src / "pkgx" / "engine.py").write_text("x = 'download'\n", encoding="utf-8")
         (src / "ImpOnly_v0100.py").write_text(imponly, encoding="utf-8")
@@ -685,6 +695,10 @@ def selftest() -> int:
         miss = run([str(t / "nope_v0100.py")], "nlp", repo, reg)
         mp = paste_pack(miss, [])
         chk("來源不在:燈紅 · NEXT 不會說全綠", miss["lamp"] == "RED" and "全綠" not in mp[-1], mp[-1])
+        chk("標準庫 HTTP(urllib.request · from urllib import request)也算對外擷取;只有 urllib.parse 不算",
+            by["FetchStd_v0100.py"]["fetch"] == ["urllib.request"] and by["FetchStd2_v0100.py"]["fetch"] == ["urllib.request"]
+            and by["ParseOnly_v0100.py"]["fetch"] == [] and "網路橋" in by["FetchStd_v0100.py"]["why"],
+            (by["FetchStd_v0100.py"].get("fetch"), by["FetchStd2_v0100.py"].get("fetch"), by["ParseOnly_v0100.py"].get("fetch")))
         chk("對外擷取引擎沒掛網路橋:就算已在倉也黃",
             by["Fetch_v0100.py"]["repo"] == "SAME" and by["Fetch_v0100.py"]["lamp"] == "YELLOW" and "網路橋" in by["Fetch_v0100.py"]["why"], by["Fetch_v0100.py"].get("why"))
         nr = run([str(src / "NLP_Good_v0101.py")], "nlp", None, reg)
