@@ -1,0 +1,235 @@
+{
+ "book": "VCGC_ZipIntegrate_SSOT",
+ "version": "v0100",
+ "req": "VCGC-REQ384",
+ "why_v0100": "操作員 2026-12-11 23:08:把 Downloads 裡的 GATEMAP_latest.html · VIA_VCGC_ENG01_v0100 (4)(5).zip · VIA_VCGC_Diagram_20261211 (4)(5).zip · VIA_Panorama_Engines_20261211 (3).zip「整合進 VCGC(01_VCGC),用 VCGC token-saving tools 做 panorama review 和剩下的」。缺口:SplitCopy 只從倉部署、EngineIntake 只讀不寫 → 沒有把下載的 zip 安全落進 01_VCGC 再全景檢視的動詞。 下載夾裡的 (4)(5) 可能早於最後幾輪 Codex 修正 → 整合包帶最新版且優先,舊包同路徑不同內容記 STALE 不寫。",
+ "src_dirs": [
+  "~/Downloads",
+  "~/OneDrive/Downloads"
+ ],
+ "skip_member_regex": [
+  "(^|/)__pycache__/",
+  "\\.pyc$",
+  "(^|/)\\.DS_Store$"
+ ],
+ "backup_dir": "_retired/intake_{ts}",
+ "conflict_dir": "VIA_Reports/vcgc/integrate/conflicts/{ts}",
+ "out_dir": "VIA_Reports/vcgc/integrate",
+ "packages": [
+  {
+   "key": "bundle",
+   "zh": "整合包本身(最新 ENG01 · 繪圖引擎 · 冊 · 本工具)",
+   "glob": "VIA_VCGC_Integrate_*.zip",
+   "root_map": {
+    "": ""
+   },
+   "policy": "replace_with_backup",
+   "precedence": true,
+   "why": "最新交付:先落;之後的包若同一路徑內容不同 = 舊交付(STALE),不寫,免得把 01_VCGC 倒回舊版"
+  },
+  {
+   "key": "eng01",
+   "zh": "ENG01 NLP 區(CLS / FNC_LIB / RES + 管理器 + 註冊冊)",
+   "glob": "VIA_VCGC_ENG01_v*.zip",
+   "root_map": {
+    "VIA_VCGC_NLP/": "supportive modules/registry/VIA_VCGC_NLP/"
+   },
+   "policy": "replace_with_backup",
+   "why": "本輪交付件(PR #914 未合併);新包取代 01_VCGC 裡的舊副本,舊檔搬 _retired(以搬代刪)"
+  },
+  {
+   "key": "diagram",
+   "zh": "繪圖引擎 + 圖表視覺鎖冊 + 冊新版",
+   "glob": "VIA_VCGC_Diagram_*.zip",
+   "root_map": {
+    "": ""
+   },
+   "policy": "replace_with_backup",
+   "why": "本輪交付件(PR #915 未合併);同上"
+  },
+  {
+   "key": "panorama",
+   "zh": "Panorama 全部程式碼(引擎 · 規則冊 · 啟動檔 · 測試)",
+   "glob": "VIA_Panorama_Engines_*.zip",
+   "root_map": {
+    "": ""
+   },
+   "policy": "add_only",
+   "manifest": "VIA_Panorama_Engines_MANIFEST.json",
+   "manifest_dest": "VIA_Reports/vcgc/integrate/VIA_Panorama_Engines_MANIFEST.json",
+   "foreign_systems": [
+    "VRN",
+    "VDF",
+    "VAP"
+   ],
+   "why": "倉內現況的複本:01_VCGC 沒有的才補;已有但內容不同 → 不覆寫,收件放 conflicts 夾待裁(01_VCGC 可能有主機上較新的改動);VRN / VDF / VAP 的檔 VCGC 不代寫(L123 寫入權分開)"
+  },
+  {
+   "key": "gatemap",
+   "zh": "入口閘流程圖頁(ToolBoard 產物)",
+   "glob": "GATEMAP_latest*.html",
+   "kind": "file",
+   "dest": "VIA_Reports/vcgc/received/",
+   "policy": "replace_with_backup",
+   "why": "報告頁不是程式:放 received 夾供對照,不進註冊"
+  }
+ ],
+ "review": [
+  {
+   "key": "tools",
+   "zh": "VCGC 工具註冊燈(token 工具 tools)",
+   "tool": "@token",
+   "args": [
+    "tools"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 300
+  },
+  {
+   "key": "scan",
+   "zh": "全景掃描 01_VCGC(token 工具 scan)",
+   "tool": "@token",
+   "args": [
+    "scan"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 900,
+   "summary_regex": "=== 全景掃描 · (\\d+) 檔 · (\\d+) 問題"
+  },
+  {
+   "key": "delta",
+   "zh": "全景差異(新增 / 已解)",
+   "tool": "@token",
+   "args": [
+    "delta",
+    "--max",
+    "40"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 300
+  },
+  {
+   "key": "hydra",
+   "zh": "九頭龍乾跑:只掃這次整合進來的 .py",
+   "tool": "@token",
+   "args": [
+    "hydra",
+    "@integrated_py",
+    "--json",
+    "--out",
+    "@out/hydra_integrated.json"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 1800,
+   "lamp_json": "@out/hydra_integrated.json",
+   "lamp_key": "report.lamp",
+   "summary_key": "report.by_class"
+  },
+  {
+   "key": "intake",
+   "zh": "下載件清點 · 注入 · AST 分類 · 對倉(EngineIntake)",
+   "tool": "docs/handoff/ai/VCGC_EngineIntake_v*.py",
+   "args": [
+    "run",
+    "--src",
+    "@zips",
+    "--repo",
+    "@via",
+    "--out",
+    "@out/intake"
+   ],
+   "timeout": 900,
+   "lamp_json": "@out/intake/INTAKE_latest.json",
+   "lamp_key": "lamp",
+   "summary_key": "counts"
+  },
+  {
+   "key": "eng01_check",
+   "zh": "ENG01 check(49 支 · 資源雜湊)",
+   "tool": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+   "args": [
+    "check"
+   ],
+   "timeout": 600
+  },
+  {
+   "key": "eng01_verify",
+   "zh": "ENG01 verify(原件測試照跑)",
+   "tool": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+   "args": [
+    "verify"
+   ],
+   "timeout": 1800
+  },
+  {
+   "key": "eng01_vcgc",
+   "zh": "ENG01 vcgc(pack 索引 + hydra 分桶)",
+   "tool": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+   "args": [
+    "vcgc"
+   ],
+   "timeout": 1800
+  },
+  {
+   "key": "diagram_check",
+   "zh": "繪圖引擎 check(後端燈 · 鎖冊雜湊)",
+   "tool": "docs/handoff/ai/VCGC_DiagramEngine_v*.py",
+   "args": [
+    "check"
+   ],
+   "timeout": 300,
+   "lamp_mode": "worst"
+  },
+  {
+   "key": "diagram_build",
+   "zh": "繪圖引擎 build(出系統圖頁 + 鎖冊對位)",
+   "tool": "docs/handoff/ai/VCGC_DiagramEngine_v*.py",
+   "args": [
+    "build"
+   ],
+   "timeout": 900,
+   "lamp_json": "VIA_Reports/vcgc/diagram/DIAGRAM_latest.json",
+   "lamp_key": "lamp"
+  },
+  {
+   "key": "compile",
+   "zh": "整合進來的 .py 全部語法 · 編譯",
+   "builtin": "compile"
+  }
+ ],
+ "rc_lamp": {
+  "0": "GREEN",
+  "2": "YELLOW"
+ },
+ "remaining_static": [
+  {
+   "lamp": "GRAY",
+   "item": "VIA 編號(VIA-TOOL-xxxx)",
+   "why": "#902 開著帶號冊,CLAUDE.md §4:編號延到它合併後"
+  },
+  {
+   "lamp": "GRAY",
+   "item": "PR #914 / #915 合併",
+   "why": "操作員的手(AI 不合併);#914 CI 重工守門紅 = base 舊版守門誤判,v0109 進 base 才轉綠"
+  },
+  {
+   "lamp": "GRAY",
+   "item": "繪圖後端補裝(plotly · diagrams · d2)",
+   "why": "只走 via-install(plot_ui 家族);d2 是外部 CLI,React Flow 是前端元件"
+  }
+ ],
+ "via_candidates": [
+  "~/OneDrive/Documents/VeritasIntelligenceAnalytics/01_VCGC",
+  "~/Documents/VeritasIntelligenceAnalytics/01_VCGC"
+ ],
+ "lamp_mode_default": "first",
+ "lamp_rule": "每步的燈:有 lamp_json 讀戰報;否則 lamp_mode=first 取輸出第一個燈字(總結列在前),worst 取最差(輸出是逐列清單時);都沒有看結束碼"
+}

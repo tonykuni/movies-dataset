@@ -586,3 +586,10 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 圖的視覺只有一個來源:`supportive modules/registry/VCGC_ChartVisualLock_SSOT` 尾版(色票 · 燈色 · 字型 · 尺寸 · 系列色 · 連續色 · HEADER 三行模板)。它帶 `lock_sha256`(tokens + header 正規化雜湊);要改視覺只能出鎖冊新版號並重算雜湊,前版一字不動。雜湊不符 = 紅,引擎不出圖。
 - 畫系統圖 / 架構圖 / 流程圖一律走 `docs/handoff/ai/VCGC_DiagramEngine` 尾版(`check` · `build --open` · `lock --html <頁>`);後端清單在 `VCGC_DiagramEngine_SSOT` 尾版。不手寫配色、不改 HEADER;後端自帶的主題色由引擎的鎖色器換成最近的鎖冊色。
 - 後端沒裝 = 黃(該圖退成 .mmd / .dot / .d2 原文),要補照環境規範經 via-install(diagrams 在基線 v0108 plot_ui 家族);D2 是外部 CLI、React Flow 是前端元件(灰,只產 nodes/edges JSON),都不進 pip 冊。
+
+**2026-12-11 23:08 操作員令:把 Downloads 裡的交付 zip 整合進 01_VCGC,用 VCGC 省 Token 工具做全景檢視和剩下的(VCGC-REQ384 · VCGC-WKF071 · 入口閘 T31)**
+
+- 交付 zip 進分家夾一律走 `docs/handoff/ai/VCGC_ZipIntegrate` 尾版(`plan` 乾跑 → `run --open`),不用 `Expand-Archive -Force` 直接蓋 01_VCGC。規則在 `VCGC_ZipIntegrate_SSOT` 尾版。
+- 每包取最新下載;整合包(最新交付)先落且優先,舊包同一路徑內容不同 = STALE 不寫;交付件換新前舊檔搬 `_retired/intake_<時間>/`;倉內複本型的包只補缺,已有不同內容 = CONFLICT 收件待裁;VRN / VDF / VAP 的檔 = FOREIGN 不代寫;zip-slip = 紅。
+- 落完接著跑全景檢視(token 工具 tools · scan · delta · 只掃整合進來 .py 的 hydra · EngineIntake · 各引擎驗收),paste 包 ≤ 60 行末行 NEXT。
+- EngineIntake v0101:橋標記只認真的註解(字串裡的不算),修 v0100 自判「MOPS 掛網路橋」的誤報。

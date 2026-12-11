@@ -1,0 +1,534 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# [VIA:ACCEL-BRIDGE:v0111]
+"""VCGC_ZipIntegrate v0100 — 把 Downloads 裡交付的 zip 安全落進 01_VCGC,再用 VCGC 省 Token 工具做全景檢視 + 剩下的驗收。
+
+操作員 2026-12-11 23:08:GATEMAP_latest.html · VIA_VCGC_ENG01_v0100 (4)(5).zip · VIA_VCGC_Diagram_20261211 (4)(5).zip ·
+VIA_Panorama_Engines_20261211 (3).zip「整合進 vcgc(01_VCGC),用 vcgc token-saving tools to do panorama review and the remaining」(VCGC-REQ384)。
+缺口:SplitCopy 只從倉部署;EngineIntake 只讀不寫;沒有「下載 zip → 01_VCGC → 全景檢視」的動詞 → 本檔。
+規則正本 = 冊 `supportive modules/registry/VCGC_ZipIntegrate_SSOT` 尾版(來源夾 · 各包對映 · 寫入政策 · 檢視步驟)。
+
+整合(每一包取 Downloads 裡最新的那一個;(4)(5) 這種重複下載只用最新,其餘記「被取代」):
+  NEW 補上 · SAME 不動 · UPDATED 舊檔先搬 _retired/intake_<時間>/(以搬代刪)再換新(本輪交付件)·
+  CONFLICT 不覆寫,收件放 VIA_Reports/vcgc/integrate/conflicts/<時間>/ 待裁(倉內複本 vs 主機上可能較新的改動)·
+  FOREIGN VRN / VDF / VAP 的檔 VCGC 不代寫(L123)· REFUSED 成員路徑跳出 01_VCGC(zip-slip)= 紅。
+  寫入:暫存檔 → os.replace(原子換檔);plan 動詞只算不寫。
+檢視(冊 review 欄,逐步子行程,各有逾時):token 工具 tools · scan · delta · hydra(只掃整合進來的 .py,乾跑)·
+  EngineIntake 清點 · ENG01 check / verify / vcgc · 繪圖引擎 check / build · 整合進來的 .py 全編譯。
+  每步的燈:有 JSON 戰報就讀它的燈;否則取輸出第一個燈字(總結列;冊可改 worst = 逐列清單取最差);都沒有就看結束碼(0 綠 · 2 黃 · 其他紅)。
+輸出:VIA_Reports/vcgc/integrate/INTEGRATE_latest.{json,html} + paste 包(≤ 60 行,末行 NEXT:);頁面視覺照圖表視覺鎖冊(有繪圖引擎就借它的 css · header)。
+  STALE 同一路徑整合包(最新交付,先落)已帶不同內容 → 這包是舊交付,不寫(Downloads 裡 (4)(5) 可能早於最後幾輪修正)。
+動詞:plan · run [--open] · review [--open] · --selftest   (--via <01_VCGC> · --src <夾>… 可覆寫;預設自己找:冊 via_candidates)
+零網路 · 不碰 TA-Lib · 不讀寫同意閘 · 不裝任何東西。
+"""
+from __future__ import annotations
+# ===== [VIA:ACCEL-BRIDGE:v0111] SuperAccel 加速器橋(graceful;執行時載得到才算) =====
+try:
+    import sys as _sa_sys
+    from pathlib import Path as _sa_Path
+    _sa_p = _sa_Path(__file__).resolve()
+    while _sa_p.parent != _sa_p:
+        if (_sa_p / "supportive modules" / "VIA_SuperAccel_Module.py").exists():
+            _sa_sys.path.insert(0, str(_sa_p / "supportive modules"))
+            break
+        _sa_p = _sa_p.parent
+    import VIA_SuperAccel_Module as VIA_ACCEL  # noqa: N816
+except Exception:  # noqa: BLE001
+    VIA_ACCEL = None  # graceful:加速器缺席零影響(自測記一檢)
+# ===== [VIA:ACCEL-BRIDGE:END] =====
+
+import argparse
+import ast
+import hashlib
+import html
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import webbrowser
+import zipfile
+from collections import Counter
+from pathlib import Path
+
+TAG = "VCGC_ZipIntegrate v0100"
+HERE = Path(__file__).resolve().parent
+LAMPS = ("GREEN", "YELLOW", "RED", "GRAY")
+RANK = {"GRAY": 0, "GREEN": 1, "YELLOW": 2, "RED": 3}
+
+
+def find_via(start: Path = HERE) -> Path:
+    p = start
+    while p.parent != p:
+        if (p / "supportive modules").is_dir():
+            return p
+        p = p.parent
+    return start
+
+
+def progress(pct: float, msg: str) -> None:
+    print(f"[PROGRESS:{max(0, min(100, int(pct))):d}%] {msg}", file=sys.stderr, flush=True)
+
+
+def _ver(p: Path) -> int:
+    m = re.search(r"_v(\d{4})\.\w+$", p.name)
+    return int(m.group(1)) if m else -1
+
+
+def tail(via: Path, pattern: str) -> Path | None:
+    c = sorted(via.glob(pattern), key=lambda p: (_ver(p), p.name))
+    return c[-1] if c else None
+
+
+def locate_via() -> Path:
+    """01_VCGC 在哪:冊 via_candidates(OneDrive 文件 → 文件)先;都沒有才用本檔往上找(本檔已在 01_VCGC 裡的情況)。"""
+    try:
+        for c in load_rules(find_via()).get("via_candidates", []):
+            p = Path(os.path.expanduser(c))
+            if (p / "supportive modules").is_dir():
+                return p
+    except FileNotFoundError:
+        pass
+    return find_via()
+
+
+def load_rules(via: Path) -> dict:
+    p = tail(via, "supportive modules/registry/VCGC_ZipIntegrate_SSOT_v*.json")
+    if p is None:
+        p = tail(find_via(), "supportive modules/registry/VCGC_ZipIntegrate_SSOT_v*.json")
+    if p is None:
+        raise FileNotFoundError("找不到 VCGC_ZipIntegrate_SSOT_v*.json")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    d["_path"] = p.name
+    return d
+
+
+def sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def src_dirs(rules: dict, override: list | None) -> list:
+    raw = override or rules.get("src_dirs", [])
+    return [Path(os.path.expanduser(x)) for x in raw if Path(os.path.expanduser(x)).is_dir()]
+
+
+def pick(rules: dict, dirs: list) -> list:
+    """每一包:所有來源夾裡符合 glob 的,取修改時間最新的那個;其餘記被取代。"""
+    out = []
+    for pk in rules["packages"]:
+        found = sorted({p.resolve() for d in dirs for p in d.glob(pk["glob"]) if p.is_file()}, key=lambda p: (p.stat().st_mtime, p.name))
+        out.append({"pkg": pk, "chosen": found[-1] if found else None, "superseded": [str(p) for p in found[:-1]]})
+    return out
+
+
+def map_member(name: str, root_map: dict) -> str | None:
+    for pre in sorted(root_map, key=len, reverse=True):
+        if name.startswith(pre):
+            return root_map[pre] + name[len(pre):]
+    return None
+
+
+def _safe(via: Path, rel: str) -> Path | None:
+    dest = (via / rel).resolve()
+    return dest if dest.is_relative_to(via.resolve()) and ".." not in Path(rel).parts else None
+
+
+def _write_atomic(dest: Path, data: bytes) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".intake_", dir=str(dest.parent))
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(data)
+    os.replace(tmp, dest)
+
+
+def integrate(rules: dict, via: Path, dirs: list, apply: bool, ts: str) -> dict:
+    via = via.resolve()
+    skip = [re.compile(x) for x in rules.get("skip_member_regex", [])]
+    backup = via / rules["backup_dir"].format(ts=ts)
+    conflict = via / rules["conflict_dir"].format(ts=ts)
+    rows, pkgs, latest = [], [], {}
+    picks = sorted(pick(rules, dirs), key=lambda x: not x["pkg"].get("precedence"))   # 整合包(最新交付)先落
+    for i, pk in enumerate(picks):
+        p = pk["pkg"]
+        progress(5 + 30 * i / max(1, len(picks)), f"ACC20_DEPLOY 整合 {p['key']}")
+        info = {"key": p["key"], "zh": p["zh"], "policy": p["policy"], "chosen": str(pk["chosen"]) if pk["chosen"] else None,
+                "superseded": pk["superseded"], "counts": Counter()}
+        pkgs.append(info)
+        if pk["chosen"] is None:
+            info["lamp"] = "GRAY"
+            info["why"] = f"Downloads 裡沒有 {p['glob']}"
+            continue
+        items = []
+        if p.get("kind") == "file":
+            items.append((pk["chosen"].name, p["dest"] + pk["chosen"].name.split(" (")[0].replace(".html", "") + ".html"
+                          if " (" in pk["chosen"].name else p["dest"] + pk["chosen"].name, pk["chosen"].read_bytes(), "VCGC"))
+        else:
+            try:
+                zf = zipfile.ZipFile(pk["chosen"])
+            except zipfile.BadZipFile as ex:
+                info.update(lamp="RED", why=f"zip 讀不到:{ex}")
+                continue
+            systems = {}
+            if p.get("manifest") and p["manifest"] in zf.namelist():
+                man = json.loads(zf.read(p["manifest"]))
+                systems = {r["path"]: r.get("system", "") for r in man.get("files", [])}
+            for zi in zf.infolist():
+                if zi.is_dir() or any(rx.search(zi.filename) for rx in skip):
+                    continue
+                if p.get("manifest") and zi.filename == p["manifest"]:
+                    items.append((zi.filename, p.get("manifest_dest", zi.filename), zf.read(zi), "VCGC"))
+                    continue
+                rel = map_member(zi.filename, p["root_map"])
+                if rel is None:
+                    rows.append({"pkg": p["key"], "member": zi.filename, "rel": None, "status": "SKIPPED", "lamp": "GRAY", "why": "對映表沒有這個前綴"})
+                    info["counts"]["SKIPPED"] += 1
+                    continue
+                items.append((zi.filename, rel, zf.read(zi), systems.get(zi.filename, "")))
+        for member, rel, data, system in items:
+            row = {"pkg": p["key"], "member": member, "rel": rel, "sha256": sha(data)}
+            dest = _safe(via, rel)
+            if dest is None:
+                row.update(status="REFUSED", lamp="RED", why="路徑跳出 01_VCGC(zip-slip),拒寫")
+            elif rel in latest and latest[rel] != row["sha256"]:
+                row.update(status="STALE", lamp="GRAY", why="比整合包帶的最新版舊:不寫(免得倒回舊版)")
+            elif system in p.get("foreign_systems", []):
+                row.update(status="FOREIGN", lamp="GRAY", why=f"{system} 的檔:VCGC 不代寫,交 {system} 自己的 SystemManager")
+            elif not dest.exists():
+                row.update(status="NEW", lamp="GREEN", why="補上")
+                if apply:
+                    _write_atomic(dest, data)
+            elif sha(dest.read_bytes()) == row["sha256"]:
+                row.update(status="SAME", lamp="GREEN", why="內容相同,不動")
+            elif p["policy"] == "replace_with_backup":
+                bk = backup / rel
+                row.update(status="UPDATED", lamp="GREEN", why=f"舊檔搬 {bk.relative_to(via).as_posix()} 後換新", backup=bk.relative_to(via).as_posix())
+                if apply:
+                    bk.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.move(str(dest), str(bk))
+                    _write_atomic(dest, data)
+            else:
+                cf = conflict / rel
+                row.update(status="CONFLICT", lamp="YELLOW", why=f"01_VCGC 已有不同內容:不覆寫,收件放 {cf.relative_to(via).as_posix()} 待裁",
+                           staged=cf.relative_to(via).as_posix())
+                if apply:
+                    _write_atomic(cf, data)
+            if p.get("precedence") and dest is not None:
+                latest[rel] = row["sha256"]
+            info["counts"][row["status"]] += 1
+            rows.append(row)
+        c = info["counts"]
+        info["lamp"] = "RED" if c["REFUSED"] else ("YELLOW" if c["CONFLICT"] else "GREEN")
+        info["counts"] = dict(c)
+    return {"packages": pkgs, "rows": rows, "backup_dir": backup.relative_to(via).as_posix(), "conflict_dir": conflict.relative_to(via).as_posix()}
+
+
+# ---------------------------------------------------------------- 檢視
+def token_tool(via: Path) -> Path | None:
+    lock = via / "supportive modules" / "registry" / "VIA_ToolVersion_Lock_v0100.json"
+    if lock.is_file():
+        try:
+            rel = json.loads(lock.read_text(encoding="utf-8"))["token"]["path"]
+            for cand in (via.parent / rel, via / Path(*Path(rel).parts[1:])):
+                if cand.is_file():
+                    return cand
+        except (ValueError, KeyError, TypeError) as ex:
+            print(f"[{TAG}] 鎖冊讀不到 token 路徑({type(ex).__name__}),改取 CGC_MDL158 尾版", file=sys.stderr)
+    return tail(via, "supportive modules/registry/CGC_MDL158_VIAPanoramaAuditRepair_v*.py")
+
+
+def _get(d: dict, dotted: str):
+    for k in dotted.split("."):
+        d = d.get(k) if isinstance(d, dict) else None
+    return d
+
+
+def text_lamp(text: str, mode: str = "first") -> str | None:
+    """輸出裡的燈字:first = 第一個(各工具第一列是總結燈)· worst = 最差(輸出是逐列燈清單)。"""
+    hit = re.findall(r"\b(GREEN|YELLOW|RED)\b", text or "")
+    if not hit:
+        return None
+    return hit[0] if mode == "first" else max(hit, key=lambda x: RANK[x])
+
+
+def compile_check(via: Path, files: list) -> dict:
+    bad = []
+    for rel in files:
+        try:
+            src = (via / rel).read_text(encoding="utf-8-sig")
+            compile(ast.parse(src), rel, "exec")
+        except (OSError, SyntaxError, ValueError, UnicodeDecodeError) as ex:
+            bad.append(f"{rel}: {type(ex).__name__}: {str(ex)[:120]}")
+    return {"lamp": "RED" if bad else ("GREEN" if files else "GRAY"), "summary": f"{len(files) - len(bad)}/{len(files)} 編譯過", "bad": bad[:20]}
+
+
+def review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) -> list:
+    res = []
+    tok = token_tool(via)
+    steps = rules.get("review", [])
+    for i, st in enumerate(steps):
+        progress(40 + 55 * i / max(1, len(steps)), f"ACC07_PANORAMA {st['key']}")
+        row = {"key": st["key"], "zh": st["zh"]}
+        if st.get("builtin") == "compile":
+            row.update(compile_check(via, integrated_py))
+            res.append(row)
+            continue
+        tool = tok if st["tool"] == "@token" else tail(via, st["tool"])
+        if tool is None:
+            row.update(lamp="GRAY", summary=f"01_VCGC 裡沒有 {st['tool']}(這一步未跑)")
+            res.append(row)
+            continue
+        args = []
+        for a in st["args"]:
+            if a == "@zips":
+                args += [str(z) for z in zips] or ["--"]
+            elif a == "@integrated_py":
+                args += [str(via / f) for f in integrated_py]
+            else:
+                args.append(a.replace("@via", str(via)).replace("@out", str(out)))
+        if st["key"] == "hydra" and not integrated_py:
+            row.update(lamp="GRAY", summary="這次沒有整合進來的 .py,hydra 不跑")
+            res.append(row)
+            continue
+        env = dict(os.environ, **st.get("env", {}))
+        t0 = time.time()
+        try:
+            cp = subprocess.run([sys.executable, "-W", "ignore", str(tool), *args], capture_output=True, text=True,
+                                timeout=st.get("timeout", 600), env=env, cwd=str(via))
+            rc, text = cp.returncode, (cp.stdout or "") + "\n" + (cp.stderr or "")
+        except subprocess.TimeoutExpired:
+            rc, text = None, f"逾時 {st.get('timeout', 600)}s"
+        lamp, jdata = None, None
+        if st.get("lamp_json"):
+            jp = Path(st["lamp_json"].replace("@out", str(out)))
+            jp = jp if jp.is_absolute() else via / jp
+            if jp.is_file() and jp.stat().st_mtime >= t0 - 1:          # 只認這一步剛寫的戰報,不拿上一輪的
+                try:
+                    jdata = json.loads(jp.read_text(encoding="utf-8"))
+                    lamp = _get(jdata, st.get("lamp_key", "lamp"))
+                except ValueError:
+                    jdata = None
+        lamp = lamp if lamp in LAMPS else text_lamp(text, st.get("lamp_mode", rules.get("lamp_mode_default", "first")))
+        if lamp is None:
+            lamp = "RED" if rc is None else rules.get("rc_lamp", {}).get(str(rc), "RED")
+        if rc not in (0, 2) and lamp == "GREEN":
+            lamp = "YELLOW"                       # 燈字說綠但結束碼不對 → 不認綠
+        m = re.search(st["summary_regex"], text) if st.get("summary_regex") else None
+        sj = _get(jdata, st["summary_key"]) if (jdata is not None and st.get("summary_key")) else None
+        lines = [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.startswith("[PROGRESS") and not ln.startswith("@@PROGRESS")]
+        row.update(lamp=lamp, rc=rc, secs=round(time.time() - t0, 1), tool=tool.name,
+                   summary=(m.group(0) if m else (f"{st['summary_key']}: {json.dumps(sj, ensure_ascii=False)[:150]}" if sj is not None
+                                                      else (lines[0][:160] if lines else ""))),
+                   tail=[ln[:200] for ln in lines[-8:]],
+                   reds=[ln[:200] for ln in lines if re.search(r"\bRED\b|✗|Traceback", ln)][:8])
+        res.append(row)
+    return res
+
+
+# ---------------------------------------------------------------- 頁面 · paste 包
+def _lock_page(via: Path):
+    eng = tail(via, "docs/handoff/ai/VCGC_DiagramEngine_v*.py")
+    if eng is None:
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location("_vcgc_diagram_engine", eng)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        lock = mod.load_lock(via / "supportive modules" / "registry")
+        return (mod, lock) if lock.get("_ok") else None
+    except Exception as ex:  # noqa: BLE001 — 借不到鎖冊就退簡版樣式,頁面照出
+        print(f"[{TAG}] 借不到繪圖引擎的鎖冊樣式:{type(ex).__name__}: {ex}", file=sys.stderr)
+        return None
+
+
+def render(res: dict, via: Path) -> str:
+    esc = html.escape
+    lk = _lock_page(via)
+    note = f"01_VCGC 整合 + 全景檢視 · {res['at']} · 冊 {res['rules']}"
+    if lk:
+        mod, lock = lk
+        style, head = mod.css(lock), mod.header(lock, "VCGC 整合 · 全景檢視", note)
+        fonts = f"<link rel='stylesheet' href='{lock['tokens']['fonts']['google_css']}'>"
+    else:
+        style = ("body{font:12px/1.45 system-ui,sans-serif;background:#f5f4f0;color:#1e1d1a;margin:0}.wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:12px}"
+                 ".panel{background:#fff;border:1px solid #dbd9d3;border-radius:8px;padding:12px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 6px;"
+                 "border-bottom:1px solid #eceae2;vertical-align:top}.lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9ca3af}.L-GREEN{background:#16a34a}"
+                 ".L-YELLOW{background:#f59e0b}.L-RED{background:#dc2626}.note{color:#6b6a66;font-size:10.5px}.scroll{overflow-x:auto}")
+        head, fonts = f"<header><h1>VCGC 整合 · 全景檢視</h1><div class='note'>{esc(note)}</div></header>", ""
+
+    def lamp(x):
+        return f"<i class='lamp L-{esc(x or 'GRAY')}'></i>"
+    pk = "".join(f"<tr><td>{lamp(p.get('lamp'))}</td><td>{esc(p['zh'])}</td><td class='note'>{esc(Path(p['chosen']).name if p['chosen'] else '—')}</td>"
+                 f"<td>{esc(' · '.join(f'{k} {v}' for k, v in sorted(p['counts'].items())) or p.get('why', ''))}</td>"
+                 f"<td class='note'>{esc(', '.join(Path(s).name for s in p['superseded']) or '—')}</td></tr>" for p in res["integrate"]["packages"])
+    rv = "".join(f"<tr><td>{lamp(r['lamp'])}</td><td>{esc(r['zh'])}</td><td>{esc(r.get('summary', ''))}</td>"
+                 f"<td class='note'>{esc(str(r.get('rc', '')))}{' · ' + str(r['secs']) + 's' if r.get('secs') is not None else ''}</td></tr>" for r in res["review"])
+    attn = [r for r in res["integrate"]["rows"] if r["status"] in ("CONFLICT", "REFUSED", "FOREIGN", "UPDATED", "STALE")]
+    at = "".join(f"<tr><td>{lamp(r['lamp'])}</td><td>{esc(r['status'])}</td><td class='note'>{esc(r['rel'] or r['member'])}</td><td>{esc(r['why'])}</td></tr>" for r in attn[:300])
+    rem = "".join(f"<tr><td>{lamp(x['lamp'])}</td><td>{esc(x['item'])}</td><td>{esc(x['why'])}</td></tr>" for x in res["remaining"])
+    sec = lambda t, cols, body: (f"<section class='panel'><h2>{t}</h2><div class='scroll'><table><thead><tr>" + "".join(f"<th>{c}</th>" for c in cols)  # noqa: E731
+                                 + f"</tr></thead><tbody>{body or '<tr><td colspan=9 class=note>—</td></tr>'}</tbody></table></div></section>")
+    return ("<!doctype html><html lang='zh-Hant'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+            f"<title>VCGC 整合檢視</title>{fonts}<style>{style}</style></head><body><div class='wrap'>{head}"
+            + sec(f"整合 {lamp(res['integrate_lamp'])}", ["燈", "包", "用的檔", "結果", "被取代的重複下載"], pk)
+            + sec(f"全景檢視 {lamp(res['review_lamp'])}", ["燈", "步驟", "摘要", "rc · 秒"], rv)
+            + sec("要看的檔(換新 · 衝突 · 別系統 · 拒寫)", ["燈", "狀態", "路徑", "說明"], at)
+            + sec("剩下的", ["燈", "項目", "說明"], rem)
+            + "</div></body></html>")
+
+
+def paste_pack(res: dict) -> list:
+    L = [f"[{TAG}] {res['lamp']} · 整合 {res['integrate_lamp']} · 檢視 {res['review_lamp']} · 01_VCGC = {res['via']}"]
+    for p in res["integrate"]["packages"]:
+        L.append(f"  {p.get('lamp', 'GRAY'):6} 包 {p['key']:9} {Path(p['chosen']).name if p['chosen'] else '—'} · "
+                 + (" · ".join(f"{k} {v}" for k, v in sorted(p['counts'].items())) or p.get("why", "")))
+    for r in res["review"]:
+        L.append(f"  {r['lamp']:6} 檢 {r['key']:13} {r.get('summary', '')[:110]}")
+        if r["lamp"] in ("RED", "YELLOW"):
+            for ln in (r.get("reds") or r.get("bad") or [])[:3]:
+                L.append(f"           ↳ {ln[:140]}")
+    for r in [r for r in res["integrate"]["rows"] if r["status"] in ("CONFLICT", "REFUSED")][:10]:
+        L.append(f"  {r['lamp']:6} {r['status']:8} {r['rel'] or r['member']}")
+    L.append(f"  [頁] {res['page']}")
+    nxt = ("紅那幾行貼回 AI" if res["lamp"] == "RED" else
+           "黃 = 衝突待裁 / 後端沒裝 / 有改良候選;這幾行貼回 AI,我看哪些要處理" if res["lamp"] == "YELLOW" else "全綠;剩下的(編號 · PR 合併 · 補裝)見頁面")
+    return L[:59] + [f"NEXT: {nxt}"]
+
+
+# ---------------------------------------------------------------- main
+def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: Path | None = None) -> dict:
+    via = via.resolve()
+    rules = rules or load_rules(via)
+    out = out or via / rules["out_dir"]
+    out.mkdir(parents=True, exist_ok=True)
+    ts = time.strftime("%Y%m%d_%H%M%S")
+    dirs = src_dirs(rules, src)
+    integ = integrate(rules, via, dirs, apply=(verb == "run"), ts=ts)
+    py = sorted({r["rel"] for r in integ["rows"] if r.get("rel") and r["rel"].endswith(".py") and r["status"] in ("NEW", "SAME", "UPDATED")})
+    zips = [Path(p["chosen"]) for p in integ["packages"] if p["chosen"] and p["chosen"].endswith(".zip")]
+    rv = review(rules, via, zips, py, out) if verb in ("run", "review") else []
+    il = max((p.get("lamp", "GRAY") for p in integ["packages"]), key=lambda x: RANK[x], default="GRAY")
+    vl = max((r["lamp"] for r in rv), key=lambda x: RANK[x], default="GRAY")
+    remaining = list(rules.get("remaining_static", []))
+    remaining += [{"lamp": "YELLOW", "item": f"衝突待裁 {r['rel']}", "why": r["why"]} for r in integ["rows"] if r["status"] == "CONFLICT"][:50]
+    remaining += [{"lamp": r["lamp"], "item": f"檢視 {r['zh']}", "why": r.get("summary", "")} for r in rv if r["lamp"] in ("RED", "YELLOW")]
+    res = {"tool": TAG, "verb": verb, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "via": str(via), "rules": rules.get("_path", ""),
+           "src_dirs": [str(d) for d in dirs], "integrate": integ, "integrated_py": py, "review": rv, "remaining": remaining,
+           "integrate_lamp": il, "review_lamp": vl, "lamp": max(il, vl, key=lambda x: RANK[x])}
+    page = out / "INTEGRATE_latest.html"
+    res["page"] = str(page)
+    page.write_text(render(res, via), encoding="utf-8")
+    (out / "INTEGRATE_latest.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    pp = paste_pack(res)
+    (out / "INTEGRATE_paste.txt").write_text("\n".join(pp) + "\n", encoding="utf-8")
+    progress(100, "ACC20_DEPLOY 完成")
+    return res
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=TAG)
+    ap.add_argument("verb", nargs="?", choices=["plan", "run", "review"], default="plan")
+    ap.add_argument("--via", help="01_VCGC 根(預設:本檔往上找有 supportive modules 的那層)")
+    ap.add_argument("--src", nargs="*", help="來源夾(預設:冊 src_dirs,即 Downloads)")
+    ap.add_argument("--open", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args(argv)
+    if a.selftest:
+        return selftest()
+    via = Path(a.via) if a.via else locate_via()
+    res = run(a.verb, via, a.src)
+    print("\n".join(paste_pack(res)))
+    if a.open:
+        webbrowser.open(Path(res["page"]).resolve().as_uri())
+    return 1 if res["lamp"] == "RED" else 0
+
+
+def selftest() -> int:
+    ok = []
+
+    def chk(name, cond, note=""):
+        ok.append(bool(cond))
+        print(("  ✓ " if cond else "  ✗ ") + name + ("" if cond else f"  ← {note}"))
+
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        via, dl = t / "01_VCGC", t / "Downloads"
+        (via / "supportive modules" / "registry" / "VIA_VCGC_NLP").mkdir(parents=True)
+        dl.mkdir()
+        rules = json.loads(json.dumps(load_rules(find_via())))
+        rules["review"] = [{"key": "compile", "zh": "編譯", "builtin": "compile"}]
+
+        def mkzip(name, members, mtime):
+            p = dl / name
+            with zipfile.ZipFile(p, "w") as z:
+                for k, v in members.items():
+                    z.writestr(k, v)
+            os.utime(p, (mtime, mtime))
+            return p
+        old = via / "supportive modules" / "registry" / "VIA_VCGC_NLP" / "M.py"
+        old.write_text("OLD = 1\n", encoding="utf-8")
+        mkzip("VIA_VCGC_ENG01_v0100 (4).zip", {"VIA_VCGC_NLP/M.py": "V4 = 1\n"}, 1000)
+        mkzip("VIA_VCGC_ENG01_v0100 (5).zip", {"VIA_VCGC_NLP/M.py": "V5 = 1\n", "VIA_VCGC_NLP/N.py": "N = 1\n",
+                                                "VIA_VCGC_NLP/__pycache__/x.pyc": "junk"}, 2000)
+        mkzip("VIA_VCGC_Diagram_20261211 (5).zip", {"docs/handoff/ai/D_v0100.py": "D = 1\n", "../evil.py": "x = 1\n"}, 2000)
+        pano_existing = via / "supportive modules" / "P.py"
+        pano_existing.write_text("HOST = 1\n", encoding="utf-8")
+        man = {"files": [{"path": "supportive modules/P.py", "system": "共用"}, {"path": "functional modules/VRN/x.py", "system": "VRN"},
+                         {"path": "supportive modules/Q.py", "system": "VCGC"}]}
+        mkzip("VIA_Panorama_Engines_20261211 (3).zip", {"supportive modules/P.py": "REPO = 1\n", "functional modules/VRN/x.py": "v = 1\n",
+                                                         "supportive modules/Q.py": "q = (\n", "VIA_Panorama_Engines_MANIFEST.json": json.dumps(man)}, 2000)
+        (dl / "GATEMAP_latest.html").write_text("<html></html>", encoding="utf-8")
+        mkzip("VIA_VCGC_Integrate_20261211.zip", {"supportive modules/registry/VIA_VCGC_NLP/M.py": "V6 = 1\n"}, 500)
+
+        before = sorted(p.relative_to(t).as_posix() for p in t.rglob("*") if p.is_file())
+        r0 = run("plan", via, [str(dl)], rules)
+        after = sorted(p.relative_to(t).as_posix() for p in t.rglob("*") if p.is_file() and "VIA_Reports" not in p.parts)
+        chk("plan 只算不寫(01_VCGC 與 Downloads 原封不動,只多報告)", before == after and old.read_text() == "OLD = 1\n", (len(before), len(after)))
+        e = next(p for p in r0["integrate"]["packages"] if p["key"] == "eng01")
+        chk("重複下載 (4)(5) 取最新的 (5),(4) 記被取代", e["chosen"].endswith("(5).zip") and e["superseded"][0].endswith("(4).zip"), e)
+
+        r1 = run("run", via, [str(dl)], rules)
+        rows = {(r["pkg"], r["rel"] or r["member"]): r for r in r1["integrate"]["rows"]}
+        bk = list(via.glob("_retired/intake_*/supportive modules/registry/VIA_VCGC_NLP/M.py"))
+        chk("整合包(最新交付)先落、優先:同一路徑舊包 (5) 記 STALE 不寫,M.py 是最新版",
+            old.read_text() == "V6 = 1\n" and rows[("eng01", "supportive modules/registry/VIA_VCGC_NLP/M.py")]["status"] == "STALE",
+            rows.get(("eng01", "supportive modules/registry/VIA_VCGC_NLP/M.py")))
+        chk("交付件:舊檔搬 _retired 後換新(以搬代刪)· 新檔補上 · __pycache__ 略過",
+            old.read_text() == "V6 = 1\n" and len(bk) == 1 and bk[0].read_text() == "OLD = 1\n"
+            and (via / "supportive modules/registry/VIA_VCGC_NLP/N.py").is_file() and not any(via.rglob("*.pyc")), [str(b) for b in bk])
+        chk("zip-slip(../evil.py)拒寫 = 紅,沒寫出 01_VCGC", rows[("diagram", "../evil.py")]["status"] == "REFUSED"
+            and not (t / "evil.py").exists() and r1["integrate_lamp"] == "RED", rows.get(("diagram", "../evil.py")))
+        chk("Panorama 包:01_VCGC 已有不同內容 → 不覆寫,收件放 conflicts 待裁(黃)",
+            pano_existing.read_text() == "HOST = 1\n" and rows[("panorama", "supportive modules/P.py")]["status"] == "CONFLICT"
+            and any(via.glob("VIA_Reports/vcgc/integrate/conflicts/*/supportive modules/P.py")), rows.get(("panorama", "supportive modules/P.py")))
+        chk("VRN 的檔不代寫(FOREIGN · 灰)· manifest 放報告夾", rows[("panorama", "functional modules/VRN/x.py")]["status"] == "FOREIGN"
+            and not (via / "functional modules/VRN/x.py").exists() and (via / "VIA_Reports/vcgc/integrate/VIA_Panorama_Engines_MANIFEST.json").is_file())
+        chk("GATEMAP 頁放 received 夾", (via / "VIA_Reports/vcgc/received/GATEMAP_latest.html").is_file())
+        cr = next(r for r in r1["review"] if r["key"] == "compile")
+        chk("整合進來的 .py 全編譯:壞的那支(Q.py)判紅並點名", cr["lamp"] == "RED" and any("Q.py" in b for b in cr["bad"]), cr)
+        pp = (via / "VIA_Reports/vcgc/integrate/INTEGRATE_paste.txt").read_text(encoding="utf-8").splitlines()
+        chk("paste 包 ≤ 60 行、末行 NEXT:、頁面與 JSON 都在", len(pp) <= 60 and pp[-1].startswith("NEXT:")
+            and (via / "VIA_Reports/vcgc/integrate/INTEGRATE_latest.html").is_file(), pp[-1])
+        r2 = run("run", via, [str(dl)], rules)
+        e2 = next(p for p in r2["integrate"]["packages"] if p["key"] == "eng01")
+        chk("重跑:已整合的全 SAME / STALE,不再搬、不再換", e2["counts"] == {"STALE": 1, "SAME": 1} and len(list(via.glob("_retired/intake_*/**/M.py"))) == 1, e2["counts"])
+
+        steps = [{"key": "fake", "zh": "假步驟", "tool": "docs/handoff/ai/Fake_v*.py", "args": []}]
+        (via / "docs/handoff/ai").mkdir(parents=True, exist_ok=True)
+        (via / "docs/handoff/ai/Fake_v0100.py").write_text("print('[假] YELLOW 有一項沒裝')\nprint('  說明:全在用 GREEN,否則 RED')\n", encoding="utf-8")
+        rv = review(dict(rules, review=steps), via, [], [], t / "o")
+        rw = review(dict(rules, review=[dict(steps[0], lamp_mode="worst")]), via, [], [], t / "o")
+        chk("檢視步驟的燈:first 取總結列(說明文字裡的燈字不算)· worst 取最差 · 工具不在 → 灰",
+            rv[0]["lamp"] == "YELLOW" and rw[0]["lamp"] == "RED"
+            and review(dict(rules, review=[dict(steps[0], tool="nope_v*.py")]), via, [], [], t / "o")[0]["lamp"] == "GRAY", (rv, rw))
+    chk("加速器執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None)
+    n = sum(ok)
+    print("%s selftest %d/%d %s" % (TAG, n, len(ok), "PASS" if n == len(ok) else "FAIL"))
+    return 0 if n == len(ok) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
