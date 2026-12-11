@@ -563,3 +563,8 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 
 - 清單正本 = 冊 `supportive modules/registry/VCGC_CpuToolkit_SSOT` 尾版;pip 件的用途家族與目標環境仍以環境治理冊尾版為準(v0107 補登 20 件)。前端 JS 件(Markmap · Mermaid · Cytoscape · D3-Hierarchy · jsMind)不進 python 環境。
 - 檢查:`docs/handoff/ai/VCGC_CpuToolkit` 尾版 `check --open`(綠已登且裝 · 黃已登未裝 · 紅沒家族 · 灰 JS)。外部清單附的 `pip install …` 一行不採用;裝件只走 via-install。
+
+**2026-12-11 操作員令「implement all tool to …\01_VCGC and integrate with the existing engines」(選「01_VCGC 自足」;待登需求 VCGC-REQ380;不是律)**
+
+- 部署到分家夾只經 `docs/handoff/ai/VIA_SystemSplitCopy` 尾版(v0102 起):先 `plan --only 01_VCGC`(乾跑)再 `apply`。v0102 起前版鏈跟尾版同夾、01_VCGC 帶 00_Shared 與 VDF / VRN registry 冊的副本、01_VCGC 的工具鎖冊副本換前綴;不刪任何檔、衝突不覆寫。
+- 不在 01_VCGC 裡手改檔:改倉 → 提交 → 再部署;部署後在 01_VCGC 裡跑 token 卡 · `tools` · `gate check` 驗。工具註冊十八家(v0115 起 +wftax · cputoolkit · splitcopy)。
