@@ -254,6 +254,29 @@ def _fill_root(base: str, via: Path, bundle: Path) -> Path:
     return bundle / base[len("@bundle:"):] if base.startswith("@bundle:") else via.parent / base
 
 
+def stage_fill(zips: list, tmp: Path) -> int:
+    """這次選中的壓縮檔裡帶的 _fill/(鎖冊工具副本)攤到 tmp/_fill/,給 shared_fill 當「@bundle:_fill」來源;
+    從已安裝的 01_VCGC 入口執行時也找得到(不必先手動解壓)。同一路徑先選中的包贏(整合包排在最前)。回攤了幾個檔。"""
+    n = 0
+    for z in zips:
+        if z.suffix.lower() != ".zip" or not z.is_file():
+            continue
+        try:
+            with zipfile.ZipFile(z) as zf:
+                for m in zf.namelist():
+                    if not m.startswith("_fill/") or m.endswith("/"):
+                        continue
+                    d = _safe(tmp, m)
+                    if d is None or d.exists():
+                        continue
+                    d.parent.mkdir(parents=True, exist_ok=True)
+                    d.write_bytes(zf.read(m))
+                    n += 1
+        except (zipfile.BadZipFile, OSError):
+            continue
+    return n
+
+
 def shared_fill(rules: dict, via: Path, apply: bool, bundle: Path | None = None) -> list:
     """工具鎖冊要的檔(01_VCGC/…)在 01_VCGC 裡沒有 → 依序從旁邊 00_Shared 等夾、最後從整合包帶來的 _fill 同路徑補(含同家族前版鏈);只補不蓋;都沒有 = 紅。"""
     sf = rules.get("shared_fill") or {}
@@ -555,7 +578,9 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
     ts = time.strftime("%Y%m%d_%H%M%S")
     dirs = src_dirs(rules, src)
     integ = integrate(rules, via, dirs, apply=(verb == "run"), ts=ts)
-    fill = shared_fill(rules, via, apply=(verb == "run"))
+    with tempfile.TemporaryDirectory(prefix="vcgc_fill_") as td:
+        staged = stage_fill([Path(p["chosen"]) for p in integ["packages"] if p.get("chosen")], Path(td))
+        fill = shared_fill(rules, via, apply=(verb == "run"), bundle=Path(td) if staged else None)
     if fill:
         c = Counter(r["status"] for r in fill)
         integ["packages"].append({"key": "sharedfill", "zh": "工具鎖冊要的共用件(從 00_Shared 補)", "policy": "add_only", "chosen": None,
@@ -755,6 +780,15 @@ def selftest() -> int:
             == [("accelerator+", "supportive modules/Pc_v0100.py", "FILLED")], fc)
         rv0 = review({"review": [{"key": "intake", "zh": "進件", "tool": "@token", "args": ["run", "--src", "@zips"]}]}, via, [], [], t)
         chk("檢視:沒有下載件 → 要 @zips 的步驟灰、不跑(不塞 --)", rv0[0]["lamp"] == "GRAY" and "來源件" in rv0[0]["summary"], rv0)
+        zf_ = t / "zf/VIA_VCGC_Integrate_y.zip"
+        zf_.parent.mkdir()
+        with zipfile.ZipFile(zf_, "w") as zf:
+            zf.writestr("_fill/supportive modules/Q_v0100.py", "Q = 1\n")
+            zf.writestr("_fill/../evil.py", "x\n")
+            zf.writestr("docs/b.py", "B = 1\n")
+        ns = stage_fill([zf_], t / "stg")
+        chk("選中的整合包裡的 _fill/ 攤出來給補件用(已安裝入口也找得到);跳出夾的成員不攤",
+            ns == 1 and (t / "stg/_fill/supportive modules/Q_v0100.py").is_file() and not (t / "evil.py").exists(), ns)
         bf = t / "bundle/_fill/supportive modules"
         bf.mkdir(parents=True)
         for v_ in ("0100", "0101"):
