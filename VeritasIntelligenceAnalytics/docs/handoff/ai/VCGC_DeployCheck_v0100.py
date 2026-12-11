@@ -80,8 +80,12 @@ def skip_part(part: str) -> bool:
     return part.lower() in SKIP_DIRS
 
 
-def iter_files(root: Path):
-    for dp, dns, fns in os.walk(root):
+def iter_files(root: Path, errors: list | None = None):
+    """errors:給一個 list 就把走不進去的子夾(權限等)記進去;不給就照舊(呼叫端要自己決定怎麼算)。"""
+    def onerror(e: OSError):
+        if errors is not None:
+            errors.append(f"{Path(getattr(e, 'filename', '') or '?')}({type(e).__name__})")
+    for dp, dns, fns in os.walk(root, onerror=onerror):
         dns[:] = sorted(d for d in dns if not skip_part(d))
         for fn in sorted(fns):
             if fn.lower() not in SKIP_FILES:
@@ -125,7 +129,8 @@ def build_index(target: Path) -> dict:
             except (OSError, zipfile.BadZipFile, RuntimeError) as e:
                 unreadable.append(f"{rel}({type(e).__name__})")   # 只留檔名 / 大小索引;照實列在報告
 
-    for p in iter_files(target):
+    walk_err: list = []
+    for p in iter_files(target, walk_err):
         rel = p.relative_to(target).as_posix()
         try:
             size = p.stat().st_size
@@ -139,6 +144,7 @@ def build_index(target: Path) -> dict:
                     add(f"{rel}!/{mname}", Path(mname).name, msize, read)
             except (zipfile.BadZipFile, OSError, RuntimeError) as e:
                 unreadable.append(f"{rel} 成員({type(e).__name__})")   # 壞 zip:整檔鍵已記,成員照實列
+    unreadable += [f"走不進去的夾 {x}" for x in walk_err]          # Codex #909:目標夾走不進去也照實列
     return {"keys": keys, "names": names, "fams": fams, "sizes": sizes, "files": files, "unreadable": unreadable}
 
 
@@ -199,13 +205,14 @@ def check_source(src: str, idx: dict) -> dict:
     if not p.exists():
         return dict(row, kind="?", lamp="GRAY", why="來源不在(路徑錯、已刪或還沒下載)")
     if p.is_dir():
-        mem, unread = [], []
-        for f in iter_files(p):
+        mem, unread, walk_err = [], [], []
+        for f in iter_files(p, walk_err):
             try:
                 mem.append((f.relative_to(p).as_posix(), f.stat().st_size, f.read_bytes))
             except OSError as e:
                 unread.append(f"{f.relative_to(p).as_posix()}({type(e).__name__})")
         r = judge_many(mem, idx)
+        unread += [f"整個子夾 {x}" for x in walk_err]               # Codex #909:走不進去的子夾不能當成已部署
         if unread:                                   # 讀不到的來源檔不當成已部署:算缺、燈至少黃
             r["missing"] = r["missing"] + [f"讀不到 {x}" for x in unread]
             r["need"] += len(unread)
@@ -488,6 +495,23 @@ def selftest() -> int:
         finally:
             MAX_ZIP_MEMBERS = keep
         chk("zip 成員超過上限:前段全在也只給黃、need 用實際總數", r["lamp"] == "YELLOW" and r["need"] == 2 and r.get("truncated"), r)
+
+        dd = S / "dir_locked"
+        (dd / "ok").mkdir(parents=True)
+        (dd / "ok" / "A_Tool_v0101.py").write_text("print('a')\n", encoding="utf-8")
+        real_walk = os.walk
+
+        def fake_walk(top, onerror=None, **kw):                  # 容器是 root,chmod 擋不住;用假 walk 模擬權限錯
+            for t in real_walk(top, onerror=onerror, **kw):
+                yield t
+            if onerror and Path(top) == dd:
+                onerror(PermissionError(13, "denied", str(dd / "secret")))
+        os.walk = fake_walk
+        try:
+            r = C("dir_locked")
+        finally:
+            os.walk = real_walk
+        chk("夾裡有走不進去的子夾:不給全綠、列進缺(Codex #909)", r["lamp"] == "YELLOW" and any("整個子夾" in x for x in r["missing"]), r)
 
         def boom():
             raise PermissionError("denied")
