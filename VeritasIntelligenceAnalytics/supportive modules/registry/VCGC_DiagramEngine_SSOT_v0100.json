@@ -20,7 +20,10 @@
     ]
    },
    "family": "webui",
-   "role": "文字定義流程圖:工具家族圖;沒有渲染器時頁上放原文(.mmd 一樣產出)"
+   "role": "文字定義流程圖:工具家族圖;沒有渲染器時頁上放原文(.mmd 一樣產出)",
+   "render": {
+    "cli": "mmdc"
+   }
   },
   {
    "key": "graphviz",
@@ -35,7 +38,10 @@
     ]
    },
    "family": "process_mining",
-   "role": "大型拓撲:NLP 區 ENG01 → 功能 → 模組地圖(dot -Tsvg)"
+   "role": "大型拓撲:NLP 區 ENG01 → 功能 → 模組地圖(dot -Tsvg)",
+   "render": {
+    "cli": "dot"
+   }
   },
   {
    "key": "diagrams",
@@ -50,7 +56,14 @@
     ]
    },
    "family": "plot_ui",
-   "role": "Python 程式畫架構圖:ENG01 與十套來源的架構圖(PNG)"
+   "role": "Python 程式畫架構圖:ENG01 與十套來源的架構圖(SVG,無圖示節點,吃鎖冊色與字型)",
+   "render": {
+    "py": [
+     "diagrams",
+     "graphviz"
+    ],
+    "cli": "dot"
+   }
   },
   {
    "key": "d2",
@@ -62,7 +75,10 @@
     ]
    },
    "family": "external_cli",
-   "role": "宣告式繪圖:工具家族圖的 D2 版(.d2 一定產出,有 d2 才渲染 SVG)"
+   "role": "宣告式繪圖:工具家族圖的 D2 版(.d2 一定產出,有 d2 才渲染 SVG)",
+   "render": {
+    "cli": "d2"
+   }
   },
   {
    "key": "reactflow",
@@ -74,7 +90,8 @@
     ]
    },
    "family": "external_js",
-   "role": "前端可拖曳節點畫布:本引擎只產 nodes / edges JSON(React Flow 格式),不建 Node 專案 → 灰"
+   "role": "前端可拖曳節點畫布:本引擎只產 nodes / edges JSON(React Flow 格式),不建 Node 專案 → 灰",
+   "render": {}
   },
   {
    "key": "plotly",
@@ -86,7 +103,12 @@
     ]
    },
    "family": "plot_ui",
-   "role": "NLP 區 功能 → 類型 → 模組 旭日圖(離線內嵌 plotly.js)"
+   "role": "NLP 區 功能 → 類型 → 模組 旭日圖(離線內嵌 plotly.js)",
+   "render": {
+    "py": [
+     "plotly"
+    ]
+   }
   },
   {
    "key": "seaborn",
@@ -99,7 +121,13 @@
     ]
    },
    "family": "plot_ui",
-   "role": "功能 × 來源庫 熱度圖(PNG 內嵌)"
+   "role": "功能 × 來源庫 熱度圖(PNG 內嵌)",
+   "render": {
+    "py": [
+     "seaborn",
+     "matplotlib"
+    ]
+   }
   }
  ],
  "lamps": {
@@ -112,5 +140,6 @@
   "tool_lock": "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json",
   "eng01_registry": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_Registry_v0100.json"
  },
- "out": "VIA_Reports/vcgc/diagram"
+ "out": "VIA_Reports/vcgc/diagram",
+ "render_rule": "有沒有 = render 欄列的渲染前提全在(引擎實際怎麼畫就看什麼):只裝 Python 包、沒有它真正呼叫的 CLI = 沒有 → 黃(退原文);detect 欄只是報告用的候選。"
 }

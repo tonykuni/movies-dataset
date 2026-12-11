@@ -149,15 +149,15 @@ def detect(book: dict) -> list:
         clis = {c: shutil.which(c) for c in d.get("cli", [])}
         pys = {m: importlib.util.find_spec(m) is not None for m in d.get("py", [])}
         needs = {c: shutil.which(c) for c in d.get("needs", [])}
+        r = b.get("render", {})                 # 渲染前提 = 引擎實際呼叫的東西(冊 render 欄);只裝 Python 包不算
+        missing = ([r["cli"]] if r.get("cli") and not shutil.which(r["cli"]) else []) + \
+                  [m for m in r.get("py", []) if importlib.util.find_spec(m) is None]
         if b["key"] == "reactflow":
             have, lamp = bool(clis.get("node")), "GRAY"
-        elif b["key"] == "seaborn":
-            have = all(pys.values())
-            lamp = "GREEN" if have else "YELLOW"
         else:
-            have = (any(clis.values()) or any(pys.values())) and all(needs.values())
+            have = bool(r) and not missing
             lamp = "GREEN" if have else "YELLOW"
-        out.append({**{k: b[k] for k in ("key", "zh", "rank", "family", "role")}, "have": have, "lamp": lamp,
+        out.append({**{k: b[k] for k in ("key", "zh", "rank", "family", "role")}, "have": have, "lamp": lamp, "missing": missing,
                     "cli": {k: bool(v) for k, v in clis.items()}, "py": pys, "needs": {k: bool(v) for k, v in needs.items()}})
     return out
 
@@ -367,29 +367,33 @@ def plotly_div(src: dict, lock: dict) -> tuple[str | None, str]:
     return fig.to_html(full_html=False, include_plotlyjs="inline", config={"displaylogo": False}), ""
 
 
-def diagrams_png(src: dict, lock: dict) -> tuple[str | None, str]:
-    if importlib.util.find_spec("diagrams") is None:
-        return None, "缺 diagrams(pip 件,走 via-install)"
+def diagrams_svg(src: dict, lock: dict) -> tuple[str | None, str]:
+    """mingrammer Diagrams:不用圖示(圖示是外部 PNG、不吃鎖冊色),節點 · 群組 · 連線 · 字型全取鎖冊;出 SVG 再過鎖色器。"""
     try:
-        from diagrams import Cluster, Diagram
-        from diagrams.programming.language import Python
+        from diagrams import Cluster, Diagram, Node
     except Exception as ex:  # noqa: BLE001 — 套件版本不同時照實記
         return None, f"{type(ex).__name__}: {ex}"
-    libs = sorted({m["lib"] for m in src["modules"]})
+    t = lock["tokens"]["colors"]
+    font = "DM Sans, Noto Sans TC, sans-serif"
+    libs = Counter(m["lib"] for m in src["modules"])
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "eng01"
         try:
-            with Diagram("VIA_VCGC_ENG01", filename=str(out), outformat="png", show=False,
-                         graph_attr={"bgcolor": "transparent", "fontname": "Noto Sans TC"}):
-                mgr = Python("ENG01 SystemManager")
-                with Cluster("NLP sources"):
-                    nodes = [Python(lb) for lb in libs]
+            with Diagram("", filename=str(out), outformat="svg", show=False, direction="LR",
+                         graph_attr={"bgcolor": "transparent", "fontname": font, "fontcolor": t["ink2"], "pad": "0.3", "splines": "spline"},
+                         node_attr={"shape": "box", "style": "filled,rounded", "fillcolor": t["chip"], "color": t["line"], "fontcolor": t["txt"],
+                                    "fontname": font, "fontsize": "10", "fixedsize": "false", "width": "0", "height": "0",
+                                    "margin": "0.14,0.07", "labelloc": "c"},
+                         edge_attr={"color": t["mut2"], "arrowsize": "0.6"}):
+                mgr = Node("VIA_VCGC_ENG01\nSystemManager", fillcolor=t["sys_bg"], color=t["seal"], fontcolor=t["seal"])
+                with Cluster("NLP 來源庫", graph_attr={"bgcolor": t["zebra"], "pencolor": t["hair"], "fontcolor": t["dim"], "fontname": font}):
+                    nodes = [Node(f"{lb}\n{n} 支") for lb, n in sorted(libs.items())]
                 for nd in nodes:
                     nd >> mgr
         except Exception as ex:  # noqa: BLE001
             return None, f"{type(ex).__name__}: {ex}"
-        png = out.with_suffix(".png")
-        return (base64.b64encode(png.read_bytes()).decode("ascii"), "") if png.is_file() else (None, "沒產出 PNG")
+        svg = out.with_suffix(".svg")
+        return (svg.read_text(encoding="utf-8"), "") if svg.is_file() else (None, "沒產出 SVG")
 
 
 def reactflow_json(src: dict, lock: dict) -> dict:
@@ -454,11 +458,12 @@ def build(out: Path, reg: Path = REG, via: Path = VIA, force_missing: set | None
         ["nlp_zone.dot"] + (["nlp_zone_graphviz.svg"] if svg else []), "GREEN" if svg else ("RED" if be["graphviz"]["have"] else "YELLOW"), why if not svg else "")
 
     progress(50, "ACC19_MULTIENGINE Diagrams 架構圖")
-    png, why = diagrams_png(src, lock) if be["diagrams"]["have"] else (None, "沒裝 diagrams(或缺 dot)")
-    if png:
-        (out / "eng01_diagrams.png").write_bytes(base64.b64decode(png))
-    add("diagrams", "ENG01 與來源庫(Diagrams)", f"<div class='fig'><img alt='ENG01 架構圖' src='data:image/png;base64,{png}'></div>" if png else "",
-        ["eng01_diagrams.png"] if png else [], "GREEN" if png else ("RED" if be["diagrams"]["have"] else "YELLOW"), why if not png else "")
+    svg, why = diagrams_svg(src, lock) if be["diagrams"]["have"] else (None, "沒裝:" + "/".join(be["diagrams"]["missing"]))
+    svg = locked_svg(svg, lock)
+    if svg:
+        (out / "eng01_diagrams.svg").write_text(svg, encoding="utf-8")
+    add("diagrams", "ENG01 與來源庫(Diagrams)", f"<div class='fig scroll'>{strip_svg(svg)}</div>" if svg else "",
+        ["eng01_diagrams.svg"] if svg else [], "GREEN" if svg else ("RED" if be["diagrams"]["have"] else "YELLOW"), why if not svg else "")
 
     progress(60, "ACC09_MATRIX D2 工具家族圖")
     d2 = d2_text(src, lock)
@@ -519,27 +524,40 @@ def render_page(res: dict, lock: dict) -> str:
 
 
 # ---------------------------------------------------------------- 鎖冊驗證(頁面)
+def header_rx(lock: dict) -> re.Pattern:
+    """鎖冊 HEADER 模板 → 正則:結構 · class · 品牌字一字不差,只有標題與說明兩格可變(不得含標籤)。"""
+    h = lock["header"]
+    tpl = re.escape(h["html"].replace("{brand}", html.escape(h["brand_text"])))
+    for k in ("title", "note"):
+        tpl = tpl.replace(re.escape("{" + k + "}"), r"[^<>]+")
+    return re.compile(tpl)
+
+
 def conform(page: str, lock: dict) -> dict:
-    """只驗本引擎寫的部分:<style> 與內嵌 SVG(排除 plotly 腳本);色碼要在鎖冊色裡。"""
+    """驗本引擎寫的部分:頁面 <style> 必須正好是鎖冊產的那一份;HEADER 照鎖冊模板(只換標題 · 說明);
+    內嵌 SVG 的色碼只用鎖冊色、SVG 內樣式不得碰 .vl-*;排除 plotly 腳本。"""
     body = re.sub(r"<script.*?</script>", "", page, flags=re.S)
-    style = "".join(re.findall(r"<style>(.*?)</style>", body, flags=re.S))
-    svgs = "".join(re.findall(r"<svg.*?</svg>", body, flags=re.S))
+    svg_list = re.findall(r"<svg.*?</svg>", body, flags=re.S)
+    svgs = "".join(svg_list)
+    outside = re.sub(r"<svg.*?</svg>", "", body, flags=re.S)
+    page_styles = re.findall(r"<style>(.*?)</style>", outside, flags=re.S)
+    svg_styles = "".join(re.findall(r"<style[^>]*>(.*?)</style>", svgs, flags=re.S))
+    style_ok = page_styles == [css(lock)] and "vl-" not in svg_styles
     allowed = palette(lock) | {"#ffffff", "#fff"}
-    found = {c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", style)}
+    found = {c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", "".join(page_styles) + svg_styles)}
     found_svg = {c.lower() for c in re.findall(r"(?:fill|stroke)=\"(#[0-9a-fA-F]{6})\"", svgs)}
     bad = sorted((found | found_svg) - allowed)
-    head = lock["header"]
-    head_ok = f"<div class=\"vl-brand\">{html.escape(head['brand_text'])}</div>" in body
-    return {"lamp": "GREEN" if not bad and head_ok else "RED", "bad_colors": bad, "header_ok": head_ok,
-            "checked": {"style": len(found), "svg": len(found_svg)}}
+    markup = re.sub(r"<style>.*?</style>", "", outside, flags=re.S)
+    head_ok = len(header_rx(lock).findall(markup)) == 1 and markup.count("vl-head") == 1
+    return {"lamp": "GREEN" if not bad and head_ok and style_ok else "RED", "bad_colors": bad, "header_ok": head_ok,
+            "style_ok": style_ok, "checked": {"style": len(found), "svg": len(found_svg)}}
 
 
 # ---------------------------------------------------------------- 顯示 · main
 def print_check(be: list, lock: dict) -> None:
     print(f"[{TAG}] 視覺鎖冊 {lock['_path']} " + ("驗過" if lock["_ok"] else "雜湊不符(紅)"))
     for b in sorted(be, key=lambda x: x["rank"]):
-        miss = [k for k, v in {**b["cli"], **b["py"], **b["needs"]}.items() if not v]
-        print(f"  {b['lamp']:6} {b['zh']:28} 家族 {b['family']:14} " + ("裝了" if b["have"] else "沒裝:" + "/".join(miss)))
+        print(f"  {b['lamp']:6} {b['zh']:28} 家族 {b['family']:14} " + ("裝了" if b["have"] else "沒裝:" + "/".join(b["missing"] or ["node"])))
 
 
 def main(argv=None) -> int:
@@ -575,7 +593,8 @@ def main(argv=None) -> int:
     page = out / "DIAGRAM_latest.html"
     if page.is_file():
         c = conform(page.read_text(encoding="utf-8"), lock)
-        print(f"  視覺鎖對位 {c['lamp']} · 頁面色碼 {c['checked']} · 越界 {c['bad_colors'] or 0} · HEADER {'對' if c['header_ok'] else '錯'}")
+        print(f"  視覺鎖對位 {c['lamp']} · 頁面色碼 {c['checked']} · 越界 {c['bad_colors'] or 0} · HEADER {'對' if c['header_ok'] else '錯'}"
+              f" · 樣式 {'對' if c['style_ok'] else '被改'}")
         print(f"  [頁] {page}")
         if a.open:
             webbrowser.open(page.as_uri())
@@ -614,6 +633,23 @@ def selftest() -> int:
         c = conform(page, lock)
         chk("頁面 <style> 與內嵌 SVG 只用鎖冊色 · HEADER 三行照鎖冊", c["lamp"] == "GREEN", c)
         chk("HEADER 凍結:品牌行文字與 class 完全照鎖冊", header(lock, "X", "Y") in page.replace("VCGC 繪圖引擎 · 系統圖", "X").replace(page.split("vl-note\">")[1].split("<")[0], "Y"))
+        drop = re.sub(r'<h1 class="vl-title">[^<]*</h1>|<div class="vl-note">[^<]*</div>', "", page)
+        big = page.replace("</svg>", "<style>.vl-title{font-size:80px;position:fixed}</style></svg>", 1)
+        extra = page.replace("</style>", "</style><style>.vl-title{font-size:80px}</style>", 1)
+        chk("HEADER 少了標題 / 說明、SVG 或另一段 <style> 改了 .vl-* → 對位紅",
+            all(conform(x, lock)["lamp"] == "RED" for x in (drop, big, extra)) and conform(page, lock)["lamp"] == "GREEN",
+            [conform(x, lock)["lamp"] for x in (drop, big, extra)])
+        bk = load_book(reg)
+        real_which, real_spec = shutil.which, importlib.util.find_spec
+        try:                                   # 只裝 Python 包、沒有它真正呼叫的 CLI → 不算有(黃),不會跑成紅
+            shutil.which = lambda c, *a, **k: None
+            importlib.util.find_spec = lambda m, *a, **k: object()
+            dd = {b["key"]: b for b in detect(bk)}
+        finally:
+            shutil.which, importlib.util.find_spec = real_which, real_spec
+        chk("偵測看渲染前提:有 mermaid / graphviz 包但沒 mmdc / dot / d2 → 黃;Plotly · Seaborn 只要包",
+            all(not dd[k]["have"] and dd[k]["lamp"] == "YELLOW" for k in ("mermaid", "graphviz", "d2", "diagrams"))
+            and dd["plotly"]["have"] and dd["seaborn"]["have"], {k: (v["have"], v["missing"]) for k, v in dd.items()})
         chk("React Flow = 灰(只產資料)· 不會讓總燈變紅", next(f for f in res["figures"] if f["key"] == "reactflow")["lamp"] == "GRAY")
         res2 = build(t / "out2", reg=reg, via=via, force_missing={"mermaid", "graphviz", "plotly", "seaborn", "diagrams", "d2"})
         chk("後端全沒裝:不倒、總燈黃、各圖退成原文", res2["lamp"] == "YELLOW" and "<pre>" in (t / "out2" / "DIAGRAM_latest.html").read_text(encoding="utf-8"), res2["counts"])
