@@ -691,8 +691,6 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
     res = {"tool": TAG, "verb": verb, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "via": str(via), "rules": rules.get("_path", ""),
            "src_dirs": [str(d) for d in dirs], "integrate": integ, "integrated_py": py, "review": rv, "remaining": remaining,
            "integrate_lamp": il, "review_lamp": vl, "lamp": max(il, vl, key=lambda x: RANK[x])}
-    if finish and verb == "run":
-        res["review"].append(handoff_card(res, out, ts))
     if verb == "plan":
         res["page"], res["page_block"] = None, {"lamp": "GRAY", "why": "plan 乾跑:不寫任何檔(上一輪的頁 · JSON · paste 不動)"}
         return res
@@ -705,7 +703,10 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
         pb = res["page_block"]
         res["lamp"] = max(res["lamp"], pb["lamp"], key=lambda x: RANK[x])
         res["remaining"].append({"lamp": pb["lamp"], "item": "報告頁", "why": pb["why"]})
-    else:
+    if finish and verb == "run":                          # 交接卡最後寫:頁面能不能出、總燈都定了才寫(頁出不來也要進未閉環)
+        res["review"].append(handoff_card(res, out, ts))
+        body = render(res, via) if body is not None else None
+    if body is not None:
         res["page"] = str(page)
         page.write_text(body, encoding="utf-8")
     (out / "INTEGRATE_latest.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -819,11 +820,13 @@ def selftest() -> int:
         with zipfile.ZipFile(dl2 / "VIA_Panorama_Engines_20261212.zip", "w") as z:           # 沒有清單的包
             z.writestr("functional modules/VRN/Example.py", "x = 1\n")
             z.writestr("supportive modules/network/Invoke-VDF-Thing.ps1", "#\n")
+            z.writestr("functional modules/VQG/VQG_AllInOne_v0112.py", "q = 1\n")
         r_nm = run("run", via, [str(dl2)], rules)
         st_nm = {r["rel"]: r["status"] for r in r_nm["integrate"]["rows"]}
         chk("包裡沒清單:VRN / VDF 的檔照路徑判 FOREIGN,不寫(邊界不靠清單)",
             st_nm.get("functional modules/VRN/Example.py") == "FOREIGN" and st_nm.get("supportive modules/network/Invoke-VDF-Thing.ps1") == "FOREIGN"
-            and not (via / "functional modules/VRN/Example.py").exists(), st_nm)
+            and st_nm.get("functional modules/VQG/VQG_AllInOne_v0112.py") == "FOREIGN"
+            and not (via / "functional modules/VRN/Example.py").exists() and not (via / "functional modules/VQG").exists(), st_nm)
         lk = tail(via, "supportive modules/registry/VCGC_ChartVisualLock_SSOT_v*.json")
         good = lk.read_bytes()
         d = json.loads(good)
@@ -834,7 +837,12 @@ def selftest() -> int:
         eng = tail(via, "docs/handoff/ai/VCGC_DiagramEngine_v*.py")
         eng.rename(eng.with_suffix(".off"))
         r_noeng = run("review", via, [str(dl)], rules)
+        rf = dict(rules, finish=[], backup=dict(rules["backup"], root=str(t / "bkf")))
+        r_fin = run("run", via, [str(dl)], rf, finish=True)
         eng.with_suffix(".off").rename(eng)
+        hf = (via / "VIA_Reports/vcgc/integrate/HANDOFF_VCGC_latest.md").read_text(encoding="utf-8")
+        chk("交接卡在頁面驗過之後才寫:頁出不來 → 卡上總燈跟最終 JSON 一致,且「報告頁」列在未閉環",
+            r_fin["page"] is None and f"[整體健康度] {r_fin['lamp']}" in hf and "報告頁" in hf and r_fin["lamp"] != "GREEN", hf[:300])
         chk("鎖冊被改 → 不出頁 + 紅;繪圖引擎不在 → 不出頁 + 黃;都不用非鎖冊樣式,舊頁移出最新位置",
             r_bad["page"] is None and r_bad["page_block"]["lamp"] == "RED" and r_bad["lamp"] == "RED"
             and r_noeng["page"] is None and r_noeng["page_block"]["lamp"] == "YELLOW"
