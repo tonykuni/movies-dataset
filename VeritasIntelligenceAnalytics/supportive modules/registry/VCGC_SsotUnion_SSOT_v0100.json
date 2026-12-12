@@ -1,0 +1,303 @@
+{
+ "schema": "VCGC_SsotUnion_SSOT/v1",
+ "version": "v0100",
+ "ts": "2026-12-12 18:30",
+ "req": "VCGC-REQ385",
+ "order": "操作員 2026-12-12 18:11:「將所有 ssot regex 同義字 date year/quarter yyyy-mm 全部整合 email broker dict rating list sync vrn vdf 只增不減除非衝突」",
+ "policy": {
+  "base": "中央冊 VIA_Central_Synonym_Regex 尾版是正本:它有的鍵一個字都不改、不刪",
+  "only_add": "別冊的條目只補中央冊沒有的;同一條已經在(樣式 / 別名完全相同)= SAME 不重複收",
+  "conflict": "同名不同內容、或同一個別名指到兩個不同正典鍵 = CONFLICT:不收進去,逐條列在 conflicts 待操作員裁定",
+  "deny": "VIA_SSOT_SynonymUnion 的 deny 名單(大陸券商 · 摩通)照擋:不收進 brokers,列 DENIED",
+  "write": "只出新版號檔(前版一字不動);主機上的固定檔名共用冊 VIA_Shared_SSOT_Regex_Synonyms.json 只補鍵,舊檔先搬 _retired/ssot_union_<時間>/",
+  "other_systems": "VRN / VDF 的冊只讀;VCGC 不寫它們的夾。它們讀共用冊(VRN 由 VRN_SharedSSOTLink 自己重連;VDF 的副本由 VDF 自己重抄)"
+ },
+ "central": {
+  "glob": "supportive modules/registry/VIA_Central_Synonym_Regex_v[0-9][0-9][0-9][0-9].json",
+  "union_glob": "supportive modules/registry/VIA_SSOT_SynonymUnion_v[0-9][0-9][0-9][0-9].json"
+ },
+ "shared_fixed": {
+  "name": "VIA_Shared_SSOT_Regex_Synonyms.json",
+  "where": ".",
+  "why": "主機 01_VCGC 根目錄的固定檔名共用冊(VRN_SharedSSOTLink v0102 讀它;VDF 有一份同內容的副本)。倉裡沒有這本 → 倉內跑只出中央冊新版"
+ },
+ "sources": [
+  {
+   "key": "vrn_date",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json",
+   "kind": "regex",
+   "path": "datetime_patterns",
+   "prefix": "DATE_",
+   "domain": "date"
+  },
+  {
+   "key": "vrn_ticker",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json",
+   "kind": "regex",
+   "path": "ticker_patterns",
+   "prefix": "TICKER_",
+   "domain": "ticker"
+  },
+  {
+   "key": "vrn_contact",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_Contact_Regex_v0100.json",
+   "kind": "regex",
+   "path": "patterns",
+   "prefix": "CONTACT_",
+   "domain": "contact"
+  },
+  {
+   "key": "vrn_number",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_NumberFormat_Regex_v0100.json",
+   "kind": "regex",
+   "path": "number_patterns",
+   "prefix": "NUMBER_",
+   "domain": "number"
+  },
+  {
+   "key": "vrn_date_norm",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json",
+   "kind": "copy",
+   "path": "normalization_notes_20260925",
+   "into": "date_norm"
+  },
+  {
+   "key": "vrn_broker_v0102",
+   "system": "VRN",
+   "rel": "functional modules/VRN/VRN_Broker_Dict_v0102.json",
+   "kind": "broker_records",
+   "path": "brokers"
+  },
+  {
+   "key": "vrn_broker_v0100",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_Broker_Dict_v0100.json",
+   "kind": "broker_zh",
+   "path": "brokers"
+  },
+  {
+   "key": "vrn_broker_ext",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_Broker_Dict_v0100.json",
+   "kind": "broker_ext",
+   "path": "brokers_extended"
+  },
+  {
+   "key": "vrn_rating",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_Rating_Dict_v0100.json",
+   "kind": "rating_sets",
+   "path": "keyword_sets"
+  },
+  {
+   "key": "vrn_fin_metrics",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_FinData_Synonym_v0100.json",
+   "kind": "copy",
+   "path": "metrics",
+   "into": "fin_metrics"
+  },
+  {
+   "key": "vrn_fin_statements",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_FinStatement_Synonym_v0100.json",
+   "kind": "copy",
+   "path": "statements",
+   "into": "fin_statements"
+  },
+  {
+   "key": "vdf_columns",
+   "system": "VDF",
+   "rel": "functional modules/VDF/VDF_NameSynonym_SSOT_v0100.json",
+   "kind": "copy",
+   "path": "canonical",
+   "into": "column_names"
+  },
+  {
+   "key": "vdf_fin_period",
+   "system": "VDF",
+   "rel": "functional modules/VDF/VDF_FinPeriod_SSOT_v0101.json",
+   "kind": "copy",
+   "path": "fin_period",
+   "into": "fin_period"
+  },
+  {
+   "key": "vcgc_temporal",
+   "system": "VCGC",
+   "rel": "supportive modules/registry/VCGC_TemporalSecurity_SSOT_v0100.json",
+   "kind": "schema_patterns",
+   "path": "VIA_TEMPORAL_REGEX_SCHEMA.PATTERNS",
+   "prefix": "TEMPORAL_",
+   "domain": "date",
+   "flags": "IGNORECASE"
+  },
+  {
+   "key": "vcgc_security",
+   "system": "VCGC",
+   "rel": "supportive modules/registry/VCGC_TemporalSecurity_SSOT_v0100.json",
+   "kind": "schema_patterns",
+   "path": "TW_SECURITY_SCHEMA",
+   "prefix": "SEC_",
+   "domain": "ticker"
+  },
+  {
+   "key": "vcgc_security_type",
+   "system": "VCGC",
+   "rel": "supportive modules/registry/VCGC_TemporalSecurity_SSOT_v0100.json",
+   "kind": "schema_patterns",
+   "path": "TW_SECURITY_SCHEMA.SECURITY_TYPE_RULES",
+   "prefix": "SEC_TYPE_",
+   "domain": "ticker"
+  },
+  {
+   "key": "vcgc_temporal_schema",
+   "system": "VCGC",
+   "rel": "supportive modules/registry/VCGC_TemporalSecurity_SSOT_v0100.json",
+   "kind": "copy",
+   "path": "VIA_TEMPORAL_REGEX_SCHEMA",
+   "into": "temporal_schema"
+  },
+  {
+   "key": "vcgc_security_schema",
+   "system": "VCGC",
+   "rel": "supportive modules/registry/VCGC_TemporalSecurity_SSOT_v0100.json",
+   "kind": "copy",
+   "path": "TW_SECURITY_SCHEMA",
+   "into": "security_schema"
+  }
+ ],
+ "sibling_dirs": {
+  "VRN": "03_VRN",
+  "VDF": "02_VDF"
+ },
+ "sibling_skip": [
+  "_retired",
+  "VIA_RetiredEngines",
+  "references",
+  "intake",
+  "__pycache__",
+  ".git",
+  "graphify-out",
+  "VIA_Reports"
+ ],
+ "date_formats": {
+  "year": {
+   "store": "YYYY",
+   "example": "2025",
+   "regex": "^(19|20)\\d{2}$"
+  },
+  "quarter": {
+   "store": "YYYY-Qn",
+   "example": "2025-Q3",
+   "regex": "^(19|20)\\d{2}-Q[1-4]$",
+   "qualifier": "A/E/F/P 另存一欄(1Q25E → 2025-Q1 + E)"
+  },
+  "half": {
+   "store": "YYYY-Hn",
+   "example": "2025-H1",
+   "regex": "^(19|20)\\d{2}-H[12]$"
+  },
+  "month": {
+   "store": "YYYY-MM",
+   "example": "2025-09",
+   "regex": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$"
+  },
+  "date": {
+   "store": "YYYY-MM-DD",
+   "example": "2025-09-30",
+   "regex": "^(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+  },
+  "why": "存的格式統一(顯示另轉)。季別用 YYYYQn:倉內 JSON 實際用法 YYYYQn 5 處 · YYYY-Qn 1 處;日期 yyyy-MM-dd 已有冊用;月份 YYYY-MM 對到 VRN YEAR_MONTH。兩位數年 / 民國年的換算照 date_norm(VRN 2026-09-25 規則)。操作員要改哪一格,出本冊新版 ‖ 2026-12-12 19:31 操作員 VIA_TEMPORAL_REGEX_SCHEMA:季 YYYY-Q# · 半年 YYYY-H# · 會計年 FY-YYYY · 時間 HH:MM:SS → 取代 18:11 AI 自選的 YYYYQn / YYYYHn(中央冊 RULED,舊值留 prior_store)",
+  "fiscal_year": {
+   "store": "FY-YYYY",
+   "example": "FY-2025",
+   "regex": "^(FY|CY)-(19|20)\\d{2}$",
+   "note": "CY 照原字頭存 CY-YYYY"
+  },
+  "time": {
+   "store": "HH:MM:SS",
+   "example": "16:15:00",
+   "regex": "^([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$"
+  },
+  "datetime": {
+   "store": "YYYY-MM-DDTHH:MM:SS±HH:MM",
+   "example": "2025-03-15T16:10:00+08:00",
+   "regex": "^(19|20)\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}([+-]\\d{2}:\\d{2})?$"
+  }
+ },
+ "out_dir": "VIA_Reports/vcgc/ssot_union",
+ "backup_dir": "_retired/ssot_union_{ts}",
+ "broker_rulings": {
+  "order": "操作員 2026-12-12 19:24 裁定:麥格理正典 MCQ(照 2026-10-05 令「兆豐Mega 麥格理MCQ」;19:24 打的 MQC 是筆誤,收成別名)· 華南永昌 HUANAN · BofA/美林、野村照聯集冊已有裁定(沒裁過的維持待裁)",
+  "canonical": {
+   "MACQUARIE": "MCQ",
+   "MACQ": "MCQ",
+   "MAQ": "MCQ",
+   "MQ": "MCQ",
+   "MQC": "MCQ",
+   "HNSC": "HUANAN",
+   "BAML": "BOFA",
+   "ML": "BOFA"
+  },
+  "extra_aliases": {
+   "MCQ": [
+    "MQC"
+   ]
+  },
+  "pending": [
+   "NOMURA vs NMR / NOM(聯集冊沒有裁定)"
+  ],
+  "how": "聯集冊 key_alias 與這裡的 canonical 合併(這裡蓋過);中央冊舊紀錄併進正典鍵那條,舊條留著加 superseded_by;別名索引改指正典鍵,逐條列 RULED",
+  "why_baml": "BAML / ML → BOFA 抄自聯集冊 key_alias(操作員 19:24「照舊冊已有裁定」):主機沒帶聯集冊時也照裁定"
+ },
+ "date_formats_ruling": {
+  "keys": [
+   "quarter",
+   "half"
+  ],
+  "order": "操作員 2026-12-12 19:31 VIA_TEMPORAL_REGEX_SCHEMA canonical_format(季 YYYY-Q# · 半年 YYYY-H#)"
+ },
+ "regex_supersede": {
+  "TWETF_Passive": {
+   "to": "SEC_TW_TICKER / SEC_TW_YF_TICKER / SEC_TW_BBG_TICKER(操作員 2026-12-12 19:31 TW_SECURITY_SCHEMA)",
+   "status": "SUPERSEDED · 照只增不減留著;誰在用、何時換,各系統自己決定",
+   "why": "^(00\\d{3})$ 抓不到 0050 / 0056(4 碼)與 006208(6 碼)"
+  },
+  "TWETF_Passive_YF": {
+   "to": "SEC_TW_TICKER / SEC_TW_YF_TICKER / SEC_TW_BBG_TICKER(操作員 2026-12-12 19:31 TW_SECURITY_SCHEMA)",
+   "status": "SUPERSEDED · 照只增不減留著;誰在用、何時換,各系統自己決定",
+   "why": "同上,YF 版"
+  },
+  "TWETF_Passive_BBG": {
+   "to": "SEC_TW_TICKER / SEC_TW_YF_TICKER / SEC_TW_BBG_TICKER(操作員 2026-12-12 19:31 TW_SECURITY_SCHEMA)",
+   "status": "SUPERSEDED · 照只增不減留著;誰在用、何時換,各系統自己決定",
+   "why": "同上,彭博版"
+  },
+  "TW_ACTIVE_ETF": {
+   "to": "SEC_TW_TICKER / SEC_TW_YF_TICKER / SEC_TW_BBG_TICKER(操作員 2026-12-12 19:31 TW_SECURITY_SCHEMA)",
+   "status": "SUPERSEDED · 照只增不減留著;誰在用、何時換,各系統自己決定",
+   "why": "^\\d{5}A$ 不限 00 開頭(太鬆)"
+  },
+  "ActiveTWETFTicker": {
+   "to": "SEC_TW_TICKER / SEC_TW_YF_TICKER / SEC_TW_BBG_TICKER(操作員 2026-12-12 19:31 TW_SECURITY_SCHEMA)",
+   "status": "SUPERSEDED · 照只增不減留著;誰在用、何時換,各系統自己決定",
+   "why": "^00\\d{2,3}[AD]$ 收了 4 碼 + 尾碼(0098A,不存在的寫法)"
+  },
+  "TW_BLOOMBERG": {
+   "to": "SEC_TW_TICKER / SEC_TW_YF_TICKER / SEC_TW_BBG_TICKER(操作員 2026-12-12 19:31 TW_SECURITY_SCHEMA)",
+   "status": "SUPERSEDED · 照只增不減留著;誰在用、何時換,各系統自己決定",
+   "why": "\\s*TT 允許沒空格 / 多空格;schema 規定一個半形空格"
+  },
+  "TWEquityBBGTicker": {
+   "to": "SEC_TW_TICKER / SEC_TW_YF_TICKER / SEC_TW_BBG_TICKER(操作員 2026-12-12 19:31 TW_SECURITY_SCHEMA)",
+   "status": "SUPERSEDED · 照只增不減留著;誰在用、何時換,各系統自己決定",
+   "why": "\\s+TT 允許多空格;且只收個股"
+  },
+  "why": "較窄 / 較鬆的舊寫法對照;不刪不改"
+ }
+}

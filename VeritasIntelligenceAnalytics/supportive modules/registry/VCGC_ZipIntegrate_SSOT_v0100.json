@@ -1,0 +1,570 @@
+{
+ "book": "VCGC_ZipIntegrate_SSOT",
+ "version": "v0100",
+ "req": "VCGC-REQ384",
+ "why_v0100": "操作員 2026-12-11 23:08:把 Downloads 裡的 GATEMAP_latest.html · VIA_VCGC_ENG01_v0100 (4)(5).zip · VIA_VCGC_Diagram_20261211 (4)(5).zip · VIA_Panorama_Engines_20261211 (3).zip「整合進 VCGC(01_VCGC),用 VCGC token-saving tools 做 panorama review 和剩下的」。缺口:SplitCopy 只從倉部署、EngineIntake 只讀不寫 → 沒有把下載的 zip 安全落進 01_VCGC 再全景檢視的動詞。 下載夾裡的 (4)(5) 可能早於最後幾輪 Codex 修正 → 整合包帶最新版且優先,舊包同路徑不同內容記 STALE 不寫。",
+ "src_dirs": [
+  "~/Downloads",
+  "~/OneDrive/Downloads"
+ ],
+ "skip_member_regex": [
+  "(^|/)__pycache__/",
+  "\\.pyc$",
+  "(^|/)\\.DS_Store$",
+  "^_fill/"
+ ],
+ "backup_dir": "_retired/intake_{ts}",
+ "conflict_dir": "VIA_Reports/vcgc/integrate/conflicts/{ts}",
+ "out_dir": "VIA_Reports/vcgc/integrate",
+ "packages": [
+  {
+   "key": "bundle",
+   "zh": "整合包本身(最新 ENG01 · 繪圖引擎 · 冊 · 本工具)",
+   "glob": "VIA_VCGC_Integrate_*.zip",
+   "root_map": {
+    "": ""
+   },
+   "policy": "replace_with_backup",
+   "precedence": true,
+   "why": "最新交付:先落;之後的包若同一路徑內容不同 = 舊交付(STALE),不寫,免得把 01_VCGC 倒回舊版"
+  },
+  {
+   "key": "eng01",
+   "zh": "ENG01 NLP 區(CLS / FNC_LIB / RES + 管理器 + 註冊冊)",
+   "glob": "VIA_VCGC_ENG01_v*.zip",
+   "root_map": {
+    "VIA_VCGC_NLP/": "supportive modules/registry/VIA_VCGC_NLP/"
+   },
+   "policy": "replace_with_backup",
+   "why": "本輪交付件(PR #914 未合併);新包取代 01_VCGC 裡的舊副本,舊檔搬 _retired(以搬代刪)"
+  },
+  {
+   "key": "diagram",
+   "zh": "繪圖引擎 + 圖表視覺鎖冊 + 冊新版",
+   "glob": "VIA_VCGC_Diagram_*.zip",
+   "root_map": {
+    "": ""
+   },
+   "policy": "replace_with_backup",
+   "why": "本輪交付件(PR #915 未合併);同上"
+  },
+  {
+   "key": "panorama",
+   "zh": "Panorama 全部程式碼(引擎 · 規則冊 · 啟動檔 · 測試)",
+   "glob": "VIA_Panorama_Engines_*.zip",
+   "root_map": {
+    "": ""
+   },
+   "policy": "add_only",
+   "manifest": "VIA_Panorama_Engines_MANIFEST.json",
+   "manifest_dest": "VIA_Reports/vcgc/integrate/VIA_Panorama_Engines_MANIFEST.json",
+   "why": "倉內現況的複本:01_VCGC 沒有的才補;已有但內容不同 → 不覆寫,收件放 conflicts 夾待裁(01_VCGC 可能有主機上較新的改動);VRN / VDF / VAP 的檔 VCGC 不代寫(L123 寫入權分開)"
+  },
+  {
+   "key": "gatemap",
+   "zh": "入口閘流程圖頁(ToolBoard 產物)",
+   "glob": "GATEMAP_latest*.html",
+   "kind": "file",
+   "dest": "VIA_Reports/vcgc/received/",
+   "policy": "replace_with_backup",
+   "why": "報告頁不是程式:放 received 夾供對照,不進註冊"
+  },
+  {
+   "key": "specsync",
+   "zh": "HTML U/I 規格同步工具(外部交付 .py,各版號都收)",
+   "glob": "VIA_HTML_UI_SpecSync_v*.py",
+   "kind": "file",
+   "all": true,
+   "dest": "docs/handoff/ai/",
+   "policy": "add_only",
+   "why": "操作員 2026-12-12 00:01:「VIA_HTML_UI_SpecSync_v0100.py · v0101 (1).py · README_zh_TW.md · deployment_evidence (1).json 整合進去」;外部交付:只補缺、已有不同內容 = CONFLICT 待裁;落完由 EngineIntake / hydra / 編譯檢視"
+  },
+  {
+   "key": "specsync_doc",
+   "zh": "HTML U/I 規格同步工具說明(README)",
+   "glob": "README_zh_TW*.md",
+   "kind": "file",
+   "dest": "docs/handoff/ai/VIA_HTML_UI_SpecSync/",
+   "policy": "add_only"
+  },
+  {
+   "key": "specsync_evidence",
+   "zh": "HTML U/I 規格同步工具部署證據",
+   "glob": "deployment_evidence*.json",
+   "kind": "file",
+   "dest": "docs/handoff/ai/VIA_HTML_UI_SpecSync/",
+   "policy": "add_only"
+  }
+ ],
+ "review": [
+  {
+   "key": "tools",
+   "zh": "VCGC 工具註冊燈(token 工具 tools)",
+   "tool": "@token",
+   "args": [
+    "tools"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 300,
+   "foreign_red_demote": {
+    "lock": "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json",
+    "own_prefix": "01_VCGC/",
+    "why": "主機 2026-12-12:tools 紅只因 praddle(VRN_ENG398,鎖冊路徑 03_VRN/)不在主機 03_VRN;那是 VRN 的檔,VCGC 不寫 → VCGC 自己的註冊全齊時降黃並寫明交 VRN 部署"
+   }
+  },
+  {
+   "key": "scan",
+   "zh": "全景掃描 01_VCGC(token 工具 scan)",
+   "tool": "@token",
+   "args": [
+    "scan"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 900,
+   "summary_regex": "=== 全景掃描 · (\\d+) 檔 · (\\d+) 問題"
+  },
+  {
+   "key": "delta",
+   "zh": "全景差異(新增 / 已解)",
+   "tool": "@token",
+   "args": [
+    "delta",
+    "--max",
+    "40"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 300
+  },
+  {
+   "key": "hydra",
+   "zh": "九頭龍乾跑:只掃這次整合進來的 .py",
+   "tool": "@token",
+   "args": [
+    "hydra",
+    "@integrated_py",
+    "--json",
+    "--out",
+    "@out/hydra_integrated.json"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 1800,
+   "lamp_json": "@out/hydra_integrated.json",
+   "lamp_key": "report.lamp",
+   "summary_key": "report.by_class"
+  },
+  {
+   "key": "intake",
+   "zh": "下載件清點 · 注入 · AST 分類 · 對倉(EngineIntake)",
+   "tool": "docs/handoff/ai/VCGC_EngineIntake_v*.py",
+   "args": [
+    "run",
+    "--src",
+    "@zips",
+    "--repo",
+    "@via",
+    "--out",
+    "@out/intake"
+   ],
+   "timeout": 900,
+   "lamp_json": "@out/intake/INTAKE_latest.json",
+   "lamp_key": "lamp",
+   "summary_key": "counts"
+  },
+  {
+   "key": "eng01_check",
+   "zh": "ENG01 check(49 支 · 資源雜湊)",
+   "tool": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+   "args": [
+    "check"
+   ],
+   "timeout": 600
+  },
+  {
+   "key": "eng01_verify",
+   "zh": "ENG01 verify(原件測試照跑)",
+   "tool": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+   "args": [
+    "verify"
+   ],
+   "timeout": 1800
+  },
+  {
+   "key": "eng01_vcgc",
+   "zh": "ENG01 vcgc(pack 索引 + hydra 分桶)",
+   "tool": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+   "args": [
+    "vcgc"
+   ],
+   "timeout": 1800
+  },
+  {
+   "key": "diagram_check",
+   "zh": "繪圖引擎 check(後端燈 · 鎖冊雜湊)",
+   "tool": "docs/handoff/ai/VCGC_DiagramEngine_v*.py",
+   "args": [
+    "check"
+   ],
+   "timeout": 300,
+   "lamp_mode": "worst"
+  },
+  {
+   "key": "diagram_build",
+   "zh": "繪圖引擎 build(出系統圖頁 + 鎖冊對位)",
+   "tool": "docs/handoff/ai/VCGC_DiagramEngine_v*.py",
+   "args": [
+    "build"
+   ],
+   "timeout": 900,
+   "lamp_json": "VIA_Reports/vcgc/diagram/DIAGRAM_latest.json",
+   "lamp_key": "lamp"
+  },
+  {
+   "key": "vdf_monitor",
+   "zh": "VDF 自己的 monitor(VDF SystemManager · 寫它自己的收據)",
+   "tool": "../02_VDF/functional modules/VDF/VDF_SystemManager_v*.py",
+   "args": [
+    "monitor"
+   ],
+   "cwd": "../02_VDF",
+   "timeout": 900,
+   "lamp_json": "../02_VDF/VIA_Reports/vdf/monitor/VDF_MONITOR_latest.json",
+   "owner": "VDF"
+  },
+  {
+   "key": "vrn_monitor",
+   "zh": "VRN 自己的 monitor(VRN SystemManager · 寫它自己的收據)",
+   "tool": "../03_VRN/functional modules/VRN/VRN_SystemManager_v*.py",
+   "args": [
+    "monitor"
+   ],
+   "cwd": "../03_VRN",
+   "timeout": 900,
+   "lamp_json": "../03_VRN/VIA_Reports/vrn/monitor/VRN_MONITOR_latest.json",
+   "owner": "VRN"
+  },
+  {
+   "key": "monitor_vdf",
+   "zh": "VDF 自報狀態(只讀收據)",
+   "builtin": "monitor",
+   "system": "VDF",
+   "owner": "VDF"
+  },
+  {
+   "key": "monitor_vrn",
+   "zh": "VRN 自報狀態(只讀收據)",
+   "builtin": "monitor",
+   "system": "VRN",
+   "owner": "VRN"
+  },
+  {
+   "key": "compile",
+   "zh": "整合進來的 .py 全部語法 · 編譯",
+   "builtin": "compile"
+  }
+ ],
+ "rc_lamp": {
+  "0": "GREEN",
+  "2": "YELLOW"
+ },
+ "remaining_static": [
+  {
+   "lamp": "GRAY",
+   "item": "VIA 編號(VIA-TOOL-xxxx)",
+   "why": "#902 開著帶號冊,CLAUDE.md §4:編號延到它合併後"
+  },
+  {
+   "lamp": "GRAY",
+   "item": "PR #914 / #915 合併",
+   "why": "操作員的手(AI 不合併);#914 CI 重工守門紅 = base 舊版守門誤判,v0109 進 base 才轉綠"
+  },
+  {
+   "lamp": "GRAY",
+   "item": "繪圖後端補裝(plotly · diagrams · d2)",
+   "why": "只走 via-install(plot_ui 家族);d2 是外部 CLI,React Flow 是前端元件"
+  }
+ ],
+ "via_candidates": [
+  "~/OneDrive/Documents/VeritasIntelligenceAnalytics/01_VCGC",
+  "~/Documents/VeritasIntelligenceAnalytics/01_VCGC"
+ ],
+ "lamp_mode_default": "first",
+ "lamp_rule": "每步的燈:有 lamp_json 讀戰報;否則 lamp_mode=first 取輸出第一個燈字(總結列在前),worst 取最差(輸出是逐列清單時);都沒有看結束碼",
+ "foreign_paths": {
+  "VRN": [
+   "(^|/)functional modules/VRN/",
+   "(^|/)VRN_[^/]*$",
+   "(^|/)[^/]*-VRN-[^/]*$"
+  ],
+  "VDF": [
+   "(^|/)functional modules/VDF/",
+   "(^|/)VDF_[^/]*$",
+   "(^|/)[^/]*-VDF-[^/]*$"
+  ],
+  "VAP": [
+   "(^|/)functional modules/VAP/",
+   "(^|/)VAP_[^/]*$",
+   "(^|/)[^/]*-VAP-[^/]*$"
+  ],
+  "VQG": [
+   "(^|/)functional modules/VQG/",
+   "(^|/)VQG_[^/]*$",
+   "(^|/)[^/]*-VQG-[^/]*$"
+  ]
+ },
+ "foreign_rule": "別系統的檔:路徑規則(每包都套)或包內清單任一說是 VRN / VDF / VAP 就算 FOREIGN 不寫;清單缺 / 漏列不影響(fail closed)",
+ "page_rule": "報告頁只用圖表視覺鎖冊:鎖冊驗不過 = 不出頁 + 紅;繪圖引擎不在 = 不出頁 + 黃;JSON 與 paste 包照寫",
+ "shared_fill": {
+  "lock": "supportive modules/registry/VIA_ToolVersion_Lock_v0100.json",
+  "prefix": "01_VCGC/",
+  "from": [
+   "00_Shared",
+   "03_VRN",
+   "02_VDF",
+   "@bundle:_fill"
+  ],
+  "chain": true,
+  "why": "主機 01_VCGC 是舊版分家(共用件留在 00_Shared);新工具鎖冊路徑一律 01_VCGC/ → 缺的從旁邊 00_Shared 補(含前版鏈),只補不蓋;兩邊都沒有 = 紅;鎖冊要的別系統工具(如 70_VRN_Rules 的 SUP_MDL743 / 866 / 746)照 SplitCopy v0102 自足規則,唯讀副本放進 01_VCGC(只補不蓋,不動來源夾)",
+  "bundle_why": "主機 2026-12-12 第三輪:VeritasCeleritas_v1149 · VeritasAegisNexus_v1653 在 01_VCGC 與旁邊夾都沒有 → 整合包另帶 _fill/(鎖冊 01_VCGC/ 工具的整條家族鏈),排在最後補;_fill/ 不走一般整合(skip_member_regex)",
+  "companions": {
+   "accelerator": [
+    "supportive modules/via_accel_pc_v0100.py",
+    "supportive modules/via_pc_ast_v0100.py",
+    "supportive modules/VeritasAegisNexus_v1653.py",
+    "supportive modules/network/merge_parts/AccelNetParts_v0100.py",
+    "supportive modules/VIA_PC_Libraries_v0100.json"
+   ],
+   "ocr": [
+    "supportive modules/SUP_MDL751_VIATailPick_v0102.py"
+   ],
+   "portal": [
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0119.py"
+   ]
+  },
+  "companions_why": "鎖冊工具載入時要的旁檔(不在鎖冊上):容器逐一載入 18 支鎖冊工具,缺檔就補、記下 —— 加速器要 PC 執行件 · AST 轉接 · 合併前的 AegisNexus 複本 · AccelNetParts · PC 函式庫表;ocr 要 SUP_MDL751 尾版取用。只補不蓋,含前版鏈",
+  "companions_why_portal": "VCGC-REQ388:三系統入口頁在主機分家要 CGC_MDL274 整條家族鏈(v0100–v0119);主機模擬時 01_VCGC 只有 v0118 → 前版找不到。VCGC_StartupEngine 鏈已由工具鎖冊帶,不重列。只補不蓋"
+ },
+ "monitor": {
+  "bases": [
+   "",
+   "00_Shared",
+   "02_VDF",
+   "03_VRN"
+  ],
+  "stale_hours": 48,
+  "systems": {
+   "VDF": {
+    "dirs": [
+     "VIA_Reports/vdf"
+    ]
+   },
+   "VRN": {
+    "dirs": [
+     "VIA_Reports/vrn/monitor",
+     "VIA_Reports/vrn2"
+    ]
+   }
+  },
+  "lamp_keys": [
+   "lamp",
+   "overall_lamp",
+   "overall",
+   "status_lamp"
+  ],
+  "operator_notes": {
+   "VDF": "操作員 2026-12-11 23:31:VDF 已經收尾"
+  },
+  "why": "VCGC 不寫別系統的檔:先叫 VDF / VRN 自己的 SystemManager(VDF monitor · VRN monitor,它們寫它們自己的收據),再只讀收據的燈;超過 48 小時 = 黃;沒有收據 = 灰。操作員 2026-12-12 00:57 選「同一行叫它們自己的管理器」"
+ },
+ "rules_precedence": "冊取執行中這支工具旁邊的那本(整合包帶的最新)優先;同版號也取它 —— 免得先讀到 01_VCGC 上一輪的舊冊",
+ "review_skip_member_regex": [
+  "^_fill/"
+ ],
+ "review_skip_why": "_fill/ 是倉裡現役鎖冊工具的副本(主機缺才補),不是外來新引擎;進件檢視(EngineIntake)只看包的其餘成員 —— 主機模擬時網路工具本體被當成 MOPS 檔而誤紅",
+ "finish": [
+  {
+   "key": "ssot_union",
+   "zh": "SSOT 整合(正則 · 同義字 · 日期 · email · 券商 · 評等;只增不減除衝突)",
+   "tool": "docs/handoff/ai/VCGC_SsotUnion_v*.py",
+   "args": [
+    "run",
+    "--fixed-only"
+   ],
+   "timeout": 900,
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "操作員 2026-12-12 18:11(VCGC-REQ385):中央冊照整合包帶來的版號;主機旁邊 03_VRN / 02_VDF 的冊只讀;新東西只補 01_VCGC 固定檔名共用冊(VRN_SharedSSOTLink 讀它)"
+  },
+  {
+   "key": "temporal_check",
+   "zh": "時間格式 + 台股代號冊自檢(操作員 schema)",
+   "tool": "docs/handoff/ai/VCGC_TemporalSecurity_v*.py",
+   "args": [
+    "check"
+   ],
+   "timeout": 300,
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "操作員 2026-12-12 19:31(VCGC-REQ386):schema 樣式範例 · 優先序 · 對照表 · 三平台 · 尾碼分類 + 中央冊收齊;只讀"
+  },
+  {
+   "key": "startup_inventory",
+   "zh": "開發協作四工具清點(Graphify · OmniRoute · agent-mem · Ponytail)",
+   "tool": "supportive modules/registry/VCGC_StartupEngine_v*.py",
+   "args": [
+    "inventory"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 300,
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "操作員 2026-12-12 20:16(VCGC-REQ388):進 VCGC 就清點四工具;只探測不安裝不啟動(OmniRoute 裁定 11 只探測;Graphify 缺隔離環境、Ponytail 是本機外掛 = 照實黃 / 灰,修法一行)"
+  },
+  {
+   "key": "vdf_ui",
+   "zh": "VDF 自己的 U/I(VDF SystemManager ui · 寫它自己的頁與清單)",
+   "tool": "../02_VDF/functional modules/VDF/VDF_SystemManager_v*.py",
+   "args": [
+    "ui",
+    "--no-open"
+   ],
+   "cwd": "../02_VDF",
+   "timeout": 600,
+   "owner": "VDF",
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "三系統入口頁要讀 VDF 自報的 VDF_UI_MANIFEST.json;叫 VDF 自己的動詞(操作員裁示:同一行叫它們自己的管理器),VCGC 不寫 VDF 的檔"
+  },
+  {
+   "key": "vcgc_ui",
+   "zh": "VCGC 自己的 U/I(健康矩陣頁 + 清單;燈 = VCGC 健康總燈)",
+   "tool": "supportive modules/registry/CGC_MDL274_HealthMatrix_v*.py",
+   "args": [
+    "ui"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES",
+    "VIA_NO_OPEN": "1"
+   },
+   "timeout": 600,
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "頁一定產出;燈照 VCGC 健康矩陣總燈(紅 = 健康矩陣自己有紅,看入口頁 VCGC 格與 HEALTH_MATRIX 頁),不粉飾"
+  },
+  {
+   "key": "portal",
+   "zh": "三系統入口頁(VIA_UI_latest.html;分家讀旁邊 02_VDF / 03_VRN 自報清單)",
+   "tool": "supportive modules/registry/VCGC_StartupEngine_v*.py",
+   "args": [
+    "links",
+    "--no-open"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 600,
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "CGC_MDL274 v0119:主機分家時鏡像旁邊系統的自報清單、iframe 改指對方自己的頁;沒有自報清單的系統照實灰(VRN-2 目前沒有 ui 動詞)",
+   "lamp_mode": "rc"
+  },
+  {
+   "key": "vrn_twin",
+   "zh": "VRN 兩份副本對照(02_VRN · 03_VRN:交集 · 補件 · 同名不同內容待裁)",
+   "tool": "docs/handoff/ai/VCGC_TwinReconcile_v*.py",
+   "args": [
+    "plan",
+    "--pair",
+    "vrn"
+   ],
+   "timeout": 1800,
+   "lamp_mode": "rc",
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW",
+    "3": "GRAY"
+   },
+   "why": "操作員 2026-12-12 21:04(VCGC-REQ390):只讀兩邊,清單寫 VCGC 自己的 VIA_Reports/vcgc/twin;補件由 VRN 自己的管理器或操作員照清單做(VCGC 不寫 VRN 的夾)"
+  },
+  {
+   "key": "graphify",
+   "zh": "Graphify 紀錄(VCGC 局部圖 · 本機 AST)",
+   "tool": "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v*.py",
+   "args": [
+    "graphify",
+    "run",
+    "--system",
+    "VCGC"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 1800,
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW",
+    "3": "GRAY"
+   },
+   "why": "CLAUDE.md §1:圖 STALE 先 graphify run --system;rc 3 = 沒有隔離 graphify 環境(灰,補裝走 via_graphify 那一行,不在這裡裝)"
+  }
+ ],
+ "backup": {
+  "zh": "01_VCGC 本地備份(Fail-Closed · 5 份輪替)",
+  "root": "~/_via_backups/VCGC",
+  "prefix": "VCGC",
+  "keep": 5,
+  "max_file_mb": 50,
+  "refuse_root_regex": "(?i)onedrive",
+  "exclude_regex": [
+   "^VIA_Reports/",
+   "(^|/)_retired/",
+   "(^|/)__pycache__/",
+   "\\.pyc$",
+   "(^|/)\\.git/",
+   "(^|/)graphify-out/",
+   "\\.sdd_tmp$",
+   "(^|/)\\.intake_",
+   "^backups/",
+   "^runtime/envs/"
+  ],
+  "block_on": [
+   "compile"
+  ],
+  "block_on_status": [
+   "REFUSED"
+  ],
+  "why": "全冊第五章備份六問照預設:Q1 只備 01_VCGC(程式 + 冊)· Q2 圖由上一步 graphify 自己記 · Q3 本機非 OneDrive(~/_via_backups)· Q4 5 份輪替(舊的搬進 _rotated,以搬代刪)· Q5 Fail-Closed(編譯紅 / 整合被拒就不備份)· Q6 純本地,不碰 git。VIA_DailyBackup full 要整倉(VDF / VRN 管理器 · 三冊)才過閘,分家副本上會 Fail-Closed 紅,所以這裡另做 01_VCGC 快照(缺口記黃)",
+  "gap": "缺口:要備份分家後的 01_VCGC · 最接近 VIA_DailyBackup v0106 full · 差在它要整倉三冊與 VDF/VRN 管理器才過閘",
+  "exclude_why": "主機 2026-12-12 06:41:01_VCGC/backups 裡是先前的三系統備份 zip(備份的備份,1 GB 級),不再收進快照",
+  "why_runtime_envs": "主機 2026-12-12 20:41:備份 1366 MB / 18803 檔,大半是 01_VCGC/runtime/envs(Python 環境 site-packages)。環境不靠備份還原,照安裝閘重建(裁定 8 由操作員的手);程式與冊才備"
+ }
+}

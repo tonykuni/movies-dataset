@@ -586,3 +586,60 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 圖的視覺只有一個來源:`supportive modules/registry/VCGC_ChartVisualLock_SSOT` 尾版(色票 · 燈色 · 字型 · 尺寸 · 系列色 · 連續色 · HEADER 三行模板)。它帶 `lock_sha256`(tokens + header 正規化雜湊);要改視覺只能出鎖冊新版號並重算雜湊,前版一字不動。雜湊不符 = 紅,引擎不出圖。
 - 畫系統圖 / 架構圖 / 流程圖一律走 `docs/handoff/ai/VCGC_DiagramEngine` 尾版(`check` · `build --open` · `lock --html <頁>`);後端清單在 `VCGC_DiagramEngine_SSOT` 尾版。不手寫配色、不改 HEADER;後端自帶的主題色由引擎的鎖色器換成最近的鎖冊色。
 - 後端沒裝 = 黃(該圖退成 .mmd / .dot / .d2 原文),要補照環境規範經 via-install(diagrams 在基線 v0108 plot_ui 家族);D2 是外部 CLI、React Flow 是前端元件(灰,只產 nodes/edges JSON),都不進 pip 冊。
+
+**2026-12-11 23:08 操作員令:把 Downloads 裡的交付 zip 整合進 01_VCGC,用 VCGC 省 Token 工具做全景檢視和剩下的(VCGC-REQ384 · VCGC-WKF071 · 入口閘 T31)**
+
+- 交付 zip 進分家夾一律走 `docs/handoff/ai/VCGC_ZipIntegrate` 尾版(`plan` 乾跑 → `run --open`),不用 `Expand-Archive -Force` 直接蓋 01_VCGC。規則在 `VCGC_ZipIntegrate_SSOT` 尾版。
+- 每包取最新下載;整合包(最新交付)先落且優先,舊包同一路徑內容不同 = STALE 不寫;交付件換新前舊檔搬 `_retired/intake_<時間>/`;倉內複本型的包只補缺,已有不同內容 = CONFLICT 收件待裁;VRN / VDF / VAP 的檔 = FOREIGN 不代寫;zip-slip = 紅。
+- 落完接著跑全景檢視(token 工具 tools · scan · delta · 只掃整合進來 .py 的 hydra · EngineIntake · 各引擎驗收),paste 包 ≤ 60 行末行 NEXT。
+- EngineIntake v0101:橋標記只認真的註解(字串裡的不算),修 v0100 自判「MOPS 掛網路橋」的誤報。
+
+**2026-12-12 00:39 操作員令「解決全部清單 · 備份 · 交接報告 · 啟動 Graphify 紀錄 · ONE PS TO HANDLE ALL」(VCGC-REQ384 續)**
+
+- 同一行 PS 改叫 `VCGC_ZipIntegrate run --finish`:整合 → 全景檢視 → Graphify 紀錄(`CGC_MDL280 graphify run --system VCGC`;沒有隔離 graphify 環境 = 灰,不在這裡裝)→ 01_VCGC 本地備份 → 交接卡,同一頁 · 同一包 paste。
+- 備份照第五章六問預設:只備 01_VCGC 程式與冊(不帶 VIA_Reports · _retired)· 本機非 OneDrive `~/_via_backups/VCGC` · 先寫 `.sdd_tmp` 驗過再換名 · 留 5 份,舊的搬 `_rotated`(以搬代刪)· Fail-Closed(編譯紅 / 整合被拒就零寫入)· 不碰 git。`VIA_DailyBackup` full 要整倉三冊與 VDF / VRN 管理器才過閘,分家副本不用它(缺口記黃)。
+- 交接卡照第六章 6.1 第四組:`VIA_Reports/vcgc/integrate/HANDOFF_VCGC_latest.md`(+ 時戳一份,只增)。
+
+**2026-12-12 18:11 操作員令「將所有 ssot regex 同義字 date year/quarter yyyy-mm 全部整合 email broker dict rating list sync vrn vdf 只增不減除非衝突」(VCGC-REQ385)**
+
+- 工具 `VCGC_SsotUnion`(冊 `VCGC_SsotUnion_SSOT` 尾版):中央冊 `VIA_Central_Synonym_Regex` 尾版是正本,一字不改;VRN / VDF 的正則 · 日期 · email · 數字格式 · 券商冊 · 評等表 · 財報同義字 · 欄名只補沒有的。同名不同內容、一個別名指到兩家 = 衝突,不收,逐條列待裁;聯集冊拒絕名單照擋。
+- 日期存法:年 `YYYY` · 季 `YYYYQn` · 半年 `YYYYHn` · 月 `YYYY-MM` · 日 `YYYY-MM-DD`(顯示另轉);兩位數年 / 民國年換算照 VRN 2026-09-25 規則。要改哪一格,出冊新版。
+- 倉內 `run` 出中央冊新版號;主機 `run --fixed-only` 不出新版號,只補 01_VCGC 固定檔名共用冊(舊檔副本留 `_retired/ssot_union_<時間>`)。VRN / VDF 的冊只讀,它們自己重讀共用冊;VDF 副本跟新版不同時,只報告,由 VDF 自己重抄。
+- 一行 `run --finish` 已含這一步(在 Graphify 之前)。
+
+**2026-12-12 19:24 操作員裁定券商正典鍵(VCGC-REQ385 續)**
+
+- 麥格理 = `MCQ`(照 2026-10-05「麥格理MCQ」;19:24 打的 MQC 是筆誤,收成別名)· 華南永昌 = `HUANAN` · BofA / 美林與野村照聯集冊已有裁定(BAML / ML → BOFA;NMR / NOM vs NOMURA 聯集冊沒裁,仍待裁)。
+- 裁定寫在 `VCGC_SsotUnion_SSOT` 的 `broker_rulings`;已裁的舊紀錄併進正典鍵那條、舊條留 `superseded_by`,別名索引改指正典鍵並逐條列 RULED —— 只增檢查只放行這些路徑。
+
+**2026-12-12 19:31 操作員令「VCGC建立系統統一控管」:VIA_TEMPORAL_REGEX_SCHEMA + TW_SECURITY_SCHEMA(VCGC-REQ386)**
+
+- 冊 `VCGC_TemporalSecurity_SSOT` 尾版:兩份 schema 照原文收、一字不改;AI 的判斷只寫在 `rulings` / `notes`。工具 `VCGC_TemporalSecurity`:`check`(冊自檢 + 中央冊收齊)· `classify <字串>`(代號 → 平台 / 交易所 / 個股或 ETF 尾碼類別;時間 → 照優先序正規化成 canonical_format)。
+- 存法照 schema:季 `YYYY-Q#` · 半年 `YYYY-H#` · 會計年 `FY-YYYY` · 時間 `HH:MM:SS`;A / E / F / P 另存一欄。這取代 18:11 那條的 `YYYYQn` / `YYYYHn`(中央冊 RULED,舊值留 `prior_store`)。
+- 年份 vs 股號照中央冊 `YEAR_BY_ROSTER`(批 472 裁示 A):YEAR 字形會中 2002 / 2015 / 2023 / 2027 / 2030 這些股號 → 要拿代號冊對帳(`--roster`);冊不可得就不判年份,標「未經庫對帳」。
+- 筆記三平台表的通用正則(`00\d{3}[ABDLRTUV]?`)抓不到 0050 / 0056 / 006208 / 009800 / K C M S 尾碼 → 以 JSON schema 為準。中央冊較窄的舊寫法(`TWETF_Passive*` 等)照只增不減留著,記在 `regex_supersede`;VRN / VDF 何時改用 `SEC_*` / `TEMPORAL_*` 由它們自己決定。
+- 一行 `run --finish` 在 SSOT 整合之後多跑 `VCGC_TemporalSecurity check`(只讀)。
+
+**2026-12-12 19:46 操作員令「one ps +20個加速器+動態進度條 +不卡斷」(VCGC-REQ387)**
+
+- 一支 PS = `docs/handoff/ps/Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1`(隨整合包走):取 Downloads 最新 `VIA_VCGC_Integrate_*.zip` → 展到暫存 → 背景跑包裡的 `VCGC_ZipIntegrate run --finish`(BelowNormal)→ 進度列照 `[PROGRESS:NN%]` 畫(20 加速器代碼 · 本步秒數 · ETA,只往前)→ 黃 paste 包 · 紅錯誤 · 摘要 → 開頁 → 還原環境、收暫存夾。只啟動與渲染,邏輯在 Python(L117)。
+- 操作員那一行只負責找包、展開、叫這支 PS;不填路徑。
+
+**2026-12-12 20:16 操作員令「檢視 vcgc / vrn vdf 有無有效串連所有單元 … 進入 vcgc 便啟動 graphify omniroute ponytail agent-mem … 準備好串聯 html u/i … 凡更新都要留紀錄」(VCGC-REQ388)**
+
+- 串連檢視照 §0:各系統自報的動詞為準(VDF / VRN 管理器 status · links · records · sync · tools · launch · monitor · page / ui),VCGC 只讀、只攤開;對方的缺口交對方管理器,VCGC 不代修(裁定 ⑬)。
+- 三系統入口頁 = `VCGC_StartupEngine links`(→ `CGC_MDL274` 尾版 portal)。主機分家時 v0119 起讀旁邊 `02_VDF` / `03_VRN` 的自報 `<SUB>_UI_MANIFEST.json`:鏡像只寫 VCGC 自己的 `VIA_Reports/<sub>/`,iframe 改指對方自己的頁;沒有自報清單 = 灰。
+- 「進 VCGC 就啟動四工具」= 清點 + 修法一行:Graphify(隔離環境)· OmniRoute(裁定 11 只探測)· Ponytail(本機外掛)都由操作員的手經安裝閘;agent-mem 跟帳號同步。`run --finish` 一行已含清點 · VDF ui · VCGC ui · 入口頁,收尾自動開入口頁。
+- 「凡更新都要留紀錄」:需求冊 · 工作流冊 · 規則全冊 · git 提交之外,交付件照實補登成功鎖帳 `docs/handoff/daily/VIA_SuccessLock_Ledger_v0100.jsonl`(只增;容器證據寫「容器」,主機實跑後另加新列,不改舊列)。
+
+**2026-12-12 20:47 操作員令「報告文件分類法導入 … 整合導入 vcgc」(VCGC-REQ389)**
+
+- 交付件分類法冊 `VCGC_DeliveryClass_SSOT` 尾版:Downloads 裡冊上 packages 沒認領的檔,只看 VIA 家族檔名(VIA_ / VCGC_ / CGC_ / VDF_ / VRN_ / VAP_ / VQG_)· 近 14 天 · 200 MB 內;私人檔不讀不列。
+- 依序分類:別系統 → 只列交對方 · 資料 / 快取 → 只列交 VDF(§5)· 引擎 zip → `VIA_Reports/vcgc/received/engines/<包名>/`(包內資料檔不收)· 單支 .py → `received/tools/` · 報告文件 → `received/docs/` · 證據 .json → `received/evidence/` · 其他只列。
+- 收件區不是程式夾:清點引擎只讀檢視後,要成為 VCGC 工具再走 `CGC_MDL057_Intake` 出薄尾新版號;不直接把外來 .py 放進 `supportive modules` 或 `docs/handoff/ai`。
+
+**2026-12-12 21:04 操作員令「從 vcgc 啟動所有工具啟動 vrn 收尾 · 02_VRN · 03_VRN 有一個快成功 快被搞混了 兩者成功互補取交集補剩餘」(VCGC-REQ390)**
+
+- 同系統兩份副本先用 `VCGC_TwinReconcile plan --pair vrn` 只讀對照:交集 · 只在一邊 · 同名不同內容 · 各邊成功證據(鎖定帳雜湊 + 自報綠燈)· 家族尾版。底取成功分數高的一邊(打平取 03_VRN);補件 = 只在另一邊的檔;同名不同內容停下待裁(10-27 規則)。
+- 補件與 VRN 收尾由 VRN 自己的管理器或操作員照清單 `01_VCGC/VIA_Reports/vcgc/twin/TWIN_vrn_latest.md` 做;VCGC 不寫 VRN 的夾,不新立第二個 VRN 管理器 / 啟動器。
+- 外部稿(VRN 唯一啟動引擎 Part 1 藍圖)不照跑:從 VCGC 寫 03_VRN / 00_Shared、`2015–2035` 年份排除與批 472 裁示(YEAR_BY_ROSTER)衝突、券商別名寫死 `MQ`(裁定 MCQ)、`\s*TT` 比 schema 鬆、`VRN_SystemManager_v0100.py` 撞既有管理器名。可取的部分(單一啟動器 · Part 1 分流欄位)交 VRN 自己的管理器以新版號吸收。
