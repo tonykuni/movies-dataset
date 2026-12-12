@@ -6225,7 +6225,8 @@
     "requirements": [
      "VCGC-REQ384",
      "VCGC-REQ387",
-     "VCGC-REQ388"
+     "VCGC-REQ388",
+     "VCGC-REQ389"
     ],
     "acceptance": [
      "plan 不寫任何檔",
@@ -6236,7 +6237,8 @@
     ],
     "entry": "python3 \"docs/handoff/ai/VCGC_ZipIntegrate_v0100.py\" run --open",
     "books": [
-     "VCGC_ZipIntegrate_SSOT_v0100.json"
+     "VCGC_ZipIntegrate_SSOT_v0100.json",
+     "VCGC_DeliveryClass_SSOT_v0100.json"
     ]
    },
    "plan": {
@@ -6323,6 +6325,16 @@
      "inside": "VCGC",
      "evidence": "self:CGC_MDL274_HealthMatrix",
      "what": "run --finish 收尾步(只讀別系統;VDF ui 是叫 VDF 自己的動詞)"
+    },
+    {
+     "code": "VCGC-WKF071-STP008",
+     "alias": "delivery_class",
+     "name": "交付件分類法:packages 沒認領的 VIA 交付件 → 收件區 + 清點",
+     "engine": "docs/handoff/ai/VCGC_ZipIntegrate_v*.py",
+     "verb": "run",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_ZipIntegrate",
+     "what": "冊 VCGC_DeliveryClass_SSOT;資料 / 別系統只列"
     }
    ],
    "tests": {

@@ -139,7 +139,7 @@
  "status_rule": "COVERED = 有正主執行(律 / 引擎 / 工作流步);RECORDED = 常設令已入冊有代碼,由 AI 程序遵守;PARTIAL / MISSING = 附 next 與 hand(誰的手)",
  "code_rule": "<子系統>-REQ<三碼>(ALL 歸 VCGC 中樞);只增,舊號不改不刪;編號冊全名加 VIA- 前綴",
  "tally": {
-  "RECORDED": 63,
+  "RECORDED": 64,
   "COVERED": 145,
   "PARTIAL": 316,
   "MISSING": 1
@@ -12261,6 +12261,18 @@
      "主機跑 run --finish 一行 → 入口頁三格"
     ]
    }
+  },
+  {
+   "code": "VCGC-REQ389",
+   "subsystem": "VCGC",
+   "topic": "交付件分類法:Downloads 裡 packages 沒認領的 VIA 交付件分類導入 VCGC 收件區",
+   "requirement": "操作員 2026-12-12 20:47:「報告文件分類法導入」+ Downloads 清單「整合導入 vcgc」。冊 VCGC_DeliveryClass_SSOT v0100:範圍(檔名 VIA_ / VCGC_ / CGC_ / VDF_ / VRN_ / VAP_ / VQG_ 開頭 · 近 14 天 · 200 MB 內;私人檔不碰)+ 依序分類 foreign(別系統,只列交對方)· data(快取 / 資料檔,§5 資料邊界,只列交 VDF)· engine(zip 內有 .py → received/engines/<包名>/,包內資料檔與 __pycache__ 不收)· tool(.py → received/tools/,重複下載取最新)· doc(.md .html .pdf .docx .txt → received/docs/)· evidence(.json → received/evidence/)· other(只列)。VCGC_ZipIntegrate 照冊分類、只寫收件區(不進程式夾);stage 的引擎與程式進清點引擎(EngineIntake 只讀)檢視;收件區外來 .py 不算 VCGC 編譯燈。要變成 VCGC 工具另走 CGC_MDL057_Intake 出薄尾新版號(看過清點再做)。同輪修主機回報:SsotUnion 找來源照同家族最高版號(主機找不到 14 本)· 入口頁在 VIA_Reports 樹找旁邊系統自報清單(主機那一代管理器放別的夾)。",
+   "status": "RECORDED",
+   "homes": [
+    "supportive modules/registry/VCGC_DeliveryClass_SSOT_v0100.json",
+    "docs/handoff/ai/VCGC_ZipIntegrate_v0100.py"
+   ],
+   "workflow": "VCGC-WKF071"
   }
  ],
  "non_requirements": [

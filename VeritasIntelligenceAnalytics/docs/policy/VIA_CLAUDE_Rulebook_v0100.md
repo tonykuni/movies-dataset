@@ -631,3 +631,9 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 三系統入口頁 = `VCGC_StartupEngine links`(→ `CGC_MDL274` 尾版 portal)。主機分家時 v0119 起讀旁邊 `02_VDF` / `03_VRN` 的自報 `<SUB>_UI_MANIFEST.json`:鏡像只寫 VCGC 自己的 `VIA_Reports/<sub>/`,iframe 改指對方自己的頁;沒有自報清單 = 灰。
 - 「進 VCGC 就啟動四工具」= 清點 + 修法一行:Graphify(隔離環境)· OmniRoute(裁定 11 只探測)· Ponytail(本機外掛)都由操作員的手經安裝閘;agent-mem 跟帳號同步。`run --finish` 一行已含清點 · VDF ui · VCGC ui · 入口頁,收尾自動開入口頁。
 - 「凡更新都要留紀錄」:需求冊 · 工作流冊 · 規則全冊 · git 提交之外,交付件照實補登成功鎖帳 `docs/handoff/daily/VIA_SuccessLock_Ledger_v0100.jsonl`(只增;容器證據寫「容器」,主機實跑後另加新列,不改舊列)。
+
+**2026-12-12 20:47 操作員令「報告文件分類法導入 … 整合導入 vcgc」(VCGC-REQ389)**
+
+- 交付件分類法冊 `VCGC_DeliveryClass_SSOT` 尾版:Downloads 裡冊上 packages 沒認領的檔,只看 VIA 家族檔名(VIA_ / VCGC_ / CGC_ / VDF_ / VRN_ / VAP_ / VQG_)· 近 14 天 · 200 MB 內;私人檔不讀不列。
+- 依序分類:別系統 → 只列交對方 · 資料 / 快取 → 只列交 VDF(§5)· 引擎 zip → `VIA_Reports/vcgc/received/engines/<包名>/`(包內資料檔不收)· 單支 .py → `received/tools/` · 報告文件 → `received/docs/` · 證據 .json → `received/evidence/` · 其他只列。
+- 收件區不是程式夾:清點引擎只讀檢視後,要成為 VCGC 工具再走 `CGC_MDL057_Intake` 出薄尾新版號;不直接把外來 .py 放進 `supportive modules` 或 `docs/handoff/ai`。

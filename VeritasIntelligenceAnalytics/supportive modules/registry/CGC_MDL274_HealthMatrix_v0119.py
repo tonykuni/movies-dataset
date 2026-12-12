@@ -76,13 +76,27 @@ def _write_atomic(p: Path, text: str) -> None:
     os.replace(tmp, p)
 
 
+def find_manifest(sib_root: Path, sub: str, low: str) -> Path | None:
+    """旁邊系統自報清單在哪:先照倉的排法 VIA_Reports/<low>/;主機那一代管理器可能放在 VIA_Reports 底下別的夾
+    或子系統夾自己的 VIA_Reports(如 VRN_Modules/VIA_Reports)→ 只在 VIA_Reports 樹裡找(不掃資料夾),取最新。"""
+    name = f"{sub}_UI_MANIFEST.json"
+    first = sib_root / "VIA_Reports" / low / name
+    if first.is_file():
+        return first
+    hits = []
+    for base in [sib_root / "VIA_Reports"] + [d / "VIA_Reports" for d in (sib_root.iterdir() if sib_root.is_dir() else []) if d.is_dir()]:
+        if base.is_dir():
+            hits += [q for q in base.rglob(name) if q.is_file() and "_retired" not in q.parts and "_rotated" not in q.parts]
+    return max(hits, key=lambda q: q.stat().st_mtime) if hits else None
+
+
 def mirror_siblings(root: Path) -> list:
     """旁邊 02_VDF / 03_VRN 的自報 U/I 清單 → VCGC 自己報告夾的鏡像。回 [{sub, prefix, entry, src}]。"""
     out = []
     for sub, folder, low in SIBS:
-        sib = root.parent / folder / "VIA_Reports" / low / f"{sub}_UI_MANIFEST.json"
+        sib = find_manifest(root.parent / folder, sub, low)
         own = root / "VIA_Reports" / low / f"{sub}_UI_MANIFEST.json"
-        if not sib.is_file():
+        if sib is None:
             continue
         cur = _jread(own) if own.is_file() else None
         if cur is not None and not cur.get("_mirror_of"):
@@ -90,10 +104,10 @@ def mirror_siblings(root: Path) -> list:
         m = _jread(sib)
         if not isinstance(m, dict) or not m.get("entry"):
             continue
-        prefix = f"../../{folder}/VIA_Reports/{low}/"
+        prefix = "../../" + sib.parent.relative_to(root.parent).as_posix() + "/"   # 相對 01_VCGC/VIA_Reports/ 的入口頁
         m = dict(m, _mirror_of=str(sib), _sibling_prefix=prefix, _mirrored_by=f"{STEM} {VERSION}")
         _write_atomic(own, json.dumps(m, ensure_ascii=False, indent=1))
-        out.append({"sub": sub, "prefix": prefix, "entry": m["entry"], "src": str(sib)})
+        out.append({"sub": sub, "low": low, "prefix": prefix, "entry": m["entry"], "src": str(sib)})
     return out
 
 
@@ -104,7 +118,7 @@ def repoint(page: Path, mirrors: list) -> int:
     txt = page.read_text(encoding="utf-8")
     n = 0
     for m in mirrors:
-        low = m["prefix"].rstrip("/").split("/")[-1]
+        low = m.get("low") or m["prefix"].rstrip("/").split("/")[-1]        # 入口頁裡的 src 是 VCGC 自己鏡像夾(vdf / vrn)下的路徑
         for q in ("'", '"'):
             old = f"src={q}{low}/{m['entry']}{q}"
             if old in txt:
@@ -168,6 +182,15 @@ def selftest() -> int:
         (real / "VIA_Reports" / "vdf" / "VDF_UI_MANIFEST.json").write_text(json.dumps({"sub": "VDF", "entry": "A.html", "lamp": "GREEN"}), encoding="utf-8")
         chk("同一棵樹:自己那份清單是正本,不蓋(倉內版面)", mirror_siblings(real) == []
             and _jread(real / "VIA_Reports" / "vdf" / "VDF_UI_MANIFEST.json")["entry"] == "A.html")
+        alt = home / "03_VRN" / "VRN_Modules" / "VIA_Reports" / "vrn2" / "ui"
+        alt.mkdir(parents=True)
+        (alt / "VRN_UI_MANIFEST.json").write_text(json.dumps({"sub": "VRN", "entry": "VRN_UI_latest.html", "lamp": "GREEN"}), encoding="utf-8")
+        ms2 = {m["sub"]: m for m in mirror_siblings(root)}
+        chk("主機那一代管理器把清單放在別的夾(03_VRN/VRN_Modules/VIA_Reports/vrn2/ui)也找得到;iframe 前綴照實際位置",
+            "VRN" in ms2 and ms2["VRN"]["prefix"] == "../../03_VRN/VRN_Modules/VIA_Reports/vrn2/ui/", ms2)
+        page.write_text("<iframe src='vrn/VRN_UI_latest.html'></iframe>", encoding="utf-8")
+        chk("入口頁:VRN 那格照實際位置改指", repoint(page, [ms2["VRN"]]) == 1
+            and "../../03_VRN/VRN_Modules/VIA_Reports/vrn2/ui/VRN_UI_latest.html" in page.read_text(encoding="utf-8"))
         chk("沒有旁邊系統:什麼都不做", mirror_siblings(home / "alone" / "01_VCGC") == [] and repoint(home / "none.html", ms) == 0)
     chk("前版鏈載得起來(TAILAPI 轉接 portal / _paths)", callable(getattr(PRIOR, "portal", None)) and callable(getattr(PRIOR, "_paths", None)))
     chk("加速器橋:執行時載得到(容器沒有 SuperAccel = 灰,不算)", VIA_ACCEL is not None

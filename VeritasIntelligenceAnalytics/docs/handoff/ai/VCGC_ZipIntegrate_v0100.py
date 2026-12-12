@@ -156,6 +156,79 @@ def pick(rules: dict, dirs: list) -> list:
     return out
 
 
+CLASS_GLOB = "supportive modules/registry/VCGC_DeliveryClass_SSOT_v*.json"
+
+
+def load_classes(via: Path) -> dict | None:
+    """交付件分類法冊(VCGC-REQ389):執行中這支工具旁邊那本優先,01_VCGC 裡較新版號才用它;都沒有 = 不分類(照舊只認 packages)。"""
+    own, there = tail(find_via(), CLASS_GLOB), tail(via, CLASS_GLOB)
+    p = own if (own is not None and (there is None or _ver(own) >= _ver(there))) else there
+    if p is None:
+        return None
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except ValueError:
+        return None
+    d["_path"] = p.name
+    return d
+
+
+def _zip_profile(path: Path, data_suffix: list) -> tuple:
+    """(有沒有 .py, 資料檔占比);讀不到回 (None, 0)。只看成員名,不解壓。"""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            names = [n for n in zf.namelist() if not n.endswith("/")]
+    except (zipfile.BadZipFile, OSError):
+        return None, 0.0
+    if not names:
+        return False, 0.0
+    data = sum(1 for n in names if Path(n).suffix.lower() in data_suffix)
+    return any(n.endswith(".py") for n in names), data / len(names)
+
+
+def classify_downloads(book: dict, dirs: list, claimed: set) -> list:
+    """冊 packages 沒認領的 VIA 交付件 → 照分類法冊依序分類,回與 pick() 同形的清單(pkg 是當場組的)。
+    stage = 落到收件區(VIA_Reports/vcgc/received/…);refuse = 只列(資料 / 別系統 / 太大);list = 分不出類,只列。"""
+    sc = book.get("scope", {})
+    rx = re.compile(sc.get("name_regex", "(?i)^via[_-]"))
+    cutoff = time.time() - float(sc.get("window_days", 14)) * 86400
+    dsuf = [x.lower() for x in book.get("data_suffix", [])]
+    files = sorted({p.resolve() for d in dirs for p in d.iterdir()
+                    if p.is_file() and rx.search(p.name) and p.resolve() not in claimed and p.stat().st_mtime >= cutoff},
+                   key=lambda p: (p.stat().st_mtime, p.name))
+    groups = {}
+    for p in files:
+        groups.setdefault(clean_name(p.name), []).append(p)
+    out = []
+    for name, ps in sorted(groups.items()):
+        chosen, suf = ps[-1], Path(name).suffix.lower()
+        stem = re.sub(r"\W+", "_", Path(name).stem).strip("_")
+        has_py, dshare = _zip_profile(chosen, dsuf) if suf == ".zip" else (suf == ".py", 1.0 if suf in dsuf else 0.0)
+        base = {"zh": "", "policy": "replace_with_backup", "superseded_note": True}
+        pkg = None
+        for c in book.get("classes", []):
+            if c["key"] == "foreign" and re.search(c["name_regex"], name):
+                owner = re.match(c["name_regex"], name).group(1).upper()
+                pkg = dict(base, refuse="FOREIGN", owner=owner, why=f"{owner} 的交付件:{c['why']}")
+            elif c["key"] == "data" and (re.search(c["name_regex"], name) or suf in dsuf or dshare >= c.get("data_share", 0.5)):
+                pkg = dict(base, refuse="DATA", owner=c.get("owner", "VDF"), why=c["why"])
+            elif chosen.stat().st_size > int(sc.get("max_bytes", 1 << 30)):
+                pkg = dict(base, refuse="TOO_BIG", owner="操作員", why=f"單檔超過 {int(sc['max_bytes']) >> 20} MB:不收,請改用整合包或指名路徑")
+            elif c["key"] == "engine" and suf in c.get("suffix", []) and has_py:
+                pkg = dict(base, root_map={"": c["dest"].format(stem=stem)}, skip_member_regex=c.get("skip_member_regex", []), intake=True, why=c["why"])
+            elif c["key"] in ("tool", "doc", "evidence") and suf in c.get("suffix", []):
+                pkg = dict(base, kind="file", dest=c["dest"], intake=bool(c.get("intake")), why=c["why"])
+            elif c["key"] == "other":
+                pkg = dict(base, refuse="LISTED", owner="—", why=c["why"])
+            if pkg is not None:
+                pkg.update(key=f"class:{c['key']}:{name}", zh=f"分類法 · {c['zh']}", cls=c["key"])
+                break
+        if pkg is None:
+            pkg = dict(base, key=f"class:other:{name}", zh="分類法 · 其他", refuse="LISTED", owner="—", why="冊上沒有 other 類:只列")
+        out.append({"pkg": pkg, "chosen": chosen, "superseded": [str(p) for p in ps[:-1]]})
+    return out
+
+
 def map_member(name: str, root_map: dict) -> str | None:
     for pre in sorted(root_map, key=len, reverse=True):
         if name.startswith(pre):
@@ -191,6 +264,10 @@ def integrate(rules: dict, via: Path, dirs: list, apply: bool, ts: str) -> dict:
     conflict = via / rules["conflict_dir"].format(ts=ts)
     rows, pkgs, latest = [], [], {}
     picks = sorted(pick(rules, dirs), key=lambda x: not x["pkg"].get("precedence"))   # 整合包(最新交付)先落
+    book = load_classes(via)
+    if book:                                              # 交付件分類法(VCGC-REQ389):冊 packages 沒認領的 VIA 交付件
+        claimed = {Path(x["chosen"]).resolve() for x in picks if x["chosen"]} | {Path(s).resolve() for x in picks for s in x["superseded"]}
+        picks += classify_downloads(book, dirs, claimed)
     for i, pk in enumerate(picks):
         p = pk["pkg"]
         progress(5 + 30 * i / max(1, len(picks)), f"ACC20_DEPLOY 整合 {p['key']}")
@@ -201,6 +278,14 @@ def integrate(rules: dict, via: Path, dirs: list, apply: bool, ts: str) -> dict:
             info["lamp"] = "GRAY"
             info["why"] = f"Downloads 裡沒有 {p['glob']}"
             continue
+        if p.get("refuse"):                               # 分類法:資料 / 別系統 / 太大 / 分不出類 → 只列,不寫
+            st = {"DATA": "DATA", "FOREIGN": "FOREIGN", "TOO_BIG": "TOO_BIG"}.get(p["refuse"], "LISTED")
+            info.update(lamp="YELLOW" if st in ("DATA", "TOO_BIG") else "GRAY", why=f"交 {p.get('owner')}:{p['why']}", refused=True, cls=p.get("cls"))
+            info["counts"] = {st: 1}
+            rows.append({"pkg": p["key"], "member": pk["chosen"].name, "rel": None, "status": st, "lamp": info["lamp"], "why": info["why"]})
+            continue
+        if p.get("cls"):
+            info.update(cls=p["cls"], intake=bool(p.get("intake")), why=p.get("why"))
         items = []
         if p.get("kind") == "file":
             items.append((pk["chosen"].name, p["dest"] + clean_name(pk["chosen"].name), pk["chosen"].read_bytes(), ""))
@@ -215,7 +300,8 @@ def integrate(rules: dict, via: Path, dirs: list, apply: bool, ts: str) -> dict:
                 man = json.loads(zf.read(p["manifest"]))
                 systems = {r["path"]: r.get("system", "") for r in man.get("files", [])}
             for zi in zf.infolist():
-                if zi.is_dir() or any(rx.search(zi.filename) for rx in skip):
+                if zi.is_dir() or any(rx.search(zi.filename) for rx in skip) \
+                        or any(re.search(x, zi.filename) for x in p.get("skip_member_regex", [])):
                     continue
                 if p.get("manifest") and zi.filename == p["manifest"]:
                     items.append((zi.filename, p.get("manifest_dest", zi.filename), zf.read(zi), "VCGC"))
@@ -722,8 +808,10 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
         integ["packages"].append({"key": "sharedfill", "zh": "工具鎖冊要的共用件(從 00_Shared 補)", "policy": "add_only", "chosen": None,
                                   "superseded": [], "counts": dict(c), "lamp": "RED" if c["MISSING"] else "GREEN"})
         integ["rows"] += fill
-    py = sorted({r["rel"] for r in integ["rows"] if r.get("rel") and r["rel"].endswith(".py") and r["status"] in ("NEW", "SAME", "UPDATED", "FILLED")})
-    zips = [Path(p["chosen"]) for p in integ["packages"] if p["chosen"] and Path(p["chosen"]).suffix.lower() in (".zip", ".py")]   # 清點:zip + 外部交付 .py
+    py = sorted({r["rel"] for r in integ["rows"] if r.get("rel") and r["rel"].endswith(".py") and r["status"] in ("NEW", "SAME", "UPDATED", "FILLED")
+                 and not r["rel"].startswith("VIA_Reports/")})        # 收件區的外來件不算 VCGC 編譯燈,交清點引擎判
+    zips = [Path(p["chosen"]) for p in integ["packages"] if p["chosen"] and not p.get("refused")
+            and Path(p["chosen"]).suffix.lower() in (".zip", ".py")]   # 清點:zip + 外部交付 .py(分類法 stage 的引擎 / 程式也進清點)
     rv = review(rules, via, zips, py, out) if verb in ("run", "review") else []
     if finish and verb == "run":                          # 收尾:Graphify 紀錄 → 本地備份(Fail-Closed)→ 交接卡(最後寫,要看全部燈)
         progress(80, "ACC20_DEPLOY 收尾 SSOT · Graphify · 備份")
@@ -1058,6 +1146,56 @@ def selftest() -> int:
         chk("檢視步驟的燈:first 取總結列(說明文字裡的燈字不算)· worst 取最差 · 工具不在 → 灰",
             rv[0]["lamp"] == "YELLOW" and rw[0]["lamp"] == "RED"
             and review(dict(rules, review=[dict(steps[0], tool="nope_v*.py")]), via, [], [], t / "o")[0]["lamp"] == "GRAY", (rv, rw))
+    with tempfile.TemporaryDirectory() as td:                 # 交付件分類法(VCGC-REQ389)
+        t = Path(td)
+        via, dl = t / "01_VCGC", t / "Downloads"
+        via.mkdir()
+        dl.mkdir()
+        book = load_classes(find_via())
+        now = time.time()
+
+        def put(name, data, age_days=0.0):
+            p = dl / name
+            if isinstance(data, dict):
+                with zipfile.ZipFile(p, "w") as z:
+                    for k, v in data.items():
+                        z.writestr(k, v)
+            else:
+                p.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
+            os.utime(p, (now - age_days * 86400, now - age_days * 86400))
+        put("VIA_SuperTest_v0101 (1).zip", {"eng/runner.py": "x = 1\n", "eng/data/px.parquet": "PAR", "eng/__pycache__/a.pyc": "j"})
+        put("VIA_Lake_Read_v0100.py", "OLD = 1\n", 0.5)
+        put("VIA_Lake_Read_v0100 (1).py", "NEW = 1\n", 0.1)
+        put("VIA_Daily_Partial_Cache_20261209.zip", {"a.parquet": "1", "b.parquet": "2"})
+        put("VIA_Linkage_20261212.md", "# 報告\n")
+        put("VDF_Thing_v0100.py", "v = 1\n")
+        put("VIA_Old_v0100.py", "o = 1\n", 30)
+        put("bank_statement.pdf", "%PDF private")
+        put("VIA_Blob.bin", "??")
+        rules = {"packages": [], "backup_dir": "_retired/intake_{ts}", "conflict_dir": "VIA_Reports/vcgc/integrate/conflicts/{ts}"}
+        integ = integrate(rules, via, [dl], apply=True, ts="T")
+        pk = {p["key"]: p for p in integ["packages"]}
+        got = set(pk)
+        chk("分類法:只看 VIA 家族、近 14 天;私人檔 / 太舊的不碰(不列)",
+            not any("bank_statement" in k or "VIA_Old" in k for k in got) and book is not None, sorted(got))
+        chk("引擎包:解到收件區(每包一夾)· 包裡資料檔與 __pycache__ 不收 · 不進程式夾",
+            (via / "VIA_Reports/vcgc/received/engines/VIA_SuperTest_v0101/eng/runner.py").is_file()
+            and not list(via.rglob("*.parquet")) and not list(via.rglob("*.pyc"))
+            and not (via / "supportive modules").exists(), sorted(str(p.relative_to(via)) for p in via.rglob("*") if p.is_file()))
+        lk = pk.get("class:tool:VIA_Lake_Read_v0100.py", {})
+        chk("單支程式:重複下載 (1) 取最新、舊的記被取代;落 received/tools",
+            (via / "VIA_Reports/vcgc/received/tools/VIA_Lake_Read_v0100.py").read_text(encoding="utf-8") == "NEW = 1\n"
+            and len(lk.get("superseded", [])) == 1, lk)
+        chk("資料 / 快取:不收(DATA,交 VDF);別系統的檔:不收(FOREIGN,交 VDF);分不出類:只列",
+            pk["class:data:VIA_Daily_Partial_Cache_20261209.zip"]["counts"] == {"DATA": 1}
+            and "VDF" in pk["class:data:VIA_Daily_Partial_Cache_20261209.zip"]["why"]
+            and pk["class:foreign:VDF_Thing_v0100.py"]["counts"] == {"FOREIGN": 1}
+            and pk["class:other:VIA_Blob.bin"]["counts"] == {"LISTED": 1}
+            and not (via / "VIA_Reports/vcgc/received/tools/VDF_Thing_v0100.py").exists(), {k: v.get("counts") for k, v in pk.items()})
+        chk("報告文件:落 received/docs", (via / "VIA_Reports/vcgc/received/docs/VIA_Linkage_20261212.md").is_file())
+        again = integrate(rules, via, [dl], apply=True, ts="T2")
+        chk("重跑:全 SAME,不重寫", all(set(p["counts"]) <= {"SAME", "DATA", "FOREIGN", "LISTED"} for p in again["packages"]),
+            {p["key"]: p["counts"] for p in again["packages"]})
     chk("加速器執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None)
     n = sum(ok)
     print("%s selftest %d/%d %s" % (TAG, n, len(ok), "PASS" if n == len(ok) else "FAIL"))

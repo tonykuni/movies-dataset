@@ -116,14 +116,25 @@ def locate(via: Path, src: dict, rules: dict) -> Path | None:
     p = via / src["rel"]
     if p.is_file():
         return p
+    name = Path(src["rel"]).name
+    fam = re.sub(r"_v\d{4}(\.\w+)$", r"_v[0-9][0-9][0-9][0-9]\1", name)   # 主機上的冊可能是同家族別的版號(v0101 …)
+    if fam != name:
+        hits = [q for q in (via / src["rel"]).parent.glob(fam) if q.is_file()]
+        if hits:
+            return max(hits, key=_ver)
     sd = rules.get("sibling_dirs", {}).get(src.get("system", ""))
     root = via.parent / sd if sd else None
     if not root or not root.is_dir():
         return None
     skip = set(rules.get("sibling_skip", []))
-    name = Path(src["rel"]).name
-    c = [q for q in root.rglob(name) if q.is_file() and not (skip & set(q.relative_to(root).parts[:-1]))]
-    return sorted(c, key=lambda q: (len(q.parts), str(q)))[0] if c else None
+
+    def ok(q: Path) -> bool:
+        return q.is_file() and not (skip & set(q.relative_to(root).parts[:-1]))
+    c = [q for q in root.rglob(name) if ok(q)]
+    if c:
+        return sorted(c, key=lambda q: (len(q.parts), str(q)))[0]
+    c = [q for q in root.rglob(fam) if ok(q)] if fam != name else []
+    return max(c, key=lambda q: (_ver(q), -len(q.parts))) if c else None      # 同家族取最高版號(主機分家的冊名常比倉新)
 
 
 def _pat(v) -> str | None:
@@ -693,6 +704,18 @@ def selftest() -> int:
             not any(x["status"] == "CONFLICT" and x["key"] in ("Megabank", "兆豐") for x in r3["rows"])
             and ub3 and ub3[0]["status"] == "MISSING", [x for x in r3["rows"] if x["section"] == "brokers"][:6])
         (root / "ub.json").rename(ub)
+        famd = root / "03_VRN" / "ssot"
+        famd.mkdir(parents=True)
+        (famd / "VRN_Rating_Dict_v0103.json").write_text("{}", encoding="utf-8")
+        (famd / "VRN_Rating_Dict_v0102.json").write_text("{}", encoding="utf-8")
+        lf = locate(via, {"key": "x", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_Rating_Dict_v0100.json"},
+                    dict(r, sibling_dirs={"VRN": "03_VRN"}, sibling_skip=[]))
+        chk("主機冊名是同家族別的版號:照家族找、取最高版號(先找原檔名)", lf is not None and lf.name in ("VRN_Rating_Dict_v0100.json",), lf)
+        (vrn / "VRN_Rating_Dict_v0100.json").rename(vrn / "VRN_Rating_Dict_v0100.bak")
+        lf2 = locate(via, {"key": "x", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_Rating_Dict_v0100.json"},
+                     dict(r, sibling_dirs={"VRN": "03_VRN"}, sibling_skip=[]))
+        (vrn / "VRN_Rating_Dict_v0100.bak").rename(vrn / "VRN_Rating_Dict_v0100.json")
+        chk("原檔名不在:同家族最高版號(v0103)", lf2 is not None and lf2.name == "VRN_Rating_Dict_v0103.json", lf2)
         chk("找不到的來源 = MISSING(灰,不擋)", any(x["status"] == "MISSING" for x in run(
             "plan", via, dict(r, sources=[{"key": "nope", "system": "VDF", "rel": "x/none.json", "kind": "copy", "path": "a", "into": "z"}]))["rows"]))
     chk("加速器橋:執行時載得到(容器沒有 SuperAccel = 灰,不算)", VIA_ACCEL is not None or not (find_via() / "supportive modules" / "VIA_SuperAccel_Module.py").exists())
