@@ -204,6 +204,8 @@ def classify_downloads(book: dict, dirs: list, claimed: set) -> list:
         chosen, suf = ps[-1], Path(name).suffix.lower()
         stem = re.sub(r"\W+", "_", Path(name).stem).strip("_")
         has_py, dshare = _zip_profile(chosen, dsuf) if suf == ".zip" else (suf == ".py", 1.0 if suf in dsuf else 0.0)
+        if has_py:
+            dshare = 0.0                                  # 有程式的包算引擎(包裡的資料檔照 skip_member_regex 不收);只有名字像快取才當資料
         base = {"zh": "", "policy": "replace_with_backup", "superseded_note": True}
         pkg = None
         for c in book.get("classes", []):
@@ -588,7 +590,8 @@ def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path, 
                     lamp = _get(jdata, st.get("lamp_key", "lamp"))
                 except ValueError:
                     jdata = None
-        lamp = lamp if lamp in LAMPS else text_lamp(text, st.get("lamp_mode", rules.get("lamp_mode_default", "first")))
+        lamp = lamp if lamp in LAMPS else (None if st.get("lamp_mode") == "rc"          # rc:燈只看結束碼(輸出裡的燈字是別人的燈,如入口頁三格)
+                                           else text_lamp(text, st.get("lamp_mode", rules.get("lamp_mode_default", "first"))))
         if lamp is None:
             lamp = "RED" if rc is None else (st.get("rc_lamp") or rules.get("rc_lamp", {})).get(str(rc), "RED")
         if rc not in (0, 2) and lamp == "GREEN":
@@ -1163,7 +1166,7 @@ def selftest() -> int:
             else:
                 p.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
             os.utime(p, (now - age_days * 86400, now - age_days * 86400))
-        put("VIA_SuperTest_v0101 (1).zip", {"eng/runner.py": "x = 1\n", "eng/data/px.parquet": "PAR", "eng/__pycache__/a.pyc": "j"})
+        put("VIA_SuperTest_v0101 (1).zip", {"eng/runner.py": "x = 1\n", "eng/data/px.parquet": "PAR", "eng/data/py.parquet": "PAR", "eng/__pycache__/a.pyc": "j"})
         put("VIA_Lake_Read_v0100.py", "OLD = 1\n", 0.5)
         put("VIA_Lake_Read_v0100 (1).py", "NEW = 1\n", 0.1)
         put("VIA_Daily_Partial_Cache_20261209.zip", {"a.parquet": "1", "b.parquet": "2"})
