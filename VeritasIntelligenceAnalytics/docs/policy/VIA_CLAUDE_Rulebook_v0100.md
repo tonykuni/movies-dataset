@@ -619,3 +619,8 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 年份 vs 股號照中央冊 `YEAR_BY_ROSTER`(批 472 裁示 A):YEAR 字形會中 2002 / 2015 / 2023 / 2027 / 2030 這些股號 → 要拿代號冊對帳(`--roster`);冊不可得就不判年份,標「未經庫對帳」。
 - 筆記三平台表的通用正則(`00\d{3}[ABDLRTUV]?`)抓不到 0050 / 0056 / 006208 / 009800 / K C M S 尾碼 → 以 JSON schema 為準。中央冊較窄的舊寫法(`TWETF_Passive*` 等)照只增不減留著,記在 `regex_supersede`;VRN / VDF 何時改用 `SEC_*` / `TEMPORAL_*` 由它們自己決定。
 - 一行 `run --finish` 在 SSOT 整合之後多跑 `VCGC_TemporalSecurity check`(只讀)。
+
+**2026-12-12 19:46 操作員令「one ps +20個加速器+動態進度條 +不卡斷」(VCGC-REQ387)**
+
+- 一支 PS = `docs/handoff/ps/Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1`(隨整合包走):取 Downloads 最新 `VIA_VCGC_Integrate_*.zip` → 展到暫存 → 背景跑包裡的 `VCGC_ZipIntegrate run --finish`(BelowNormal)→ 進度列照 `[PROGRESS:NN%]` 畫(20 加速器代碼 · 本步秒數 · ETA,只往前)→ 黃 paste 包 · 紅錯誤 · 摘要 → 開頁 → 還原環境、收暫存夾。只啟動與渲染,邏輯在 Python(L117)。
+- 操作員那一行只負責找包、展開、叫這支 PS;不填路徑。

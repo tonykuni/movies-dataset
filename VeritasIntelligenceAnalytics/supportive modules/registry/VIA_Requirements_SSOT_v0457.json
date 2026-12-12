@@ -139,7 +139,7 @@
  "status_rule": "COVERED = 有正主執行(律 / 引擎 / 工作流步);RECORDED = 常設令已入冊有代碼,由 AI 程序遵守;PARTIAL / MISSING = 附 next 與 hand(誰的手)",
  "code_rule": "<子系統>-REQ<三碼>(ALL 歸 VCGC 中樞);只增,舊號不改不刪;編號冊全名加 VIA- 前綴",
  "tally": {
-  "RECORDED": 62,
+  "RECORDED": 63,
   "COVERED": 145,
   "PARTIAL": 315,
   "MISSING": 1
@@ -12216,6 +12216,18 @@
     "supportive modules/registry/VIA_Central_Synonym_Regex_v0114.json"
    ],
    "workflow": "VCGC-WKF073"
+  },
+  {
+   "code": "VCGC-REQ387",
+   "subsystem": "VCGC",
+   "topic": "一支 PS 跑完整合收尾:20 加速器 · 動態進度條 · 不卡斷",
+   "requirement": "操作員 2026-12-12 19:46:「one ps +20個加速器+動態進度條 +不卡斷」。新檔 docs/handoff/ps/Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1(只啟動與渲染,L117):取 Downloads 最新 VIA_VCGC_Integrate_*.zip → 展到暫存 → 背景跑整合包裡的 VCGC_ZipIntegrate run --finish(子行程 BelowNormal)→ 每 0.2 秒讀 stderr [PROGRESS:NN%] 畫 Write-Progress + 主控台進度列(20 加速器代碼輪流 · 本步秒數 · 總時 · ETA)→ 黃 = paste 包 · 紅 = 錯誤 · 摘要(工作數 · 結束碼 · 紅 · 耗時 · 執行緒 · 記憶體峰值 · 加速器 20)→ 開 INTEGRATE_latest.html → 還原環境、收自己的暫存夾。ZipIntegrate 進度改成檢視 40–80 · 收尾 80–98,一路往前不倒退。",
+   "status": "RECORDED",
+   "homes": [
+    "docs/handoff/ps/Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1",
+    "docs/handoff/ai/VCGC_ZipIntegrate_v0100.py"
+   ],
+   "workflow": "VCGC-WKF071"
   }
  ],
  "non_requirements": [

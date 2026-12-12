@@ -446,12 +446,13 @@ def review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) -
         return _review(rules, via, review_zips(zips, rules.get("review_skip_member_regex", []), Path(td)), integrated_py, out)
 
 
-def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path) -> list:
+def _review(rules: dict, via: Path, zips: list, integrated_py: list, out: Path, span: tuple = (40, 40)) -> list:
+    """span = (起點 %, 寬度 %):檢視 40–80、收尾 80–98,進度條一路往前不倒退。"""
     res = []
     tok = token_tool(via)
     steps = rules.get("review", [])
     for i, st in enumerate(steps):
-        progress(40 + 55 * i / max(1, len(steps)), f"ACC07_PANORAMA {st['key']}")
+        progress(span[0] + span[1] * i / max(1, len(steps)), f"ACC07_PANORAMA {st['key']}")
         row = {"key": st["key"], "zh": st["zh"], **({"owner": st["owner"]} if st.get("owner") else {})}
         if st.get("builtin") == "compile":
             row.update(compile_check(via, integrated_py))
@@ -725,8 +726,9 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
     zips = [Path(p["chosen"]) for p in integ["packages"] if p["chosen"] and Path(p["chosen"]).suffix.lower() in (".zip", ".py")]   # 清點:zip + 外部交付 .py
     rv = review(rules, via, zips, py, out) if verb in ("run", "review") else []
     if finish and verb == "run":                          # 收尾:Graphify 紀錄 → 本地備份(Fail-Closed)→ 交接卡(最後寫,要看全部燈)
-        progress(95, "ACC20_DEPLOY 收尾 Graphify · 備份")
-        rv += _review(dict(rules, review=rules.get("finish", [])), via, [], py, out)
+        progress(80, "ACC20_DEPLOY 收尾 SSOT · Graphify · 備份")
+        rv += _review(dict(rules, review=rules.get("finish", [])), via, [], py, out, (80, 18))
+        progress(98, "ACC20_DEPLOY 本地備份 · 交接卡")
         rv.append(backup_step(rules, via, integ, rv, ts))
     il = max((p.get("lamp", "GRAY") for p in integ["packages"]), key=lambda x: RANK[x], default="GRAY")
     vl = max((r["lamp"] for r in rv if not r.get("owner")), key=lambda x: RANK[x], default="GRAY")   # 別系統自己的燈照列,不算進 VCGC 的總燈

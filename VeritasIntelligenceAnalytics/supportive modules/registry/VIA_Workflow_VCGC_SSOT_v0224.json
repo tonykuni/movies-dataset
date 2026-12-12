@@ -6202,7 +6202,8 @@
    "spec": {
     "goal": "交付件安全落進 01_VCGC(不倒回舊版 · 不覆寫主機改動 · 不代寫別系統),落完立刻用省 Token 工具全景檢視",
     "requirements": [
-     "VCGC-REQ384"
+     "VCGC-REQ384",
+     "VCGC-REQ387"
     ],
     "acceptance": [
      "plan 不寫任何檔",
@@ -6269,6 +6270,17 @@
      "inside": "VCGC",
      "evidence": "self:VCGC_ZipIntegrate",
      "what": "自測"
+    },
+    {
+     "code": "VCGC-WKF071-STP005",
+     "alias": "one_ps",
+     "name": "一支 PS:最新整合包 → run --finish(20 加速器 · 動態進度條 · 不卡斷)",
+     "engine": "docs/handoff/ps/Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1",
+     "verb": "run --finish",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_ZipIntegrate",
+     "what": "只啟動與渲染;邏輯在 VCGC_ZipIntegrate",
+     "cmd": "pwsh -File \"docs/handoff/ps/Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1\""
     }
    ],
    "tests": {
