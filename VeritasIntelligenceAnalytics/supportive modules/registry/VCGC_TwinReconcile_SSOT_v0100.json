@@ -1,0 +1,28 @@
+{
+ "book": "VCGC_TwinReconcile_SSOT",
+ "version": "v0100",
+ "req": "VCGC-REQ390",
+ "order": "操作員 2026-12-12 21:04:「從 vcgc 啟動所有工具啟動 vrn 收尾 · …\\02_VRN · …\\03_VRN 有一個快成功 快被搞混了 兩者成功互補取交集補剩餘」",
+ "why": "同一系統兩份副本(02_VRN · 03_VRN)各自有成功的部分。VCGC 只讀對照:交集(兩邊一樣)· 只在一邊 · 同名不同內容 · 各邊成功證據,定出較接近成功的一邊當底(全冊 11-17 收尾基準:取最接近成功的點),列出從另一邊補的清單;同名不同內容照 10-27 規則停下待裁、不覆寫。VCGC 不寫 VRN 的夾(§0 · L123):補件由 VRN 自己的管理器(或操作員)照清單做。",
+ "pairs": {
+  "vrn": {"a": "02_VRN", "b": "03_VRN", "system": "VRN", "canonical_hint": "b",
+          "why_hint": "2026-12-09 操作員:VRN 的夾現在是 03_VRN(與 02_VDF 並列)→ 證據打平時以 03_VRN 為底"}
+ },
+ "code_suffix": [".py", ".json", ".jsonl", ".ps1", ".psm1", ".md", ".yaml", ".yml", ".toml", ".cmd", ".bat", ".html"],
+ "skip_dirs": ["VIA_Reports", "__pycache__", ".git", "_retired", "_rotated", "runtime", "envs", "env", ".venv", "venv", "site-packages",
+               "node_modules", "output", "outputs", "output_hub", "TEMP", "temp", "tmp", "backups", "graphify-out", "data", "db", "cache", "logs"],
+ "max_bytes": 8388608,
+ "max_files": 60000,
+ "evidence": {
+  "side_ledgers": ["*Success*.jsonl", "*SuccessLock*.jsonl", "*_Success_v*.jsonl"],
+  "central_ledger": "docs/handoff/daily/VIA_SuccessLock_Ledger_v0100.jsonl",
+  "receipt_glob": "*_latest.json",
+  "receipt_roots": ["VIA_Reports", "*/VIA_Reports"],
+  "green_words": ["GREEN", "PASS", "OK", "READY", "SUCCESS"],
+  "max_receipts": 800,
+  "score": {"ledger_hit": 3, "green_receipt": 1},
+  "why": "成功證據只認收據與鎖定帳:鎖定帳列的雜湊對得上哪一邊的檔(兩種雜湊都比:原檔 · CRLF→LF)· 各邊 VIA_Reports 裡自報 *_latest.json 的綠燈數。檔新不等於成功"
+ },
+ "family_regex": "^(?P<fam>.+)_v(?P<ver>\\d{4})\\.(?P<ext>py|json|ps1)$",
+ "out_dir": "VIA_Reports/vcgc/twin"
+}

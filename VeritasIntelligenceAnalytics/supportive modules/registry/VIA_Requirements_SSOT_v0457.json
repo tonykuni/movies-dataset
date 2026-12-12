@@ -139,7 +139,7 @@
  "status_rule": "COVERED = 有正主執行(律 / 引擎 / 工作流步);RECORDED = 常設令已入冊有代碼,由 AI 程序遵守;PARTIAL / MISSING = 附 next 與 hand(誰的手)",
  "code_rule": "<子系統>-REQ<三碼>(ALL 歸 VCGC 中樞);只增,舊號不改不刪;編號冊全名加 VIA- 前綴",
  "tally": {
-  "RECORDED": 64,
+  "RECORDED": 65,
   "COVERED": 145,
   "PARTIAL": 316,
   "MISSING": 1
@@ -12271,6 +12271,18 @@
    "homes": [
     "supportive modules/registry/VCGC_DeliveryClass_SSOT_v0100.json",
     "docs/handoff/ai/VCGC_ZipIntegrate_v0100.py"
+   ],
+   "workflow": "VCGC-WKF071"
+  },
+  {
+   "code": "VCGC-REQ390",
+   "subsystem": "VCGC",
+   "topic": "同系統兩份副本對照(02_VRN · 03_VRN):成功互補 · 取交集 · 列補件",
+   "requirement": "操作員 2026-12-12 21:04:「從 vcgc 啟動所有工具啟動 vrn 收尾 · 02_VRN · 03_VRN 有一個快成功 快被搞混了 兩者成功互補取交集補剩餘」(附外部稿:VRN 唯一啟動引擎 Part 1 藍圖 + 單一 PS)。冊 VCGC_TwinReconcile_SSOT v0100 + 工具 VCGC_TwinReconcile v0100(plan · --selftest):只讀兩邊程式與冊(跳過資料 / 報告 / 環境夾),逐路徑 SAME(交集)/ ONLY_A / ONLY_B / DIFF;成功證據 = 鎖定帳雜湊(各邊 *Success*.jsonl + 中央鎖定帳)+ 各邊自報 *_latest.json 綠燈;底 = 成功分數高的一邊(打平取 03_VRN,照 12-09 操作員);補件 = 只在另一邊的檔;同名不同內容 = HOLD 待裁(10-27 規則:停下不覆寫);家族尾版差異列出;清單寫 VCGC 自己的 VIA_Reports/vcgc/twin。run --finish 加 vrn_twin 一步。補件與 VRN 收尾由 VRN 自己的管理器做(§0 · L123),VCGC 不寫 VRN 的夾。外部稿不照跑:它從 VCGC 寫 03_VRN / 00_Shared、年份區間排除與批 472 裁示衝突、券商別名寫死 MQ(裁定 MCQ)、新立 VRN_SystemManager_v0100 會跟 03_VRN 既有管理器撞名。",
+   "status": "RECORDED",
+   "homes": [
+    "supportive modules/registry/VCGC_TwinReconcile_SSOT_v0100.json",
+    "docs/handoff/ai/VCGC_TwinReconcile_v0100.py"
    ],
    "workflow": "VCGC-WKF071"
   }

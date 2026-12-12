@@ -637,3 +637,9 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 交付件分類法冊 `VCGC_DeliveryClass_SSOT` 尾版:Downloads 裡冊上 packages 沒認領的檔,只看 VIA 家族檔名(VIA_ / VCGC_ / CGC_ / VDF_ / VRN_ / VAP_ / VQG_)· 近 14 天 · 200 MB 內;私人檔不讀不列。
 - 依序分類:別系統 → 只列交對方 · 資料 / 快取 → 只列交 VDF(§5)· 引擎 zip → `VIA_Reports/vcgc/received/engines/<包名>/`(包內資料檔不收)· 單支 .py → `received/tools/` · 報告文件 → `received/docs/` · 證據 .json → `received/evidence/` · 其他只列。
 - 收件區不是程式夾:清點引擎只讀檢視後,要成為 VCGC 工具再走 `CGC_MDL057_Intake` 出薄尾新版號;不直接把外來 .py 放進 `supportive modules` 或 `docs/handoff/ai`。
+
+**2026-12-12 21:04 操作員令「從 vcgc 啟動所有工具啟動 vrn 收尾 · 02_VRN · 03_VRN 有一個快成功 快被搞混了 兩者成功互補取交集補剩餘」(VCGC-REQ390)**
+
+- 同系統兩份副本先用 `VCGC_TwinReconcile plan --pair vrn` 只讀對照:交集 · 只在一邊 · 同名不同內容 · 各邊成功證據(鎖定帳雜湊 + 自報綠燈)· 家族尾版。底取成功分數高的一邊(打平取 03_VRN);補件 = 只在另一邊的檔;同名不同內容停下待裁(10-27 規則)。
+- 補件與 VRN 收尾由 VRN 自己的管理器或操作員照清單 `01_VCGC/VIA_Reports/vcgc/twin/TWIN_vrn_latest.md` 做;VCGC 不寫 VRN 的夾,不新立第二個 VRN 管理器 / 啟動器。
+- 外部稿(VRN 唯一啟動引擎 Part 1 藍圖)不照跑:從 VCGC 寫 03_VRN / 00_Shared、`2015–2035` 年份排除與批 472 裁示(YEAR_BY_ROSTER)衝突、券商別名寫死 `MQ`(裁定 MCQ)、`\s*TT` 比 schema 鬆、`VRN_SystemManager_v0100.py` 撞既有管理器名。可取的部分(單一啟動器 · Part 1 分流欄位)交 VRN 自己的管理器以新版號吸收。
