@@ -624,3 +624,10 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 
 - 一支 PS = `docs/handoff/ps/Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1`(隨整合包走):取 Downloads 最新 `VIA_VCGC_Integrate_*.zip` → 展到暫存 → 背景跑包裡的 `VCGC_ZipIntegrate run --finish`(BelowNormal)→ 進度列照 `[PROGRESS:NN%]` 畫(20 加速器代碼 · 本步秒數 · ETA,只往前)→ 黃 paste 包 · 紅錯誤 · 摘要 → 開頁 → 還原環境、收暫存夾。只啟動與渲染,邏輯在 Python(L117)。
 - 操作員那一行只負責找包、展開、叫這支 PS;不填路徑。
+
+**2026-12-12 20:16 操作員令「檢視 vcgc / vrn vdf 有無有效串連所有單元 … 進入 vcgc 便啟動 graphify omniroute ponytail agent-mem … 準備好串聯 html u/i … 凡更新都要留紀錄」(VCGC-REQ388)**
+
+- 串連檢視照 §0:各系統自報的動詞為準(VDF / VRN 管理器 status · links · records · sync · tools · launch · monitor · page / ui),VCGC 只讀、只攤開;對方的缺口交對方管理器,VCGC 不代修(裁定 ⑬)。
+- 三系統入口頁 = `VCGC_StartupEngine links`(→ `CGC_MDL274` 尾版 portal)。主機分家時 v0119 起讀旁邊 `02_VDF` / `03_VRN` 的自報 `<SUB>_UI_MANIFEST.json`:鏡像只寫 VCGC 自己的 `VIA_Reports/<sub>/`,iframe 改指對方自己的頁;沒有自報清單 = 灰。
+- 「進 VCGC 就啟動四工具」= 清點 + 修法一行:Graphify(隔離環境)· OmniRoute(裁定 11 只探測)· Ponytail(本機外掛)都由操作員的手經安裝閘;agent-mem 跟帳號同步。`run --finish` 一行已含清點 · VDF ui · VCGC ui · 入口頁,收尾自動開入口頁。
+- 「凡更新都要留紀錄」:需求冊 · 工作流冊 · 規則全冊 · git 提交之外,交付件照實補登成功鎖帳 `docs/handoff/daily/VIA_SuccessLock_Ledger_v0100.jsonl`(只增;容器證據寫「容器」,主機實跑後另加新列,不改舊列)。

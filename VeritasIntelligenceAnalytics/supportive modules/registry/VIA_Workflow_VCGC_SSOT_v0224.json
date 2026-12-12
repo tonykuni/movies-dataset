@@ -5419,7 +5419,8 @@
      "verb": "--selftest",
      "inside": "VCGC",
      "match": "VCGC-REQ372",
-     "what": "操作員確認後出新版號;前版不動"
+     "what": "操作員確認後出新版號;前版不動",
+     "evidence": "self:SUP_MDL629_MopsMonthlyRevenueSeed"
     }
    ],
    "tests": {
@@ -6072,25 +6073,45 @@
      "code": "VCGC-WKF069-STP001",
      "alias": "plan",
      "name": "乾跑對照表",
-     "cmd": "python3 \"supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v0100.py\" plan"
+     "cmd": "python3 \"supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v0100.py\" plan",
+     "engine": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+     "verb": "plan",
+     "inside": "VCGC",
+     "evidence": "self:VIA_VCGC_ENG01_SystemManager",
+     "what": "乾跑對照表"
     },
     {
      "code": "VCGC-WKF069-STP002",
      "alias": "build",
      "name": "產生改名模組 + 註冊冊",
-     "cmd": "python3 \"supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v0100.py\" build --apply"
+     "cmd": "python3 \"supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v0100.py\" build --apply",
+     "engine": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+     "verb": "build --apply",
+     "inside": "VCGC",
+     "evidence": "self:VIA_VCGC_ENG01_SystemManager",
+     "what": "產生改名模組 + 註冊冊"
     },
     {
      "code": "VCGC-WKF069-STP003",
      "alias": "check",
      "name": "註冊冊 ↔ 檔",
-     "cmd": "python3 \"supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v0100.py\" check"
+     "cmd": "python3 \"supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v0100.py\" check",
+     "engine": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+     "verb": "check",
+     "inside": "VCGC",
+     "evidence": "self:VIA_VCGC_ENG01_SystemManager",
+     "what": "註冊冊 ↔ 檔"
     },
     {
      "code": "VCGC-WKF069-STP004",
      "alias": "verify",
      "name": "原件測試組改跑新位置",
-     "cmd": "python3 \"supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v0100.py\" verify"
+     "cmd": "python3 \"supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v0100.py\" verify",
+     "engine": "supportive modules/registry/VIA_VCGC_NLP/VIA_VCGC_ENG01_SystemManager_v*.py",
+     "verb": "verify",
+     "inside": "VCGC",
+     "evidence": "self:VIA_VCGC_ENG01_SystemManager",
+     "what": "原件測試組改跑新位置"
     }
    ],
    "tests": {
@@ -6203,7 +6224,8 @@
     "goal": "交付件安全落進 01_VCGC(不倒回舊版 · 不覆寫主機改動 · 不代寫別系統),落完立刻用省 Token 工具全景檢視",
     "requirements": [
      "VCGC-REQ384",
-     "VCGC-REQ387"
+     "VCGC-REQ387",
+     "VCGC-REQ388"
     ],
     "acceptance": [
      "plan 不寫任何檔",
@@ -6281,6 +6303,26 @@
      "evidence": "self:VCGC_ZipIntegrate",
      "what": "只啟動與渲染;邏輯在 VCGC_ZipIntegrate",
      "cmd": "pwsh -File \"docs/handoff/ps/Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1\""
+    },
+    {
+     "code": "VCGC-WKF071-STP006",
+     "alias": "startup_inventory",
+     "name": "收尾清點四工具(Graphify · OmniRoute · agent-mem · Ponytail)",
+     "engine": "supportive modules/registry/VCGC_StartupEngine_v*.py",
+     "verb": "inventory",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_StartupEngine",
+     "what": "run --finish 收尾步(只讀別系統;VDF ui 是叫 VDF 自己的動詞)"
+    },
+    {
+     "code": "VCGC-WKF071-STP007",
+     "alias": "ui_chain",
+     "name": "三系統 U/I 入口頁(VDF ui · VCGC ui · portal;分家讀旁邊自報清單)",
+     "engine": "supportive modules/registry/CGC_MDL274_HealthMatrix_v*.py",
+     "verb": "portal",
+     "inside": "VCGC",
+     "evidence": "self:CGC_MDL274_HealthMatrix",
+     "what": "run --finish 收尾步(只讀別系統;VDF ui 是叫 VDF 自己的動詞)"
     }
    ],
    "tests": {

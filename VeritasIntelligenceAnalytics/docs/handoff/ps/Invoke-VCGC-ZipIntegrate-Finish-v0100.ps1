@@ -1,6 +1,6 @@
 # CELERITAS-TEMPLATE-JOIN v1
 #Requires -Version 7.0
-# Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1 — 一支 PS 跑完:下載夾最新整合包 → 01_VCGC → 全景檢視 → SSOT 整合 → 時間/代號冊自檢 → Graphify → 備份 → 交接卡
+# Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1 — 一支 PS 跑完:下載夾最新整合包 → 01_VCGC → 全景檢視 → SSOT 整合 → 時間/代號冊自檢 → 四工具清點 → 三系統 U/I 入口頁 → Graphify → 備份 → 交接卡
 # 操作員 2026-12-12 19:46:「one ps +20個加速器+動態進度條 +不卡斷」(VCGC-REQ387)
 # 本檔只啟動與渲染(L117 · REQ266):邏輯全在整合包裡的 docs/handoff/ai/VCGC_ZipIntegrate 尾版 `run --finish`。
 #   ① 降壓:只動自己的行程(GC · TEMP);python 子行程 BelowNormal 優先序 → 電腦不卡
@@ -112,6 +112,8 @@ if ($head) { Write-Host "  $head" -ForegroundColor Cyan }
 $viaDir = if ($Via) { $Via } elseif ($head -match '01_VCGC = (.+)$') { $Matches[1].Trim() } else { '' }
 $page = if ($viaDir) { Join-Path $viaDir 'VIA_Reports' 'vcgc' 'integrate' 'INTEGRATE_latest.html' } else { '' }
 if (-not $NoOpen -and $page -and (Test-Path -LiteralPath $page)) { Invoke-Item -LiteralPath $page }
+$portal = if ($viaDir) { Join-Path $viaDir 'VIA_Reports' 'VIA_UI_latest.html' } else { '' }     # 三系統入口頁(VCGC · VDF · VRN 各自報的 U/I)
+if (-not $NoOpen -and $portal -and (Test-Path -LiteralPath $portal)) { Invoke-Item -LiteralPath $portal }
 # 環境還原 · 收自己的暫存夾
 foreach ($k in $saved.Keys) { if ($null -eq $saved[$k]) { Remove-Item "Env:$k" -ErrorAction SilentlyContinue } else { Set-Item "Env:$k" $saved[$k] } }
 if ($ownStage) { Remove-Item -LiteralPath $Stage -Recurse -Force -ErrorAction SilentlyContinue }

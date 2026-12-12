@@ -141,7 +141,7 @@
  "tally": {
   "RECORDED": 63,
   "COVERED": 145,
-  "PARTIAL": 315,
+  "PARTIAL": 316,
   "MISSING": 1
  },
  "requirements": [
@@ -12228,6 +12228,39 @@
     "docs/handoff/ai/VCGC_ZipIntegrate_v0100.py"
    ],
    "workflow": "VCGC-WKF071"
+  },
+  {
+   "code": "VCGC-REQ388",
+   "subsystem": "VCGC",
+   "topic": "三系統串連檢視:SSOT · 邏輯 · 工作流 · 註冊 · 環境 · 四工具 · HTML U/I · 管理器收據 · 更新留紀錄",
+   "requirement": "操作員 2026-12-12 20:16:「檢視 vcgc / vrn vdf 有無有效串連所有單元 … ssot regex 同義字庫 邏輯庫 workflow庫 註冊隨時與vcgc更新且擁有相同的庫 · 環境工具由vcgc協助安裝註冊 · 進入vcgc便啟動 graphify omniroute ponytail agent-mem … 也準備好串聯 html u/i · 檢查兩個子系統管理包的成功紀錄 · 註冊版本 · 連結 · 自適應與 vcgc 的遞交互動 sync 及唯一啟動引擎 · 凡更新都要留紀錄」。容器檢視(各系統自報動詞 + VCGC 工具)結果與缺口記在檢視頁與交接;VCGC 這側補:① CGC_MDL274 v0119 入口頁在主機分家讀旁邊 02_VDF / 03_VRN 自報清單(鏡像只寫 VCGC 自己的報告夾,iframe 改指對方自己的頁)② run --finish 加四工具清點 · VDF ui · VCGC ui · 入口頁四步,一支 PS 收尾開入口頁 ③ 整合包 _fill 帶 CGC_MDL274 全鏈 ④ WKF059 / WKF069 欄位補齊 ⑤ 成功鎖帳補登 12-11~12 VCGC 交付(容器證據)。VDF / VRN 自己的缺口(VCGC 不代修,交各自管理器):VDF 自有正則 / 同義字冊的漂移只比釘死的來源(中央冊 v0108 · 舊 RegexDict)→ 中央冊已到 v0114 仍報綠;VDF 自有工作流冊 17 條 vs 中央 VIA_Workflow_VDF_SSOT 39 條;VDF 沒有 verbs --json(裁定 ⑬ 灰);VRN-2 管理器沒有寫 VRN_UI_MANIFEST 的 ui 動詞(入口頁 VRN 格灰);VRN records 無自報收據;兩邊尚未讀 VCGC_TemporalSecurity / 共用固定檔名冊(主機)。",
+   "status": "PARTIAL",
+   "homes": [
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0119.py",
+    "supportive modules/registry/VCGC_ZipIntegrate_SSOT_v0100.json",
+    "docs/handoff/ps/Invoke-VCGC-ZipIntegrate-Finish-v0100.ps1",
+    "docs/handoff/daily/VIA_SuccessLock_Ledger_v0100.jsonl"
+   ],
+   "workflow": "VCGC-WKF071",
+   "handoff": {
+    "VDF": [
+     "正則 / 同義字冊漂移改比中央冊尾版(現比釘死的 v0108 / RegexDict v0100)",
+     "自有工作流冊 VDF/SSOT/VDF_Workflow_SSOT_v0101(17 條)對齊 VIA_Workflow_VDF_SSOT_v0135(39 條)",
+     "加 verbs --json(裁定 ⑬)",
+     "links MISSING 768"
+    ],
+    "VRN": [
+     "VRN-2 管理器加 ui 動詞,寫 VIA_Reports/vrn/VRN_UI_MANIFEST.json(入口頁才接得上)",
+     "records 自報收據(現 NODATA)",
+     "monitor 七格灰(單元 · 冪等 · 輸出驗證 · 收尾頁 · 加速器 · 增量庫 · 操作員)",
+     "links MISSING 125"
+    ],
+    "operator": [
+     "主機裝 Graphify 隔離環境 · 啟動 OmniRoute · 本機 /plugin install ponytail@ponytail(只走 VCGC 安裝閘)",
+     "#902 合併後 registry-sync --apply + 編號(VCGC 待登 51 · VRN 2 · SUP 2)",
+     "主機跑 run --finish 一行 → 入口頁三格"
+    ]
+   }
   }
  ],
  "non_requirements": [

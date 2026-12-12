@@ -343,9 +343,13 @@
    ],
    "ocr": [
     "supportive modules/SUP_MDL751_VIATailPick_v0102.py"
+   ],
+   "portal": [
+    "supportive modules/registry/CGC_MDL274_HealthMatrix_v0119.py"
    ]
   },
-  "companions_why": "鎖冊工具載入時要的旁檔(不在鎖冊上):容器逐一載入 18 支鎖冊工具,缺檔就補、記下 —— 加速器要 PC 執行件 · AST 轉接 · 合併前的 AegisNexus 複本 · AccelNetParts · PC 函式庫表;ocr 要 SUP_MDL751 尾版取用。只補不蓋,含前版鏈"
+  "companions_why": "鎖冊工具載入時要的旁檔(不在鎖冊上):容器逐一載入 18 支鎖冊工具,缺檔就補、記下 —— 加速器要 PC 執行件 · AST 轉接 · 合併前的 AegisNexus 複本 · AccelNetParts · PC 函式庫表;ocr 要 SUP_MDL751 尾版取用。只補不蓋,含前版鏈",
+  "companions_why_portal": "VCGC-REQ388:三系統入口頁在主機分家要 CGC_MDL274 整條家族鏈(v0100–v0119);主機模擬時 01_VCGC 只有 v0118 → 前版找不到。VCGC_StartupEngine 鏈已由工具鎖冊帶,不重列。只補不蓋"
  },
  "monitor": {
   "bases": [
@@ -415,6 +419,80 @@
     "2": "YELLOW"
    },
    "why": "操作員 2026-12-12 19:31(VCGC-REQ386):schema 樣式範例 · 優先序 · 對照表 · 三平台 · 尾碼分類 + 中央冊收齊;只讀"
+  },
+  {
+   "key": "startup_inventory",
+   "zh": "開發協作四工具清點(Graphify · OmniRoute · agent-mem · Ponytail)",
+   "tool": "supportive modules/registry/VCGC_StartupEngine_v*.py",
+   "args": [
+    "inventory"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 300,
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "操作員 2026-12-12 20:16(VCGC-REQ388):進 VCGC 就清點四工具;只探測不安裝不啟動(OmniRoute 裁定 11 只探測;Graphify 缺隔離環境、Ponytail 是本機外掛 = 照實黃 / 灰,修法一行)"
+  },
+  {
+   "key": "vdf_ui",
+   "zh": "VDF 自己的 U/I(VDF SystemManager ui · 寫它自己的頁與清單)",
+   "tool": "../02_VDF/functional modules/VDF/VDF_SystemManager_v*.py",
+   "args": [
+    "ui",
+    "--no-open"
+   ],
+   "cwd": "../02_VDF",
+   "timeout": 600,
+   "owner": "VDF",
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "三系統入口頁要讀 VDF 自報的 VDF_UI_MANIFEST.json;叫 VDF 自己的動詞(操作員裁示:同一行叫它們自己的管理器),VCGC 不寫 VDF 的檔"
+  },
+  {
+   "key": "vcgc_ui",
+   "zh": "VCGC 自己的 U/I(健康矩陣頁 + 清單)",
+   "tool": "supportive modules/registry/CGC_MDL274_HealthMatrix_v*.py",
+   "args": [
+    "ui"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES",
+    "VIA_NO_OPEN": "1"
+   },
+   "timeout": 600,
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "燈 = 頁有沒有產出;健康本身的紅黃在入口頁 VCGC 那格照實顯示"
+  },
+  {
+   "key": "portal",
+   "zh": "三系統入口頁(VIA_UI_latest.html;分家讀旁邊 02_VDF / 03_VRN 自報清單)",
+   "tool": "supportive modules/registry/VCGC_StartupEngine_v*.py",
+   "args": [
+    "links",
+    "--no-open"
+   ],
+   "env": {
+    "VIA_FROM_VCGC": "YES"
+   },
+   "timeout": 600,
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "CGC_MDL274 v0119:主機分家時鏡像旁邊系統的自報清單、iframe 改指對方自己的頁;沒有自報清單的系統照實灰(VRN-2 目前沒有 ui 動詞)"
   },
   {
    "key": "graphify",
