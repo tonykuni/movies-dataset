@@ -129,9 +129,14 @@ def locate(via: Path, src: dict, rules: dict) -> Path | None:
 def _pat(v) -> str | None:
     if isinstance(v, str):
         return v
-    if isinstance(v, dict) and isinstance(v.get("pattern"), str):
-        return v["pattern"]
+    if isinstance(v, dict):
+        for f in ("pattern", "regex"):                     # 操作員 schema 用 "regex" 欄(VIA_TEMPORAL / TW_SECURITY)
+            if isinstance(v.get(f), str):
+                return v[f]
     return None
+
+
+CARRY = ("category", "canonical_format", "normalization_note", "flags")     # schema 條目跟著樣式一起帶進中央冊的欄
 
 
 class Union:
@@ -192,8 +197,9 @@ class Union:
             if p is None:
                 self.row(src["key"], "regex", key, "BAD", "不是樣式字串")
                 continue
+            flags = (v.get("flags") if isinstance(v, dict) else None) or src.get("flags")
             try:
-                re.compile(p)
+                re.compile(p, re.I if flags and "IGNORECASE" in str(flags).upper() else 0)
             except re.error as e:
                 self.row(src["key"], "regex", key, "BAD", f"編譯不過:{e}")
                 continue
@@ -203,13 +209,17 @@ class Union:
             if key in rx:
                 self.row(src["key"], "regex", key, "CONFLICT", f"同名不同樣式:中央 {(_pat(rx[key]) or '')[:60]} ≠ 來源 {p[:60]}")
                 continue
+            note = (v.get("note") or v.get("why") or v.get("description")) if isinstance(v, dict) else None
             rx[key] = {"pattern": p, "owner": src.get("system"), "domain": src.get("domain"), "source": src["rel"],
-                       **({"note": v.get("note") or v.get("why")} if isinstance(v, dict) and (v.get("note") or v.get("why")) else {})}
+                       **({"note": note} if note else {}),
+                       **({f: v[f] for f in CARRY if f in v} if isinstance(v, dict) else {}),
+                       **({"flags": src["flags"]} if src.get("flags") and not (isinstance(v, dict) and v.get("flags")) else {})}
             have[p] = key
             self.row(src["key"], "regex", key, "ADD")
 
     # ---- 整段抄進來:中央沒有這段 = ADD;有就逐鍵補,同鍵不同值 = CONFLICT
-    def add_copy(self, src: dict, data, into: str) -> None:
+    def add_copy(self, src: dict, data, into: str, ruled_keys=(), why: str = "") -> None:
+        """ruled_keys:操作員已裁定要換值的鍵 → 改成新值、列 RULED、舊值留 prior_store(只增檢查只放行這些路徑)。"""
         if into not in self.book:
             self.book[into] = copy.deepcopy(data)
             self.row(src["key"], into, "*", "ADD", f"整段 {len(data) if isinstance(data, (dict, list)) else 1} 項")
@@ -225,8 +235,14 @@ class Union:
             if k not in cur:
                 cur[k] = copy.deepcopy(v)
                 self.row(src["key"], into, k, "ADD")
-            elif cur[k] == v:
+            elif cur[k] == v or (k in ruled_keys and isinstance(cur[k], dict) and isinstance(v, dict)
+                                 and {a: b for a, b in cur[k].items() if a != "prior_store"} == v):
                 self.row(src["key"], into, k, "SAME")
+            elif k in ruled_keys:
+                old = cur[k]
+                cur[k] = dict(copy.deepcopy(v), **({"prior_store": old.get("store")} if isinstance(old, dict) and old.get("store") else {}))
+                self.ruled.add(f"/{into}/{k}")
+                self.row(src["key"], into, k, "RULED", why or "操作員裁定")
             else:
                 self.row(src["key"], into, k, "CONFLICT", "同鍵不同值;中央冊照舊")
 
@@ -472,6 +488,8 @@ def run(verb: str, via: Path, rules: dict | None = None, fixed_only: bool = Fals
             U.add_regex(s, data)
         elif k == "copy":
             U.add_copy(s, data, s["into"])
+        elif k == "schema_patterns" and isinstance(data, dict):
+            U.add_regex(s, {n: v for n, v in data.items() if isinstance(v, dict) and _pat(v) is not None})    # 沒有 regex 欄的(分類表 · 說明)不算樣式
         elif k == "broker_records" and isinstance(data, dict):
             U.add_brokers(s, [dict(v, code=kk) for kk, v in data.items() if isinstance(v, dict)])
         elif k == "broker_zh" and isinstance(data, dict):
@@ -483,7 +501,11 @@ def run(verb: str, via: Path, rules: dict | None = None, fixed_only: bool = Fals
         else:
             U.row(s["key"], k, s["path"], "BAD", "冊的形狀對不上")
     U.seed_union()
-    U.add_copy({"key": "rules.date_formats"}, {k: v for k, v in rules.get("date_formats", {}).items() if k != "why"}, "date_formats")
+    dfr = rules.get("date_formats_ruling") or {}
+    U.add_copy({"key": "rules.date_formats"}, {k: v for k, v in rules.get("date_formats", {}).items() if k != "why"}, "date_formats",
+               dfr.get("keys", ()), dfr.get("order", ""))
+    if rules.get("regex_supersede"):
+        U.add_copy({"key": "rules.regex_supersede"}, {k: v for k, v in rules["regex_supersede"].items() if k != "why"}, "regex_supersede")
     tally = Counter(r["status"] for r in U.rows)
     lost = preserved(central, U.book, U.ruled)
     changed = U.book != central
@@ -620,7 +642,7 @@ def selftest() -> int:
             and st.get(("brokers", "JP")) == "CONFLICT" and newb["brokers"]["alias_index"].get("兆豐") == "MEGA", st)
         chk("評等:跟聯集冊判的級不同 = CONFLICT(Accumulate:來源 BUY · 聯集冊 ADD);新字 ADD",
             st.get(("ratings", "Accumulate")) == "CONFLICT" and newb["ratings"]["keywords"].get("強力買進") == "STRONG_BUY", st)
-        chk("日期格式段 + 換算規則(民國)整段補進來", newb.get("date_formats", {}).get("quarter", {}).get("store") == "YYYYQn"
+        chk("日期格式段 + 換算規則(民國)整段補進來", newb.get("date_formats", {}).get("quarter", {}).get("store") == "YYYY-Qn"
             and newb.get("date_norm", {}).get("minguo") == "民國年 + 1911", newb.get("date_formats"))
         fx = json.loads((via / r["shared_fixed"]["name"]).read_text(encoding="utf-8"))
         chk("固定檔名共用冊:只補鍵(舊鍵原樣)· 舊檔副本留在 _retired", fx["regex"].get("OLD") == "a" and "DATE_QUARTER_EN" in fx["regex"]
@@ -657,6 +679,12 @@ def selftest() -> int:
         chk("共用冊:索引舊值照裁定改指(RULED,放行);不是裁定的不同值照舊記衝突",
             fb["brokers"]["alias_index"]["mq"] == "MCQ" and fr == {"/brokers/alias_index/mq"}
             and fb["brokers"]["alias_index"]["x"] == "OTHER", frw)
+        u3 = Union({"date_formats": {"quarter": {"store": "YYYYQn"}, "year": {"store": "YYYY"}}}, None)
+        u3.add_copy({"key": "t"}, {"quarter": {"store": "YYYY-Qn"}, "year": {"store": "Y"}}, "date_formats", ("quarter",), "op")
+        q3 = u3.book["date_formats"]
+        chk("日期格式裁定:季存法照操作員 schema 改 YYYY-Qn(RULED · 舊值留 prior_store · 只增檢查只放行這格);沒裁的格不同 = 衝突照舊",
+            q3["quarter"] == {"store": "YYYY-Qn", "prior_store": "YYYYQn"} and q3["year"] == {"store": "YYYY"}
+            and u3.ruled == {"/date_formats/quarter"} and [x["status"] for x in u3.rows] == ["RULED", "CONFLICT"], u3.rows)
         ub = reg / "VIA_SSOT_SynonymUnion_v0100.json"
         ub.rename(root / "ub.json")                         # 主機沒帶聯集冊:中央已收的券商照原正典鍵,不得滿地衝突
         r3 = run("plan", via, r)

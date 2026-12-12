@@ -1,0 +1,427 @@
+{
+ "schema": "VCGC_TemporalSecurity_SSOT",
+ "version": "v0100",
+ "req": "VCGC-REQ386",
+ "ts": "2026-12-12 19:40",
+ "order": "操作員 2026-12-12 19:31:貼 VIA_TEMPORAL_REGEX_SCHEMA(附檔)+ TW_SECURITY_SCHEMA + 筆記「VIA-OS TW TICKER Master Module」三平台表,令「VCGC建立系統統一控管」",
+ "owner": "VCGC 管冊與檢查;VRN / VDF 自己讀中央冊 / 共用冊,VCGC 不寫它們的夾",
+ "VIA_TEMPORAL_REGEX_SCHEMA": {
+  "description": "Universal Temporal Identifier Schema (Date, Year-Month, Quarter-Year, Fiscal Year, Year, Time)",
+  "default_flags": [
+   "IGNORECASE"
+  ],
+  "MATCH_PRIORITY_ORDER": [
+   "DATETIME_ISO8601",
+   "DATE_ISO_DELIMITED",
+   "DATE_ZH_WESTERN",
+   "DATE_ROC_ERA",
+   "DATE_ENGLISH",
+   "DATE_COMPACT_DIGITAL",
+   "QUARTER_YEAR",
+   "HALF_YEAR",
+   "YEAR_MONTH_NUMERIC_ZH",
+   "YEAR_MONTH_ENGLISH",
+   "FISCAL_YEAR",
+   "YEAR",
+   "TIME_12H",
+   "TIME_24H"
+  ],
+  "PATTERNS": {
+   "DATETIME_ISO8601": {
+    "category": "DATETIME",
+    "description": "ISO 8601 或標準日期時間戳記（含選配毫秒與時區）",
+    "regex": "(?<!\\d)(?:19|20)\\d{2}[-/](?:0[1-9]|1[0-2])[-/](?:0[1-9]|[12]\\d|3[01])[T\\s](?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d{1,6})?)?(?:Z|[+-](?:[01]\\d|2[0-3]):?[0-5]\\d)?(?!\\d)",
+    "canonical_format": "YYYY-MM-DDTHH:MM:SS±HH:MM",
+    "examples": [
+     "2025-03-15T16:10:00+08:00",
+     "2025-03-15T08:10:00Z",
+     "2025-03-15 09:30:00",
+     "2025/03/15 14:05"
+    ]
+   },
+   "DATE_ISO_DELIMITED": {
+    "category": "DATE",
+    "description": "西元分隔符號日期（支援 - / . 與單雙位數月日）",
+    "regex": "(?<!\\d)(?:19|20)\\d{2}[-/.](?:0?[1-9]|1[0-2])[-/.](?:0?[1-9]|[12]\\d|3[01])(?!\\d)",
+    "canonical_format": "YYYY-MM-DD",
+    "examples": [
+     "2025-03-15",
+     "2025/03/12",
+     "2025.3.5"
+    ]
+   },
+   "DATE_COMPACT_DIGITAL": {
+    "category": "DATE",
+    "description": "純數字 8 碼 (YYYYMMDD) 與省略 20 之 6 碼 (YYMMDD)",
+    "regex": "(?<!\\d)(?:(?:19|20)\\d{2}|\\d{2})(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])(?!\\d)",
+    "canonical_format": "YYYY-MM-DD",
+    "normalization_note": "6 碼自動補前綴 '20'，例如 250312 -> 2025-03-12",
+    "examples": [
+     "20250312",
+     "250312",
+     "20250315",
+     "250315"
+    ]
+   },
+   "DATE_ROC_ERA": {
+    "category": "DATE",
+    "description": "台灣民國年月日（中文、分隔符號、7 碼純數字）",
+    "regex": "(?<!\\d)(?:(?:民國\\s?)?1?\\d{2}\\s?年\\s?(?:0?[1-9]|1[0-2])\\s?月\\s?(?:0?[1-9]|[12]\\d|3[01])\\s?日|1\\d{2}[-/.](?:0?[1-9]|1[0-2])[-/.](?:0?[1-9]|[12]\\d|3[01])|1\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01]))(?!\\d)",
+    "canonical_format": "YYYY-MM-DD",
+    "normalization_note": "西元年 = 民國年 + 1911，例如 1140312 -> 2025-03-12",
+    "examples": [
+     "民國114年03月12日",
+     "114年3月15日",
+     "114/03/12",
+     "114-03-15",
+     "1140312"
+    ]
+   },
+   "DATE_ZH_WESTERN": {
+    "category": "DATE",
+    "description": "中文西元年月日",
+    "regex": "(?<!\\d)(?:19|20)\\d{2}\\s?年\\s?(?:0?[1-9]|1[0-2])\\s?月\\s?(?:0?[1-9]|[12]\\d|3[01])\\s?日",
+    "canonical_format": "YYYY-MM-DD",
+    "examples": [
+     "2025年3月12日",
+     "2025年03月15日"
+    ]
+   },
+   "DATE_ENGLISH": {
+    "category": "DATE",
+    "description": "英文月份全稱／縮寫日期（支援美式 MDY 與英式 DMY 及序數詞）",
+    "regex": "\\b(?:(?:0?[1-9]|[12]\\d|3[01])(?:st|nd|rd|th)?[\\s-]+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?[\\s,-]+(?:19|20)?\\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?[\\s-]+(?:0?[1-9]|[12]\\d|3[01])(?:st|nd|rd|th)?,?\\s+(?:19|20)\\d{2})\\b",
+    "canonical_format": "YYYY-MM-DD",
+    "examples": [
+     "Mar 12, 2025",
+     "March 15, 2025",
+     "12 Mar 2025",
+     "15th March 2025",
+     "12-Mar-25"
+    ]
+   },
+   "YEAR_MONTH_NUMERIC_ZH": {
+    "category": "YEAR_MONTH",
+    "description": "年月格式（YYYY-MM、YYYY/MM、YYYYMM、中文年月；自動排除完整年月日）",
+    "regex": "(?<!\\d)(?:(?:19|20)\\d{2}[-/.](?:0?[1-9]|1[0-2])(?![-/.]\\d|\\d)|(?:19|20)\\d{2}(?:0[1-9]|1[0-2])(?!\\d)|(?:(?:19|20)\\d{2}|(?:民國\\s?)?1?\\d{2})\\s?年\\s?(?:0?[1-9]|1[0-2])\\s?月(?!\\s?\\d{1,2}\\s?日))",
+    "canonical_format": "YYYY-MM",
+    "examples": [
+     "2025-03",
+     "2025/03",
+     "2025.3",
+     "202503",
+     "2025年03月",
+     "114年3月"
+    ]
+   },
+   "YEAR_MONTH_ENGLISH": {
+    "category": "YEAR_MONTH",
+    "description": "英文年月格式（自動排除前方帶有日期的完整英文日期）",
+    "regex": "(?<!\\d\\s)(?<!\\d-)\\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?(?:[\\s/-]+'?(?:19|20)?\\d{2})\\b",
+    "canonical_format": "YYYY-MM",
+    "examples": [
+     "Mar 2025",
+     "March 2025",
+     "Mar-25",
+     "Mar/25",
+     "Mar '25"
+    ]
+   },
+   "QUARTER_YEAR": {
+    "category": "QUARTER_YEAR",
+    "description": "季度與年份組合（含券商 1Q25E、Q1/25、2025.Q1、FY25Q1、中文季度）",
+    "regex": "(?<![A-Za-z0-9])(?:(?:FY[- ]?)?(?:(?:19|20)\\d{2}|\\d{2})[-/.\\s]?Q[1-4][AEFP]?|Q[1-4](?:[-/.\\s']+(?:FY[- ]?)?(?:(?:19|20)\\d{2}|\\d{2})|'\\d{2})[AEFP]?|[1-4]Q(?:(?:19|20)\\d{2}|\\d{2})[AEFP]?|(?:(?:19|20)\\d{2}|(?:民國\\s?)?1?\\d{2})\\s?年?\\s?(?:第\\s?[1-4一二三四]\\s?季|Q[1-4]))(?![A-Za-z0-9])",
+    "canonical_format": "YYYY-Q#",
+    "suffix_legend": {
+     "A": "Actual (實際)",
+     "E": "Estimate (預估)",
+     "F": "Forecast (預測)",
+     "P": "Preliminary (初值)"
+    },
+    "examples": [
+     "2025Q1",
+     "2025.Q2",
+     "25Q3E",
+     "FY25Q4",
+     "Q1 2025",
+     "Q1/25",
+     "Q2'25",
+     "1Q25",
+     "4Q2025E",
+     "2025年第1季",
+     "114年Q3"
+    ]
+   },
+   "HALF_YEAR": {
+    "category": "HALF_YEAR",
+    "description": "半年度格式（研報高頻欄位：1H25、2025H1、H2 2025、2025上半年）",
+    "regex": "(?<![A-Za-z0-9])(?:(?:FY[- ]?)?(?:(?:19|20)\\d{2}|\\d{2})[-/.\\s]?H[12][AEFP]?|H[12][-/.\\s']+(?:FY[- ]?)?(?:(?:19|20)\\d{2}|\\d{2})[AEFP]?|[12]H(?:(?:19|20)\\d{2}|\\d{2})[AEFP]?|(?:(?:19|20)\\d{2}|(?:民國\\s?)?1?\\d{2})\\s?年?\\s?[上下]半年)(?![A-Za-z0-9])",
+    "canonical_format": "YYYY-H#",
+    "examples": [
+     "2025H1",
+     "1H25",
+     "2H2025E",
+     "H1 2025",
+     "2025上半年"
+    ]
+   },
+   "FISCAL_YEAR": {
+    "category": "FISCAL_YEAR",
+    "description": "會計／曆年年度（FY25、FY-25、FY 2025、CY25；排除後接季／半年度）",
+    "regex": "(?<![A-Za-z0-9])(?:FY|CY)[-/\\s]?(?:(?:19|20)\\d{2}|\\d{2})[AEFP]?(?![-/.\\s]?[QH][1-4]|[A-Za-z0-9])",
+    "canonical_format": "FY-YYYY",
+    "examples": [
+     "FY25",
+     "FY-25",
+     "FY 25",
+     "FY2025",
+     "FY-2025E",
+     "CY25",
+     "CY2026F"
+    ]
+   },
+   "YEAR": {
+    "category": "YEAR",
+    "description": "獨立年份（僅限 1900–2099 或民國年，避免誤抓 2330 等 4 碼股號）",
+    "regex": "(?<!\\d)(?:(?:19|20)\\d{2}(?:\\s?年|[AEFP])?|(?:民國\\s?1?\\d{2}|1\\d{2})\\s?年)(?![-/.\\s]?(?:\\d|Q[1-4]|H[12])|\\s?月|\\d)",
+    "canonical_format": "YYYY",
+    "examples": [
+     "2025",
+     "2025年",
+     "2025E",
+     "2026F",
+     "民國114年",
+     "114年"
+    ]
+   },
+   "TIME_24H": {
+    "category": "TIME",
+    "description": "24 小時制時間（支援秒數、毫秒與時區後綴）",
+    "regex": "(?<!\\d)(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d{1,6})?)?(?:\\s?(?:Z|[+-](?:[01]\\d|2[0-3]):?[0-5]\\d|UTC|GMT|CST|EST|PST|HKT|TST))?(?!\\d)",
+    "canonical_format": "HH:MM:SS",
+    "examples": [
+     "09:00",
+     "16:10:00",
+     "23:59:59.123+08:00",
+     "08:30 UTC",
+     "14:00 HKT"
+    ]
+   },
+   "TIME_12H": {
+    "category": "TIME",
+    "description": "12 小時制時間（含 AM/PM）",
+    "regex": "(?<!\\d)(?:0?[1-9]|1[0-2]):[0-5]\\d(?::[0-5]\\d)?\\s?(?:AM|PM|A\\.M\\.|P\\.M\\.)(?![A-Za-z0-9])",
+    "canonical_format": "HH:MM:SS",
+    "examples": [
+     "9:00 AM",
+     "09:30AM",
+     "4:15:00 PM",
+     "12:00 P.M."
+    ]
+   }
+  },
+  "NORMALIZATION_MAPPING_EXAMPLES": [
+   {
+    "raw": "250312",
+    "matched_rule": "DATE_COMPACT_DIGITAL",
+    "canonical": "2025-03-12"
+   },
+   {
+    "raw": "20250315",
+    "matched_rule": "DATE_COMPACT_DIGITAL",
+    "canonical": "2025-03-15"
+   },
+   {
+    "raw": "1140312",
+    "matched_rule": "DATE_ROC_ERA",
+    "canonical": "2025-03-12"
+   },
+   {
+    "raw": "2025/03",
+    "matched_rule": "YEAR_MONTH_NUMERIC_ZH",
+    "canonical": "2025-03"
+   },
+   {
+    "raw": "1Q25E",
+    "matched_rule": "QUARTER_YEAR",
+    "canonical": "2025-Q1",
+    "qualifier": "E"
+   },
+   {
+    "raw": "FY-25",
+    "matched_rule": "FISCAL_YEAR",
+    "canonical": "FY-2025"
+   },
+   {
+    "raw": "4:15 PM",
+    "matched_rule": "TIME_12H",
+    "canonical": "16:15:00"
+   }
+  ]
+ },
+ "TW_SECURITY_SCHEMA": {
+  "description": "Taiwan Equity & ETF Universal Identifier (TWSE/TPEx 2024-11+ Standard)",
+  "TW_TICKER": {
+   "regex": "^(?:[1-9]\\d{3}|00(?:\\d{2}|\\d{4}|\\d{3}[ABCDKLMRSTUV]?))$",
+   "examples": [
+    "2330",
+    "2454",
+    "8069",
+    "0050",
+    "00919",
+    "006208",
+    "009800",
+    "00980A",
+    "00720B",
+    "00980D",
+    "00636K",
+    "00631L",
+    "00632R",
+    "00677U",
+    "00981T"
+   ]
+  },
+  "TW_YF_TICKER": {
+   "regex": "^(?:[1-9]\\d{3}|00(?:\\d{2}|\\d{4}|\\d{3}[ABCDKLMRSTUV]?))\\.(?:TW|TWO)$",
+   "examples": [
+    "2330.TW",
+    "2454.TW",
+    "8069.TWO",
+    "0050.TW",
+    "006208.TW",
+    "00980A.TW",
+    "00720B.TWO",
+    "00980D.TWO"
+   ]
+  },
+  "TW_BBG_TICKER": {
+   "regex": "^(?:[1-9]\\d{3}|00(?:\\d{2}|\\d{4}|\\d{3}[ABCDKLMRSTUV]?)) TT$",
+   "examples": [
+    "2330 TT",
+    "2454 TT",
+    "8069 TT",
+    "0050 TT",
+    "006208 TT",
+    "00980A TT",
+    "00720B TT",
+    "00980D TT"
+   ]
+  },
+  "SECURITY_TYPE_RULES": {
+   "STOCK": {
+    "regex": "^[1-9]\\d{3}$",
+    "description": "上市櫃一般個股（4碼純數字，首碼非0）"
+   },
+   "ETF": {
+    "regex": "^00(?:\\d{2}|\\d{4}|\\d{3}[ABCDKLMRSTUV]?)$",
+    "description": "台股全類型 ETF（含舊制4/5碼、新制6碼純數字及6碼英文尾碼）"
+   }
+  },
+  "ETF_SUFFIX_CLASSIFICATION": {
+   "NONE": {
+    "security_type": "ETF",
+    "category": "PASSIVE_EQUITY_ETF",
+    "currency": "TWD",
+    "name_zh": "被動股票ETF"
+   },
+   "K": {
+    "security_type": "ETF",
+    "category": "PASSIVE_EQUITY_ETF",
+    "currency": "FX",
+    "name_zh": "被動股票ETF（外幣）"
+   },
+   "A": {
+    "security_type": "ETF",
+    "category": "ACTIVE_EQUITY_ETF",
+    "currency": "TWD",
+    "name_zh": "主動股票ETF"
+   },
+   "B": {
+    "security_type": "ETF",
+    "category": "PASSIVE_BOND_ETF",
+    "currency": "TWD",
+    "name_zh": "被動債券ETF"
+   },
+   "C": {
+    "security_type": "ETF",
+    "category": "PASSIVE_BOND_ETF",
+    "currency": "FX",
+    "name_zh": "被動債券ETF（外幣）"
+   },
+   "D": {
+    "security_type": "ETF",
+    "category": "ACTIVE_BOND_ETF",
+    "currency": "TWD",
+    "name_zh": "主動債券ETF"
+   },
+   "L": {
+    "security_type": "ETF",
+    "category": "LEVERAGED_ETF",
+    "currency": "TWD",
+    "name_zh": "槓桿型ETF"
+   },
+   "M": {
+    "security_type": "ETF",
+    "category": "LEVERAGED_ETF",
+    "currency": "FX",
+    "name_zh": "槓桿型ETF（外幣）"
+   },
+   "R": {
+    "security_type": "ETF",
+    "category": "INVERSE_ETF",
+    "currency": "TWD",
+    "name_zh": "反向型ETF"
+   },
+   "S": {
+    "security_type": "ETF",
+    "category": "INVERSE_ETF",
+    "currency": "FX",
+    "name_zh": "反向型ETF（外幣）"
+   },
+   "U": {
+    "security_type": "ETF",
+    "category": "FUTURES_ETF",
+    "currency": "TWD",
+    "name_zh": "期貨型ETF（台幣）"
+   },
+   "V": {
+    "security_type": "ETF",
+    "category": "FUTURES_ETF",
+    "currency": "FX",
+    "name_zh": "期貨型ETF（外幣）"
+   },
+   "T": {
+    "security_type": "ETF",
+    "category": "BALANCED_ETF",
+    "currency": "TWD",
+    "name_zh": "平衡型ETF"
+   }
+  }
+ },
+ "rulings": {
+  "verbatim": "兩份 schema 照操作員原文收,一字不改;AI 的話只寫在 rulings / notes",
+  "canonical_quarter": "季 = YYYY-Q#、半年 = YYYY-H#、會計年 = FY-YYYY(操作員 schema 的 canonical_format)。取代 VCGC_SsotUnion 冊 18:11 那輪 AI 自選的 YYYYQn / YYYYHn;中央冊照裁定改(RULED,舊值留在 prior_store)",
+  "note_table": {
+   "status": "SUPERSEDED_BY TW_SECURITY_SCHEMA",
+   "regex": {
+    "TW": "^(?:[1-9]\\d{3}|00\\d{3}[ABDLRTUV]?)$",
+    "YF": "^(?:[1-9]\\d{3}|00\\d{3}[ABDLRTUV]?)\\.(TW|TWO)$",
+    "BB": "^(?:[1-9]\\d{3}|00\\d{3}[ABDLRTUV]?)\\sTT$"
+   },
+   "why": "筆記三平台表的通用正則把 ETF 寫成 00 + 3 碼:0050 / 0056(4 碼)、006208 / 009800(6 碼純數字)、K C M S 尾碼都抓不到 —— 表裡自己舉的 0050、0056 就不過。JSON schema 是它的超集,以 schema 為準;表只留作對照"
+  },
+  "central_narrower": "中央冊既有 TWETF_* · ActiveTWETFTicker · RX_TICKER_035 · TW_BLOOMBERG 等較窄 / 較鬆的寫法照只增不減留著,另記 regex_supersede 指到 SEC_*;誰在用、何時換,各系統自己決定"
+ },
+ "notes": {
+  "flags": "時間類照 default_flags = IGNORECASE;代號類不加旗標",
+  "priority": "一段文字多條規則都中:照 MATCH_PRIORITY_ORDER 先到先得,已被吃掉的字元不再給後面的規則",
+  "stock_vs_year": "YEAR 樣式只看字形:19xx / 20xx 的 4 碼股號(實測 2002、2015、2023、2027、2030)也會中。照中央冊 YEAR_BY_ROSTER(操作員批 472 裁示 A):字形判不了,只能拿代號冊對帳 —— 冊在且不在冊上才算年份;冊不可得就不判年份,標 roster_state=未經庫對帳。schema 原文不改,classify 照這條判",
+  "stock_vs_year_codes_hit": [
+   "2002",
+   "2015",
+   "2023",
+   "2027",
+   "2030"
+  ]
+ }
+}

@@ -139,7 +139,7 @@
  "status_rule": "COVERED = 有正主執行(律 / 引擎 / 工作流步);RECORDED = 常設令已入冊有代碼,由 AI 程序遵守;PARTIAL / MISSING = 附 next 與 hand(誰的手)",
  "code_rule": "<子系統>-REQ<三碼>(ALL 歸 VCGC 中樞);只增,舊號不改不刪;編號冊全名加 VIA- 前綴",
  "tally": {
-  "RECORDED": 61,
+  "RECORDED": 62,
   "COVERED": 145,
   "PARTIAL": 315,
   "MISSING": 1
@@ -12203,6 +12203,19 @@
    ],
    "workflow": "VCGC-WKF072",
    "rulings_20261212_1924": "操作員裁定:麥格理正典 MCQ(照 2026-10-05 令;MQC 筆誤收成別名)· 華南永昌 HUANAN · BofA/美林、野村照聯集冊已有裁定(BAML/ML→BOFA;NMR/NOM vs NOMURA 聯集冊沒裁 → 仍待裁)。中央冊 v0113:RULED 9 · ADD 7 · CONFLICT 2(Nomura Research ×2)"
+  },
+  {
+   "code": "VCGC-REQ386",
+   "subsystem": "VCGC",
+   "topic": "時間格式 + 台股代號(個股 / ETF)統一控管:VIA_TEMPORAL_REGEX_SCHEMA · TW_SECURITY_SCHEMA",
+   "requirement": "操作員 2026-12-12 19:31:貼 VIA_TEMPORAL_REGEX_SCHEMA(14 條時間樣式 · 優先序 · canonical_format · 正規化對照)+ TW_SECURITY_SCHEMA(TW / YF / BBG 三平台 · 個股 / ETF · 13 種 ETF 尾碼分類)+ 筆記三平台表,令「VCGC建立系統統一控管」。冊 VCGC_TemporalSecurity_SSOT v0100(兩份 schema 照原文;AI 的話只在 rulings / notes)+ 工具 VCGC_TemporalSecurity v0100(check · classify · --roster · --selftest)+ VCGC_SsotUnion 併進中央冊 v0114(TEMPORAL_* 14 · SEC_* 3 · SEC_TYPE_ETF;季存法 YYYY-Q# 照 schema RULED,舊值留 prior_store;較窄舊寫法記 regex_supersede 不刪)。年份 vs 股號照中央冊 YEAR_BY_ROSTER(批 472 裁示 A):YEAR 字形會中 2002 / 2015 / 2023 / 2027 / 2030 股號 → 拿代號冊對帳,冊不可得不判年份。筆記三平台表通用正則抓不到 0050 / 006208 / 009800 / 00636K → 以 schema 為準。",
+   "status": "RECORDED",
+   "homes": [
+    "supportive modules/registry/VCGC_TemporalSecurity_SSOT_v0100.json",
+    "docs/handoff/ai/VCGC_TemporalSecurity_v0100.py",
+    "supportive modules/registry/VIA_Central_Synonym_Regex_v0114.json"
+   ],
+   "workflow": "VCGC-WKF073"
   }
  ],
  "non_requirements": [

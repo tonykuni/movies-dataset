@@ -606,3 +606,16 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 日期存法:年 `YYYY` · 季 `YYYYQn` · 半年 `YYYYHn` · 月 `YYYY-MM` · 日 `YYYY-MM-DD`(顯示另轉);兩位數年 / 民國年換算照 VRN 2026-09-25 規則。要改哪一格,出冊新版。
 - 倉內 `run` 出中央冊新版號;主機 `run --fixed-only` 不出新版號,只補 01_VCGC 固定檔名共用冊(舊檔副本留 `_retired/ssot_union_<時間>`)。VRN / VDF 的冊只讀,它們自己重讀共用冊;VDF 副本跟新版不同時,只報告,由 VDF 自己重抄。
 - 一行 `run --finish` 已含這一步(在 Graphify 之前)。
+
+**2026-12-12 19:24 操作員裁定券商正典鍵(VCGC-REQ385 續)**
+
+- 麥格理 = `MCQ`(照 2026-10-05「麥格理MCQ」;19:24 打的 MQC 是筆誤,收成別名)· 華南永昌 = `HUANAN` · BofA / 美林與野村照聯集冊已有裁定(BAML / ML → BOFA;NMR / NOM vs NOMURA 聯集冊沒裁,仍待裁)。
+- 裁定寫在 `VCGC_SsotUnion_SSOT` 的 `broker_rulings`;已裁的舊紀錄併進正典鍵那條、舊條留 `superseded_by`,別名索引改指正典鍵並逐條列 RULED —— 只增檢查只放行這些路徑。
+
+**2026-12-12 19:31 操作員令「VCGC建立系統統一控管」:VIA_TEMPORAL_REGEX_SCHEMA + TW_SECURITY_SCHEMA(VCGC-REQ386)**
+
+- 冊 `VCGC_TemporalSecurity_SSOT` 尾版:兩份 schema 照原文收、一字不改;AI 的判斷只寫在 `rulings` / `notes`。工具 `VCGC_TemporalSecurity`:`check`(冊自檢 + 中央冊收齊)· `classify <字串>`(代號 → 平台 / 交易所 / 個股或 ETF 尾碼類別;時間 → 照優先序正規化成 canonical_format)。
+- 存法照 schema:季 `YYYY-Q#` · 半年 `YYYY-H#` · 會計年 `FY-YYYY` · 時間 `HH:MM:SS`;A / E / F / P 另存一欄。這取代 18:11 那條的 `YYYYQn` / `YYYYHn`(中央冊 RULED,舊值留 `prior_store`)。
+- 年份 vs 股號照中央冊 `YEAR_BY_ROSTER`(批 472 裁示 A):YEAR 字形會中 2002 / 2015 / 2023 / 2027 / 2030 這些股號 → 要拿代號冊對帳(`--roster`);冊不可得就不判年份,標「未經庫對帳」。
+- 筆記三平台表的通用正則(`00\d{3}[ABDLRTUV]?`)抓不到 0050 / 0056 / 006208 / 009800 / K C M S 尾碼 → 以 JSON schema 為準。中央冊較窄的舊寫法(`TWETF_Passive*` 等)照只增不減留著,記在 `regex_supersede`;VRN / VDF 何時改用 `SEC_*` / `TEMPORAL_*` 由它們自己決定。
+- 一行 `run --finish` 在 SSOT 整合之後多跑 `VCGC_TemporalSecurity check`(只讀)。

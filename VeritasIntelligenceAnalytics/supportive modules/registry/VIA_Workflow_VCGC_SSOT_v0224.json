@@ -6371,6 +6371,95 @@
     ],
     "real": "容器(倉內 run 出 v0112 · v0113)+ 主機模擬 --fixed-only YELLOW;主機實跑待操作員"
    }
+  },
+  {
+   "code": "VCGC-WKF073",
+   "alias": "temporal_security",
+   "name": "時間格式 + 台股代號統一控管(驗冊 · 辨識 · 正規化)",
+   "kind": "procedure",
+   "version": "v0100",
+   "updated_at": "2026-12-12T11:55:00Z",
+   "spec": {
+    "goal": "操作員給的兩份 schema 成為 VCGC 管的唯一規格:樣式進中央冊、任何系統可照同一套辨識與正規化",
+    "requirements": [
+     "VCGC-REQ386"
+    ],
+    "acceptance": [
+     "check 無紅燈(14 條時間樣式範例全中 · 優先序不搶 · 對照表 7/7 · 三平台範例全過 · 13 尾碼分得出)",
+     "中央冊收齊 19/19、季存法 YYYY-Qn",
+     "2027 類 4 碼沒冊 → AMBIGUOUS(批 472)",
+     "selftest 全過 ×3"
+    ],
+    "entry": "python3 \"docs/handoff/ai/VCGC_TemporalSecurity_v0100.py\" check",
+    "books": [
+     "VCGC_TemporalSecurity_SSOT_v0100.json",
+     "VIA_Central_Synonym_Regex_v0114.json"
+    ]
+   },
+   "plan": {
+    "enter": "操作員 2026-12-12 19:31 令",
+    "exit": "主機 run --finish 後 check 綠",
+    "order": "① 冊(原文)→ ② 工具 → ③ selftest ×3 → ④ SsotUnion 併中央冊 v0114 → ⑤ 登冊 → ⑥ 主機 run --finish",
+    "owner": "AI(VCGC)· 主機實跑 = 操作員",
+    "remaining": [
+     "⑥",
+     "VRN / VDF 何時改用 SEC_* / TEMPORAL_*(各系統自己決定)"
+    ]
+   },
+   "tests": {
+    "self": "VCGC_TemporalSecurity_v0100.py --selftest",
+    "cross": [
+     "X-REQ",
+     "X-NUM"
+    ],
+    "real": "容器(倉內冊 + 中央冊 v0114);主機沒實跑"
+   },
+   "steps": [
+    {
+     "code": "VCGC-WKF073-STP001",
+     "alias": "check",
+     "name": "冊自檢 + 中央冊收齊",
+     "engine": "docs/handoff/ai/VCGC_TemporalSecurity_v*.py",
+     "verb": "check",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_TemporalSecurity",
+     "what": "只讀",
+     "cmd": "python3 \"docs/handoff/ai/VCGC_TemporalSecurity_v0100.py\" check"
+    },
+    {
+     "code": "VCGC-WKF073-STP002",
+     "alias": "classify",
+     "name": "辨識 / 正規化",
+     "engine": "docs/handoff/ai/VCGC_TemporalSecurity_v*.py",
+     "verb": "classify",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_TemporalSecurity",
+     "what": "只讀",
+     "cmd": "python3 \"docs/handoff/ai/VCGC_TemporalSecurity_v0100.py\" classify \"1Q25E\" 00980A.TW"
+    },
+    {
+     "code": "VCGC-WKF073-STP003",
+     "alias": "union",
+     "name": "併進中央冊",
+     "engine": "docs/handoff/ai/VCGC_SsotUnion_v*.py",
+     "verb": "run",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_SsotUnion",
+     "what": "只增不減(季存法 RULED)",
+     "cmd": "python3 \"docs/handoff/ai/VCGC_SsotUnion_v0100.py\" run"
+    },
+    {
+     "code": "VCGC-WKF073-STP004",
+     "alias": "selftest",
+     "name": "自測",
+     "engine": "docs/handoff/ai/VCGC_TemporalSecurity_v*.py",
+     "verb": "--selftest",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_TemporalSecurity",
+     "what": "11 項",
+     "cmd": "python3 \"docs/handoff/ai/VCGC_TemporalSecurity_v0100.py\" --selftest"
+    }
+   ]
   }
  ],
  "prior": "VIA_Workflow_VCGC_SSOT_v0223.json",
