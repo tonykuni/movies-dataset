@@ -221,6 +221,11 @@ class Union:
 
     # ---- 券商:一家一條正典鍵(照聯集冊的正典鍵對映);別名指到兩家 = CONFLICT;拒絕名單 = DENIED
     def _broker_key(self, aliases: list, fallback: str) -> str:
+        IX = (self.book.get("brokers") or {}).get("alias_index", {})
+        R = (self.book.get("brokers") or {}).get("records", {})
+        have = Counter(IX[str(a).strip().lower()] for a in aliases if str(a).strip().lower() in IX and IX[str(a).strip().lower()] in R)
+        if have:                                           # 同一家已經有紀錄(別的冊先到 / 前一版已收)→ 用同一條正典鍵,重跑才穩;聯集冊不在也一樣
+            return have.most_common(1)[0][0]
         votes = Counter()
         for a in aliases:
             ks = self.union_broker.get(str(a).strip().lower(), set())
@@ -228,11 +233,6 @@ class Union:
                 votes[k] += 2 if len(ks) == 1 else 1      # 只指一家的別名票較重(聯集冊自己有爭議的別名不主導)
         if not votes:
             return self.canon(fallback)
-        IX = (self.book.get("brokers") or {}).get("alias_index", {})
-        R = (self.book.get("brokers") or {}).get("records", {})
-        have = Counter(IX[str(a).strip().lower()] for a in aliases if str(a).strip().lower() in IX and IX[str(a).strip().lower()] in R)
-        if have:                                           # 同一家已經有紀錄(別的冊先到 / 前一版已收)→ 用同一條正典鍵,重跑才穩
-            return have.most_common(1)[0][0]
         top = max(votes.values())
         best = sorted(k for k, v in votes.items() if v == top)
         return self.canon(fallback) if self.canon(fallback) in best else best[0]
@@ -330,31 +330,45 @@ def preserved(old, new) -> list:
                     bad.append(f"{path}/{k}")
                 else:
                     walk(v, b[k], f"{path}/{k}")
+        elif isinstance(a, list):
+            if not (isinstance(b, list) and b[:len(a)] == a):    # 清單只准往後加(別名 · 來源),原有的順序與內容不動
+                bad.append(path or "/")
         elif a != b:
             bad.append(path or "/")
     walk(old, new, "")
     return bad
 
 
+def _deep_add(cur, new, path: str, rows: list):
+    """只增:缺的鍵補上;清單把沒有的項目接在後面;同位置不同的值不動、記 CONFLICT。"""
+    if isinstance(cur, dict) and isinstance(new, dict):
+        for k, v in new.items():
+            if k not in cur:
+                cur[k] = copy.deepcopy(v)
+                rows.append({"section": path.split("/")[1] if "/" in path else path, "key": f"{path}/{k}", "status": "ADD"})
+            else:
+                cur[k] = _deep_add(cur[k], v, f"{path}/{k}", rows)
+        return cur
+    if isinstance(cur, list) and isinstance(new, list):
+        add = [x for x in new if x not in cur]
+        if add:
+            rows.append({"section": path.split("/")[1] if "/" in path else path, "key": path, "status": "ADD", "why": f"清單補 {len(add)} 項"})
+        return cur + copy.deepcopy(add)
+    if cur != new:
+        rows.append({"section": path.split("/")[1] if "/" in path else path, "key": path, "status": "CONFLICT", "why": "共用冊已有不同值,照舊"})
+    return cur
+
+
 def merge_fixed(old: dict, central_new: dict, sections: list) -> tuple[dict, list]:
-    """固定檔名共用冊:只補鍵。新段整段補;已有的 dict 段逐鍵補;同鍵不同值不動、記 CONFLICT。"""
+    """固定檔名共用冊:只補(新段整段補;已有的段逐層補鍵 · 清單接後面);同位置不同值不動、記 CONFLICT。"""
     out, rows = copy.deepcopy(old), []
     for s in sections:
-        if s not in central_new:
-            continue
-        nv = central_new[s]
-        if s not in out:
-            out[s] = copy.deepcopy(nv)
-            rows.append({"section": s, "key": "*", "status": "ADD"})
-        elif isinstance(out[s], dict) and isinstance(nv, dict):
-            for k, v in nv.items():
-                if k not in out[s]:
-                    out[s][k] = copy.deepcopy(v)
-                    rows.append({"section": s, "key": k, "status": "ADD"})
-                elif out[s][k] != v:
-                    rows.append({"section": s, "key": k, "status": "CONFLICT", "why": "共用冊已有不同值,照舊"})
-        elif out[s] != nv:
-            rows.append({"section": s, "key": "*", "status": "CONFLICT", "why": "共用冊這段型別不同,照舊"})
+        if s in central_new:
+            if s not in out:
+                out[s] = copy.deepcopy(central_new[s])
+                rows.append({"section": s, "key": "*", "status": "ADD"})
+            else:
+                out[s] = _deep_add(out[s], central_new[s], f"/{s}", rows)
     return out, rows
 
 
@@ -369,6 +383,9 @@ def run(verb: str, via: Path, rules: dict | None = None, fixed_only: bool = Fals
     upath = tail(via, rules["central"]["union_glob"])
     U = Union(central, jload(upath) if upath else None)
     progress(10, f"中央冊 {cpath.name} · 聯集冊 {upath.name if upath else '—'}")
+    if not upath:
+        U.row("union_book", "brokers", rules["central"]["union_glob"], "MISSING",
+              "聯集冊不在 → 券商正典鍵照中央已收的紀錄,沒收過的用來源自己的代碼(拒絕名單也沒有)")
     srcs = []
     for i, s in enumerate(rules["sources"]):
         p = locate(via, s, rules)
@@ -544,8 +561,23 @@ def selftest() -> int:
             and fo.get("fixed_only") and fo["tally"].get("ADD", 0) > 0, fo.get("fixed"))
         run("run", via, r)
         r2 = run("run", via, r)
+        chk("只增檢查:清單往後加 = 沒少;清單少一項或換順序 = 抓得到", preserved({"a": [1, 2]}, {"a": [1, 2, 3]}) == []
+            and preserved({"a": [1, 2]}, {"a": [2, 1]}) == ["/a"] and preserved({"a": [1, 2]}, {"a": [1]}) == ["/a"])
+        mf, mrows = merge_fixed({"brokers": {"records": {"X": {"aliases": ["a"], "zh": "甲"}}}},
+                                {"brokers": {"records": {"X": {"aliases": ["a", "b"], "zh": "乙"}, "Y": {"aliases": ["c"]}}}}, ["brokers"])
+        chk("共用冊逐層只補:別名接後面 · 新券商補上 · 同欄不同值照舊記衝突",
+            mf["brokers"]["records"]["X"] == {"aliases": ["a", "b"], "zh": "甲"} and "Y" in mf["brokers"]["records"]
+            and any(x["status"] == "CONFLICT" for x in mrows), mrows)
         chk("重跑:全是 SAME / 已裁的衝突,不再出新版號", not (reg / "VIA_Central_Synonym_Regex_v0102.json").exists()
             and r2["tally"].get("ADD", 0) == 0, r2["tally"])
+        ub = reg / "VIA_SSOT_SynonymUnion_v0100.json"
+        ub.rename(root / "ub.json")                          # 主機沒帶聯集冊:中央已收的券商照原正典鍵,不得滿地衝突
+        r3 = run("plan", via, r)
+        ub3 = [x for x in r3["rows"] if x["src"] == "union_book"]
+        chk("聯集冊不在:已收的券商照中央原鍵(Megabank 仍歸 MEGA,不衝突)· 記一列 MISSING",
+            not any(x["status"] == "CONFLICT" and x["key"] in ("Megabank", "兆豐") for x in r3["rows"])
+            and ub3 and ub3[0]["status"] == "MISSING", [x for x in r3["rows"] if x["section"] == "brokers"][:6])
+        (root / "ub.json").rename(ub)
         chk("找不到的來源 = MISSING(灰,不擋)", any(x["status"] == "MISSING" for x in run(
             "plan", via, dict(r, sources=[{"key": "nope", "system": "VDF", "rel": "x/none.json", "kind": "copy", "path": "a", "into": "z"}]))["rows"]))
     chk("加速器橋:執行時載得到(容器沒有 SuperAccel = 灰,不算)", VIA_ACCEL is not None or not (find_via() / "supportive modules" / "VIA_SuperAccel_Module.py").exists())
