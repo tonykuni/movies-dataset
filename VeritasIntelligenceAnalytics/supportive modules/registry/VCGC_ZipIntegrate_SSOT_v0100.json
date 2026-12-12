@@ -534,7 +534,8 @@
    "(^|/)graphify-out/",
    "\\.sdd_tmp$",
    "(^|/)\\.intake_",
-   "^backups/"
+   "^backups/",
+   "^runtime/envs/"
   ],
   "block_on": [
    "compile"
@@ -544,6 +545,7 @@
   ],
   "why": "全冊第五章備份六問照預設:Q1 只備 01_VCGC(程式 + 冊)· Q2 圖由上一步 graphify 自己記 · Q3 本機非 OneDrive(~/_via_backups)· Q4 5 份輪替(舊的搬進 _rotated,以搬代刪)· Q5 Fail-Closed(編譯紅 / 整合被拒就不備份)· Q6 純本地,不碰 git。VIA_DailyBackup full 要整倉(VDF / VRN 管理器 · 三冊)才過閘,分家副本上會 Fail-Closed 紅,所以這裡另做 01_VCGC 快照(缺口記黃)",
   "gap": "缺口:要備份分家後的 01_VCGC · 最接近 VIA_DailyBackup v0106 full · 差在它要整倉三冊與 VDF/VRN 管理器才過閘",
-  "exclude_why": "主機 2026-12-12 06:41:01_VCGC/backups 裡是先前的三系統備份 zip(備份的備份,1 GB 級),不再收進快照"
+  "exclude_why": "主機 2026-12-12 06:41:01_VCGC/backups 裡是先前的三系統備份 zip(備份的備份,1 GB 級),不再收進快照",
+  "why_runtime_envs": "主機 2026-12-12 20:41:備份 1366 MB / 18803 檔,大半是 01_VCGC/runtime/envs(Python 環境 site-packages)。環境不靠備份還原,照安裝閘重建(裁定 8 由操作員的手);程式與冊才備"
  }
 }
