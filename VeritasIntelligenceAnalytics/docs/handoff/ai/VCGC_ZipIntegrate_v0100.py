@@ -687,15 +687,32 @@ def render(res: dict, via: Path) -> str | None:
 
 
 def paste_pack(res: dict) -> list:
-    L = [f"[{TAG}] {res['lamp']} · 整合 {res['integrate_lamp']} · 檢視 {res['review_lamp']} · 01_VCGC = {res['via']}"]
-    for p in res["integrate"]["packages"]:
-        L.append(f"  {p.get('lamp', 'GRAY'):6} 包 {p['key']:10} {Path(p['chosen']).name if p['chosen'] else '—'} · "
-                 + (" · ".join(f"{k} {v}" for k, v in sorted(p['counts'].items())) or p.get("why", "")))
-    for r in res["review"]:
-        L.append(f"  {r['lamp']:6} 檢 {r['key']:13} {r.get('summary', '')[:110]}")
+    """≤ 60 行:紅的檢視列 + 細節排最前(不會被截掉),再來包與其餘檢視;分類法的包收成一行總數,只逐行列有變動 / 不收的。"""
+    head = [f"[{TAG}] {res['lamp']} · 整合 {res['integrate_lamp']} · 檢視 {res['review_lamp']} · 01_VCGC = {res['via']}"]
+
+    def rv_lines(r):
+        out = [f"  {r['lamp']:6} 檢 {r['key']:13} {r.get('summary', '')[:110]}"]
         if r["lamp"] in ("RED", "YELLOW"):
             for ln in [x for x in (r.get("reds") or r.get("bad") or []) if x.strip(" ↳RED")][:(7 if r["lamp"] == "RED" else 2)]:
-                L.append(f"           ↳ {ln[:140]}")
+                out.append(f"           ↳ {ln[:140]}")
+        return out
+    reds = [ln for r in res["review"] if r["lamp"] == "RED" for ln in rv_lines(r)]
+    pk_lines, cls = [], Counter()
+    for p in res["integrate"]["packages"]:
+        if p.get("cls"):
+            for k, v in p["counts"].items():
+                cls[k] += v if k == "SAME" else 1
+            if not (set(p["counts"]) <= {"SAME", "LISTED"}):
+                pk_lines.append(f"  {p.get('lamp', 'GRAY'):6} 包 {p['key'][:60]} · " + " · ".join(f"{k} {v}" for k, v in sorted(p['counts'].items())))
+            continue
+        pk_lines.append(f"  {p.get('lamp', 'GRAY'):6} 包 {p['key']:10} {Path(p['chosen']).name if p['chosen'] else '—'} · "
+                        + (" · ".join(f"{k} {v}" for k, v in sorted(p['counts'].items())) or p.get("why", "")))
+    if cls:
+        n = sum(1 for p in res["integrate"]["packages"] if p.get("cls"))
+        pk_lines.insert(0, f"  {'GREEN':6} 包 分類法 {n} 件 · " + " · ".join(f"{k} {v}" for k, v in sorted(cls.items()))
+                        + " · 收件區 VIA_Reports/vcgc/received(SAME 的不再清點)")
+    rest = [ln for r in res["review"] if r["lamp"] != "RED" for ln in rv_lines(r)]
+    L = head + reds + pk_lines[:18] + rest
     for r in [r for r in res["integrate"]["rows"] if r["status"] in ("CONFLICT", "REFUSED", "MISSING")][:10]:
         L.append(f"  {r['lamp']:6} {r['status']:8} {r['rel'] or r['member']}")
     if res.get("page"):
@@ -814,6 +831,7 @@ def run(verb: str, via: Path, src: list | None, rules: dict | None = None, out: 
     py = sorted({r["rel"] for r in integ["rows"] if r.get("rel") and r["rel"].endswith(".py") and r["status"] in ("NEW", "SAME", "UPDATED", "FILLED")
                  and not r["rel"].startswith("VIA_Reports/")})        # 收件區的外來件不算 VCGC 編譯燈,交清點引擎判
     zips = [Path(p["chosen"]) for p in integ["packages"] if p["chosen"] and not p.get("refused")
+            and not (p.get("cls") and set(p.get("counts", {})) <= {"SAME"})              # 分類法收過、內容沒變的不再清點(主機一輪 12 分鐘)
             and Path(p["chosen"]).suffix.lower() in (".zip", ".py")]   # 清點:zip + 外部交付 .py(分類法 stage 的引擎 / 程式也進清點)
     rv = review(rules, via, zips, py, out) if verb in ("run", "review") else []
     if finish and verb == "run":                          # 收尾:Graphify 紀錄 → 本地備份(Fail-Closed)→ 交接卡(最後寫,要看全部燈)
@@ -1199,6 +1217,16 @@ def selftest() -> int:
         again = integrate(rules, via, [dl], apply=True, ts="T2")
         chk("重跑:全 SAME,不重寫", all(set(p["counts"]) <= {"SAME", "DATA", "FOREIGN", "LISTED"} for p in again["packages"]),
             {p["key"]: p["counts"] for p in again["packages"]})
+    fake = {"lamp": "RED", "integrate_lamp": "YELLOW", "review_lamp": "RED", "via": "V", "page": "p",
+            "integrate": {"rows": [], "packages": [{"key": "bundle", "chosen": "b.zip", "counts": {"SAME": 3}, "lamp": "GREEN"}]
+                          + [{"key": f"class:tool:T{i}.py", "cls": "tool", "chosen": f"T{i}.py", "counts": {"SAME": 1}, "lamp": "GREEN"} for i in range(60)]
+                          + [{"key": "class:data:C.zip", "cls": "data", "chosen": "C.zip", "counts": {"DATA": 1}, "lamp": "YELLOW"}]},
+            "review": [{"key": f"ok{i}", "lamp": "GREEN", "summary": "fine"} for i in range(20)]
+            + [{"key": "vrn_twin", "lamp": "RED", "summary": "Traceback", "reds": ["PermissionError: x"]}]}
+    pp = paste_pack(fake)
+    chk("paste 包:分類法 60 件收成一行 · 紅的檢視列排在最前不會被截 · ≤ 60 行",
+        len(pp) <= 60 and any("vrn_twin" in x for x in pp[:4]) and any("PermissionError" in x for x in pp[:5])
+        and sum("class:tool" in x for x in pp) == 0 and any("分類法 61 件" in x for x in pp) and any("class:data:C.zip" in x for x in pp), pp[:8])
     chk("加速器執行時載到(VIA_ACCEL is not None)", VIA_ACCEL is not None)
     n = sum(ok)
     print("%s selftest %d/%d %s" % (TAG, n, len(ok), "PASS" if n == len(ok) else "FAIL"))
