@@ -643,3 +643,10 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 同系統兩份副本先用 `VCGC_TwinReconcile plan --pair vrn` 只讀對照:交集 · 只在一邊 · 同名不同內容 · 各邊成功證據(鎖定帳雜湊 + 自報綠燈)· 家族尾版。底取成功分數高的一邊(打平取 03_VRN);補件 = 只在另一邊的檔;同名不同內容停下待裁(10-27 規則)。
 - 補件與 VRN 收尾由 VRN 自己的管理器或操作員照清單 `01_VCGC/VIA_Reports/vcgc/twin/TWIN_vrn_latest.md` 做;VCGC 不寫 VRN 的夾,不新立第二個 VRN 管理器 / 啟動器。
 - 外部稿(VRN 唯一啟動引擎 Part 1 藍圖)不照跑:從 VCGC 寫 03_VRN / 00_Shared、`2015–2035` 年份排除與批 472 裁示(YEAR_BY_ROSTER)衝突、券商別名寫死 `MQ`(裁定 MCQ)、`\s*TT` 比 schema 鬆、`VRN_SystemManager_v0100.py` 撞既有管理器名。可取的部分(單一啟動器 · Part 1 分流欄位)交 VRN 自己的管理器以新版號吸收。
+
+**2026-12-13 00:47 操作員令「只增不減不衝突」:研報字典(券商 · 評等 · 目標價 · 電話 · email · 日期正則)併入中央冊(VCGC-REQ391)**
+
+- 原文轉 JSON 存 `VCGC_ResearchLexicon_SSOT` 尾版(tuple 轉 list,其他一字不改);衍生的扁平 tuple 與預編譯物件可由原文重算,不另存。同一份 schema 再附來(位元組相同)不重收。
+- 併法照 `VCGC_SsotUnion`:中央冊只補不蓋;同位置不同值 = CONFLICT 列出、中央照舊、待操作員裁定(例:Outperform 中央 STRONG_BUY · 清單 Buy)。正則另取前綴(`RX_LIB_*` · `TEMPORAL_LIB_*`)收,不蓋既有同名樣式。
+- 本次 / 前次目標價分辨用中央冊 `synonyms.TARGET_PRICE_CURRENT` / `TARGET_PRICE_PREVIOUS`;評等代碼(1 強買 … 5 強賣 · 0 未評等)在 `rating_codes`。年份樣式不管哪一套,仍先照批 472 `YEAR_BY_ROSTER` 查股票名冊。
+- 聯集冊拒絕名單:只略過被拒的那個名字;券商代碼或正名本身被拒才整條不收。

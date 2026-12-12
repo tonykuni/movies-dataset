@@ -1,0 +1,543 @@
+{
+ "schema": "VCGC_ResearchLexicon_SSOT",
+ "version": "v0100",
+ "prior": null,
+ "ts": "2026-12-13 00:50",
+ "req": "VCGC-REQ391",
+ "order": "操作員 2026-12-13 00:47:附 regex 字典(電話 · email · 日期)· BROKER_DICT · VIA_TEMPORAL_REGEX_SCHEMA,並貼 TARGET_PRICE_LIST 與 BROKER_RATING_LIST —「只增不減不衝突」",
+ "verbatim": "以下大寫段落是操作員原文轉 JSON(tuple 轉成 list,其他一字不改);衍生的扁平 tuple(TARGET_PRICE_ALIASES · BROKER_RATING_ALIASES)與預編譯物件(COMPILED_REGEX · TEMPORAL_UNIFIED)可由原文重算,不另存",
+ "source_files": {
+  "regex_dict.py (e53861df = 4d5c38c1 同檔)": "82ea0b56083b72e5",
+  "broker_dict.py (cc64d024)": "32817ea6c930408b",
+  "VIA_TEMPORAL_REGEX_SCHEMA (9b18f1d9)": "f8bb5d4492075c46 = REQ386 已收那份(位元組相同),不重收",
+  "TARGET_PRICE_LIST · BROKER_RATING_LIST": "貼在訊息本文"
+ },
+ "BROKER_DICT": {
+  "YUANTA": {
+   "category": "DOMESTIC",
+   "chinese_name": "元大證券",
+   "english_name": "Yuanta Securities",
+   "aliases": [
+    "元大",
+    "元大投顧",
+    "Yuanta"
+   ]
+  },
+  "KGI": {
+   "category": "DOMESTIC",
+   "chinese_name": "凱基證券",
+   "english_name": "KGI Securities",
+   "aliases": [
+    "凱基",
+    "凱基投顧",
+    "KGI"
+   ]
+  },
+  "FUBON": {
+   "category": "DOMESTIC",
+   "chinese_name": "富邦證券",
+   "english_name": "Fubon Securities",
+   "aliases": [
+    "富邦",
+    "富邦投顧",
+    "Fubon"
+   ]
+  },
+  "CAPITAL": {
+   "category": "DOMESTIC",
+   "chinese_name": "群益金鼎證券",
+   "english_name": "Capital Securities",
+   "aliases": [
+    "群益",
+    "群益投顧",
+    "Capital"
+   ]
+  },
+  "MASTERLINK": {
+   "category": "DOMESTIC",
+   "chinese_name": "元富證券",
+   "english_name": "MasterLink Securities",
+   "aliases": [
+    "元富",
+    "元富投顧",
+    "MasterLink"
+   ]
+  },
+  "SINOPAC": {
+   "category": "DOMESTIC",
+   "chinese_name": "永豐金證券",
+   "english_name": "SinoPac Securities",
+   "aliases": [
+    "永豐",
+    "永豐金",
+    "永豐投顧",
+    "SinoPac"
+   ]
+  },
+  "PRESIDENT": {
+   "category": "DOMESTIC",
+   "chinese_name": "統一證券",
+   "english_name": "President Securities",
+   "aliases": [
+    "統一",
+    "統一投顧",
+    "President"
+   ]
+  },
+  "MEGA": {
+   "category": "DOMESTIC",
+   "chinese_name": "兆豐證券",
+   "english_name": "Mega Securities",
+   "aliases": [
+    "兆豐",
+    "兆豐投顧",
+    "Mega"
+   ]
+  },
+  "CATHAY": {
+   "category": "DOMESTIC",
+   "chinese_name": "國泰證券",
+   "english_name": "Cathay Securities",
+   "aliases": [
+    "國泰",
+    "國泰期貨",
+    "國泰投顧",
+    "Cathay"
+   ]
+  },
+  "TAISHIN": {
+   "category": "DOMESTIC",
+   "chinese_name": "台新證券",
+   "english_name": "Taishin Securities",
+   "aliases": [
+    "台新",
+    "台新投顧",
+    "Taishin"
+   ]
+  },
+  "CTBC": {
+   "category": "DOMESTIC",
+   "chinese_name": "中國信託證券",
+   "english_name": "CTBC Securities",
+   "aliases": [
+    "中信",
+    "中信證",
+    "中信投顧",
+    "中國信託",
+    "CTBC"
+   ]
+  },
+  "FIRST": {
+   "category": "DOMESTIC",
+   "chinese_name": "第一金證券",
+   "english_name": "First Securities",
+   "aliases": [
+    "第一金",
+    "第一金投顧",
+    "First"
+   ]
+  },
+  "HUANAN": {
+   "category": "DOMESTIC",
+   "chinese_name": "華南永昌證券",
+   "english_name": "Hua Nan Securities",
+   "aliases": [
+    "華南",
+    "華南永昌",
+    "華南投顧",
+    "Hua Nan"
+   ]
+  },
+  "ESUN": {
+   "category": "DOMESTIC",
+   "chinese_name": "玉山證券",
+   "english_name": "E.SUN Securities",
+   "aliases": [
+    "玉山",
+    "玉山投顧",
+    "E.SUN"
+   ]
+  },
+  "WATERLAND": {
+   "category": "DOMESTIC",
+   "chinese_name": "國票證券",
+   "english_name": "Waterland Securities",
+   "aliases": [
+    "國票",
+    "國票投顧",
+    "國票華頓",
+    "Waterland"
+   ]
+  },
+  "CONCORD": {
+   "category": "DOMESTIC",
+   "chinese_name": "康和證券",
+   "english_name": "Concord Securities",
+   "aliases": [
+    "康和",
+    "康和投顧",
+    "Concord"
+   ]
+  },
+  "MS": {
+   "category": "FOREIGN",
+   "chinese_name": "摩根士丹利",
+   "english_name": "Morgan Stanley",
+   "aliases": [
+    "大摩",
+    "摩根士丹利",
+    "Morgan Stanley",
+    "MS"
+   ]
+  },
+  "JPM": {
+   "category": "FOREIGN",
+   "chinese_name": "摩根大通",
+   "english_name": "J.P. Morgan",
+   "aliases": [
+    "小摩",
+    "摩根大通",
+    "摩通",
+    "JPM",
+    "JPMorgan"
+   ]
+  },
+  "GS": {
+   "category": "FOREIGN",
+   "chinese_name": "高盛",
+   "english_name": "Goldman Sachs",
+   "aliases": [
+    "高盛",
+    "Goldman Sachs",
+    "GS"
+   ]
+  },
+  "UBS": {
+   "category": "FOREIGN",
+   "chinese_name": "瑞銀證券",
+   "english_name": "UBS",
+   "aliases": [
+    "瑞銀",
+    "瑞士銀行",
+    "UBS"
+   ]
+  },
+  "BOA": {
+   "category": "FOREIGN",
+   "chinese_name": "美林證券",
+   "english_name": "BofA Securities",
+   "aliases": [
+    "美林",
+    "美銀",
+    "美銀證券",
+    "BOA",
+    "BofA",
+    "BOFA",
+    "Merrill Lynch",
+    "ML"
+   ]
+  },
+  "CITI": {
+   "category": "FOREIGN",
+   "chinese_name": "花旗環球證券",
+   "english_name": "Citigroup",
+   "aliases": [
+    "花旗",
+    "花旗環球",
+    "Citi",
+    "Citigroup"
+   ]
+  },
+  "MCQ": {
+   "category": "FOREIGN",
+   "chinese_name": "麥格理資本",
+   "english_name": "Macquarie",
+   "aliases": [
+    "麥格理",
+    "Macquarie",
+    "MCQ",
+    "MQ",
+    "MACQUARIE"
+   ]
+  },
+  "NOMURA": {
+   "category": "FOREIGN",
+   "chinese_name": "野村證券",
+   "english_name": "Nomura",
+   "aliases": [
+    "野村",
+    "Nomura"
+   ]
+  },
+  "CLSA": {
+   "category": "FOREIGN",
+   "chinese_name": "里昂證券",
+   "english_name": "CLSA",
+   "aliases": [
+    "里昂",
+    "CLSA"
+   ]
+  },
+  "HSBC": {
+   "category": "FOREIGN",
+   "chinese_name": "匯豐證券",
+   "english_name": "HSBC",
+   "aliases": [
+    "匯豐",
+    "HSBC"
+   ]
+  },
+  "DAIWA": {
+   "category": "FOREIGN",
+   "chinese_name": "大和資本",
+   "english_name": "Daiwa Capital Markets",
+   "aliases": [
+    "大和",
+    "大和資本",
+    "Daiwa"
+   ]
+  },
+  "CS": {
+   "category": "FOREIGN",
+   "chinese_name": "瑞士信貸",
+   "english_name": "Credit Suisse",
+   "aliases": [
+    "瑞信",
+    "瑞士信貸",
+    "CS",
+    "Credit Suisse"
+   ]
+  }
+ },
+ "BROKER_RATING_LIST": [
+  {
+   "standard": "Strong_Buy",
+   "code": 1,
+   "aliases": [
+    "Strong Buy",
+    "SB",
+    "Conviction Buy",
+    "Trading Buy",
+    "強力買進",
+    "積極買進",
+    "買進(強烈)",
+    "買進(強力)"
+   ]
+  },
+  {
+   "standard": "Buy",
+   "code": 2,
+   "aliases": [
+    "Buy",
+    "Outperform",
+    "OP",
+    "Overweight",
+    "OW",
+    "Long",
+    "Accumulate",
+    "買進",
+    "優於大盤",
+    "加碼",
+    "增持",
+    "收集",
+    "逢低買進",
+    "買進(維持)",
+    "買進(調升)",
+    "買進(重申)",
+    "買進(初次)"
+   ]
+  },
+  {
+   "standard": "Hold",
+   "code": 3,
+   "aliases": [
+    "Hold",
+    "Neutral",
+    "N",
+    "Market Perform",
+    "MP",
+    "Equal Weight",
+    "EW",
+    "Sector Perform",
+    "Peer Perform",
+    "中立",
+    "中性",
+    "持有",
+    "區間操作",
+    "觀望",
+    "維持中立",
+    "中立(調降)",
+    "中立(調升)"
+   ]
+  },
+  {
+   "standard": "Sell",
+   "code": 4,
+   "aliases": [
+    "Sell",
+    "Underperform",
+    "UP",
+    "Underweight",
+    "UW",
+    "Short",
+    "Reduce",
+    "賣出",
+    "減碼",
+    "減持",
+    "劣於大盤",
+    "逢高減碼",
+    "賣出(調降)",
+    "賣出(重申)",
+    "賣出(初次)"
+   ]
+  },
+  {
+   "standard": "Strong_Sell",
+   "code": 5,
+   "aliases": [
+    "Strong Sell",
+    "SS",
+    "Conviction Sell",
+    "強力賣出",
+    "積極賣出"
+   ]
+  },
+  {
+   "standard": "Not_Rated",
+   "code": 0,
+   "aliases": [
+    "Not Rated",
+    "NR",
+    "No Rating",
+    "N/A",
+    "Coverage Dropped",
+    "CD",
+    "Under Review",
+    "UR",
+    "Restricted",
+    "未評等",
+    "無評等",
+    "暫無評等",
+    "未覆蓋",
+    "未納入研究範圍",
+    "停止覆蓋",
+    "評等審視中",
+    "受限"
+   ]
+  }
+ ],
+ "TARGET_PRICE": {
+  "LIST": [
+   {
+    "standard": "TARGET_PRICE",
+    "code": "TP",
+    "aliases": [
+     "Target Price",
+     "Price Target",
+     "12M Target Price",
+     "12-Month Target",
+     "Price Objective",
+     "PO",
+     "TP",
+     "PT",
+     "Target",
+     "Tgt",
+     "目標價",
+     "目標股價",
+     "目標價位",
+     "目標",
+     "預期價",
+     "目標區間"
+    ]
+   },
+   {
+    "standard": "FAIR_VALUE",
+    "code": "FV",
+    "aliases": [
+     "Fair Value",
+     "Fair Value Estimate",
+     "FV",
+     "Valuation",
+     "Intrinsic Value",
+     "合理價",
+     "合理股價",
+     "合理價值",
+     "公允價值",
+     "內在價值"
+    ]
+   },
+   {
+    "standard": "SCENARIO_TARGET",
+    "code": "TP_SCENARIO",
+    "aliases": [
+     "Base Case",
+     "Bull Case",
+     "Bear Case",
+     "基本情境",
+     "樂觀情境",
+     "悲觀情境"
+    ]
+   }
+  ],
+  "TIMING_ANCHORS": {
+   "CURRENT": [
+    "Current TP",
+    "New TP",
+    "Revised TP",
+    "本次目標價",
+    "新目標價",
+    "最新目標價",
+    "調升至",
+    "調降至",
+    "維持目標價"
+   ],
+   "PREVIOUS": [
+    "Previous TP",
+    "Prior TP",
+    "Old TP",
+    "Prev. TP",
+    "From",
+    "前次目標價",
+    "原目標價",
+    "先前目標價",
+    "原本目標價"
+   ]
+  },
+  "PREPROCESSING_STRIPS": [
+   "NT$",
+   "TWD",
+   "上看",
+   "下看",
+   "元"
+  ],
+  "DEFENSE_REGEX": "(?i)(?:Target(?:\\s+Price)?|Price\\s+(?:Target|Objective)|Fair\\s+Value|目標(?:股?價)?|合理(?:股?價)?)\\s*[:：$]?\\s*(?:NT\\$|TWD)?\\s*[\\d,]+(?:\\.\\d+)?"
+ },
+ "REGEX": {
+  "PHONE_TAIPEI": "(?<!\\d)(?:\\(?\\+?886\\)?[-/.\\s]*\\(?0?2\\)?|\\(02\\)|02)[-/.\\s]*\\d{4}[-/.\\s]*\\d{4}(?:\\s*(?:ext\\.?|x|#|分機)\\s*\\d{1,6})?(?!\\d)",
+  "PHONE_HK": "(?<!\\d)(?:\\(?\\+?852\\)?[-/.\\s]*)?[2-9]\\d{3}[-/.\\s]*\\d{4}(?:\\s*(?:ext\\.?|x|#|分機)\\s*\\d{1,6})?(?!\\d)",
+  "PHONE_HK_STRICT": "(?<!\\d)(?:\\(?\\+?852\\)?[-/.\\s]*[2-9]\\d{3}[-/.\\s]*\\d{4}|[2-9]\\d{3}[-/.\\s]+\\d{4})(?:\\s*(?:ext\\.?|x|#|分機)\\s*\\d{1,6})?(?!\\d)",
+  "PHONE_ALL": "(?:(?<!\\d)(?:\\(?\\+?886\\)?[-/.\\s]*\\(?0?2\\)?|\\(02\\)|02)[-/.\\s]*\\d{4}[-/.\\s]*\\d{4}(?:\\s*(?:ext\\.?|x|#|分機)\\s*\\d{1,6})?(?!\\d)|(?<!\\d)(?:\\(?\\+?852\\)?[-/.\\s]*)?[2-9]\\d{3}[-/.\\s]*\\d{4}(?:\\s*(?:ext\\.?|x|#|分機)\\s*\\d{1,6})?(?!\\d))",
+  "PHONE_ALL_STRICT": "(?:(?<!\\d)(?:\\(?\\+?886\\)?[-/.\\s]*\\(?0?2\\)?|\\(02\\)|02)[-/.\\s]*\\d{4}[-/.\\s]*\\d{4}(?:\\s*(?:ext\\.?|x|#|分機)\\s*\\d{1,6})?(?!\\d)|(?<!\\d)(?:\\(?\\+?852\\)?[-/.\\s]*[2-9]\\d{3}[-/.\\s]*\\d{4}|[2-9]\\d{3}[-/.\\s]+\\d{4})(?:\\s*(?:ext\\.?|x|#|分機)\\s*\\d{1,6})?(?!\\d))",
+  "EMAIL": "(?<![A-Za-z0-9._%+-])(?P<local_part>[A-Za-z0-9._%+-]+)@(?P<domain>[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,})(?![A-Za-z0-9.-])",
+  "TARGET_PRICE_DEFENSE": "(?i)(?:Target(?:\\s+Price)?|Price\\s+(?:Target|Objective)|Fair\\s+Value|目標(?:股?價)?|合理(?:股?價)?)\\s*[:：$]?\\s*(?:NT\\$|TWD)?\\s*[\\d,]+(?:\\.\\d+)?"
+ },
+ "TEMPORAL_REGEX_DICT": {
+  "DATETIME_ISO": "(?<!\\d)(?:19|20)\\d{2}[-/.](?:0[1-9]|1[0-2])[-/.](?:0[1-9]|[12]\\d|3[01])[T\\s](?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d{1,6})?)?(?:Z|[+-](?:[01]\\d|2[0-3]):?[0-5]\\d)?(?!\\d)",
+  "DATE_DELIMITED": "(?<!\\d)(?:(?:(?:19|20)\\d{2}|\\d{2})[-/.](?:0?[1-9]|1[0-2])[-/.](?:0?[1-9]|[12]\\d|3[01])|(?:(?:0?[1-9]|[12]\\d|3[01])[-/.](?:0?[1-9]|1[0-2])|(?:0?[1-9]|1[0-2])[-/.](?:0?[1-9]|[12]\\d|3[01]))[-/.](?:19|20)\\d{2})(?!\\d)",
+  "DATE_ROC_ZH": "(?<!\\d)(?:(?:19|20)\\d{2}\\s?年\\s?(?:0?[1-9]|1[0-2])\\s?月\\s?(?:0?[1-9]|[12]\\d|3[01])\\s?日|(?:民國\\s?)?1?\\d{2}\\s?年\\s?(?:0?[1-9]|1[0-2])\\s?月\\s?(?:0?[1-9]|[12]\\d|3[01])\\s?日|1\\d{2}[-/.](?:0?[1-9]|1[0-2])[-/.](?:0?[1-9]|[12]\\d|3[01])|1\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01]))(?!\\d)",
+  "DATE_ENGLISH": "(?<![A-Za-z0-9])(?:(?:0?[1-9]|[12]\\d|3[01])(?:st|nd|rd|th)?[-/.\\s]*(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?[-/,.\\s]*(?:(?:19|20)\\d{2}|\\d{2})|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?[-/.\\s]*(?:0?[1-9]|[12]\\d|3[01])(?:st|nd|rd|th)?(?:[-/,.\\s]+(?:(?:19|20)\\d{2}|\\d{2})|(?:19|20)\\d{2}))(?![A-Za-z0-9])",
+  "DATE_COMPACT": "(?<!\\d)(?:(?:19|20)\\d{2}|\\d{2})(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])(?!\\d)",
+  "QUARTER_YEAR": "(?<![A-Za-z0-9])(?:(?:(?:FY|CY)[-/.\\s']?)?(?:(?:19|20)\\d{2}|\\d{2})[-/.\\s']?Q[1-4](?:[AEFP]|est\\.?)?|(?:Q[1-4]|[1-4]Q)[-/.\\s']*(?:(?:FY|CY)[-/.\\s']?)?(?:(?:19|20)\\d{2}|\\d{2})(?:[AEFP]|est\\.?)?|(?:(?:19|20)\\d{2}|(?:民國\\s?)?1?\\d{2})\\s?年?\\s?(?:第\\s?[1-4一二三四]\\s?季|Q[1-4])(?:[AEFP]|est\\.?)?)(?![A-Za-z0-9])",
+  "HALF_YEAR": "(?<![A-Za-z0-9])(?:(?:(?:FY|CY)[-/.\\s']?)?(?:(?:19|20)\\d{2}|\\d{2})[-/.\\s']?H[12](?:[AEFP]|est\\.?)?|(?:H[12]|[12]H)[-/.\\s']*(?:(?:FY|CY)[-/.\\s']?)?(?:(?:19|20)\\d{2}|\\d{2})(?:[AEFP]|est\\.?)?|(?:(?:19|20)\\d{2}|(?:民國\\s?)?1?\\d{2})\\s?年?\\s?[上下]半年(?:[AEFP]|est\\.?)?)(?![A-Za-z0-9])",
+  "YEAR_MONTH": "(?:(?<!\\d)(?:19|20)\\d{2}[-/.](?:0?[1-9]|1[0-2])(?![-/.]\\d|\\d)|(?<!\\d)(?:19|20)\\d{2}(?:0[1-9]|1[0-2])(?!\\d)|(?<!\\d)(?:(?:19|20)\\d{2}|(?:民國\\s?)?1?\\d{2})\\s?年\\s?(?:0?[1-9]|1[0-2])\\s?月(?!\\s?\\d{1,2}\\s?日)|(?<!\\d\\s)(?<!\\d-)(?<![A-Za-z0-9])(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?[-/.\\s']*(?:(?:19|20)\\d{2}|\\d{2})(?![A-Za-z0-9]))",
+  "FISCAL_YEAR": "(?<![A-Za-z0-9])(?:FY|CY)[-/.\\s']?(?:(?:19|20)\\d{2}|\\d{2})(?:[AEFP]|est\\.?)?(?![-/.\\s']?[QH][1-4]|[A-Za-z0-9])",
+  "YEAR": "(?:(?<!\\d)(?:19|20)\\d{2}(?:\\s?年|(?:[AEFP]|est\\.?)(?![A-Za-z0-9]))?(?![-/.\\s]?(?:\\d|Q[1-4]|H[12])|\\s?月|\\d)|(?<!\\d)(?:民國\\s?1?\\d{2}|1\\d{2})\\s?年(?!\\s?\\d{1,2}\\s?月)|(?<![A-Za-z0-9])(?:'\\d{2}(?:[AEFP])?|[12]\\d(?:[AEFP]|est\\.?))(?![A-Za-z0-9]))"
+ },
+ "notes": {
+  "REGEX 鍵名": "照原檔 COMPILED_REGEX 的名字(PHONE_TAIPEI · PHONE_HK · PHONE_HK_STRICT · PHONE_ALL · PHONE_ALL_STRICT · EMAIL);全部 IGNORECASE",
+  "PHONE_HK": "寬鬆版會吃到 8 碼純數日期(如 20260225);原檔註解已說明,掃研報正文用 PHONE_HK_STRICT / PHONE_ALL_STRICT",
+  "TEMPORAL YEAR": "獨立年份樣式只擋掉 2330 這類非 19xx/20xx 代號;2002 · 2015 · 2023 · 2027 · 2030 等鋼鐵股代號長得跟年份一樣,仍要照批次 472 YEAR_BY_ROSTER 先查股票名冊",
+  "TEMPORAL_REGEX_DICT vs REQ386 schema": "同名樣式(QUARTER_YEAR 等)兩份寫法不同;REQ386 schema 已在中央冊叫 TEMPORAL_*,這份以 TEMPORAL_LIB_* 另收,不覆蓋",
+  "評等 Outperform": "本冊判 Buy(code 2);中央冊既有判 STRONG_BUY → 衝突,中央照舊,待操作員裁定"
+ }
+}
