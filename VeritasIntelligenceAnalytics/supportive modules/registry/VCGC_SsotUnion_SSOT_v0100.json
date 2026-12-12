@@ -22,30 +22,173 @@
   "why": "主機 01_VCGC 根目錄的固定檔名共用冊(VRN_SharedSSOTLink v0102 讀它;VDF 有一份同內容的副本)。倉裡沒有這本 → 倉內跑只出中央冊新版"
  },
  "sources": [
-  {"key": "vrn_date", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json", "kind": "regex", "path": "datetime_patterns", "prefix": "DATE_", "domain": "date"},
-  {"key": "vrn_ticker", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json", "kind": "regex", "path": "ticker_patterns", "prefix": "TICKER_", "domain": "ticker"},
-  {"key": "vrn_contact", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_Contact_Regex_v0100.json", "kind": "regex", "path": "patterns", "prefix": "CONTACT_", "domain": "contact"},
-  {"key": "vrn_number", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_NumberFormat_Regex_v0100.json", "kind": "regex", "path": "number_patterns", "prefix": "NUMBER_", "domain": "number"},
-  {"key": "vrn_date_norm", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json", "kind": "copy", "path": "normalization_notes_20260925", "into": "date_norm"},
-  {"key": "vrn_broker_v0102", "system": "VRN", "rel": "functional modules/VRN/VRN_Broker_Dict_v0102.json", "kind": "broker_records", "path": "brokers"},
-  {"key": "vrn_broker_v0100", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_Broker_Dict_v0100.json", "kind": "broker_zh", "path": "brokers"},
-  {"key": "vrn_broker_ext", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_Broker_Dict_v0100.json", "kind": "broker_ext", "path": "brokers_extended"},
-  {"key": "vrn_rating", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_Rating_Dict_v0100.json", "kind": "rating_sets", "path": "keyword_sets"},
-  {"key": "vrn_fin_metrics", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_FinData_Synonym_v0100.json", "kind": "copy", "path": "metrics", "into": "fin_metrics"},
-  {"key": "vrn_fin_statements", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_FinStatement_Synonym_v0100.json", "kind": "copy", "path": "statements", "into": "fin_statements"},
-  {"key": "vdf_columns", "system": "VDF", "rel": "functional modules/VDF/VDF_NameSynonym_SSOT_v0100.json", "kind": "copy", "path": "canonical", "into": "column_names"},
-  {"key": "vdf_fin_period", "system": "VDF", "rel": "functional modules/VDF/VDF_FinPeriod_SSOT_v0101.json", "kind": "copy", "path": "fin_period", "into": "fin_period"}
+  {
+   "key": "vrn_date",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json",
+   "kind": "regex",
+   "path": "datetime_patterns",
+   "prefix": "DATE_",
+   "domain": "date"
+  },
+  {
+   "key": "vrn_ticker",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json",
+   "kind": "regex",
+   "path": "ticker_patterns",
+   "prefix": "TICKER_",
+   "domain": "ticker"
+  },
+  {
+   "key": "vrn_contact",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_Contact_Regex_v0100.json",
+   "kind": "regex",
+   "path": "patterns",
+   "prefix": "CONTACT_",
+   "domain": "contact"
+  },
+  {
+   "key": "vrn_number",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_NumberFormat_Regex_v0100.json",
+   "kind": "regex",
+   "path": "number_patterns",
+   "prefix": "NUMBER_",
+   "domain": "number"
+  },
+  {
+   "key": "vrn_date_norm",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json",
+   "kind": "copy",
+   "path": "normalization_notes_20260925",
+   "into": "date_norm"
+  },
+  {
+   "key": "vrn_broker_v0102",
+   "system": "VRN",
+   "rel": "functional modules/VRN/VRN_Broker_Dict_v0102.json",
+   "kind": "broker_records",
+   "path": "brokers"
+  },
+  {
+   "key": "vrn_broker_v0100",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_Broker_Dict_v0100.json",
+   "kind": "broker_zh",
+   "path": "brokers"
+  },
+  {
+   "key": "vrn_broker_ext",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_Broker_Dict_v0100.json",
+   "kind": "broker_ext",
+   "path": "brokers_extended"
+  },
+  {
+   "key": "vrn_rating",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_Rating_Dict_v0100.json",
+   "kind": "rating_sets",
+   "path": "keyword_sets"
+  },
+  {
+   "key": "vrn_fin_metrics",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_FinData_Synonym_v0100.json",
+   "kind": "copy",
+   "path": "metrics",
+   "into": "fin_metrics"
+  },
+  {
+   "key": "vrn_fin_statements",
+   "system": "VRN",
+   "rel": "functional modules/VRN/knowledge/VRN_FinStatement_Synonym_v0100.json",
+   "kind": "copy",
+   "path": "statements",
+   "into": "fin_statements"
+  },
+  {
+   "key": "vdf_columns",
+   "system": "VDF",
+   "rel": "functional modules/VDF/VDF_NameSynonym_SSOT_v0100.json",
+   "kind": "copy",
+   "path": "canonical",
+   "into": "column_names"
+  },
+  {
+   "key": "vdf_fin_period",
+   "system": "VDF",
+   "rel": "functional modules/VDF/VDF_FinPeriod_SSOT_v0101.json",
+   "kind": "copy",
+   "path": "fin_period",
+   "into": "fin_period"
+  }
  ],
- "sibling_dirs": {"VRN": "03_VRN", "VDF": "02_VDF"},
- "sibling_skip": ["_retired", "VIA_RetiredEngines", "references", "intake", "__pycache__", ".git", "graphify-out", "VIA_Reports"],
+ "sibling_dirs": {
+  "VRN": "03_VRN",
+  "VDF": "02_VDF"
+ },
+ "sibling_skip": [
+  "_retired",
+  "VIA_RetiredEngines",
+  "references",
+  "intake",
+  "__pycache__",
+  ".git",
+  "graphify-out",
+  "VIA_Reports"
+ ],
  "date_formats": {
-  "year": {"store": "YYYY", "example": "2025", "regex": "^(19|20)\\d{2}$"},
-  "quarter": {"store": "YYYYQn", "example": "2025Q3", "regex": "^(19|20)\\d{2}Q[1-4]$"},
-  "half": {"store": "YYYYHn", "example": "2025H1", "regex": "^(19|20)\\d{2}H[12]$"},
-  "month": {"store": "YYYY-MM", "example": "2025-09", "regex": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$"},
-  "date": {"store": "YYYY-MM-DD", "example": "2025-09-30", "regex": "^(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"},
+  "year": {
+   "store": "YYYY",
+   "example": "2025",
+   "regex": "^(19|20)\\d{2}$"
+  },
+  "quarter": {
+   "store": "YYYYQn",
+   "example": "2025Q3",
+   "regex": "^(19|20)\\d{2}Q[1-4]$"
+  },
+  "half": {
+   "store": "YYYYHn",
+   "example": "2025H1",
+   "regex": "^(19|20)\\d{2}H[12]$"
+  },
+  "month": {
+   "store": "YYYY-MM",
+   "example": "2025-09",
+   "regex": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$"
+  },
+  "date": {
+   "store": "YYYY-MM-DD",
+   "example": "2025-09-30",
+   "regex": "^(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+  },
   "why": "存的格式統一(顯示另轉)。季別用 YYYYQn:倉內 JSON 實際用法 YYYYQn 5 處 · YYYY-Qn 1 處;日期 yyyy-MM-dd 已有冊用;月份 YYYY-MM 對到 VRN YEAR_MONTH。兩位數年 / 民國年的換算照 date_norm(VRN 2026-09-25 規則)。操作員要改哪一格,出本冊新版"
  },
  "out_dir": "VIA_Reports/vcgc/ssot_union",
- "backup_dir": "_retired/ssot_union_{ts}"
+ "backup_dir": "_retired/ssot_union_{ts}",
+ "broker_rulings": {
+  "order": "操作員 2026-12-12 19:24 裁定:麥格理正典 MCQ(照 2026-10-05 令「兆豐Mega 麥格理MCQ」;19:24 打的 MQC 是筆誤,收成別名)· 華南永昌 HUANAN · BofA/美林、野村照聯集冊已有裁定(沒裁過的維持待裁)",
+  "canonical": {
+   "MACQUARIE": "MCQ",
+   "MACQ": "MCQ",
+   "MAQ": "MCQ",
+   "MQ": "MCQ",
+   "MQC": "MCQ",
+   "HNSC": "HUANAN"
+  },
+  "extra_aliases": {
+   "MCQ": [
+    "MQC"
+   ]
+  },
+  "pending": [
+   "NOMURA vs NMR / NOM(聯集冊沒有裁定)"
+  ],
+  "how": "聯集冊 key_alias 與這裡的 canonical 合併(這裡蓋過);中央冊舊紀錄併進正典鍵那條,舊條留著加 superseded_by;別名索引改指正典鍵,逐條列 RULED"
+ }
 }

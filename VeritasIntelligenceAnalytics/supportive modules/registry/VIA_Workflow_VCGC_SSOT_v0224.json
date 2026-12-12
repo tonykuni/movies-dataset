@@ -6142,27 +6142,55 @@
      "code": "VCGC-WKF070-STP001",
      "alias": "check",
      "name": "後端燈 + 鎖冊驗",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_DiagramEngine_v0100.py\" check"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_DiagramEngine_v0100.py\" check",
+     "engine": "docs/handoff/ai/VCGC_DiagramEngine_v*.py",
+     "verb": "check",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_DiagramEngine",
+     "what": "後端燈 + 鎖冊驗"
     },
     {
      "code": "VCGC-WKF070-STP002",
      "alias": "build",
      "name": "出系統圖頁",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_DiagramEngine_v0100.py\" build --open"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_DiagramEngine_v0100.py\" build --open",
+     "engine": "docs/handoff/ai/VCGC_DiagramEngine_v*.py",
+     "verb": "build --open",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_DiagramEngine",
+     "what": "出系統圖頁"
     },
     {
      "code": "VCGC-WKF070-STP003",
      "alias": "lock",
      "name": "頁面對位",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_DiagramEngine_v0100.py\" lock --html VIA_Reports/vcgc/diagram/DIAGRAM_latest.html"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_DiagramEngine_v0100.py\" lock --html VIA_Reports/vcgc/diagram/DIAGRAM_latest.html",
+     "engine": "docs/handoff/ai/VCGC_DiagramEngine_v*.py",
+     "verb": "lock --html VIA_Reports/vcgc/diagram/DIAGRAM_latest.html",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_DiagramEngine",
+     "what": "頁面對位"
     },
     {
      "code": "VCGC-WKF070-STP004",
      "alias": "selftest",
      "name": "自測",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_DiagramEngine_v0100.py\" --selftest"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_DiagramEngine_v0100.py\" --selftest",
+     "engine": "docs/handoff/ai/VCGC_DiagramEngine_v*.py",
+     "verb": "--selftest",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_DiagramEngine",
+     "what": "自測"
     }
-   ]
+   ],
+   "tests": {
+    "self": "VCGC_DiagramEngine_v0100.py --selftest",
+    "cross": [
+     "X-REQ",
+     "X-NUM"
+    ],
+    "real": "容器(倉內鎖冊 + 五繪圖工具);主機沒實跑"
+   }
   },
   {
    "code": "VCGC-WKF071",
@@ -6202,27 +6230,55 @@
      "code": "VCGC-WKF071-STP001",
      "alias": "plan",
      "name": "乾跑(只算不寫)",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_ZipIntegrate_v0100.py\" plan"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_ZipIntegrate_v0100.py\" plan",
+     "engine": "docs/handoff/ai/VCGC_ZipIntegrate_v*.py",
+     "verb": "plan",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_ZipIntegrate",
+     "what": "乾跑(只算不寫)"
     },
     {
      "code": "VCGC-WKF071-STP002",
      "alias": "run",
      "name": "整合 + 全景檢視",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_ZipIntegrate_v0100.py\" run --open"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_ZipIntegrate_v0100.py\" run --open",
+     "engine": "docs/handoff/ai/VCGC_ZipIntegrate_v*.py",
+     "verb": "run --open",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_ZipIntegrate",
+     "what": "整合 + 全景檢視"
     },
     {
      "code": "VCGC-WKF071-STP003",
      "alias": "review",
      "name": "只檢視",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_ZipIntegrate_v0100.py\" review --open"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_ZipIntegrate_v0100.py\" review --open",
+     "engine": "docs/handoff/ai/VCGC_ZipIntegrate_v*.py",
+     "verb": "review --open",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_ZipIntegrate",
+     "what": "只檢視"
     },
     {
      "code": "VCGC-WKF071-STP004",
      "alias": "selftest",
      "name": "自測",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_ZipIntegrate_v0100.py\" --selftest"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_ZipIntegrate_v0100.py\" --selftest",
+     "engine": "docs/handoff/ai/VCGC_ZipIntegrate_v*.py",
+     "verb": "--selftest",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_ZipIntegrate",
+     "what": "自測"
     }
-   ]
+   ],
+   "tests": {
+    "self": "VCGC_ZipIntegrate_v0100.py --selftest",
+    "cross": [
+     "X-REQ",
+     "X-NUM"
+    ],
+    "real": "容器 + 主機模擬(舊分家 h5);主機 run --finish 待操作員實跑"
+   }
   },
   {
    "code": "VCGC-WKF072",
@@ -6230,7 +6286,7 @@
    "name": "SSOT 全面整合(只增不減除衝突)→ 中央冊新版 / 主機共用冊",
    "kind": "procedure",
    "version": "v0100",
-   "updated_at": "2026-12-12T10:40:00Z",
+   "updated_at": "2026-12-12T11:40:00Z",
    "spec": {
     "goal": "VCGC / VRN / VDF 散在各冊的正則 · 同義字 · 日期 · email · 券商 · 評等併進中央冊,一字不少;衝突列出待裁",
     "requirements": [
@@ -6247,7 +6303,7 @@
     "entry": "python3 \"docs/handoff/ai/VCGC_SsotUnion_v0100.py\" run",
     "books": [
      "VCGC_SsotUnion_SSOT_v0100.json",
-     "VIA_Central_Synonym_Regex_v0112.json"
+     "VIA_Central_Synonym_Regex_v0113.json"
     ]
    },
    "plan": {
@@ -6257,35 +6313,64 @@
     "owner": "AI(VCGC)· 主機實跑與衝突裁定 = 操作員",
     "remaining": [
      "⑦",
-     "衝突 12 條待裁"
-    ]
+     "NOMURA vs NMR / NOM 待裁(操作員 2026-12-12 19:24:其餘照聯集冊已有裁定)"
+    ],
+    "rulings": "操作員 2026-12-12 19:24:麥格理 MCQ(照 10-05 令;MQC 收成別名)· 華南永昌 HUANAN · BofA/野村照聯集冊已裁 → 中央冊 v0113"
    },
    "steps": [
     {
      "code": "VCGC-WKF072-STP001",
      "alias": "plan",
      "name": "乾跑(只算不寫)",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_SsotUnion_v0100.py\" plan"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_SsotUnion_v0100.py\" plan",
+     "engine": "docs/handoff/ai/VCGC_SsotUnion_v*.py",
+     "verb": "plan",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_SsotUnion",
+     "what": "乾跑(只算不寫)"
     },
     {
      "code": "VCGC-WKF072-STP002",
      "alias": "run",
      "name": "整合(倉:出中央冊新版號)",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_SsotUnion_v0100.py\" run"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_SsotUnion_v0100.py\" run",
+     "engine": "docs/handoff/ai/VCGC_SsotUnion_v*.py",
+     "verb": "run",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_SsotUnion",
+     "what": "整合(倉:出中央冊新版號)"
     },
     {
      "code": "VCGC-WKF072-STP003",
      "alias": "host",
      "name": "主機:只補固定檔名共用冊",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_SsotUnion_v0100.py\" run --fixed-only"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_SsotUnion_v0100.py\" run --fixed-only",
+     "engine": "docs/handoff/ai/VCGC_SsotUnion_v*.py",
+     "verb": "run --fixed-only",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_SsotUnion",
+     "what": "主機:只補固定檔名共用冊"
     },
     {
      "code": "VCGC-WKF072-STP004",
      "alias": "selftest",
      "name": "自測",
-     "cmd": "python3 \"docs/handoff/ai/VCGC_SsotUnion_v0100.py\" --selftest"
+     "cmd": "python3 \"docs/handoff/ai/VCGC_SsotUnion_v0100.py\" --selftest",
+     "engine": "docs/handoff/ai/VCGC_SsotUnion_v*.py",
+     "verb": "--selftest",
+     "inside": "VCGC",
+     "evidence": "self:VCGC_SsotUnion",
+     "what": "自測"
     }
-   ]
+   ],
+   "tests": {
+    "self": "VCGC_SsotUnion_v0100.py --selftest",
+    "cross": [
+     "X-REQ",
+     "X-NUM"
+    ],
+    "real": "容器(倉內 run 出 v0112 · v0113)+ 主機模擬 --fixed-only YELLOW;主機實跑待操作員"
+   }
   }
  ],
  "prior": "VIA_Workflow_VCGC_SSOT_v0223.json",

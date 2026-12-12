@@ -135,12 +135,23 @@ def _pat(v) -> str | None:
 
 
 class Union:
-    def __init__(self, central: dict, union_book: dict | None):
+    def __init__(self, central: dict, union_book: dict | None, rulings: dict | None = None):
         self.book = copy.deepcopy(central)
         self.rows: list = []
+        self.ruled: set = set()                            # 操作員 / 聯集冊已裁定而改指向的路徑(只增檢查放行,逐條列 RULED)
         ub = union_book or {}
+        rulings = rulings or {}
         self.deny = {str(x).strip().lower() for x in ub.get("deny", [])}
-        self.key_alias = {str(k).upper(): str(v).upper() for k, v in (ub.get("key_alias") or {}).items() if isinstance(v, str)}
+        self.key_alias = {}                                # 聯集冊 key_alias 兩種寫法都收:"X": "Y" 或 "X": {"canonical": "Y", "why": …}
+        for k, v in (ub.get("key_alias") or {}).items():
+            c = v.get("canonical") if isinstance(v, dict) else v
+            if isinstance(c, str) and c.strip():
+                self.key_alias[str(k).upper()] = c.strip().upper()
+        for k, c in (rulings.get("canonical") or {}).items():  # 操作員這一輪的裁定蓋過聯集冊
+            if str(k).upper() != str(c).upper():
+                self.key_alias[str(k).upper()] = str(c).upper()
+        self.ruling_order = rulings.get("order", "")
+        self.extra_aliases = rulings.get("extra_aliases") or {}
         self.fine_of = {str(k).upper(): str(v).upper() for k, v in (ub.get("fine_of") or {}).items() if isinstance(v, str)}
         self.union_broker: dict[str, set] = {}
         for alias, ents in ((ub.get("scopes") or {}).get("broker") or {}).items():
@@ -225,7 +236,7 @@ class Union:
         R = (self.book.get("brokers") or {}).get("records", {})
         have = Counter(IX[str(a).strip().lower()] for a in aliases if str(a).strip().lower() in IX and IX[str(a).strip().lower()] in R)
         if have:                                           # 同一家已經有紀錄(別的冊先到 / 前一版已收)→ 用同一條正典鍵,重跑才穩;聯集冊不在也一樣
-            return have.most_common(1)[0][0]
+            return self.canon(have.most_common(1)[0][0])
         votes = Counter()
         for a in aliases:
             ks = self.union_broker.get(str(a).strip().lower(), set())
@@ -302,6 +313,52 @@ class Union:
                 KW[low] = lv
                 self.row(src["key"], "ratings", str(w), "ADD", lv)
 
+    def apply_rulings(self) -> None:
+        """已裁定的正典鍵(聯集冊 key_alias + 操作員裁定):舊紀錄併進正典鍵那條,舊條留著加 superseded_by;
+        別名索引改指正典鍵。這是『除非衝突』那條路:每一處改指都列 RULED,只增檢查只放行這些路徑。"""
+        sec = self.book.setdefault("brokers", {"records": {}, "alias_index": {}})
+        if not isinstance(sec, dict):
+            return
+        R, IX = sec.setdefault("records", {}), sec.setdefault("alias_index", {})
+        why = self.ruling_order or "聯集冊 key_alias 已裁定"
+        for k in list(R):
+            c = self.canon(k)
+            if c == k or not isinstance(R[k], dict):
+                continue
+            old, tgt = R[k], R.setdefault(c, {"aliases": [], "sources": []})
+            tgt.setdefault("aliases", [])
+            tgt.setdefault("sources", [])
+            for a in [k] + list(old.get("aliases", [])):
+                if a not in tgt["aliases"]:
+                    tgt["aliases"].append(a)
+            for s_ in old.get("sources", []):
+                if s_ not in tgt["sources"]:
+                    tgt["sources"].append(s_)
+            for f in ("zh", "en", "country", "type"):
+                if old.get(f) and f not in tgt:
+                    tgt[f] = old[f]
+            if old.get("superseded_by") != c:
+                old["superseded_by"] = c
+                self.row("rulings", "brokers", f"{k} → {c}", "RULED", why)
+        for a, k in list(IX.items()):
+            c = self.canon(k)
+            if c != k:
+                IX[a] = c
+                self.ruled.add(f"/brokers/alias_index/{a}")
+                self.row("rulings", "brokers", f"{a}: {k} → {c}", "RULED", why)
+        for c, als in self.extra_aliases.items():
+            c = self.canon(c)
+            tgt = R.setdefault(c, {"aliases": [], "sources": []})
+            for a in als if isinstance(als, list) else []:
+                low = str(a).strip().lower()
+                if IX.get(low, c) != c:
+                    self.row("rulings", "brokers", a, "CONFLICT", f"裁定要收進 {c},但別名已指到 {IX[low]}")
+                    continue
+                if a not in tgt.setdefault("aliases", []):
+                    tgt["aliases"].append(a)
+                    IX[low] = c
+                    self.row("rulings", "brokers", a, "ADD", f"{c}(操作員裁定加收的別名)")
+
     def seed_union(self) -> None:
         """聯集冊裡沒爭議(只指一家 / 一級)的別名也收進索引,有爭議的照聯集冊自己的裁定不重判。"""
         sec = self.book.setdefault("brokers", {"records": {}, "alias_index": {}})
@@ -316,11 +373,14 @@ class Union:
                 KW[low] = next(iter(lvs))
 
 
-def preserved(old, new) -> list:
-    """只增不減的證明:舊冊每一條 (路徑, 值) 都要在新冊原封不動。回不符的路徑。"""
+def preserved(old, new, allow: set | None = None) -> list:
+    """只增不減的證明:舊冊每一條 (路徑, 值) 都要在新冊原封不動。回不符的路徑。allow = 已裁定改指的路徑(列 RULED 的那些)。"""
     bad = []
+    allow = allow or set()
 
     def walk(a, b, path):
+        if path in allow:
+            return
         if isinstance(a, dict):
             if not isinstance(b, dict):
                 bad.append(path or "/")
@@ -339,27 +399,33 @@ def preserved(old, new) -> list:
     return bad
 
 
-def _deep_add(cur, new, path: str, rows: list):
-    """只增:缺的鍵補上;清單把沒有的項目接在後面;同位置不同的值不動、記 CONFLICT。"""
+def _deep_add(cur, new, path: str, rows: list, canon=None, ruled: set | None = None):
+    """只增:缺的鍵補上;清單把沒有的項目接在後面;同位置不同的值不動、記 CONFLICT。
+    例外只有已裁定的券商正典鍵:別名索引舊值照裁定就是新值(canon(舊) == 新)→ 改指、記 RULED。"""
     if isinstance(cur, dict) and isinstance(new, dict):
         for k, v in new.items():
             if k not in cur:
                 cur[k] = copy.deepcopy(v)
                 rows.append({"section": path.split("/")[1] if "/" in path else path, "key": f"{path}/{k}", "status": "ADD"})
             else:
-                cur[k] = _deep_add(cur[k], v, f"{path}/{k}", rows)
+                cur[k] = _deep_add(cur[k], v, f"{path}/{k}", rows, canon, ruled)
         return cur
     if isinstance(cur, list) and isinstance(new, list):
         add = [x for x in new if x not in cur]
         if add:
             rows.append({"section": path.split("/")[1] if "/" in path else path, "key": path, "status": "ADD", "why": f"清單補 {len(add)} 項"})
         return cur + copy.deepcopy(add)
+    if cur != new and canon and ruled is not None and path.startswith("/brokers/alias_index/") \
+            and isinstance(cur, str) and canon(cur) == new:
+        ruled.add(path)
+        rows.append({"section": "brokers", "key": path, "status": "RULED", "why": f"{cur} → {new}(已裁定正典鍵)"})
+        return new
     if cur != new:
         rows.append({"section": path.split("/")[1] if "/" in path else path, "key": path, "status": "CONFLICT", "why": "共用冊已有不同值,照舊"})
     return cur
 
 
-def merge_fixed(old: dict, central_new: dict, sections: list) -> tuple[dict, list]:
+def merge_fixed(old: dict, central_new: dict, sections: list, canon=None, ruled: set | None = None) -> tuple[dict, list]:
     """固定檔名共用冊:只補(新段整段補;已有的段逐層補鍵 · 清單接後面);同位置不同值不動、記 CONFLICT。"""
     out, rows = copy.deepcopy(old), []
     for s in sections:
@@ -368,7 +434,7 @@ def merge_fixed(old: dict, central_new: dict, sections: list) -> tuple[dict, lis
                 out[s] = copy.deepcopy(central_new[s])
                 rows.append({"section": s, "key": "*", "status": "ADD"})
             else:
-                out[s] = _deep_add(out[s], central_new[s], f"/{s}", rows)
+                out[s] = _deep_add(out[s], central_new[s], f"/{s}", rows, canon, ruled)
     return out, rows
 
 
@@ -381,8 +447,9 @@ def run(verb: str, via: Path, rules: dict | None = None, fixed_only: bool = Fals
         return {"tool": TAG, "lamp": "RED", "why": f"找不到中央冊 {rules['central']['glob']}", "rows": []}
     central = jload(cpath)
     upath = tail(via, rules["central"]["union_glob"])
-    U = Union(central, jload(upath) if upath else None)
+    U = Union(central, jload(upath) if upath else None, rules.get("broker_rulings"))
     progress(10, f"中央冊 {cpath.name} · 聯集冊 {upath.name if upath else '—'}")
+    U.apply_rulings()                                       # 先照已裁定的正典鍵整理中央冊,再收各來源(來源別名才不會被當成衝突)
     if not upath:
         U.row("union_book", "brokers", rules["central"]["union_glob"], "MISSING",
               "聯集冊不在 → 券商正典鍵照中央已收的紀錄,沒收過的用來源自己的代碼(拒絕名單也沒有)")
@@ -418,7 +485,7 @@ def run(verb: str, via: Path, rules: dict | None = None, fixed_only: bool = Fals
     U.seed_union()
     U.add_copy({"key": "rules.date_formats"}, {k: v for k, v in rules.get("date_formats", {}).items() if k != "why"}, "date_formats")
     tally = Counter(r["status"] for r in U.rows)
-    lost = preserved(central, U.book)
+    lost = preserved(central, U.book, U.ruled)
     changed = U.book != central
     newver = None
     res = {"tool": TAG, "verb": verb, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "via": str(via), "central": cpath.name,
@@ -437,16 +504,19 @@ def run(verb: str, via: Path, rules: dict | None = None, fixed_only: bool = Fals
         U.book.update(version=f"v{n:04d}", prior=cpath.name, ts=time.strftime("%Y-%m-%d %H:%M"))
         U.book[f"union_v{n:04d}"] = {"req": rules.get("req"), "order": rules.get("order"), "tool": TAG,
                                      "tally": dict(tally), "sources": srcs, "conflicts": res["conflicts"],
-                                     "policy": rules.get("policy"), "date_formats_why": rules.get("date_formats", {}).get("why")}
+                                     "policy": rules.get("policy"), "date_formats_why": rules.get("date_formats", {}).get("why"),
+                                     "broker_rulings": rules.get("broker_rulings"),
+                                     "ruled": [r for r in U.rows if r["status"] == "RULED"]}
         res["new_central"] = newver.name
     fx = via / rules["shared_fixed"].get("where", ".") / rules["shared_fixed"]["name"]
     if fx.is_file():
         old = jload(fx)
+        fruled: set = set()
         new, frows = merge_fixed(old, U.book, [s for s in U.book if s not in ("schema", "policy", "version", "prior", "batch", "ts")
-                                               and not s.startswith(("why", "union_v"))])
+                                               and not s.startswith(("why", "union_v"))], U.canon, fruled)
         res["fixed"] = {"path": str(fx), "added": sum(r["status"] == "ADD" for r in frows),
                         "conflict": sum(r["status"] == "CONFLICT" for r in frows), "rows": frows[:200],
-                        "lost": preserved(old, new)}
+                        "ruled": sum(r["status"] == "RULED" for r in frows), "lost": preserved(old, new, fruled)}
     if verb == "run":
         if newver:
             _write_atomic(newver, (json.dumps(U.book, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
@@ -464,7 +534,7 @@ def run(verb: str, via: Path, rules: dict | None = None, fixed_only: bool = Fals
     miss = tally.get("MISSING", 0)
     nconf = len(res["conflicts"])
     res["lamp"] = "YELLOW" if (nconf or miss or (res["fixed"] and res["fixed"]["conflict"])) else "GREEN"
-    res["why"] = (f"新增 {tally.get('ADD', 0)} · 相同 {tally.get('SAME', 0)} · 衝突待裁 {tally.get('CONFLICT', 0)} · "
+    res["why"] = (f"新增 {tally.get('ADD', 0)} · 相同 {tally.get('SAME', 0)} · 衝突待裁 {tally.get('CONFLICT', 0)} · 照裁定改指 {tally.get('RULED', 0)} · "
                   f"拒絕 {tally.get('DENIED', 0)} · 壞樣式 {tally.get('BAD', 0)} · 找不到來源 {miss}")
     if verb == "run":
         od = via / rules["out_dir"]
@@ -570,8 +640,25 @@ def selftest() -> int:
             and any(x["status"] == "CONFLICT" for x in mrows), mrows)
         chk("重跑:全是 SAME / 已裁的衝突,不再出新版號", not (reg / "VIA_Central_Synonym_Regex_v0102.json").exists()
             and r2["tally"].get("ADD", 0) == 0, r2["tally"])
+        cen2 = {"regex": {}, "brokers": {"records": {"MACQUARIE": {"aliases": ["Macquarie", "MQ"], "sources": ["s"]}},
+                                         "alias_index": {"macquarie": "MACQUARIE", "mq": "MACQUARIE"}}}
+        u2 = Union(cen2, {"key_alias": {"MQ": {"canonical": "MCQ", "why": "x"}, "MACQUARIE": {"canonical": "MCQ"}},
+                          "scopes": {"broker": {"macquarie research": [{"canonical": "MAQ"}]}}},
+                   {"canonical": {"MAQ": "MCQ"}, "extra_aliases": {"MCQ": ["MQC"]}})
+        u2.apply_rulings()
+        u2.add_brokers({"key": "t"}, [{"code": "MAQ", "aliases": ["Macquarie Research", "Macquarie"]}])
+        B2 = u2.book["brokers"]
+        chk("裁定正典鍵:聯集冊 key_alias(字典寫法)+ 操作員裁定 → 舊條併進 MCQ、舊條留 superseded_by、索引改指 RULED、只增檢查放行、來源別名不衝突",
+            B2["records"]["MACQUARIE"].get("superseded_by") == "MCQ" and "MACQUARIE" in B2["records"]["MCQ"]["aliases"]
+            and "MQC" in B2["records"]["MCQ"]["aliases"] and B2["alias_index"]["mq"] == "MCQ"
+            and B2["alias_index"].get("macquarie research") == "MCQ" and preserved(cen2, u2.book, u2.ruled) == []
+            and preserved(cen2, u2.book) != [] and not any(x["status"] == "CONFLICT" for x in u2.rows), u2.rows)
+        fb, frw = merge_fixed({"brokers": {"alias_index": {"mq": "MACQUARIE", "x": "OTHER"}}}, u2.book, ["brokers"], u2.canon, fr := set())
+        chk("共用冊:索引舊值照裁定改指(RULED,放行);不是裁定的不同值照舊記衝突",
+            fb["brokers"]["alias_index"]["mq"] == "MCQ" and fr == {"/brokers/alias_index/mq"}
+            and fb["brokers"]["alias_index"]["x"] == "OTHER", frw)
         ub = reg / "VIA_SSOT_SynonymUnion_v0100.json"
-        ub.rename(root / "ub.json")                          # 主機沒帶聯集冊:中央已收的券商照原正典鍵,不得滿地衝突
+        ub.rename(root / "ub.json")                         # 主機沒帶聯集冊:中央已收的券商照原正典鍵,不得滿地衝突
         r3 = run("plan", via, r)
         ub3 = [x for x in r3["rows"] if x["src"] == "union_book"]
         chk("聯集冊不在:已收的券商照中央原鍵(Megabank 仍歸 MEGA,不衝突)· 記一列 MISSING",
