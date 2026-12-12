@@ -12290,12 +12290,12 @@
    "code": "VCGC-REQ391",
    "subsystem": "VCGC",
    "topic": "研報字典併入中央冊:券商字典 · 評等清單(含代碼)· 目標價清單(含本次 / 前次錨點)· 電話 / email / 日期正則 —— 只增不減不衝突",
-   "requirement": "操作員 2026-12-13 00:47:附 regex 字典 .py(電話台北 / 香港含嚴格版 · email 具名群組 · 日期全型態)· BROKER_DICT(台資 16 家 + 外資 13 家,DOMESTIC / FOREIGN)· VIA_TEMPORAL_REGEX_SCHEMA(跟 REQ386 已收那份位元組相同,不重收),並貼 TARGET_PRICE_LIST(TP · FV · TP_SCENARIO)· TARGET_PRICE_TIMING_ANCHORS(本次 / 前次)· 前處理去字 · 防呆正則 · BROKER_RATING_LIST(代碼 1–5 · 0),令「只增不減不衝突」。原文轉 JSON 存 VCGC_ResearchLexicon_SSOT_v0100;VCGC_SsotUnion 加三種收法(rating_list:別名照最細一級 + code 收 rating_codes · synonyms_from_list / synonyms_map:同義字只接新字,字已在別的鍵 = 衝突不收)與券商 category 欄;拒絕名單改成只略過那個名字(代碼 / 正名被拒才整條不收,CICC 仍整條不收)。中央冊 v0114 → v0115:新增 52 · 相同 1100 · 遺失 0;重跑新增 0。衝突 1 條待裁:Outperform 中央判 STRONG_BUY、本次清單判 Buy(中央照舊)。野村 NMR / NOM 仍待裁。正則以 RX_LIB_* · TEMPORAL_LIB_* 另收,不蓋 REQ386 的 TEMPORAL_*;年份樣式仍要照批 472 YEAR_BY_ROSTER 先查名冊。",
+   "requirement": "操作員 2026-12-13 00:47:附 regex 字典 .py(電話台北 / 香港含嚴格版 · email 具名群組 · 日期全型態)· BROKER_DICT(台資 16 家 + 外資 13 家,DOMESTIC / FOREIGN)· VIA_TEMPORAL_REGEX_SCHEMA(跟 REQ386 已收那份位元組相同,不重收),並貼 TARGET_PRICE_LIST(TP · FV · TP_SCENARIO)· TARGET_PRICE_TIMING_ANCHORS(本次 / 前次)· 前處理去字 · 防呆正則 · BROKER_RATING_LIST(代碼 1–5 · 0),令「只增不減不衝突」。原文轉 JSON 存 VCGC_ResearchLexicon_SSOT_v0100;VCGC_SsotUnion v0101(v0100 一字不動)加三種收法(rating_list:別名照最細一級 + code 收 rating_codes · synonyms_from_list / synonyms_map:同義字只接新字,字已在別的鍵 = 衝突不收)與券商 category 欄;拒絕名單改成只略過那個名字(代碼 / 正名被拒才整條不收,CICC 仍整條不收)。中央冊 v0114 → v0115:新增 52 · 相同 1100 · 遺失 0;重跑新增 0。衝突 1 條待裁:Outperform 中央判 STRONG_BUY、本次清單判 Buy(中央照舊)。野村 NMR / NOM 仍待裁。正則以 RX_LIB_* · TEMPORAL_LIB_* 另收,不蓋 REQ386 的 TEMPORAL_*;年份樣式仍要照批 472 YEAR_BY_ROSTER 先查名冊。",
    "status": "RECORDED",
    "homes": [
     "supportive modules/registry/VCGC_ResearchLexicon_SSOT_v0100.json",
-    "supportive modules/registry/VCGC_SsotUnion_SSOT_v0100.json",
-    "docs/handoff/ai/VCGC_SsotUnion_v0100.py",
+    "supportive modules/registry/VCGC_SsotUnion_SSOT_v0101.json",
+    "docs/handoff/ai/VCGC_SsotUnion_v0101.py",
     "supportive modules/registry/VIA_Central_Synonym_Regex_v0115.json"
    ],
    "workflow": "VCGC-WKF072"
