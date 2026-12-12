@@ -599,3 +599,10 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 同一行 PS 改叫 `VCGC_ZipIntegrate run --finish`:整合 → 全景檢視 → Graphify 紀錄(`CGC_MDL280 graphify run --system VCGC`;沒有隔離 graphify 環境 = 灰,不在這裡裝)→ 01_VCGC 本地備份 → 交接卡,同一頁 · 同一包 paste。
 - 備份照第五章六問預設:只備 01_VCGC 程式與冊(不帶 VIA_Reports · _retired)· 本機非 OneDrive `~/_via_backups/VCGC` · 先寫 `.sdd_tmp` 驗過再換名 · 留 5 份,舊的搬 `_rotated`(以搬代刪)· Fail-Closed(編譯紅 / 整合被拒就零寫入)· 不碰 git。`VIA_DailyBackup` full 要整倉三冊與 VDF / VRN 管理器才過閘,分家副本不用它(缺口記黃)。
 - 交接卡照第六章 6.1 第四組:`VIA_Reports/vcgc/integrate/HANDOFF_VCGC_latest.md`(+ 時戳一份,只增)。
+
+**2026-12-12 18:11 操作員令「將所有 ssot regex 同義字 date year/quarter yyyy-mm 全部整合 email broker dict rating list sync vrn vdf 只增不減除非衝突」(VCGC-REQ385)**
+
+- 工具 `VCGC_SsotUnion`(冊 `VCGC_SsotUnion_SSOT` 尾版):中央冊 `VIA_Central_Synonym_Regex` 尾版是正本,一字不改;VRN / VDF 的正則 · 日期 · email · 數字格式 · 券商冊 · 評等表 · 財報同義字 · 欄名只補沒有的。同名不同內容、一個別名指到兩家 = 衝突,不收,逐條列待裁;聯集冊拒絕名單照擋。
+- 日期存法:年 `YYYY` · 季 `YYYYQn` · 半年 `YYYYHn` · 月 `YYYY-MM` · 日 `YYYY-MM-DD`(顯示另轉);兩位數年 / 民國年換算照 VRN 2026-09-25 規則。要改哪一格,出冊新版。
+- 倉內 `run` 出中央冊新版號;主機 `run --fixed-only` 不出新版號,只補 01_VCGC 固定檔名共用冊(舊檔副本留 `_retired/ssot_union_<時間>`)。VRN / VDF 的冊只讀,它們自己重讀共用冊;VDF 副本跟新版不同時,只報告,由 VDF 自己重抄。
+- 一行 `run --finish` 已含這一步(在 Graphify 之前)。

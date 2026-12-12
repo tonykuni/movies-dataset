@@ -1,0 +1,507 @@
+{
+ "schema": "VIA.WorkflowTaxonomy.v1",
+ "version": "v0105",
+ "owner": "VCGC",
+ "ts": "2026-12-12T10:40:00Z",
+ "req": "VCGC-REQ378",
+ "operator_order": "2026-12-11「所有流程也要大歸類 workflow for vcgc vrn vdf」",
+ "scope": {
+  "books": {
+   "VCGC": "supportive modules/registry/VIA_Workflow_VCGC_SSOT_v*.json",
+   "VRN": "supportive modules/registry/VIA_Workflow_VRN_SSOT_v*.json",
+   "VDF": "supportive modules/registry/VIA_Workflow_VDF_SSOT_v*.json"
+  },
+  "rule": "只讀三本工作流冊的尾版;歸類結果不寫回任何工作流冊(VRN / VDF 的冊與步驟正主不動),只出 VIA_Reports/vcgc/WFTAX_latest.{json,html}。"
+ },
+ "method": {
+  "text": "alias + name(小寫)",
+  "score": "每個類別的關鍵字命中數;同分取 classes 順序較前者;零分 = UNCLASSIFIED(紅,要補關鍵字或 overrides)",
+  "overrides": "關鍵字判不準的流程在 overrides 指定類別,每條要寫 why;overrides 優先於分數",
+  "confidence": "override = 1.0;否則 首名分 /(首名分 + 次名分),低於 0.6 標 REVIEW(黃)"
+ },
+ "classes": [
+  {
+   "id": "C1",
+   "key": "orchestrate",
+   "zh": "入口與編排",
+   "en": "Entry & Orchestration",
+   "fn_category": "orchestration",
+   "kw": [
+    "入口",
+    "中樞",
+    "迴圈",
+    "loop",
+    "hub",
+    "出口",
+    "exit",
+    "啟動",
+    "launch",
+    "fastrun",
+    "快跑",
+    "串測",
+    "鏈站",
+    "startup",
+    "activate",
+    "並行啟動",
+    "entry"
+   ]
+  },
+  {
+   "id": "C2",
+   "key": "fetch",
+   "zh": "資料擷取與入庫",
+   "en": "Data Fetch & Load",
+   "fn_category": "ingestion",
+   "kw": [
+    "日更",
+    "daily_update",
+    "akshare",
+    "宇宙",
+    "universe",
+    "backfill",
+    "分批",
+    "data_plane",
+    "資料平面",
+    "實抓",
+    "live_fill",
+    "入庫",
+    "持股",
+    "holdings",
+    "api 鑰",
+    "api_keys",
+    "總經",
+    "macro",
+    "fetch",
+    "代號",
+    "名單"
+   ]
+  },
+  {
+   "id": "C3",
+   "key": "doc_nlp",
+   "zh": "文件擷取與 NLP",
+   "en": "Document Extraction & NLP",
+   "fn_category": "parsing",
+   "kw": [
+    "研報",
+    "全文",
+    "首頁",
+    "firstpage",
+    "nlp",
+    "ocr",
+    "文字",
+    "版面",
+    "六層",
+    "six_layers",
+    "extract",
+    "擷取還原",
+    "插件",
+    "plugins",
+    "semantic",
+    "reconstruct",
+    "邏輯庫",
+    "logic"
+   ]
+  },
+  {
+   "id": "C4",
+   "key": "analytics",
+   "zh": "分析與報告",
+   "en": "Analytics & Reports",
+   "fn_category": "analytics_nlp",
+   "kw": [
+    "量化",
+    "quant",
+    "etf",
+    "aum",
+    "營收",
+    "vtmra",
+    "vatetf",
+    "因子",
+    "特徵",
+    "features",
+    "技術指標",
+    "report_rows",
+    "報告",
+    "單股",
+    "single_stock",
+    "情緒",
+    "sentiment",
+    "上漲空間",
+    "adj close",
+    "daytrade",
+    "當沖",
+    "export-vap"
+   ]
+  },
+  {
+   "id": "C5",
+   "key": "validate",
+   "zh": "驗證與對帳",
+   "en": "Validation & Reconciliation",
+   "fn_category": "validation",
+   "kw": [
+    "驗收",
+    "acceptance",
+    "無缺漏",
+    "completeness",
+    "對帳",
+    "reconcile",
+    "交叉",
+    "crosscheck",
+    "核對",
+    "驗證",
+    "verify",
+    "期別",
+    "對齊",
+    "align",
+    "判定",
+    "qualify",
+    "sdd",
+    "fidelity",
+    "現查"
+   ]
+  },
+  {
+   "id": "C6",
+   "key": "ssot_registry",
+   "zh": "SSOT · 註冊 · 編號",
+   "en": "SSOT, Registry & Numbering",
+   "fn_category": "normalization",
+   "kw": [
+    "ssot",
+    "同義字",
+    "regex",
+    "編號",
+    "numbering",
+    "發號",
+    "註冊",
+    "registration",
+    "registry",
+    "登錄",
+    "憲法",
+    "constitution",
+    "分享",
+    "share",
+    "provenance",
+    "證據保留",
+    "intake",
+    "eps",
+    "金額單位",
+    "bloomberg",
+    "存放碼",
+    "正規化",
+    "normalization"
+   ]
+  },
+  {
+   "id": "C7",
+   "key": "env_tools",
+   "zh": "環境 · 加速 · 工具",
+   "en": "Environment, Acceleration & Tools",
+   "fn_category": "configuration",
+   "kw": [
+    "環境",
+    "env",
+    "安裝",
+    "install",
+    "加速器",
+    "accel",
+    "libs",
+    "工具",
+    "tool",
+    "mcp",
+    "deploy",
+    "部署",
+    "gate",
+    "token",
+    "polars",
+    "skill",
+    "技能",
+    "claude.md",
+    "claude_md",
+    "temp"
+   ]
+  },
+  {
+   "id": "C8",
+   "key": "monitor_ui",
+   "zh": "監控 · U/I · 交接",
+   "en": "Monitoring, UI & Handoff",
+   "fn_category": "ui_reporting",
+   "kw": [
+    "監控",
+    "monitor",
+    "u/i",
+    "ui",
+    "視覺",
+    "visual",
+    "工作台",
+    "workbench",
+    "一覽",
+    "overview",
+    "dashboard",
+    "現況",
+    "status",
+    "同步台",
+    "synchronizer",
+    "交接",
+    "handoff",
+    "進度",
+    "卡片",
+    "全景",
+    "panorama",
+    "互監",
+    "九格",
+    "顯示"
+   ]
+  },
+  {
+   "id": "C9",
+   "key": "safety",
+   "zh": "守門 · 備份 · 修復",
+   "en": "Guards, Backup & Repair",
+   "fn_category": "security_governance",
+   "kw": [
+    "備份",
+    "backup",
+    "重工",
+    "rework",
+    "守門",
+    "guard",
+    "退役",
+    "prune",
+    "bare except",
+    "bare_except",
+    "衝突",
+    "conflict",
+    "哨兵",
+    "sentinel",
+    "凍結",
+    "freeze",
+    "審計",
+    "audit",
+    "安全同步",
+    "safe_sync",
+    "graph",
+    "修",
+    "repair",
+    "亂碼",
+    "glyph",
+    "降壓"
+   ]
+  }
+ ],
+ "overrides": {
+  "VCGC-WKF003": {
+   "class": "C1",
+   "why": "AI 經中樞的讀改流程:整條開發動作的編排(讀 → 閘 → 新版 → 自測 → 註冊),不是單一工具"
+  },
+  "VCGC-WKF004": {
+   "class": "C5",
+   "why": "SDD 驗證與收尾:靜態自測 → 交叉測 → 實測 → 加鎖"
+  },
+  "VCGC-WKF009": {
+   "class": "C9",
+   "why": "全景稽核修復鏈:AST 稽核與純增量修"
+  },
+  "VCGC-WKF010": {
+   "class": "C3",
+   "why": "統一 NLP 強化鏈(文字正規化 / 表格 / 版面 / 角色)"
+  },
+  "VCGC-WKF018": {
+   "class": "C8",
+   "why": "ui_engine:環境檢查後出自適應 HTML U/I"
+  },
+  "VCGC-WKF021": {
+   "class": "C6",
+   "why": "收尾登錄:補登 · 族歸屬 · 編號 / 版本清單"
+  },
+  "VCGC-WKF024": {
+   "class": "C1",
+   "why": "VRN-2 向 VRN-1 只讀借用 · 整合閘(跨版本整合編排)"
+  },
+  "VCGC-WKF025": {
+   "class": "C8",
+   "why": "三日進度:鎖住成功 → 未完成分類 → 出 U/I(進度顯示)"
+  },
+  "VCGC-WKF026": {
+   "class": "C7",
+   "why": "libs 治理盤:套件 × 環境普查"
+  },
+  "VCGC-WKF038": {
+   "class": "C8",
+   "why": "滑鼠操作台 U/I"
+  },
+  "VCGC-WKF040": {
+   "class": "C2",
+   "why": "VQG 產出增量入 Parquet 庫"
+  },
+  "VCGC-WKF041": {
+   "class": "C8",
+   "why": "近完工狀態鎖定(進度狀態)"
+  },
+  "VCGC-WKF042": {
+   "class": "C7",
+   "why": "省 Token 全景卡 + 同一組 MCP(工具)"
+  },
+  "VCGC-WKF049": {
+   "class": "C1",
+   "why": "FastRun:一次過閘 · 三系統唯讀檢查並行(編排)"
+  },
+  "VCGC-WKF050": {
+   "class": "C3",
+   "why": "桌機 NLP 收件四動詞"
+  },
+  "VCGC-WKF054": {
+   "class": "C9",
+   "why": "via-graph 建圖快照 · via-bak 一鍵還原 / 備份卡"
+  },
+  "VCGC-WKF057": {
+   "class": "C1",
+   "why": "GOVERNANCE-ADDENDUM:三道啟動(開工編排)"
+  },
+  "VCGC-WKF058": {
+   "class": "C6",
+   "why": "主機全景報告複核:SSOT 副本 · 四碼正則"
+  },
+  "VCGC-WKF059": {
+   "class": "C7",
+   "why": "CLAUDE.md 合併(AI 工具規則)"
+  },
+  "VCGC-WKF063": {
+   "class": "C7",
+   "why": "開發唯一入口 gate:工具註冊與引導"
+  },
+  "VCGC-WKF065": {
+   "class": "C6",
+   "why": "工作流大歸類:分類冊(註冊類)"
+  },
+  "VDF-WKF002": {
+   "class": "C1",
+   "why": "VDF 鏈站序(編排)"
+  },
+  "VDF-WKF004": {
+   "class": "C2",
+   "why": "VDF 日更擷取"
+  },
+  "VDF-WKF005": {
+   "class": "C5",
+   "why": "資料庫治理:盤點 → 覆蓋 → 缺口清單"
+  },
+  "VDF-WKF011": {
+   "class": "C2",
+   "why": "輸入範圍迴圈:清單 → 持股 → 價量 / 籌碼擷取"
+  },
+  "VDF-WKF014": {
+   "class": "C2",
+   "why": "擷取大族群:名單增減 · 同一 as-of 日"
+  },
+  "VDF-WKF017": {
+   "class": "C5",
+   "why": "AKShare × 官方交叉比對"
+  },
+  "VDF-WKF018": {
+   "class": "C2",
+   "why": "每個人輸入自己的 API 鑰(擷取用)"
+  },
+  "VDF-WKF020": {
+   "class": "C6",
+   "why": "統一 SSOT 分享:三代號宇宙一份 · sha 鎖"
+  },
+  "VDF-WKF021": {
+   "class": "C5",
+   "why": "資料庫狀態:清點 → 核對"
+  },
+  "VDF-WKF025": {
+   "class": "C6",
+   "why": "輸入輸出註冊:版本號 + 註冊時間"
+  },
+  "VDF-WKF027": {
+   "class": "C6",
+   "why": "財報金額單位與顯示律"
+  },
+  "VDF-WKF029": {
+   "class": "C9",
+   "why": "名稱亂碼解碼與就地反解(修復)"
+  },
+  "VDF-WKF031": {
+   "class": "C2",
+   "why": "輸出快:增量不重抓 · 失敗序列修正(擷取)"
+  },
+  "VDF-WKF036": {
+   "class": "C8",
+   "why": "輸出參數分類別 × 分引擎矩陣 · 依矩陣顯示"
+  },
+  "VDF-WKF037": {
+   "class": "C9",
+   "why": "etf_book as_of 轉 ISO 修復"
+  },
+  "VRN-WKF005": {
+   "class": "C3",
+   "why": "VRN 邏輯庫 × 財務邏輯 × NLP 摘要"
+  },
+  "VRN-WKF010": {
+   "class": "C5",
+   "why": "個股 / 非個股車道能力檢查(只讀驗證)"
+  },
+  "VRN-WKF011": {
+   "class": "C4",
+   "why": "報告一行一單位(報告轉接層)"
+  },
+  "VRN-WKF012": {
+   "class": "C6",
+   "why": "財報頁 EPS 取值律(規則冊)"
+  },
+  "VRN-WKF015": {
+   "class": "C4",
+   "why": "個股統一矩陣 ADJ CLOSE 讀 VDF 日價(分析矩陣)"
+  },
+  "VRN-WKF019": {
+   "class": "C9",
+   "why": "SystemManager 自檢補強"
+  },
+  "VRN-WKF020": {
+   "class": "C9",
+   "why": "SystemManager 自測提速 · bridges 語法樹"
+  },
+  "VRN-WKF025": {
+   "class": "C5",
+   "why": "財報列標 → 標準鍵 · 期別對齊 · 同年驗算"
+  },
+  "VRN-WKF026": {
+   "class": "C4",
+   "why": "報告對照價 · 上漲空間"
+  },
+  "VRN-WKF027": {
+   "class": "C2",
+   "why": "過去視窗已落盤不重跑(MarketFetch 擷取)"
+  },
+  "VCGC-WKF068": {
+   "class": "C6",
+   "why": "下載引擎清點 · 對倉 · 收件前盤點(註冊類)"
+  },
+  "VCGC-WKF069": {
+   "class": "C6",
+   "why": "NLP 展開 · 改名 · 統一註冊(註冊類)"
+  },
+  "VCGC-WKF070": {
+   "class": "C8",
+   "why": "圖表視覺鎖冊 + 繪圖引擎(U/I 類)"
+  },
+  "VCGC-WKF071": {
+   "class": "C7",
+   "why": "工具部署 + 檢視(環境 · 加速 · 工具類)"
+  },
+  "VCGC-WKF072": {
+   "class": "C6",
+   "why": "SSOT 整合 · 同義字 · 正則(SSOT 類)"
+  }
+ },
+ "why_v0101": "加 VCGC-WKF068(VCGC_EngineIntake · REQ381)歸 C6 註冊類;v0100 一字不動",
+ "why_v0102": "加 VCGC-WKF069 歸 C6 註冊類;v0101 一字不動",
+ "prior": "VCGC_WorkflowTaxonomy_SSOT_v0104.json",
+ "why_v0103": "加 VCGC-WKF070 歸 C8 U/I 類;v0102 一字不動",
+ "why_v0104": "加 VCGC-WKF071 歸 C7;v0103 一字不動",
+ "why_v0105": "加 VCGC-WKF072 歸 C6;v0104 一字不動"
+}

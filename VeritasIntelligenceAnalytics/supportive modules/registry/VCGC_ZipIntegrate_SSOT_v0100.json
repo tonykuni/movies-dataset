@@ -386,6 +386,22 @@
  "review_skip_why": "_fill/ 是倉裡現役鎖冊工具的副本(主機缺才補),不是外來新引擎;進件檢視(EngineIntake)只看包的其餘成員 —— 主機模擬時網路工具本體被當成 MOPS 檔而誤紅",
  "finish": [
   {
+   "key": "ssot_union",
+   "zh": "SSOT 整合(正則 · 同義字 · 日期 · email · 券商 · 評等;只增不減除衝突)",
+   "tool": "docs/handoff/ai/VCGC_SsotUnion_v*.py",
+   "args": [
+    "run",
+    "--fixed-only"
+   ],
+   "timeout": 900,
+   "rc_lamp": {
+    "0": "GREEN",
+    "1": "RED",
+    "2": "YELLOW"
+   },
+   "why": "操作員 2026-12-12 18:11(VCGC-REQ385):中央冊照整合包帶來的版號;主機旁邊 03_VRN / 02_VDF 的冊只讀;新東西只補 01_VCGC 固定檔名共用冊(VRN_SharedSSOTLink 讀它)"
+  },
+  {
    "key": "graphify",
    "zh": "Graphify 紀錄(VCGC 局部圖 · 本機 AST)",
    "tool": "supportive modules/registry/CGC_MDL280_VCGCAgentOSHub_v*.py",

@@ -1,0 +1,51 @@
+{
+ "schema": "VCGC_SsotUnion_SSOT/v1",
+ "version": "v0100",
+ "ts": "2026-12-12 18:30",
+ "req": "VCGC-REQ385",
+ "order": "操作員 2026-12-12 18:11:「將所有 ssot regex 同義字 date year/quarter yyyy-mm 全部整合 email broker dict rating list sync vrn vdf 只增不減除非衝突」",
+ "policy": {
+  "base": "中央冊 VIA_Central_Synonym_Regex 尾版是正本:它有的鍵一個字都不改、不刪",
+  "only_add": "別冊的條目只補中央冊沒有的;同一條已經在(樣式 / 別名完全相同)= SAME 不重複收",
+  "conflict": "同名不同內容、或同一個別名指到兩個不同正典鍵 = CONFLICT:不收進去,逐條列在 conflicts 待操作員裁定",
+  "deny": "VIA_SSOT_SynonymUnion 的 deny 名單(大陸券商 · 摩通)照擋:不收進 brokers,列 DENIED",
+  "write": "只出新版號檔(前版一字不動);主機上的固定檔名共用冊 VIA_Shared_SSOT_Regex_Synonyms.json 只補鍵,舊檔先搬 _retired/ssot_union_<時間>/",
+  "other_systems": "VRN / VDF 的冊只讀;VCGC 不寫它們的夾。它們讀共用冊(VRN 由 VRN_SharedSSOTLink 自己重連;VDF 的副本由 VDF 自己重抄)"
+ },
+ "central": {
+  "glob": "supportive modules/registry/VIA_Central_Synonym_Regex_v[0-9][0-9][0-9][0-9].json",
+  "union_glob": "supportive modules/registry/VIA_SSOT_SynonymUnion_v[0-9][0-9][0-9][0-9].json"
+ },
+ "shared_fixed": {
+  "name": "VIA_Shared_SSOT_Regex_Synonyms.json",
+  "where": ".",
+  "why": "主機 01_VCGC 根目錄的固定檔名共用冊(VRN_SharedSSOTLink v0102 讀它;VDF 有一份同內容的副本)。倉裡沒有這本 → 倉內跑只出中央冊新版"
+ },
+ "sources": [
+  {"key": "vrn_date", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json", "kind": "regex", "path": "datetime_patterns", "prefix": "DATE_", "domain": "date"},
+  {"key": "vrn_ticker", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json", "kind": "regex", "path": "ticker_patterns", "prefix": "TICKER_", "domain": "ticker"},
+  {"key": "vrn_contact", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_Contact_Regex_v0100.json", "kind": "regex", "path": "patterns", "prefix": "CONTACT_", "domain": "contact"},
+  {"key": "vrn_number", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_NumberFormat_Regex_v0100.json", "kind": "regex", "path": "number_patterns", "prefix": "NUMBER_", "domain": "number"},
+  {"key": "vrn_date_norm", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_TickerDate_Regex_v0100.json", "kind": "copy", "path": "normalization_notes_20260925", "into": "date_norm"},
+  {"key": "vrn_broker_v0102", "system": "VRN", "rel": "functional modules/VRN/VRN_Broker_Dict_v0102.json", "kind": "broker_records", "path": "brokers"},
+  {"key": "vrn_broker_v0100", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_Broker_Dict_v0100.json", "kind": "broker_zh", "path": "brokers"},
+  {"key": "vrn_broker_ext", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_Broker_Dict_v0100.json", "kind": "broker_ext", "path": "brokers_extended"},
+  {"key": "vrn_rating", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_Rating_Dict_v0100.json", "kind": "rating_sets", "path": "keyword_sets"},
+  {"key": "vrn_fin_metrics", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_FinData_Synonym_v0100.json", "kind": "copy", "path": "metrics", "into": "fin_metrics"},
+  {"key": "vrn_fin_statements", "system": "VRN", "rel": "functional modules/VRN/knowledge/VRN_FinStatement_Synonym_v0100.json", "kind": "copy", "path": "statements", "into": "fin_statements"},
+  {"key": "vdf_columns", "system": "VDF", "rel": "functional modules/VDF/VDF_NameSynonym_SSOT_v0100.json", "kind": "copy", "path": "canonical", "into": "column_names"},
+  {"key": "vdf_fin_period", "system": "VDF", "rel": "functional modules/VDF/VDF_FinPeriod_SSOT_v0101.json", "kind": "copy", "path": "fin_period", "into": "fin_period"}
+ ],
+ "sibling_dirs": {"VRN": "03_VRN", "VDF": "02_VDF"},
+ "sibling_skip": ["_retired", "VIA_RetiredEngines", "references", "intake", "__pycache__", ".git", "graphify-out", "VIA_Reports"],
+ "date_formats": {
+  "year": {"store": "YYYY", "example": "2025", "regex": "^(19|20)\\d{2}$"},
+  "quarter": {"store": "YYYYQn", "example": "2025Q3", "regex": "^(19|20)\\d{2}Q[1-4]$"},
+  "half": {"store": "YYYYHn", "example": "2025H1", "regex": "^(19|20)\\d{2}H[12]$"},
+  "month": {"store": "YYYY-MM", "example": "2025-09", "regex": "^(19|20)\\d{2}-(0[1-9]|1[0-2])$"},
+  "date": {"store": "YYYY-MM-DD", "example": "2025-09-30", "regex": "^(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"},
+  "why": "存的格式統一(顯示另轉)。季別用 YYYYQn:倉內 JSON 實際用法 YYYYQn 5 處 · YYYY-Qn 1 處;日期 yyyy-MM-dd 已有冊用;月份 YYYY-MM 對到 VRN YEAR_MONTH。兩位數年 / 民國年的換算照 date_norm(VRN 2026-09-25 規則)。操作員要改哪一格,出本冊新版"
+ },
+ "out_dir": "VIA_Reports/vcgc/ssot_union",
+ "backup_dir": "_retired/ssot_union_{ts}"
+}
