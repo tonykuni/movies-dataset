@@ -12509,6 +12509,22 @@
    "version": "v0101",
    "timeout_seconds": 600,
    "registered_at": "2026-12-07T07:27:38Z"
+  },
+  "C-vdf-dataplane-v0109": {
+   "argv": [
+    "functional modules/VDF/VDF_MDL020_DataPlane_v0109.py",
+    "--selftest"
+   ],
+   "success_marker": "[計] VDF_MDL020_DataPlane v0109 自測 15/15 PASS",
+   "scope": "VDF_MDL020_DataPlane_v0109.py(VDF-REQ084 · 引擎專用庫收進資料家 parquet · 清單 / status 記來源庫)",
+   "dependencies": [
+    "functional modules/VDF/VDF_MDL020_DataPlane_v*.py",
+    "functional modules/VDF/VDF_DataPlane_SSOT_v0105.json"
+   ],
+   "version": "v0109",
+   "timeout_seconds": 1800,
+   "updated_at": "2026-12-13T20:30:00Z",
+   "registered_at": "2026-12-13T20:30:00Z"
   }
  },
  "work_items": [
@@ -24251,6 +24267,20 @@
    "verified_at": "2026-12-07T07:31:06Z",
    "verified_why": "handoff test rc 0 · 標記已見(容器;未在主機實跑)",
    "receipt": "docs/handoff/evidence/C-layout-tableerrors-v0101.json"
+  },
+  {
+   "id": "VDF-REQ084:C-vdf-dataplane-v0109",
+   "requirement": "VDF-REQ084",
+   "case": "C-vdf-dataplane-v0109",
+   "state": "VERIFIED",
+   "owner": "AI",
+   "reason": "操作員 2026-12-13「輸出的資料庫要不要整合」→ 邏輯整合:專用庫 10 表收進 parquet(範圍冊 v0105 engine_dbs),11 表照列不收(engine_dbs_pending)",
+   "next": "handoff test C-vdf-dataplane-v0109;主機一行 parquet sync → parquet status(未在主機實跑)",
+   "updated_at": "2026-12-13T20:40:00Z",
+   "registered_at": "2026-12-13T20:30:00Z",
+   "verified_at": "2026-12-13T20:40:00Z",
+   "verified_why": "handoff test rc 0 · 標記見到 · 自測 15/15 ×3(含前版 v0108)(容器;暫存資料家經 VDF_SystemManager_v0214 parquet sync / status 實跑)",
+   "receipt": "docs/handoff/evidence/C-vdf-dataplane-v0109.json"
   }
  ],
  "retired_files": {
