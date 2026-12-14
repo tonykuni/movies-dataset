@@ -650,3 +650,41 @@ python3 "$E" digest <日誌>             # 跑測日誌只留判決行(紅日誌
 - 併法照 `VCGC_SsotUnion`:中央冊只補不蓋;同位置不同值 = CONFLICT 列出、中央照舊、待操作員裁定(例:Outperform 中央 STRONG_BUY · 清單 Buy)。正則另取前綴(`RX_LIB_*` · `TEMPORAL_LIB_*`)收,不蓋既有同名樣式。
 - 本次 / 前次目標價分辨用中央冊 `synonyms.TARGET_PRICE_CURRENT` / `TARGET_PRICE_PREVIOUS`;評等代碼(1 強買 … 5 強賣 · 0 未評等)在 `rating_codes`。年份樣式不管哪一套,仍先照批 472 `YEAR_BY_ROSTER` 查股票名冊。
 - 聯集冊拒絕名單:只略過被拒的那個名字;券商代碼或正名本身被拒才整條不收。
+
+**2026-12-14 11:33 操作員令「加入 CLAUDE.md · AGENTS.md」:兩份外部稿 ——(甲)VCGC 唯一入口 · 工具組合 · 在地五夾獨立 · 向外呼叫斷開 · 註冊後再找一輪;(乙)Python 模組化 · 每動詞印結果 · 每支 .py 印摘要矩陣 · 加速器 / 網路注入 · PS 薄殼(VCGC-REQ392;不是律。照 12-08 段做法:只收不違反現行裁定的部分,名稱換成本倉真的那一個,對不上的列待裁定 29–31)**
+
+- **外部稿名稱對照**(補 12-08 那張表;本倉沒有的不照名字另造):
+
+  | 外部稿寫的 | 本倉真的那一個 | 狀態 |
+  |---|---|---|
+  | `VIA_VCGC_FunctionInventory_SSOT.json` | 工具註冊清單(token `tools`)+ `registry-sync --apply`;引擎版本冊 `VIA_EngineVersion_Register` | 已有 |
+  | `panorama.manifest.json` · `sha256_16` | 全景監控頁 `VIA_Reports/panorama/dashboard_latest.html` + 鎖定帳 `sha256_lf` | 已有 |
+  | `ssot_pinned_bundle.json` | 各系統自己釘的中央冊版本(VDF 漂移檢查現在比對中央冊 v0108 / RegexDict v0100,見 REQ388 交 VDF 項) | 各系統自己做;VCGC 只出共用冊 |
+  | `vcgc_env_manifest.json` · `via_core` · `vdf_venv` · `vrn_venv` | Baseline 冊的境名 | 見待裁定 22 |
+  | `vcgc_sdd_surgical_patch` · `.sdd_tmp` / `.sdd_bak` · `LKGC` | 12-08 表已對照(薄尾新版號 + 原子換檔 + 鎖定帳) | 已有 |
+  | `VCGC_RegisterBackupActivate_v0100.py` | 本倉沒有;註冊 = `registry-sync --apply` + 編號,備份 = `VCGC_ZipIntegrate run --finish` 的備份步 | 不另做 |
+  | `memsearch`(Agent-Mem) | agent-memory `memory_search` | 已有 |
+  | OmniRoute `127.0.0.1:20128/v1` | 照 12-07:只探測 ONLINE,不進任何引擎或 VCGC 動詞的執行路徑 | 已有 |
+  | Ponytail 七階 YAGNI 梯 | CLAUDE.md §1 ⑤ 極簡梯 | 已有 |
+  | `vcgc/verb_reporter.py` · `CommandRunTracker` · `emit_verb_result` · `emit_summary_matrix` | 本倉沒有共用庫;各管理器寫收據 JSON,ZipIntegrate PS 印摘要 | 缺口,見待裁定 31 |
+  | `vcgc/accel_runtime.py` · `accel_env()` · `vcgc.net_support` | 12-08 表(加速器橋 · 網路橋) | 已有 |
+  | 八動詞 BOOT / LOCATE / SCAN / PATCH / VERIFY / AUDIT / SYNC / SHIP | 各 SystemManager 自報的 `verbs --json`(裁定 ⑬) | 不改名 |
+  | 網路套件釘版(`curl_cffi==0.17.0` 等) | 12-03 擷取棧版本表(REQ335)為準 | 不另抄 |
+
+- **收進來的**:
+  1. **在地五夾**(新):`01_VCGC` 是唯一開發入口;`02_VDF` · `02_VRN` · `03_VRN` · `99-VRN測試專案` 各自獨立開發與實測。`99-VRN測試專案` = VRN 在地實測沙盒,只收樣本輸入與輸出,回寫唯讀收據交 `01_VCGC` 登記。`02_VRN` / `03_VRN` 主次照 REQ390 `VCGC_TwinReconcile`(唯讀比對;定界由操作員)。
+  2. **零跨夾匯入**(§0 已有,補說法):子系統程式不 `import` VCGC 的 `CGC_*` / `VCGC_*`,`sys.path` 不指向兄弟夾;用到別系統的地方要有退路。
+  3. **向外呼叫**:子系統執行期只准走授權的外連 —— 對外擷取引擎經 `[VIA:NET-BRIDGE]` + 該步子行程的同意閘;遙測、靜默 API、執行期 git 拉取不准。安裝要聯網只走 `via-install`(操作員的手)。MOPS 照 12-08 段。
+  4. **做完註冊 → 再找一輪**(新):收工前先註冊(`registry-sync` · 鎖定帳 · `handoff checkpoint`),再從 VCGC 跑第二輪:token `delta` · Graphify 局部(STALE 先重建)· 重工守門 · 跨夾匯入 / MOPS 網路橋 · 鎖定帳只增;第二輪沒過不寫收尾,漏的當輪補註冊或列成待辦。
+  5. **每動詞印結果 · 每支 .py 印摘要矩陣**(新;只用在新檔與新版號,舊檔不追改):每個動詞結束印一行(動詞 · 狀態 · 耗時 · 精簡結果);每支 `.py` 結束印摘要矩陣(工作數 · 過 / 敗 · 耗時 · 執行緒 · 加速器有沒有生效 · 網路棧 · 備份)。給機器讀的 JSON 一行走 stderr;MCP stdio 模式整段走 stderr。
+  6. **PS 進度行**(12-08 範本的補充):進度行可帶加速器顯示代碼 `[PROGRESS:NN%|ACCxx] 說明`;PS 解析兩種寫法都收(有沒有 `|ACCxx`)。
+- **不收**:
+  - 子系統全面禁 GitHub / 外網 —— VDF 對外擷取就是它的業務;AI 的推送 / 開 PR 照 CLAUDE.md §4(待裁定 29)。
+  - 嚴禁裸 `requests` / `httpx`(裁定 17:既有不禁)。
+  - 每支既有 `.ps1` 補錨點與進度條(裁定 10 · 待裁定 24:只新檔)。
+  - 先把剪貼簿存檔、再叫 AI 讀(繞過 token 卡與工具閘;12-08 段同理不收)。
+  - MOPS 檔連一般加速器也不掛 —— 併入待裁定 26,裁定前照 26 的保守邊。
+- **待操作員裁定(29 起列在這裡;198–241 行的 1–28 不動)**:
+  29. 「向外呼叫全面斷開 · 禁 GitHub」只管子系統執行期,還是也管 AI 的開發動作(fetch PR · 推送 · 開 PR)?(裁定前:只管子系統執行期;AI 開發動作照 §4。)
+  30. `99-VRN測試專案` 由誰管:VRN 自己的 SystemManager,還是 VCGC?(裁定前:當 VRN 的夾,VCGC 只讀它的收據。)
+  31. 每動詞結果 / 摘要矩陣:做一支共用庫(各系統怎麼用而不違反「不 import VCGC」?),還是只定格式、各系統各自實作?(裁定前:只定格式;VCGC 新檔先照做,VDF / VRN 交它們自己的管理器。)
