@@ -1,0 +1,203 @@
+{
+  "schema": "via.accelerator.ssot/1.0",
+  "ssot_id": "VIA-ACCELERATOR-SSOT",
+  "version": "2026.07.18.001",
+  "canonical_filename": "VIA_Accelerator_SSOT.v001.json",
+  "created_utc": "2026-07-18T00:00:00Z",
+  "governance": {
+    "mode": "append-only-versioned",
+    "conflict_policy": "missing=apply; identical=skip; divergent=proposed_and_review",
+    "canonical_mutation": "forbidden",
+    "consumer_policy": "load-read-only-and-record-byte-sha256",
+    "lane_policy": "maximum-six-lanes; one-writer-per-lane",
+    "network_policy": "consumer-defined; no network required by SSOT"
+  },
+  "defaults": {
+    "max_concurrency": 6,
+    "refresh_milliseconds": 125,
+    "default_timeout_seconds": 120,
+    "default_max_retries": 1,
+    "cpu_high_watermark": 85,
+    "cpu_low_watermark": 55,
+    "max_payload_items": 5000,
+    "checkpoint_format": "jsonl",
+    "text_encoding": "utf-8-no-bom"
+  },
+  "accelerators": [
+    {
+      "id": "A01",
+      "key": "A01_PS7_AUTO_RELAUNCH",
+      "enabled": true,
+      "category": "runtime",
+      "description_zh": "偵測並轉入 PowerShell 7，完整轉送已綁定參數。"
+    },
+    {
+      "id": "A02",
+      "key": "A02_FAST_PREFLIGHT",
+      "enabled": true,
+      "category": "validation",
+      "description_zh": "先驗證必要版本、路徑、命令與 SSOT 結構，失敗即短路。"
+    },
+    {
+      "id": "A03",
+      "key": "A03_COMMAND_LOOKUP_CACHE",
+      "enabled": true,
+      "category": "cache",
+      "description_zh": "快取命令解析結果，避免重複 Get-Command。"
+    },
+    {
+      "id": "A04",
+      "key": "A04_SHORT_RUN_PATH",
+      "enabled": true,
+      "category": "filesystem",
+      "description_zh": "路徑過長時改用短版 run-local 目錄。"
+    },
+    {
+      "id": "A05",
+      "key": "A05_SIX_LANE_SCHEDULER",
+      "enabled": true,
+      "category": "scheduler",
+      "description_zh": "最多六線排程，同一 Lane 同時只允許一個 writer。"
+    },
+    {
+      "id": "A06",
+      "key": "A06_ADAPTIVE_THROTTLE",
+      "enabled": true,
+      "category": "scheduler",
+      "description_zh": "依 CPU 高低水位動態升降併發。"
+    },
+    {
+      "id": "A07",
+      "key": "A07_PRIORITY_QUEUE",
+      "enabled": true,
+      "category": "scheduler",
+      "description_zh": "依 priority、estimated cost 與 ID 進行穩定排序。"
+    },
+    {
+      "id": "A08",
+      "key": "A08_BOUNDED_OUTPUT_BUFFER",
+      "enabled": true,
+      "category": "memory",
+      "description_zh": "限制單一任務輸出筆數，避免記憶體無界成長。"
+    },
+    {
+      "id": "A09",
+      "key": "A09_TASK_DEFINITION_HASH",
+      "enabled": true,
+      "category": "integrity",
+      "description_zh": "以 SHA-256 識別任務、資料與 SSOT 版本。"
+    },
+    {
+      "id": "A10",
+      "key": "A10_INCREMENTAL_SKIP",
+      "enabled": true,
+      "category": "incremental",
+      "description_zh": "相同 hash 的既有成功結果直接跳過。"
+    },
+    {
+      "id": "A11",
+      "key": "A11_APPEND_ONLY_CHECKPOINT",
+      "enabled": true,
+      "category": "resilience",
+      "description_zh": "以 JSONL 追加 checkpoint 與事件，不回寫歷史列。"
+    },
+    {
+      "id": "A12",
+      "key": "A12_RETRY_BACKOFF_JITTER",
+      "enabled": true,
+      "category": "resilience",
+      "description_zh": "失敗採指數退避及 jitter 後受限重試。"
+    },
+    {
+      "id": "A13",
+      "key": "A13_PER_TASK_TIMEOUT",
+      "enabled": true,
+      "category": "resilience",
+      "description_zh": "每項任務具獨立 timeout，避免永久等待。"
+    },
+    {
+      "id": "A14",
+      "key": "A14_NATIVE_ARGUMENT_ARRAY",
+      "enabled": true,
+      "category": "process",
+      "description_zh": "原生命令以 ArgumentList 傳入，不組字串執行。"
+    },
+    {
+      "id": "A15",
+      "key": "A15_DEPENDENCY_SHORTCUT",
+      "enabled": true,
+      "category": "workflow",
+      "description_zh": "依賴失敗或來源不存在時短路，成功分支仍可繼續。"
+    },
+    {
+      "id": "A16",
+      "key": "A16_RENDER_RATE_LIMIT",
+      "enabled": true,
+      "category": "ui",
+      "description_zh": "限制進度更新頻率，降低終端閃爍與渲染成本。"
+    },
+    {
+      "id": "A17",
+      "key": "A17_RESPONSIVE_CONSOLE_UI",
+      "enabled": true,
+      "category": "ui",
+      "description_zh": "依終端寬度截斷內容並調整進度列。"
+    },
+    {
+      "id": "A18",
+      "key": "A18_SMOOTH_RATE_AND_ETA",
+      "enabled": true,
+      "category": "telemetry",
+      "description_zh": "以 EMA 平滑速度與 ETA，避免數值跳動。"
+    },
+    {
+      "id": "A19",
+      "key": "A19_STRUCTURED_TELEMETRY",
+      "enabled": true,
+      "category": "telemetry",
+      "description_zh": "輸出可機讀的 JSON、CSV、JSONL 與 hash 證據。"
+    },
+    {
+      "id": "A20",
+      "key": "A20_REPORT_ONCE_PIPELINE",
+      "enabled": true,
+      "category": "reporting",
+      "description_zh": "任務完成後一次彙整報告，避免 worker 共寫同檔。"
+    }
+  ],
+  "bindings": {
+    "Invoke-VIA-PS7-20Accelerator-UI": {
+      "enabled_ids": [
+        "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10",
+        "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20"
+      ]
+    },
+    "VIA_EnvManager_Deploy_VMT": {
+      "enabled_ids": ["A02", "A09", "A11", "A12", "A13", "A14", "A19", "A20"],
+      "settings": {
+        "native_timeout_seconds": 1800,
+        "native_max_retries": 2
+      }
+    },
+    "VeritasMailTracker_v1": {
+      "enabled_ids": ["A02", "A08", "A09", "A11", "A15", "A19", "A20"],
+      "settings": {
+        "max_inbox_rows": 5000
+      }
+    },
+    "vmt_process_mining": {
+      "enabled_ids": ["A02", "A04", "A08", "A09", "A10", "A11", "A15", "A19", "A20"],
+      "settings": {
+        "max_events": 5000,
+        "incremental_skip": true
+      }
+    }
+  },
+  "evidence": {
+    "expected_accelerator_count": 20,
+    "required_id_sequence": [
+      "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10",
+      "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20"
+    ]
+  }
+}
