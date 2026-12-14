@@ -1,6 +1,6 @@
 # VIA 接手必讀(跨 AI 版:ChatGPT · Codex · 其他代理)
 
-本檔是 `CLAUDE.md` 的精簡版,給 Claude 以外的 AI 讀。`CLAUDE.md` 自 2026-12-10 起只放核心與 VCGC 工具閘;完整規則、原文與待裁定 1–28 在規則全冊 `VeritasIntelligenceAnalytics/docs/policy/VIA_CLAUDE_Rulebook_v0100.md`(用省 Token `read` 看段落樹,只讀要的一段)。以 `CLAUDE.md`、規則全冊與政策冊 `VIA_Policy_Laws_SSOT` 尾版為準;對不上時以它們為準,並回報差異。
+本檔是 `CLAUDE.md` 的精簡版,給 Claude 以外的 AI 讀。`CLAUDE.md` 自 2026-12-10 起只放核心與 VCGC 工具閘;完整規則、原文與待裁定 1–31 在規則全冊 `VeritasIntelligenceAnalytics/docs/policy/VIA_CLAUDE_Rulebook_v0100.md`(用省 Token `read` 看段落樹,只讀要的一段)。以 `CLAUDE.md`、規則全冊與政策冊 `VIA_Policy_Laws_SSOT` 尾版為準;對不上時以它們為準,並回報差異。
 操作員授權與當則指令優先;不從舊對話推定沒跑過的實測已成功。〔VCGC-REQ263〕
 
 ## 0 系統身分
@@ -36,6 +36,12 @@ VIA_FROM_VCGC=YES python3 "$V" functions        # AI 必用功能卡,照卡上�
 - 每支新 `.py` 帶既有加速器橋 `[VIA:ACCEL-BRIDGE]`;對外擷取的再帶網路工具橋;以語法樹真的匯入 + 執行時載得到才算。
 - PowerShell 只進環境與呼叫 Python 入口;邏輯全寫在 Python。不改既有 `.ps1`。禁用 TA-Lib。新檔不含本機路徑。
 - 刪舊版:三條都過才刪(`chain` 沒人載入 · 拿掉後尾版每個動詞實跑過 · 已鎖成功數不變);薄尾鏈上的前版不刪。
+
+## 3.5 在地五夾 · 註冊後再找一輪 · 動詞輸出(VCGC-REQ392;細則在規則全冊第 654 行起)
+- `01_VCGC` 是唯一開發入口;`02_VDF` · `02_VRN` · `03_VRN` · `99-VRN測試專案` 各自獨立開發與實測(99 = VRN 在地實測沙盒,回寫唯讀收據給 VCGC 登記)。子系統程式不 `import` `CGC_*` / `VCGC_*`,`sys.path` 不指向兄弟夾。
+- 子系統執行期只准授權外連(對外擷取引擎經 `[VIA:NET-BRIDGE]` + 該步子行程同意閘);遙測、靜默 API、執行期 git 拉取不准;MOPS 檔不掛網路工具。
+- 收工前先註冊(`registry-sync` · 鎖定帳 · `handoff checkpoint`),再從 VCGC 跑第二輪(token `delta` · Graphify 局部 · 重工守門 · 跨夾匯入 / MOPS · 鎖定帳只增);沒過不寫收尾。
+- 新檔與新版號:每個動詞結束印一行結果(動詞 · 狀態 · 耗時 · 精簡結果),每支 `.py` 結束印摘要矩陣;機器讀的 JSON 走 stderr。外部稿的工具名先查全冊對照表,本倉沒有的不照名字另造。
 
 ## 4 編號 · 註冊 · 推送
 - 出新版號、發號、推送、開 PR 前:`python3 "$(ls VeritasIntelligenceAnalytics/docs/handoff/ai/VIA_ReworkGuard_v*.py | sort -V | tail -1)" check --fetch-prs`;紅不推。

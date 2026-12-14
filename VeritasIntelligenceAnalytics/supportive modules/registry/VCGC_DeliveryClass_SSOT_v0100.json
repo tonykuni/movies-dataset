@@ -1,0 +1,106 @@
+{
+ "book": "VCGC_DeliveryClass_SSOT",
+ "version": "v0100",
+ "req": "VCGC-REQ389",
+ "order": "操作員 2026-12-12 20:47:「報告文件分類法導入」+ Downloads 清單(VIA_SuperTestingEngine v0100 / v0101 zip · v0102.py · VIA_Lakehouse_Read_v0100.py ×2 · VIA_Daily_Partial_Cache_20261209.zip · VIA_ThreeSystem_Linkage_20261212.md · 整合包 (18)(19) · SpecSync · evidence · README)「整合導入 vcgc」",
+ "why": "VCGC_ZipIntegrate 只認冊上 packages 列的幾種包;別的交付件放在 Downloads 不會進來。本冊是交付件分類法:冊上 packages 沒認領的檔,照下列規則依序分類 → 落到 VCGC 的收件區(不進程式夾)+ 清點引擎(EngineIntake 只讀)檢視;資料 / 別系統的檔照邊界不收,只列。收件區的引擎要變成 VCGC 工具,照全冊 12-11 那段走 CGC_MDL057_Intake 出薄尾新版號(另一步,看過清點再做)。",
+ "scope": {
+  "name_regex": "(?i)^(via|vcgc|cgc|vdf|vrn|vap|vqg)[_-]",
+  "window_days": 14,
+  "max_bytes": 209715200,
+  "why": "只看 VIA 家族交付件(檔名 VIA_ / VCGC_ / CGC_ / VDF_ / VRN_ / VAP_ / VQG_ 開頭;別系統的只列不收)· 近 14 天下載的 · 單檔 200 MB 內;Downloads 裡其他私人檔一律不碰(不讀、不列)"
+ },
+ "data_suffix": [
+  ".parquet",
+  ".duckdb",
+  ".db",
+  ".sqlite",
+  ".feather",
+  ".csv",
+  ".xlsx",
+  ".pkl",
+  ".npz",
+  ".h5"
+ ],
+ "classes": [
+  {
+   "key": "foreign",
+   "zh": "別系統的檔",
+   "name_regex": "(?i)^(vdf|vrn|vap|vqg)[_-]",
+   "action": "refuse",
+   "owner": "@prefix",
+   "why": "L123 寫入權分開:VDF / VRN / VAP / VQG 開頭的交付件交該系統自己的管理器收"
+  },
+  {
+   "key": "data",
+   "zh": "資料 / 快取",
+   "name_regex": "(?i)(cache|parquet|duckdb|dataset|_data_|snapshot)",
+   "data_share": 0.5,
+   "action": "refuse",
+   "owner": "VDF",
+   "why": "§5 資料邊界:市場資料 / 快取不進 VCGC 的夾(VCGC 只管程式結構與冊);交 VDF 自己的資料面"
+  },
+  {
+   "key": "engine",
+   "zh": "引擎 / 工具包(zip 內有 .py)",
+   "suffix": [
+    ".zip"
+   ],
+   "needs_py": true,
+   "action": "stage",
+   "dest": "VIA_Reports/vcgc/received/engines/{stem}/",
+   "skip_member_regex": [
+    "(^|/)__pycache__/",
+    "\\.pyc$",
+    "(?i)\\.(parquet|duckdb|db|sqlite|feather|csv|xlsx|pkl|npz|h5)$"
+   ],
+   "intake": true,
+   "why": "解到收件區(每包一夾)· 不進 supportive modules / docs/handoff/ai;清點引擎只讀檢視(注入 · AST 分類 · 對倉 SAME / NEW / NEWER);包裡的資料檔不收"
+  },
+  {
+   "key": "tool",
+   "zh": "單支程式(.py)",
+   "suffix": [
+    ".py"
+   ],
+   "action": "stage",
+   "dest": "VIA_Reports/vcgc/received/tools/",
+   "all_versions": true,
+   "intake": true,
+   "why": "各版號都收(版號鏈);瀏覽器重複下載的 (1)(2) 取最新、同內容算一份"
+  },
+  {
+   "key": "doc",
+   "zh": "報告 / 文件",
+   "suffix": [
+    ".md",
+    ".html",
+    ".htm",
+    ".pdf",
+    ".docx",
+    ".txt",
+    ".yaml",
+    ".yml"
+   ],
+   "action": "stage",
+   "dest": "VIA_Reports/vcgc/received/docs/",
+   "why": "報告與交接文件:收件區留底(只增,同名新內容舊的搬 _retired)"
+  },
+  {
+   "key": "evidence",
+   "zh": "證據 / 收據(.json)",
+   "suffix": [
+    ".json"
+   ],
+   "action": "stage",
+   "dest": "VIA_Reports/vcgc/received/evidence/",
+   "why": "部署證據 · 收據 · 清單"
+  },
+  {
+   "key": "other",
+   "zh": "其他",
+   "action": "list",
+   "why": "分不出類的只列不寫(不猜)"
+  }
+ ]
+}
